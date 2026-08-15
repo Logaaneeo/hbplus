@@ -1,0 +1,58 @@
+.hb-insight-panel{
+display:grid;
+gap:24px;
+}
+
+.hb-insight-header{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+}
+
+.hb-insight-list{
+display:grid;
+gap:14px;
+}
+
+.hb-insight-item{
+display:grid;
+grid-template-columns:40px 1fr;
+gap:16px;
+
+padding:16px;
+
+border:1px solid var(--hb-border);
+border-radius:18px;
+
+background:var(--hb-surface-soft);
+}
+
+.hb-insight-item span{
+
+width:34px;
+height:34px;
+
+display:grid;
+place-items:center;
+
+border-radius:999px;
+
+background:var(--hb-accent-soft);
+
+color:var(--hb-accent);
+
+font-weight:700;
+}
+
+.hb-insight-item strong{
+color:var(--hb-text-strong);
+}
+
+.hb-insight-item p{
+margin-top:6px;
+line-height:1.6;
+}
+
+.hb-insight-empty{
+color:var(--hb-text-muted);
+}

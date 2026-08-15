@@ -1,0 +1,215 @@
+.hb-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
+  flex: 0 0 260px;
+  flex-shrink: 0;
+
+  background: rgba(255, 255, 255, 0.86);
+  border-right: 1px solid var(--hb-border);
+  backdrop-filter: blur(18px);
+  padding: 18px 12px;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  transition: width 220ms cubic-bezier(.4,0,.2,1), min-width 220ms cubic-bezier(.4,0,.2,1), max-width 220ms cubic-bezier(.4,0,.2,1);
+  transform: none;
+}
+
+.hb-sidebar.is-collapsed {
+  width: 76px;
+  min-width: 76px;
+  max-width: 76px;
+  flex: 0 0 76px;
+  padding: 18px 10px;
+}
+
+.hb-sidebar-brand {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.is-collapsed .hb-sidebar-brand {
+  gap: 0;
+}
+
+.hb-sidebar-toggle {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  border-radius: 8px;
+  border: 1px solid var(--hb-border);
+  background: #fff;
+  color: var(--hb-text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.hb-sidebar-toggle:hover {
+  color: var(--hb-accent);
+  border-color: var(--hb-accent-border);
+}
+
+.is-collapsed .hb-sidebar-toggle {
+  margin-left: 0;
+}
+
+.hb-sidebar-toggle svg.is-flipped {
+  transform: rotate(180deg);
+}
+
+.hb-logo-mark {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--hb-text-strong);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.hb-sidebar-brand-text,
+.hb-sidebar-item span {
+  opacity: 1;
+  transform: none;
+  white-space: nowrap;
+  transition: opacity 160ms ease;
+}
+
+.hb-sidebar-brand-text strong {
+  color: var(--hb-text-strong);
+}
+
+.hb-sidebar-brand-text span {
+  color: var(--hb-text-muted);
+  font-size: 0.78rem;
+}
+
+.is-collapsed .hb-sidebar-brand {
+  flex-direction: column;
+  height: auto;
+  gap: 10px;
+}
+
+.is-collapsed .hb-sidebar-brand-text,
+.is-collapsed .hb-sidebar-item span {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hb-sidebar-nav {
+  display: grid;
+  gap: 8px;
+}
+
+.hb-sidebar-item {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--hb-text);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 13px;
+  text-align: left;
+
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.is-collapsed .hb-sidebar-item {
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+}
+
+.is-collapsed .hb-sidebar-cta {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.is-collapsed .hb-sidebar-lock {
+  display: none;
+}
+
+.hb-sidebar-item:hover {
+  background: var(--hb-surface);
+  border-color: var(--hb-border);
+  color: var(--hb-text-strong);
+}
+
+.hb-sidebar-item.is-active {
+  background: var(--hb-surface);
+  border-color: var(--hb-accent-border);
+  color: var(--hb-accent);
+  box-shadow: var(--hb-shadow-soft);
+}
+
+.hb-sidebar-settings {
+  margin-top: 18px;
+}
+
+.hb-sidebar-icon {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  overflow: hidden;
+}
+
+.hb-sidebar-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+  display: block;
+}
+
+.hb-sidebar-emoji {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  border-radius: 8px;
+  background: var(--hb-surface-soft);
+  color: var(--hb-text-muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.hb-sidebar-logout {
+  color: var(--hb-text-muted, #8a8a8a);
+}
+
+.hb-sidebar-logout:hover {
+  color: #d05353;
+  background: rgba(208, 83, 83, 0.08);
+}
+
+.hb-sidebar-logout:hover .hb-sketch-icon {
+  stroke: #d05353;
+}

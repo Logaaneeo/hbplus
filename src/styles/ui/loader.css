@@ -1,0 +1,63 @@
+.hb-brain-loader {
+ position: fixed;
+ inset: 0;
+ z-index: 100;
+ display: grid;
+ place-items: center;
+ padding: 24px;
+ background: rgba(248, 247, 244, 0.86);
+ backdrop-filter: blur(16px);
+ animation: hb-fade 180ms ease both;
+}
+
+.hb-brain-loader-card {
+ width: min(420px, 100%);
+ background: rgba(255, 255, 255, 0.9);
+ border: 1px solid var(--hb-border);
+ border-radius: var(--hb-radius-lg);
+ box-shadow: var(--hb-shadow-float);
+ padding: 42px 34px 36px;
+ text-align: center;
+ animation: hb-rise 240ms ease both;
+}
+
+.hb-brain-loader-sketch {
+ width: 150px;
+ margin-bottom: 20px;
+ stroke: var(--hb-accent);
+}
+
+.hb-brain-loader-card h2 {
+ color: var(--hb-text-strong);
+ margin: 0;
+ font-size: 1.35rem;
+ letter-spacing: -0.035em;
+}
+
+.hb-brain-loader-card p {
+ margin-top: 8px;
+ line-height: 1.55;
+}
+
+.hb-brain-loader-dots {
+ margin-top: 22px;
+ display: flex;
+ justify-content: center;
+ gap: 8px;
+}
+
+.hb-brain-loader-dots span {
+ width: 7px;
+ height: 7px;
+ border-radius: 999px;
+ background: var(--hb-accent);
+ animation: hb-dot 900ms ease-in-out infinite;
+}
+
+.hb-brain-loader-dots span:nth-child(2) {
+ animation-delay: 120ms;
+}
+
+.hb-brain-loader-dots span:nth-child(3) {
+ animation-delay: 240ms;
+}

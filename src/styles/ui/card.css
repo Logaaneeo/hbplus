@@ -1,0 +1,23 @@
+.hb-card {
+background: var(--hb-surface);
+border: 1px solid var(--hb-border);
+border-radius: var(--hb-radius-lg);
+box-shadow: var(--hb-shadow-soft);
+padding: 28px;
+animation: hb-rise 220ms ease both;
+}
+
+.hb-card-default {
+background: var(--hb-surface);
+}
+
+.hb-card-soft {
+background: var(--hb-surface-soft);
+box-shadow: none;
+}
+
+.hb-card-quiet {
+background: transparent;
+border-color: transparent;
+box-shadow: none;
+}

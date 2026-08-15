@@ -1,0 +1,33 @@
+.hb-progress {
+ display: grid;
+ gap: 8px;
+}
+
+.hb-progress-head {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ color: var(--hb-text-muted);
+ font-size: 0.82rem;
+ font-weight: 650;
+}
+
+.hb-progress-head strong {
+ color: var(--hb-accent);
+}
+
+.hb-progress-track {
+ height: 8px;
+ border-radius: 999px;
+ background: var(--hb-border);
+ overflow: hidden;
+}
+
+.hb-progress-track span {
+ display: block;
+ height: 100%;
+ border-radius: inherit;
+ background: var(--hb-accent);
+ transition: width 260ms ease;
+}

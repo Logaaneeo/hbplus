@@ -1,0 +1,80 @@
+.hb-daily-roadmap {
+background: var(--hb-surface);
+border: 1px solid var(--hb-border);
+border-radius: var(--hb-radius-lg);
+box-shadow: var(--hb-shadow-soft);
+padding: 28px;
+animation: hb-rise 220ms ease both;
+}
+
+.hb-daily-roadmap-head {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+gap: 18px;
+margin-bottom: 24px;
+}
+
+.hb-daily-roadmap-head h2 {
+margin-top: 8px;
+color: var(--hb-text-strong);
+font-size: 1.35rem;
+letter-spacing: -0.035em;
+}
+
+.hb-daily-roadmap-list {
+display: grid;
+gap: 12px;
+}
+
+.hb-daily-roadmap-step {
+display: grid;
+grid-template-columns: auto 1fr;
+gap: 14px;
+align-items: start;
+
+border: 1px solid var(--hb-border);
+border-radius: 18px;
+background: var(--hb-surface-soft);
+padding: 16px;
+}
+
+.hb-daily-roadmap-index {
+width: 32px;
+height: 32px;
+border-radius: 999px;
+
+display: grid;
+place-items: center;
+
+background: var(--hb-surface);
+color: var(--hb-text-muted);
+border: 1px solid var(--hb-border);
+font-weight: 800;
+}
+
+.hb-daily-roadmap-step strong {
+color: var(--hb-text-strong);
+}
+
+.hb-daily-roadmap-step p {
+margin-top: 4px;
+line-height: 1.5;
+}
+
+.hb-daily-roadmap-step-done .hb-daily-roadmap-index {
+background: var(--hb-accent-soft);
+color: var(--hb-accent);
+border-color: var(--hb-accent-border);
+}
+
+.hb-daily-roadmap-step-active {
+border-color: var(--hb-accent-border);
+background: #fff;
+}
+
+.hb-daily-roadmap-step-active .hb-daily-roadmap-index {
+background: var(--hb-accent);
+color: #fff;
+border-color: var(--hb-accent);
+}

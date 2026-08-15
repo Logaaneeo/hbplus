@@ -1,0 +1,190 @@
+/* src/styles/pages/idees-fiche.css
+   ──────────────────────────────────────────────────────────────
+   Vue "fiche idée" (le détail qui s'ouvre au clic sur une idée).
+   Complète les classes -v3 laissées sans CSS après la refonte du JSX.
+   À IMPORTER APRÈS idees.css et idea-card.css dans main.jsx.
+   ────────────────────────────────────────────────────────────── */
+
+/* ── Barre du haut : retour + statut de sauvegarde ── */
+.hb-idea-detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hb-idea-save-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hb-idea-save-status span {
+  color: var(--hb-text-muted);
+  font-size: .85rem;
+}
+
+/* ── Hero : colonne titre + méta ── */
+.hb-idea-hero-copy {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+.hb-idea-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--hb-text-muted);
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.hb-idea-meta-row span {
+  position: relative;
+  padding-right: 14px;
+}
+
+.hb-idea-meta-row span:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--hb-border-strong, var(--hb-border));
+}
+
+/* ── Titre de section : présent dans chaque carte ── */
+.hb-idea-section-heading {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.hb-idea-section-heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--hb-text-strong);
+}
+
+/* ── La grille de la fiche : 6 cartes placées proprement ──
+   Le compound selector (.layout.layout-v3) prime sur la grille de base 4 cartes.
+   Les grid-area sont re-scopés pour battre les grid-area des classes de base. */
+.hb-idea-detail-layout.hb-idea-detail-layout-v3 {
+  grid-template-columns: 1.15fr .85fr;
+  grid-template-areas:
+    "editor   analysis"
+    "editor   context"
+    "next     context"
+    "premium  premium"
+    "actions  actions";
+}
+
+.hb-idea-detail-layout-v3 .hb-idea-editor-card   { grid-area: editor; }
+.hb-idea-detail-layout-v3 .hb-idea-analysis-card { grid-area: analysis; }
+.hb-idea-detail-layout-v3 .hb-idea-context-card  { grid-area: context; }
+.hb-idea-detail-layout-v3 .hb-idea-next-card     { grid-area: next; }
+.hb-idea-detail-layout-v3 .hb-idea-premium-card  { grid-area: premium; }
+.hb-idea-detail-layout-v3 .hb-idea-actions-card  { grid-area: actions; }
+
+/* ── Carte premium : mise en avant douce ── */
+.hb-idea-premium-card {
+  background: var(--hb-accent-soft);
+  border-color: var(--hb-accent-border);
+}
+
+.hb-idea-premium-card h2 {
+  margin: 8px 0 6px;
+  font-size: 1.1rem;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  color: var(--hb-text-strong);
+}
+
+.hb-idea-premium-card > p {
+  color: var(--hb-text-muted);
+  font-size: .92rem;
+  line-height: 1.55;
+  margin: 0 0 16px;
+}
+
+/* ── Carte actions : boutons en ligne ── */
+.hb-idea-actions-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.hb-idea-actions-card .hb-panel-label {
+  width: 100%;
+  margin: 0;
+}
+
+/* ── Projets liés ── */
+.hb-linked-projects-v3 {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+
+.hb-linked-projects-v3 > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--hb-border);
+  border-radius: 14px;
+  background: var(--hb-surface-soft);
+  font-size: .9rem;
+}
+
+.hb-linked-projects-v3 strong {
+  color: var(--hb-text-strong);
+  font-weight: 560;
+}
+
+.hb-linked-projects-v3 span {
+  color: var(--hb-text-muted);
+  font-weight: 700;
+}
+
+/* ── Divers restés sans style ── */
+.hb-idea-card-grid-mixed {
+  display: grid;
+  gap: 14px;
+}
+
+.hb-loading {
+  color: var(--hb-text-muted);
+  padding: 40px 0;
+  text-align: center;
+}
+
+/* ── Responsive : une seule colonne ── */
+@media (max-width: 900px) {
+  .hb-idea-detail-layout.hb-idea-detail-layout-v3 {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "editor"
+      "analysis"
+      "context"
+      "next"
+      "premium"
+      "actions";
+  }
+
+  .hb-idea-detail-topbar {
+    align-items: flex-start;
+  }
+}

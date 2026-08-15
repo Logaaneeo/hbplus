@@ -1,0 +1,23 @@
+.hb-page-header {
+ display: flex;
+ justify-content: space-between;
+ gap: 24px;
+ align-items: flex-start;
+ margin-bottom: 24px;
+}
+
+.hb-page-header h1 {
+ margin-top: 8px;
+ font-size: clamp(2rem, 4vw, 3.2rem);
+}
+
+.hb-page-description {
+ margin-top: 14px;
+ max-width: 620px;
+ line-height: 1.65;
+}
+
+.hb-page-action {
+ flex: 0 0 auto;
+ padding-top: 6px;
+}

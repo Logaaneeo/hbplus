@@ -1,0 +1,81 @@
+/* src/styles/pages/auth-glass.css
+   Ajouts login uniquement — à importer APRÈS auth.css. */
+
+/* ── Effet verre réutilisable ── */
+.hb-glass {
+  background: rgba(255, 255, 255, .5) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .7) !important;
+  box-shadow: 0 10px 30px rgba(60, 40, 90, .12);
+}
+
+/* ── HB+ plus visible ── */
+.hb-auth-visual > .hb-kicker {
+  font-size: clamp(34px, 5vw, 52px);
+  letter-spacing: -.02em;
+  font-weight: 800;
+  color: var(--hb-text-strong);
+}
+
+/* ── Cerveau réduit ── */
+.hb-auth-brain {
+  width: clamp(150px, 20vw, 260px) !important;
+  margin: 0 0 18px !important;
+  stroke-width: 3;
+  opacity: 1;
+}
+
+/* ── Texte aligné à la console de login ── */
+.hb-auth-shell {
+  align-items: center;
+}
+
+.hb-auth-visual {
+  text-align: left !important;
+  margin: 0 !important;
+}
+
+/* ── Onglets en verre ── */
+.hb-auth-tabs.hb-glass {
+  background: rgba(255, 255, 255, .4) !important;
+}
+
+/* ── Bouton principal en verre ── */
+.hb-button-primary.hb-glass {
+  color: #5a2a99 !important;
+}
+
+/* ── Œil du mot de passe ── */
+.hb-password-field .hb-eye {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 12px !important;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--hb-text-muted);
+}
+
+.hb-password-field .hb-eye:hover {
+  color: var(--hb-accent);
+}
+
+.hb-eye svg {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+}
+
+.hb-eye .eye-open,
+.hb-eye .eye-shut {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.hb-eye .eye-open { opacity: 0; transform: scaleY(.1); }
+.hb-eye .eye-shut { opacity: 1; transform: scaleY(1); }
+
+.hb-eye.is-open .eye-open { opacity: 1; transform: scaleY(1); }
+.hb-eye.is-open .eye-shut { opacity: 0; transform: scaleY(.1); }

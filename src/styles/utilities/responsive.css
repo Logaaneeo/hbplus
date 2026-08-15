@@ -1,0 +1,75 @@
+@media (max-width: 860px) {
+  .hb-app-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+  }
+
+  .hb-sidebar {
+    display: none;
+  }
+
+  .hb-app-main {
+    flex: 1;
+    height: 0;
+  }
+}
+
+@media (max-width: 820px) {
+  .hb-dashboard-page,
+  .hb-feature-page {
+    padding: 18px;
+  }
+
+  .hb-dashboard-grid,
+  .hb-idees-layout,
+  .hb-projets-layout,
+  .hb-planning-layout,
+  .hb-settings-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .hb-dashboard-main-panel,
+  .hb-idees-main-card,
+  .hb-projets-main-card,
+  .hb-planning-main-card,
+  .hb-settings-main-card {
+    grid-row: auto;
+  }
+
+  .hb-dashboard-actions,
+  .hb-decharge-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hb-decharge-footer .hb-button {
+    width: 100%;
+  }
+
+  .hb-project-row,
+  .hb-event-row {
+    grid-template-columns: 1fr;
+  }
+
+  .hb-project-progress span {
+    text-align: left;
+  }
+
+  .hb-settings-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 760px) {
+  .hb-page-header {
+    flex-direction: column;
+  }
+
+  .hb-page-action,
+  .hb-page-action .hb-button {
+    width: 100%;
+  }
+}

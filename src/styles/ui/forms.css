@@ -1,0 +1,41 @@
+/* ---------- Forms ---------- */
+
+.hb-field {
+ display: grid;
+ gap: 8px;
+}
+
+.hb-field span {
+ color: var(--hb-text-strong);
+ font-size: 0.9rem;
+ font-weight: 650;
+}
+
+.hb-input,
+.hb-textarea {
+ width: 100%;
+ border: 1px solid var(--hb-border);
+ border-radius: 16px;
+ background: var(--hb-surface-soft);
+ color: var(--hb-text-strong);
+ padding: 14px 16px;
+ outline: none;
+ transition:
+ border-color 180ms ease,
+ box-shadow 180ms ease,
+ background 180ms ease;
+}
+
+.hb-textarea {
+ min-height: 280px;
+ resize: vertical;
+ padding: 22px;
+ line-height: 1.7;
+}
+
+.hb-input:focus,
+.hb-textarea:focus {
+ border-color: var(--hb-accent-border);
+ box-shadow: 0 0 0 4px var(--hb-accent-soft);
+ background: var(--hb-surface);
+}

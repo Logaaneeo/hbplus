@@ -1,0 +1,103 @@
+/* src/styles/pages/bibliotheque.css
+   Bibliothèque — liste compacte actionnable. À importer APRÈS idees.css. */
+
+.hb-lib-list { display: flex; flex-direction: column; gap: 6px; }
+
+.hb-lib-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color .14s ease, box-shadow .14s ease;
+}
+.hb-lib-row:hover { border-color: #d9b8ff; box-shadow: 0 3px 12px rgba(120, 60, 190, .07); }
+.hb-lib-row.is-done { opacity: .5; }
+
+.hb-lib-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: #a855f7; }
+.hb-lib-row.t-idee .hb-lib-dot { background: #1f9e86; }
+.hb-lib-row.t-preo .hb-lib-dot { background: #e26d8f; }
+
+.hb-lib-star { flex-shrink: 0; color: #aa3bff; font-size: 13px; line-height: 1; }
+
+.hb-lib-title {
+  flex: 1; min-width: 0;
+  font-size: 14px; color: #33302b; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.hb-lib-meta { font-size: 12px; color: #9b9790; font-weight: 600; white-space: nowrap; }
+
+.hb-lib-score {
+  font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; flex-shrink: 0;
+}
+.hb-lib-score.s-high { color: #a855f7; background: rgba(168, 85, 247, .12); }
+.hb-lib-score.s-mid  { color: #d0872f; background: rgba(224, 150, 60, .14); }
+.hb-lib-score.s-low  { color: #4a9e6f; background: rgba(74, 158, 111, .14); }
+
+.hb-lib-actions { display: none; align-items: center; gap: 6px; margin-left: auto; }
+.hb-lib-row:hover .hb-lib-actions { display: flex; }
+.hb-lib-row:hover .hb-lib-meta { display: none; }
+
+.hb-lib-act {
+  border: 1px solid #e4dff5; background: #faf7ff; color: #7a3fd0;
+  font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 9px; cursor: pointer;
+  white-space: nowrap;
+}
+.hb-lib-act:hover { background: #7a3fd0; color: #fff; border-color: #7a3fd0; }
+.hb-lib-act-ic { padding: 6px; display: grid; place-items: center; }
+.hb-lib-act-ic svg { width: 15px; height: 15px; }
+
+/* Bouton "Retour à la banque" collé en haut à gauche */
+.hb-ideas-library-reveal { position: relative; }
+.hb-ideas-back-to-safe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0 !important;
+}
+
+/* Deux colonnes par période (Aujourd'hui, Hier…) */
+.hb-lib-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+@media (max-width: 720px) {
+  .hb-lib-list { grid-template-columns: 1fr; }
+}
+
+/* Dessin corbeille dans l'en-tête de la vue */
+.hb-corbeille-icon { display: grid; place-items: center; width: 34px; height: 34px; color: #d0453f; flex-shrink: 0; }
+.hb-corbeille-icon svg { width: 28px; height: 28px; }
+
+/* Bouton corbeille dans la barre d'outils */
+.hb-ideas-v2-toolbar { display: flex; align-items: center; gap: 8px; }
+.hb-ideas-trash-btn {
+  width: 40px; height: 40px; border-radius: 12px; border: 1px solid #e8e5de; background: #fff;
+  color: #6b6675; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+}
+.hb-ideas-trash-btn:hover { color: #d0453f; border-color: #f0c9c6; }
+.hb-ideas-trash-btn svg { width: 18px; height: 18px; }
+
+/* Fiche idée : le titre rétrécit si trop long, sur plusieurs lignes si besoin */
+.hb-idea-title-input-v3 {
+  width: 100%;
+  font-size: clamp(20px, 4vw, 90px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Fiche idée épurée : contenu sur une seule colonne, aligné au bandeau titre */
+.hb-idea-detail-layout,
+.hb-idea-detail-layout-v3 {
+  grid-template-columns: 1fr !important;
+  grid-template-areas: none !important;
+}
+.hb-idea-detail-layout > * {
+  grid-area: auto !important;
+}

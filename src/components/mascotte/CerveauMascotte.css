@@ -1,0 +1,18 @@
+.hb-mascotte {
+  display: inline-block;
+  user-select: none;
+  transform-origin: 50% 90%;
+}
+
+.hb-mascotte.is-anime {
+  animation: hb-mascotte-respire 3s ease-in-out infinite alternate;
+}
+
+@keyframes hb-mascotte-respire {
+  from { transform: scale(1); }
+  to   { transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-mascotte.is-anime { animation: none; }
+}

@@ -1,0 +1,10 @@
+.hb-dev-screen {
+height: 100%;
+display: grid;
+place-items: center;
+padding: 32px;
+}
+
+.hb-dev-screen-inline {
+min-height: calc(100svh - 56px);
+}

@@ -1,0 +1,39 @@
+@keyframes hb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hb-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hb-fade {
+from {
+opacity: 0;
+}
+
+to {
+opacity: 1;
+}
+}
+
+@keyframes hb-dot {
+0%,
+100% {
+opacity: 0.35;
+transform: translateY(0);
+}
+
+50% {
+opacity: 1;
+transform: translateY(-4px);
+}
+}

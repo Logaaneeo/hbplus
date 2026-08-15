@@ -1,0 +1,46 @@
+.hb-mental-dump-composer {
+ display: grid;
+ gap: 22px;
+}
+
+.hb-mental-dump-input {
+ min-height: 260px;
+ resize: vertical;
+ border: 1px solid var(--hb-border);
+ border-radius: var(--hb-radius-lg);
+ background: var(--hb-surface-soft);
+ color: var(--hb-text-strong);
+ padding: 24px;
+ outline: none;
+ line-height: 1.75;
+ transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.hb-mental-dump-input::placeholder {
+ color: var(--hb-text-muted);
+}
+
+.hb-mental-dump-input:focus {
+ border-color: var(--hb-accent-border);
+ box-shadow: 0 0 0 4px var(--hb-accent-soft);
+ background: var(--hb-surface);
+}
+
+.hb-mental-dump-footer {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 18px;
+}
+
+.hb-mental-dump-footer span {
+ color: var(--hb-text-muted);
+ font-size: 0.92rem;
+}
+
+@media (max-width: 720px) {
+ .hb-mental-dump-footer {
+ flex-direction: column;
+ align-items: stretch;
+ }
+}

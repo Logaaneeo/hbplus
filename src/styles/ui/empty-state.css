@@ -1,0 +1,40 @@
+/* ---------- Empty state ---------- */
+
+.hb-empty-state {
+margin-top: 28px;
+min-height: 220px;
+display: grid;
+place-items: center;
+align-content: center;
+gap: 14px;
+text-align: center;
+border: 1px dashed var(--hb-border-strong);
+border-radius: var(--hb-radius-lg);
+background: var(--hb-surface-soft);
+padding: 32px;
+}
+
+.hb-empty-state-sketch {
+color: var(--hb-text-muted);
+opacity: 0.78;
+}
+
+.hb-empty-state-sketch .hb-sketch,
+.hb-empty-state-sketch .hb-sketch-icon {
+width: 64px;
+height: 64px;
+margin: 0;
+}
+
+.hb-empty-state h3 {
+margin: 0;
+color: var(--hb-text-strong);
+font-size: 1.15rem;
+letter-spacing: -0.025em;
+}
+
+.hb-empty-state p {
+margin: 0;
+max-width: 420px;
+line-height: 1.55;
+}

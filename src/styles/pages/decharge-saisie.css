@@ -1,0 +1,50 @@
+/* src/styles/pages/decharge-saisie.css
+   Décharge Interface 1 — zone de texte élargie, micro en icône, Analyser en verre. */
+
+.hb-decharge-slide-inner-saisie {
+  max-width: 960px !important;
+}
+
+.hb-decharge-mic {
+  width: 46px;
+  height: 46px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: grid;
+  place-items: center;
+  gap: 0;
+}
+
+.hb-decharge-mic-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--hb-text);
+}
+
+.hb-decharge-mic:hover .hb-decharge-mic-icon {
+  color: var(--hb-accent);
+}
+
+.hb-decharge-mic.is-active {
+  background: var(--hb-accent);
+  border-color: var(--hb-accent);
+  animation: hb-mic-pulse 1.4s ease-in-out infinite;
+}
+
+.hb-decharge-mic.is-active .hb-decharge-mic-icon {
+  color: #fff;
+}
+
+@keyframes hb-mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(168, 59, 255, .35); }
+  50%      { box-shadow: 0 0 0 8px rgba(168, 59, 255, 0); }
+}
+
+.hb-decharge-bottom-bar .hb-button-primary {
+  background: rgba(168, 59, 255, .14) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 59, 255, .4) !important;
+  color: #5a2a99 !important;
+  box-shadow: 0 8px 22px rgba(120, 60, 190, .16);
+}

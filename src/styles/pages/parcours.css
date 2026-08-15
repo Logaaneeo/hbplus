@@ -1,0 +1,345 @@
+/* ---------- Mon Parcours HB+ ---------- */
+
+.hb-parcours-page {
+  display: grid;
+  gap: 24px;
+}
+
+.hb-parcours-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.hb-streak-card {
+  overflow: hidden;
+}
+
+.hb-streak-visual {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 22px;
+  align-items: center;
+}
+
+.hb-streak-brain {
+  width: 132px;
+  margin: 0;
+  opacity: .86;
+}
+
+.hb-streak-visual span {
+  color: var(--hb-text-muted);
+  font-size: .82rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.hb-streak-visual strong {
+  display: block;
+  color: var(--hb-accent);
+  font-size: clamp(4rem, 8vw, 6.4rem);
+  line-height: .9;
+  letter-spacing: -.08em;
+}
+
+.hb-streak-visual small {
+  color: var(--hb-text-muted);
+  font-weight: 750;
+}
+
+.hb-streak-card p {
+  margin-top: 22px;
+  line-height: 1.7;
+}
+
+.hb-streak-card p strong {
+  color: var(--hb-text-strong);
+}
+
+.hb-parcours-global-card {
+  align-content: center;
+}
+
+.hb-global-stats-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.hb-global-stats-grid div {
+  border: 1px solid var(--hb-border);
+  border-radius: 20px;
+  background: var(--hb-surface-soft);
+  padding: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.hb-global-stats-grid strong {
+  color: var(--hb-text-strong);
+  font-size: 2rem;
+  letter-spacing: -.06em;
+}
+
+.hb-global-stats-grid span {
+  color: var(--hb-text-muted);
+  font-size: .84rem;
+  font-weight: 750;
+}
+
+.hb-parcours-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.hb-activity-calendar {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 8px;
+}
+
+.hb-activity-day {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: var(--hb-surface-soft);
+  border: 1px solid var(--hb-border);
+}
+
+.hb-activity-day.level-1,
+.hb-calendar-legend .level-1 {
+  background: rgba(170, 59, 255, .12);
+  border-color: rgba(170, 59, 255, .22);
+}
+
+.hb-activity-day.level-2,
+.hb-calendar-legend .level-2 {
+  background: rgba(14, 124, 123, .16);
+  border-color: rgba(14, 124, 123, .28);
+}
+
+.hb-activity-day.level-3,
+.hb-calendar-legend .level-3 {
+  background: var(--hb-accent);
+  border-color: var(--hb-accent);
+}
+
+.hb-calendar-legend {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--hb-text-muted);
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.hb-calendar-legend span:not(:first-child):not(:last-child) {
+  width: 16px;
+  height: 16px;
+  border-radius: 6px;
+  border: 1px solid var(--hb-border);
+}
+
+.hb-weekly-progress {
+  margin-top: 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.hb-weekly-row {
+  display: grid;
+  gap: 10px;
+}
+
+.hb-weekly-row div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hb-weekly-row span {
+  color: var(--hb-text);
+  font-weight: 750;
+}
+
+.hb-weekly-row strong {
+  color: var(--hb-text-strong);
+}
+
+.hb-weekly-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--hb-border);
+  overflow: hidden;
+}
+
+.hb-weekly-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--hb-accent);
+}
+
+.hb-badges-section,
+.hb-activity-section {
+  background: var(--hb-surface);
+  border: 1px solid var(--hb-border);
+  border-radius: var(--hb-radius-lg);
+  box-shadow: var(--hb-shadow-soft);
+  padding: 28px;
+}
+
+.hb-section-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.hb-section-head h2,
+.hb-calendar-card h2,
+.hb-weekly-card h2 {
+  color: var(--hb-text-strong);
+  font-size: 1.4rem;
+  letter-spacing: -.035em;
+}
+
+.hb-section-head > span {
+  color: var(--hb-accent);
+  font-weight: 900;
+}
+
+.hb-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.hb-badge-card {
+  min-height: 168px;
+  border: 1px solid var(--hb-border);
+  border-radius: 22px;
+  background: var(--hb-surface-soft);
+  padding: 16px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.hb-badge-card.is-locked {
+  opacity: .48;
+  filter: grayscale(.55);
+}
+
+.hb-badge-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--hb-surface);
+  border: 1px solid var(--hb-border);
+  color: var(--hb-accent);
+  font-weight: 900;
+}
+
+.hb-badge-card strong {
+  color: var(--hb-text-strong);
+  line-height: 1.25;
+}
+
+.hb-badge-card p {
+  color: var(--hb-text-muted);
+  font-size: .84rem;
+  line-height: 1.45;
+}
+
+.hb-activity-log {
+  display: grid;
+  gap: 24px;
+}
+
+.hb-activity-group h3 {
+  color: var(--hb-text-muted);
+  font-size: .84rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.hb-activity-group > div {
+  display: grid;
+  gap: 10px;
+}
+
+.hb-activity-item {
+  border: 1px solid var(--hb-border);
+  border-radius: 18px;
+  background: var(--hb-surface-soft);
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 70px 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.hb-activity-item span {
+  color: var(--hb-accent);
+  font-size: .82rem;
+  font-weight: 900;
+}
+
+.hb-activity-item strong {
+  color: var(--hb-text-strong);
+  line-height: 1.35;
+}
+
+.hb-activity-item small {
+  color: var(--hb-text-muted);
+  font-weight: 800;
+}
+
+@media (max-width: 1080px) {
+  .hb-badges-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .hb-parcours-hero,
+  .hb-parcours-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hb-badges-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hb-activity-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .hb-global-stats-grid,
+  .hb-badges-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hb-activity-calendar {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .hb-streak-visual {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+  }
+}

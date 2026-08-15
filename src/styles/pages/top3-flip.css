@@ -1,0 +1,102 @@
+/* src/styles/pages/top3-flip.css
+   TOP 3 — carte qui se retourne (score au dos) + frémissement.
+   À importer APRÈS decharge.css. */
+
+/* La racine devient un conteneur 3D : on neutralise son chrome de carte
+   (il passe sur les faces) tout en gardant taille, rang et animation d'entrée. */
+.hb-top-card.is-flip {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  perspective: 1200px;
+  cursor: pointer;
+}
+
+.hb-top-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+  animation: hb-topcard-shiver 6s ease-in-out infinite;
+}
+
+/* Retournement : survol (PC) ou classe .is-flipped (tap mobile) */
+.hb-top-card.is-flip:hover .hb-top-card-inner,
+.hb-top-card.is-flip.is-flipped .hb-top-card-inner {
+  transform: rotateY(180deg);
+  animation: none;
+}
+
+@keyframes hb-topcard-shiver {
+  0%, 86%, 100% { transform: rotate(0); }
+  90% { transform: rotate(-1.2deg); }
+  94% { transform: rotate(1.2deg); }
+}
+
+/* Les deux faces */
+.hb-top-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #e8e5de;
+  box-shadow: 0 2px 16px rgba(28, 24, 18, .07), 0 1px 3px rgba(28, 24, 18, .04);
+  overflow: hidden;
+}
+
+.hb-top-card-back {
+  transform: rotateY(180deg);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+
+/* TOP 1 : l'accent violet passe sur la face avant */
+.hb-top-card-1 .hb-top-card-front {
+  border-color: rgba(170, 59, 255, .35);
+  box-shadow: 0 0 0 2px rgba(170, 59, 255, .12), 0 4px 24px rgba(170, 59, 255, .1);
+}
+
+.hb-top-card-hint {
+  font-size: .68rem;
+  font-weight: 600;
+  color: #b7b3ab;
+  margin-top: auto;
+}
+
+/* Dos : score + pourquoi */
+.hb-top-card-score-big {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #5a2a99;
+  line-height: 1;
+}
+
+.hb-top-card-score-big small {
+  font-size: 1rem;
+  color: #9b9790;
+  font-weight: 600;
+}
+
+.hb-top-card-objectif-back {
+  font-size: .8rem;
+  font-weight: 700;
+  color: #33302b;
+  margin: 4px 0 0;
+}
+
+.hb-top-card-back .hb-top-card-pourquoi {
+  color: #6b6675;
+  flex: none;
+  font-size: .8rem;
+}

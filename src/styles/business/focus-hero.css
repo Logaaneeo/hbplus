@@ -1,0 +1,50 @@
+.hb-focus-hero {
+display: grid;
+grid-template-columns: 1fr auto;
+gap: 32px;
+align-items: center;
+
+background: var(--hb-surface);
+border: 1px solid var(--hb-border);
+border-radius: var(--hb-radius-lg);
+box-shadow: var(--hb-shadow-soft);
+padding: clamp(28px, 5vw, 56px);
+animation: hb-rise 220ms ease both;
+}
+
+.hb-focus-hero-copy {
+display: grid;
+gap: 22px;
+max-width: 720px;
+}
+
+.hb-focus-hero-copy h1 {
+margin-top: 10px;
+font-size: clamp(2.4rem, 5vw, 4rem);
+}
+
+.hb-focus-hero-copy p:not(.hb-kicker) {
+margin-top: 16px;
+max-width: 560px;
+line-height: 1.65;
+}
+
+.hb-focus-hero-sketch {
+width: 180px;
+opacity: 0.78;
+}
+
+.hb-focus-hero-sketch .hb-sketch {
+width: 100%;
+margin: 0;
+}
+
+@media (max-width: 820px) {
+.hb-focus-hero {
+grid-template-columns: 1fr;
+}
+
+.hb-focus-hero-sketch {
+width: 140px;
+}
+}

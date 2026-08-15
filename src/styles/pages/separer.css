@@ -1,0 +1,8 @@
+.hb-decharge-bottom-fixed .hb-button-primary {
+  background: rgba(168, 59, 255, .14) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 59, 255, .4) !important;
+  color: #5a2a99 !important;
+  box-shadow: 0 8px 22px rgba(120, 60, 190, .16);
+}

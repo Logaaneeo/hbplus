@@ -1,0 +1,2874 @@
+/* ================= Dashboard V3.8 ================= */
+
+.hb-dash {
+  min-height: 100%;
+  height: 100%;
+  background: var(--hb-bg, #FAF9F6);
+  color: var(--hb-text-strong, #1C1B1A);
+}
+
+.hb-dash-shell {
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  padding: 34px clamp(28px, 4vw, 56px) 28px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── En-tête ── */
+.hb-dash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.hb-dash-hi h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.hb-dash-date {
+  margin: 3px 0 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hb-text-muted, rgba(28, 27, 26, 0.38));
+}
+
+.hb-dash-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--hb-surface, #fff);
+  border: 1px solid var(--hb-border, rgba(28, 27, 26, 0.06));
+  font-size: 13px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--hb-accent, #A855F7) 78%, #000);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.hb-dash-streak:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(28, 27, 26, 0.08);
+}
+
+/* ── Grille deux colonnes ── */
+.hb-dash-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* ── Colonne gauche : focus priorités ── */
+.hb-dash-focus {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  background: var(--hb-surface, #fff);
+  border-radius: 30px;
+  padding: 40px 44px;
+  box-shadow: 0 1px 2px rgba(28, 27, 26, 0.04), 0 12px 40px rgba(28, 27, 26, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+.hb-dash-focus-glow {
+  position: absolute;
+  top: -130px;
+  left: -110px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hb-accent, #A855F7) 11%, transparent), transparent);
+  pointer-events: none;
+}
+
+.hb-dash-eyebrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hb-text-muted, rgba(28, 27, 26, 0.38));
+}
+
+.hb-dash-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--hb-accent, #A855F7);
+  animation: hbDashPulse 2.4s ease-out infinite;
+}
+
+@keyframes hbDashPulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hb-accent, #A855F7) 35%, transparent); }
+  70% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--hb-accent, #A855F7) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hb-accent, #A855F7) 0%, transparent); }
+}
+
+.hb-dash-focus-title {
+  position: relative;
+  margin: 22px 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+  text-wrap: balance;
+  max-width: 480px;
+}
+
+.hb-dash-focus-hint {
+  position: relative;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--hb-text-muted, rgba(28, 27, 26, 0.5));
+  max-width: 420px;
+}
+
+.hb-dash-focus-cta-row {
+  position: relative;
+  margin-top: 26px;
+}
+
+.hb-dash-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--hb-accent, #A855F7);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 15px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.2s, transform 0.2s;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--hb-accent, #A855F7) 28%, transparent);
+}
+
+.hb-dash-btn-primary:hover {
+  filter: brightness(0.93);
+  transform: translateY(-1px);
+}
+
+/* ── Les 3 priorités (parts égales) ── */
+.hb-dash-prios {
+  position: relative;
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hb-dash-prio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--hb-border, rgba(28, 27, 26, 0.07));
+  background: var(--hb-surface, #fff);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.hb-dash-prio:hover {
+  background: var(--hb-surface-soft, #F8F7F4);
+  transform: translateX(2px);
+}
+
+.hb-dash-prio-dot {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--hb-accent, #A855F7) 10%, #fff);
+  color: color-mix(in srgb, var(--hb-accent, #A855F7) 80%, #000);
+  transition: background 0.25s, color 0.25s;
+}
+
+.hb-dash-prio-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hb-dash-prio-body strong {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--hb-text-strong, #1C1B1A);
+  line-height: 1.35;
+}
+
+.hb-dash-prio-body small {
+  font-size: 12px;
+  color: var(--hb-text-muted, rgba(28, 27, 26, 0.42));
+}
+
+.hb-dash-prio.is-done .hb-dash-prio-dot {
+  background: var(--hb-accent, #A855F7);
+  color: #fff;
+}
+
+.hb-dash-prio.is-done .hb-dash-prio-body strong {
+  text-decoration: line-through;
+  color: var(--hb-text-muted, rgba(28, 27, 26, 0.4));
+}
+
+.hb-dash-focus-foot {
+  position: relative;
+  margin-top: auto;
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hb-dash-progress {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hb-accent, #A855F7) 12%, transparent);
+  overflow: hidden;
+}
+
+.hb-dash-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--hb-accent, #A855F7);
+  transition: width 0.6s ease;
+}
+
+.hb-dash-focus-foot span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--hb-text-muted, rgba(28, 27, 26, 0.42));
+}
+
+.hb-dash-loading {
+  position: relative;
+  margin: 22px 0 0;
+  font-size: 15px;
+  color: var(--hb-text-muted, rgba(28, 27, 26, 0.4));
+}
+
+/* ── Colonne droite ── */
+.hb-dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.hb-dash-card {
+  background: var(--hb-surface, #fff);
+  border-radius: 26px;
+  padding: 24px 28px;
+  box-shadow: 0 1px 2px rgba(28, 27, 26, 0.04), 0 8px 32px rgba(28, 27, 26, 0.04);
+  text-align: left;
+  border: none;
+}
+
+.hb-dash-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hb-text-muted, rgba(28, 27, 26, 0.38));
+}
+
+.hb-dash-decharge {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hb-dash-decharge-q {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.hb-dash-btn-soft {
+  align-self: flex-start;
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: color-mix(in srgb, var(--hb-accent, #A855F7) 9%, #fff);
+  color: color-mix(in srgb, var(--hb-accent, #A855F7) 78%, #000);
+  border: none;
+  border-radius: 999px;
+  padding: 12px 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.hb-dash-btn-soft:hover {
+  background: color-mix(in srgb, var(--hb-accent, #A855F7) 15%, #fff);
+}
+
+/* ── Projet à reprendre : carte sombre (contraste voulu) ── */
+.hb-dash-project {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  background: #1C1B1A;
+  color: #F6F5F2;
+  border: none;
+  border-radius: 26px;
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.hb-dash-project:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 44px rgba(28, 27, 26, 0.22);
+}
+
+.hb-dash-project-glow {
+  position: absolute;
+  top: -110px;
+  right: -80px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hb-accent, #A855F7) 26%, transparent), transparent);
+  pointer-events: none;
+}
+
+.hb-dash-project-kicker {
+  position: relative;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(246, 245, 242, 0.4);
+}
+
+.hb-dash-project-name {
+  position: relative;
+  margin: 12px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hb-dash-project-sub {
+  position: relative;
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(246, 245, 242, 0.55);
+}
+
+.hb-dash-project-foot {
+  position: relative;
+  margin-top: auto;
+  padding-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hb-dash-project-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(246, 245, 242, 0.14);
+  overflow: hidden;
+}
+
+.hb-dash-project-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--hb-accent, #A855F7);
+  transition: width 0.6s ease;
+}
+
+.hb-dash-project-pct {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hb-dash-project-cta {
+  position: relative;
+  margin-top: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* ── Horizon ── */
+.hb-dash-horizon {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.hb-dash-horizon:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 2px rgba(28, 27, 26, 0.04), 0 12px 36px rgba(28, 27, 26, 0.07);
+}
+
+.hb-dash-horizon-date {
+  flex: none;
+  width: 44px;
+  height: 48px;
+  border-radius: 13px;
+  background: var(--hb-surface-soft, #F8F7F4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.hb-dash-horizon-mois {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--hb-accent, #A855F7) 78%, #000);
+}
+
+.hb-dash-horizon-jour {
+  margin-top: 2px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hb-dash-horizon-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hb-dash-horizon-info strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.hb-dash-horizon-info small {
+  font-size: 12.5px;
+  color: var(--hb-text-muted, rgba(28, 27, 26, 0.42));
+}
+
+/* ── Pied ── */
+.hb-dash-foot {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 8px;
+}
+
+.hb-dash-foot-phrase {
+  font-size: 13px;
+  color: var(--hb-text-muted, rgba(28, 27, 26, 0.4));
+}
+
+.hb-dash-foot-line {
+  flex: 1;
+  height: 1px;
+  background: var(--hb-border, rgba(28, 27, 26, 0.08));
+}
+
+.hb-dash-foot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--hb-surface, #fff);
+  color: var(--hb-text-strong, #1C1B1A);
+  border: 1px solid var(--hb-border, rgba(28, 27, 26, 0.1));
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.hb-dash-foot-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(28, 27, 26, 0.08);
+}
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .hb-dash { height: auto; }
+  .hb-dash-shell { height: auto; padding: 24px 20px; }
+  .hb-dash-grid { grid-template-columns: 1fr; }
+  .hb-dash-focus { padding: 30px 26px; }
+  .hb-dash-focus-title { font-size: 25px; }
+}
+
+/* ── Badge série actionable ── */
+.hb-dash-streak.is-live {
+  border-color: color-mix(in srgb, var(--hb-accent, #A855F7) 35%, transparent);
+  background: color-mix(in srgb, var(--hb-accent, #A855F7) 8%, #fff);
+  animation: hbStreakBreathe 2.8s ease-in-out infinite;
+}
+
+@keyframes hbStreakBreathe {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hb-accent, #A855F7) 22%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--hb-accent, #A855F7) 0%, transparent); }
+}
+
+/* ── Le fil à reprendre : ligne d'action unique ── */
+.hb-dash-fil {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: var(--hb-surface, #fff);
+  border: 1px solid var(--hb-border, rgba(28, 27, 26, 0.07));
+  border-radius: 18px;
+  padding: 18px 26px;
+  box-shadow: 0 1px 2px rgba(28, 27, 26, 0.04), 0 8px 32px rgba(28, 27, 26, 0.04);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.hb-dash-fil:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 2px rgba(28, 27, 26, 0.04), 0 12px 36px rgba(28, 27, 26, 0.08);
+}
+
+.hb-dash-fil:disabled { cursor: default; }
+
+.hb-dash-fil-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hb-accent, #A855F7);
+}
+
+.hb-dash-fil-texte {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--hb-text-strong, #1C1B1A);
+}
+
+.hb-dash-fil-cta {
+  flex: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--hb-accent, #A855F7);
+  white-space: nowrap;
+}
+
+/* Urgence : échéance imminente */
+.hb-dash-fil-urgent {
+  border-color: rgba(208, 69, 63, 0.35);
+  background: #FEF3F2;
+}
+.hb-dash-fil-urgent .hb-dash-fil-dot { background: #D0453F; animation: hbFilPulse 1.8s ease-out infinite; }
+.hb-dash-fil-urgent .hb-dash-fil-cta { color: #D0453F; }
+
+.hb-dash-fil-soon .hb-dash-fil-dot { background: #C77D18; }
+.hb-dash-fil-soon .hb-dash-fil-cta { color: #C77D18; }
+
+@keyframes hbFilPulse {
+  0% { box-shadow: 0 0 0 0 rgba(208, 69, 63, 0.4); }
+  70% { box-shadow: 0 0 0 8px rgba(208, 69, 63, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(208, 69, 63, 0); }
+}
+
+/* Tout est fait : ton apaisé */
+.hb-dash-fil-done {
+  background: var(--hb-surface-soft, #F8F7F4);
+  border-style: dashed;
+}
+.hb-dash-fil-done .hb-dash-fil-dot { background: #7B9E5B; }
+.hb-dash-fil-done .hb-dash-fil-texte { color: var(--hb-text-muted, rgba(28, 27, 26, 0.55)); font-weight: 500; }
+
+/* ───────────────────────────────────────────────────────────
+   V4 · Mon Bureau : timeline + reprise + attente
+   ─────────────────────────────────────────────────────────── */
+.hb-dash-head--timeline{
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+  padding:22px 24px 20px;
+  border:1px solid rgba(255,255,255,.62);
+  border-radius:24px;
+  background:rgba(255,255,255,.42);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.hb-dash-head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.hb-dayline{display:flex;flex-direction:column;gap:9px}
+.hb-dayline-meta{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:11px;color:rgba(35,29,51,.52);font-variant-numeric:tabular-nums}
+.hb-dayline-meta strong{text-align:center;color:rgba(35,29,51,.72);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.hb-dayline-meta span:last-child{text-align:right}
+.hb-dayline-track{position:relative;height:16px;border-radius:999px;background:rgba(35,29,51,.07);overflow:visible}
+.hb-dayline-block{position:absolute;top:3px;height:10px;border-radius:999px;opacity:.82}
+.hb-dayline-block--pro{background:rgba(139,123,240,.48)}
+.hb-dayline-block--perso{background:rgba(226,109,143,.38)}
+.hb-dayline-rdv{position:absolute;top:50%;width:16px;height:16px;padding:0;border:2px solid rgba(255,255,255,.95);border-radius:50%;background:#231d33;transform:translate(-50%,-50%);cursor:pointer;box-shadow:0 2px 8px rgba(35,29,51,.16);z-index:4}
+.hb-dayline-rdv span{display:block;width:4px;height:4px;margin:auto;border-radius:50%;background:white}
+.hb-dayline-now{position:absolute;top:-5px;height:26px;width:1px;background:rgba(35,29,51,.52);z-index:3}
+.hb-dayline-now>span{position:absolute;top:-2px;left:50%;width:7px;height:7px;border-radius:50%;background:#231d33;transform:translateX(-50%)}
+.hb-dayline-now small{position:absolute;top:27px;left:50%;transform:translateX(-50%);font-size:10px;color:rgba(35,29,51,.58);white-space:nowrap}
+.hb-dayline-rdv-list{display:flex;gap:14px;flex-wrap:wrap;padding-top:6px;font-size:12px;color:rgba(35,29,51,.58)}
+.hb-dayline-rdv-list b{color:#231d33;margin-right:4px;font-variant-numeric:tabular-nums}
+
+.hb-dash-reprise{
+  width:100%;
+  margin:18px 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:18px 20px;
+  border:1px solid rgba(255,255,255,.65);
+  border-radius:20px;
+  background:rgba(255,255,255,.5);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  text-align:left;
+  color:#231d33;
+  cursor:pointer;
+}
+button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
+.hb-dash-reprise-copy{min-width:0}
+.hb-dash-reprise-eyebrow{display:block;margin-bottom:5px;font-size:11px;text-transform:uppercase;letter-spacing:.11em;color:rgba(35,29,51,.46);font-weight:700}
+.hb-dash-reprise strong{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-dash-reprise p{margin:4px 0 0;font-size:13px;color:rgba(35,29,51,.56)}
+.hb-dash-reprise-cta{flex-shrink:0;font-size:13px;font-weight:700;color:rgb(139,123,240)}
+.hb-dash-reprise.is-done{background:rgba(255,255,255,.4)}
+.hb-dash-reprise--transition{cursor:default}
+.hb-dash-reprise-actions{display:flex;gap:8px;flex-shrink:0}
+.hb-dash-btn-ghost{padding:9px 13px;border:1px solid rgba(35,29,51,.12);border-radius:10px;background:transparent;color:rgba(35,29,51,.7);font-weight:700;cursor:pointer}
+
+.hb-dash-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hb-dash-card-head h3{margin:5px 0 0;font-size:16px;line-height:1.35;font-weight:600}
+.hb-dash-count{display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:rgba(139,123,240,.1);font-size:12px;font-weight:800;color:rgb(108,88,214)}
+.hb-dash-waiting-list{display:flex;flex-direction:column;margin-top:14px}
+.hb-dash-waiting-row{display:grid;grid-template-columns:8px 1fr auto;align-items:center;gap:10px;width:100%;padding:11px 0;border:0;border-top:1px solid rgba(35,29,51,.07);background:transparent;color:#231d33;text-align:left;cursor:pointer}
+.hb-dash-waiting-row:first-child{border-top:0}
+.hb-dash-waiting-row>span:nth-child(2){min-width:0;display:flex;flex-direction:column;gap:3px}
+.hb-dash-waiting-row strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-dash-waiting-row small{font-size:11px;color:rgba(35,29,51,.46)}
+.hb-dash-waiting-row>b{font-size:14px;color:rgba(35,29,51,.35)}
+.hb-dash-waiting-dot{width:7px;height:7px;border-radius:50%;background:rgba(139,123,240,.7)}
+.hb-dash-waiting-empty{display:flex;flex-direction:column;gap:5px;margin-top:16px;padding:14px;border-radius:14px;background:rgba(255,255,255,.4)}
+.hb-dash-waiting-empty strong{font-size:14px}
+.hb-dash-waiting-empty span{font-size:12px;color:rgba(35,29,51,.5)}
+.hb-dash-decharge--compact{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.hb-dash-decharge--compact .hb-dash-decharge-q{margin-bottom:0}
+
+@media (max-width: 760px){
+  .hb-dash-head--timeline{padding:18px 16px;gap:18px}
+  .hb-dash-head-top{align-items:flex-start}
+  .hb-dash-streak{max-width:46%;font-size:11px}
+  .hb-dayline-rdv-list{gap:8px 12px}
+  .hb-dayline-rdv-list span{font-size:11px}
+  .hb-dash-reprise{align-items:flex-start;flex-direction:column;gap:12px}
+  .hb-dash-reprise strong{white-space:normal}
+  .hb-dash-reprise-cta{align-self:flex-end}
+  .hb-dash-reprise-actions{width:100%;flex-wrap:wrap}
+  .hb-dash-decharge--compact{align-items:flex-start;flex-direction:column}
+}
+
+
+/* ── Timeline Dashboard · même langage visuel que la fiche Projet ── */
+.hb-dayline{display:none!important}
+
+.hb-daypath{
+  width:100%;
+  padding-top:18px;
+  border-top:1px solid rgba(35,29,51,.08);
+}
+.hb-daypath-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:18px;
+}
+.hb-daypath-head>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hb-daypath-kicker{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  color:rgba(35,29,51,.45);
+}
+.hb-daypath-head strong{
+  font-size:14px;
+  color:#231d33;
+  font-variant-numeric:tabular-nums;
+}
+.hb-daypath-head>small{
+  font-size:12px;
+  color:rgba(35,29,51,.48);
+}
+
+.hb-daypath-steps{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+.hb-daypath-step{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:0;
+  flex:1 1 0;
+  min-width:0;
+}
+.hb-daypath-step:last-child{
+  flex:0 0 auto;
+  max-width:150px;
+}
+.hb-daypath-rail{
+  display:flex;
+  align-items:center;
+  width:100%;
+}
+.hb-daypath-dot{
+  position:relative;
+  width:26px;
+  height:26px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  font-size:12px;
+  font-weight:900;
+  z-index:2;
+}
+.hb-daypath-step.is-done .hb-daypath-dot{
+  background:rgb(139,123,240);
+  color:#fff;
+}
+.hb-daypath-step.is-current .hb-daypath-dot{
+  background:rgba(255,255,255,.78);
+  border:2px solid rgb(139,123,240);
+}
+.hb-daypath-step.is-current .hb-daypath-dot i{
+  width:8px;
+  height:8px;
+  border-radius:999px;
+  background:rgb(139,123,240);
+  animation:hbEtatPulse 2.4s ease-out infinite;
+}
+.hb-daypath-step.is-next .hb-daypath-dot{
+  background:rgba(255,255,255,.7);
+  border:1.5px solid rgba(35,29,51,.14);
+}
+
+.hb-daypath-line{
+  position:relative;
+  height:2px;
+  flex:1;
+  min-width:28px;
+  margin:0 8px;
+  background:rgba(35,29,51,.09);
+}
+.hb-daypath-step.is-done .hb-daypath-line{
+  background:rgba(139,123,240,.42);
+}
+.hb-daypath-rdv-dot{
+  position:absolute;
+  top:50%;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#231d33;
+  border:2px solid rgba(255,255,255,.95);
+  transform:translate(-50%,-50%);
+  box-shadow:0 1px 5px rgba(35,29,51,.18);
+}
+
+.hb-daypath-copy{
+  padding-top:10px;
+  padding-right:12px;
+  min-width:0;
+}
+.hb-daypath-copy>strong{
+  display:block;
+  color:#231d33;
+  font-size:14px;
+  letter-spacing:-.01em;
+}
+.hb-daypath-copy>small{
+  display:block;
+  margin-top:3px;
+  color:rgba(35,29,51,.48);
+  font-size:12px;
+  line-height:1.4;
+}
+.hb-daypath-copy>small.is-here{
+  color:rgb(108,88,214);
+  font-weight:800;
+}
+.hb-daypath-step.is-next .hb-daypath-copy{
+  opacity:.52;
+}
+.hb-daypath-rdv-list{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  margin-top:8px;
+}
+.hb-daypath-rdv-list span{
+  display:flex;
+  gap:5px;
+  align-items:baseline;
+  max-width:180px;
+  font-size:11px;
+  color:rgba(35,29,51,.58);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.hb-daypath-rdv-list b{
+  color:#231d33;
+  font-variant-numeric:tabular-nums;
+}
+
+@media (max-width:760px){
+  .hb-daypath-steps{
+    overflow-x:auto;
+    padding-bottom:6px;
+    scrollbar-width:none;
+  }
+  .hb-daypath-steps::-webkit-scrollbar{display:none}
+  .hb-daypath-step{
+    flex:0 0 160px;
+  }
+  .hb-daypath-step:last-child{
+    flex:0 0 130px;
+  }
+  .hb-daypath-head{
+    align-items:flex-start;
+  }
+}
+
+.hb-dash-head--timeline{display:none!important}
+.hb-dash-hero{
+  position:relative;overflow:hidden;margin-bottom:20px;padding:28px 28px 24px;
+  border:1px solid rgba(255,255,255,.72);border-radius:30px;
+  background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(239,244,255,.58)),rgba(255,255,255,.42);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  box-shadow:0 20px 55px rgba(60,52,90,.08)
+}
+.hb-dash-hero::after{
+  content:"";position:absolute;left:-4%;right:-4%;bottom:-38px;height:130px;opacity:.42;
+  background:linear-gradient(18deg,rgba(139,123,240,.22) 0 18%,transparent 18% 29%,rgba(139,123,240,.16) 29% 45%,transparent 45% 58%,rgba(139,123,240,.13) 58% 100%);
+  clip-path:polygon(0 54%,16% 20%,35% 62%,53% 30%,73% 75%,90% 36%,100% 56%,100% 100%,0 100%);pointer-events:none
+}
+.hb-dash-hero-glow{position:absolute;border-radius:999px;filter:blur(38px);pointer-events:none;opacity:.5}
+.hb-dash-hero-glow--a{width:230px;height:230px;top:-90px;right:7%;background:rgba(164,178,255,.28)}
+.hb-dash-hero-glow--b{width:180px;height:180px;left:34%;bottom:-70px;background:rgba(255,222,154,.26)}
+.hb-dash-hero-main{position:relative;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+.hb-dash-hero-copy{max-width:760px}
+.hb-dash-hero-kicker{display:block;margin-bottom:10px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgb(108,88,214)}
+.hb-dash-hero h1{margin:0;font-size:clamp(32px,4vw,54px);line-height:1;letter-spacing:-.045em;color:#17131f}
+.hb-dash-hero-date{margin:8px 0 0;font-size:13px;color:rgba(35,29,51,.48)}
+.hb-dash-hero-message{max-width:660px;margin:20px 0 0;font-size:16px;line-height:1.5;color:rgba(35,29,51,.7)}
+.hb-dash-hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.hb-dash-hero-btn{border:1px solid rgba(35,29,51,.08);border-radius:13px;padding:11px 15px;background:rgba(255,255,255,.55);color:#231d33;font-weight:700;font-size:13px;cursor:pointer}
+.hb-dash-hero-btn.is-primary{border-color:transparent;background:rgb(119,106,235);color:#fff;box-shadow:0 8px 20px rgba(119,106,235,.2)}
+.hb-dash-streak--hero{position:relative;z-index:3;flex-shrink:0}
+.hb-dash-hero-timeline{position:relative;z-index:3;margin-top:24px;padding:18px 20px 16px;border:1px solid rgba(255,255,255,.74);border-radius:20px;background:rgba(255,255,255,.46);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.hb-dash-hero-timeline .hb-daypath{padding-top:0;border-top:0}
+.hb-dash-hero-timeline .hb-daypath-head{margin-bottom:16px}
+.hb-dash-hero-timeline .hb-daypath-copy>strong{font-size:16px}
+.hb-dash-hero-timeline .hb-daypath-copy>small{font-size:11px}
+.hb-dash-hero-timeline .hb-daypath-step.is-current .hb-daypath-dot{box-shadow:0 0 0 5px rgba(119,106,235,.08)}
+@media (max-width:760px){
+  .hb-dash-hero{padding:22px 16px 18px;border-radius:24px}
+  .hb-dash-hero-main{flex-direction:column}
+  .hb-dash-streak--hero{align-self:flex-start}
+  .hb-dash-hero h1{font-size:36px}
+  .hb-dash-hero-message{margin-top:16px;font-size:15px}
+  .hb-dash-hero-actions{gap:7px}
+  .hb-dash-hero-btn{padding:10px 12px}
+  .hb-dash-hero-timeline{margin-top:18px;padding:15px 14px 13px;border-radius:17px}
+}
+
+
+/* ───────────────────────────────────────────────────────────
+   V4.2 · Header Dashboard aligné sur la DA HB+
+   Plus cockpit, moins landing page.
+   ─────────────────────────────────────────────────────────── */
+
+.hb-dash-hero{
+  margin-bottom:18px;
+  padding:24px 26px 20px;
+  border:1px solid rgba(35,29,51,.08);
+  border-radius:24px;
+  background:rgba(255,255,255,.58);
+  box-shadow:0 12px 32px rgba(35,29,51,.045);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+
+/* On retire les éléments décoratifs qui faisaient "hero marketing". */
+.hb-dash-hero::after,
+.hb-dash-hero-glow{
+  display:none!important;
+}
+
+.hb-dash-hero-main{
+  align-items:flex-start;
+  gap:20px;
+}
+
+.hb-dash-hero-copy{
+  max-width:720px;
+}
+
+.hb-dash-hero-kicker{
+  margin-bottom:8px;
+  color:rgba(35,29,51,.48);
+  font-size:10px;
+  letter-spacing:.13em;
+}
+
+.hb-dash-hero h1{
+  font-size:clamp(28px,3vw,40px);
+  line-height:1.05;
+  letter-spacing:-.035em;
+  color:#231d33;
+  font-weight:700;
+}
+
+.hb-dash-hero-date{
+  margin-top:6px;
+  color:rgba(35,29,51,.46);
+  font-size:12px;
+}
+
+.hb-dash-hero-message{
+  margin-top:15px;
+  max-width:610px;
+  font-size:14px;
+  line-height:1.55;
+  color:rgba(35,29,51,.64);
+}
+
+/* Un seul CTA, secondaire et discret. */
+.hb-dash-hero-actions{
+  margin-top:15px;
+}
+
+.hb-dash-hero-btn,
+.hb-dash-hero-btn.is-primary{
+  padding:8px 12px;
+  border:1px solid rgba(35,29,51,.09);
+  border-radius:10px;
+  background:rgba(255,255,255,.5);
+  color:rgba(35,29,51,.72);
+  box-shadow:none;
+  font-size:12px;
+  font-weight:700;
+}
+
+.hb-dash-hero-btn:hover{
+  background:rgba(255,255,255,.78);
+  border-color:rgba(139,123,240,.22);
+  color:#231d33;
+}
+
+/* Streak = information secondaire, pas badge marketing. */
+.hb-dash-streak--hero{
+  border-color:rgba(35,29,51,.08);
+  background:rgba(255,255,255,.45);
+  box-shadow:none;
+  color:rgba(35,29,51,.56);
+}
+
+/* Timeline intégrée directement au header.
+   On supprime l'effet "carte dans une carte". */
+.hb-dash-hero-timeline{
+  margin-top:20px;
+  padding:17px 0 0;
+  border:0;
+  border-top:1px solid rgba(35,29,51,.075);
+  border-radius:0;
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+
+.hb-dash-hero-timeline .hb-daypath-head{
+  margin-bottom:15px;
+}
+
+.hb-dash-hero-timeline .hb-daypath-kicker{
+  color:rgba(35,29,51,.42);
+  font-size:10px;
+}
+
+.hb-dash-hero-timeline .hb-daypath-head strong{
+  color:rgba(35,29,51,.72);
+  font-size:12px;
+}
+
+.hb-dash-hero-timeline .hb-daypath-head>small{
+  color:rgba(35,29,51,.42);
+  font-size:11px;
+}
+
+.hb-dash-hero-timeline .hb-daypath-dot{
+  width:24px;
+  height:24px;
+}
+
+.hb-dash-hero-timeline .hb-daypath-step.is-done .hb-daypath-dot{
+  background:rgba(139,123,240,.78);
+}
+
+.hb-dash-hero-timeline .hb-daypath-step.is-current .hb-daypath-dot{
+  border-color:rgba(139,123,240,.8);
+  background:rgba(255,255,255,.72);
+  box-shadow:0 0 0 4px rgba(139,123,240,.055);
+}
+
+.hb-dash-hero-timeline .hb-daypath-step.is-current .hb-daypath-dot i{
+  background:rgba(139,123,240,.9);
+}
+
+.hb-dash-hero-timeline .hb-daypath-line{
+  background:rgba(35,29,51,.075);
+}
+
+.hb-dash-hero-timeline .hb-daypath-step.is-done .hb-daypath-line{
+  background:rgba(139,123,240,.28);
+}
+
+.hb-dash-hero-timeline .hb-daypath-rdv-dot{
+  width:8px;
+  height:8px;
+  background:#231d33;
+  border-width:2px;
+}
+
+.hb-dash-hero-timeline .hb-daypath-copy{
+  padding-top:8px;
+}
+
+.hb-dash-hero-timeline .hb-daypath-copy>strong{
+  font-size:13px;
+  color:#231d33;
+}
+
+.hb-dash-hero-timeline .hb-daypath-copy>small{
+  font-size:11px;
+  color:rgba(35,29,51,.46);
+}
+
+.hb-dash-hero-timeline .hb-daypath-copy>small.is-here{
+  color:rgb(108,88,214);
+}
+
+@media (max-width:760px){
+  .hb-dash-hero{
+    padding:19px 15px 17px;
+    border-radius:20px;
+  }
+
+  .hb-dash-hero h1{
+    font-size:30px;
+  }
+
+  .hb-dash-hero-message{
+    font-size:13px;
+  }
+
+  .hb-dash-hero-timeline{
+    margin-top:17px;
+    padding-top:15px;
+  }
+}
+
+
+/* ───────────────────────────────────────────────────────────
+   Dashboard · Proposition A
+   Même structure, hiérarchie visuelle plus claire.
+   ─────────────────────────────────────────────────────────── */
+
+/* HEADER — blanc/verre très léger */
+.hb-dash-hero{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.62)),
+    rgba(255,255,255,.58);
+  border:1px solid rgba(35,29,51,.07);
+  box-shadow:0 12px 34px rgba(35,29,51,.04);
+}
+.hb-dash-hero::after,
+.hb-dash-hero-glow{
+  display:none!important;
+}
+.hb-dash-hero-kicker{
+  color:rgba(35,29,51,.44);
+}
+.hb-dash-hero h1{
+  color:#211b2d;
+}
+.hb-dash-hero-message{
+  color:rgba(35,29,51,.60);
+}
+.hb-dash-hero-actions{
+  display:none!important;
+}
+.hb-dash-hero-timeline{
+  background:rgba(255,255,255,.34);
+  border-top:1px solid rgba(35,29,51,.065);
+}
+
+/* PASSAGE DE RELAIS — vert pâle calme */
+.hb-dash-reprise--transition{
+  border:1px solid rgba(91,126,76,.10);
+  background:
+    linear-gradient(90deg, rgba(235,244,228,.88), rgba(245,248,239,.72));
+  box-shadow:none;
+}
+.hb-dash-reprise--transition .hb-dash-reprise-eyebrow{
+  color:#6d8c59;
+}
+.hb-dash-reprise--transition strong{
+  color:#263522;
+}
+.hb-dash-reprise--transition p{
+  color:rgba(38,53,34,.62);
+}
+.hb-dash-reprise--transition .hb-dash-btn-primary{
+  background:#ffffff;
+  color:#31462a;
+  border:1px solid rgba(49,70,42,.10);
+  box-shadow:none;
+}
+.hb-dash-reprise--transition .hb-dash-btn-ghost{
+  background:transparent;
+  color:#56734a;
+}
+
+/* TOP 3 — même largeur, mais zone d'attention clairement identifiable */
+.hb-dash-focus{
+  min-height:auto;
+  overflow:visible;
+  background:
+    radial-gradient(circle at 6% 2%, rgba(190,146,255,.19), transparent 34%),
+    linear-gradient(180deg, rgba(250,246,255,.95), rgba(255,255,255,.86));
+  border:1px solid rgba(170,59,255,.09);
+  box-shadow:0 12px 34px rgba(91,55,135,.055);
+  padding:30px 32px 24px;
+}
+.hb-dash-focus-glow{
+  display:none;
+}
+.hb-dash-eyebrow{
+  color:rgba(106,69,150,.54);
+}
+.hb-dash-pulse{
+  background:#b45cff;
+}
+.hb-dash-focus-title{
+  margin-top:16px;
+  font-size:27px;
+}
+.hb-dash-focus-hint{
+  margin-top:8px;
+  font-size:13px;
+  color:rgba(80,61,105,.54);
+}
+
+/* Trois priorités visibles sans scroll ni découpe */
+.hb-dash-prios{
+  margin-top:18px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  overflow:visible;
+  max-height:none;
+}
+.hb-dash-prio{
+  min-height:0;
+  padding:13px 15px;
+  border-radius:15px;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(92,60,125,.075);
+  box-shadow:none;
+  transform:none!important;
+}
+.hb-dash-prio:hover{
+  background:rgba(255,255,255,.94);
+  border-color:rgba(170,59,255,.16);
+}
+.hb-dash-prio-dot{
+  width:28px;
+  height:28px;
+  background:rgba(180,92,255,.10);
+  color:#9241cf;
+}
+.hb-dash-prio-body{
+  min-width:0;
+}
+.hb-dash-prio-body strong{
+  font-size:14px;
+  line-height:1.3;
+}
+.hb-dash-prio-body small{
+  font-size:11px;
+}
+.hb-dash-focus-foot{
+  margin-top:14px;
+  padding-top:0;
+}
+.hb-dash-progress{
+  background:rgba(180,92,255,.10);
+}
+.hb-dash-progress-fill{
+  background:#b45cff;
+}
+
+/* EN ATTENTE — neutre, secondaire */
+.hb-dash-waiting{
+  background:rgba(255,255,255,.80);
+  border:1px solid rgba(35,29,51,.055);
+  box-shadow:0 10px 28px rgba(35,29,51,.035);
+}
+.hb-dash-waiting-dot{
+  background:rgba(180,92,255,.62);
+}
+.hb-dash-waiting-empty{
+  background:rgba(247,246,249,.72);
+}
+
+/* CAPTURE RAPIDE — plus légère que "En attente" */
+.hb-dash-decharge--compact{
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(35,29,51,.05);
+  box-shadow:0 8px 24px rgba(35,29,51,.03);
+}
+.hb-dash-decharge--compact .hb-dash-kicker{
+  color:rgba(106,69,150,.48);
+}
+.hb-dash-decharge--compact .hb-dash-btn-soft{
+  background:rgba(180,92,255,.10);
+  color:#8e3dca;
+  padding:9px 14px;
+  box-shadow:none;
+}
+
+/* Maintenir le layout actuel : TOP 3 à gauche, colonne secondaire à droite */
+.hb-dash-grid{
+  grid-template-columns:1.5fr 1fr;
+  align-items:start;
+}
+.hb-dash-side{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+@media (max-width:900px){
+  .hb-dash-grid{
+    grid-template-columns:1fr;
+  }
+}
+
+@media (max-width:700px){
+  .hb-dash-focus{
+    padding:22px 16px 18px;
+  }
+  .hb-dash-prio{
+    padding:12px 13px;
+  }
+}
+
+
+/* ───────────────────────────────────────────────────────────
+   V4.4 · Là où tu t'es arrêtée
+   Remplace Capture rapide, sans doublonner le passage de relais.
+   ─────────────────────────────────────────────────────────── */
+
+.hb-dash-resume-card{
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(145deg, rgba(252,249,255,.90), rgba(255,255,255,.82));
+  border:1px solid rgba(170,59,255,.075);
+  box-shadow:0 8px 24px rgba(67,46,89,.035);
+}
+
+.hb-dash-resume-card::after{
+  content:"";
+  position:absolute;
+  width:120px;
+  height:120px;
+  right:-48px;
+  bottom:-62px;
+  border-radius:50%;
+  background:rgba(180,92,255,.055);
+  pointer-events:none;
+}
+
+.hb-dash-resume-head{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.hb-dash-resume-badge{
+  flex-shrink:0;
+  padding:4px 7px;
+  border-radius:999px;
+  background:rgba(180,92,255,.10);
+  color:#8f43c8;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.06em;
+}
+
+.hb-dash-resume-title{
+  position:relative;
+  z-index:1;
+  display:block;
+  margin-top:13px;
+  color:#231d33;
+  font-size:15px;
+  line-height:1.35;
+  font-weight:700;
+}
+
+.hb-dash-resume-detail{
+  position:relative;
+  z-index:1;
+  margin:6px 0 0;
+  color:rgba(35,29,51,.52);
+  font-size:12px;
+  line-height:1.45;
+}
+
+.hb-dash-resume-action{
+  position:relative;
+  z-index:1;
+  margin-top:15px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#8f43c8;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.hb-dash-resume-action:hover{
+  color:#71309f;
+}
+
+
+/* ── Timeline vivante : curseur horaire réel ── */
+.hb-daypath-steps--live{
+  position:relative;
+}
+
+.hb-daypath-live-cursor{
+  position:absolute;
+  top:-4px;
+  bottom:-4px;
+  width:1px;
+  z-index:8;
+  pointer-events:none;
+  transform:translateX(-50%);
+}
+
+.hb-daypath-live-cursor::before{
+  content:"";
+  position:absolute;
+  top:7px;
+  bottom:18px;
+  left:0;
+  width:1px;
+  background:rgba(126,91,210,.62);
+}
+
+.hb-daypath-live-cursor>i{
+  position:absolute;
+  top:5px;
+  left:50%;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#7e5bd2;
+  border:2px solid rgba(255,255,255,.96);
+  box-shadow:0 0 0 4px rgba(126,91,210,.10);
+  transform:translate(-50%,-50%);
+}
+
+.hb-daypath-live-time{
+  position:absolute;
+  top:-24px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:4px 7px;
+  border-radius:8px;
+  background:#332b43;
+  color:#fff;
+  font-size:10px;
+  line-height:1;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  box-shadow:0 4px 12px rgba(35,29,51,.12);
+}
+
+.hb-daypath-live-time::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:-3px;
+  width:6px;
+  height:6px;
+  background:#332b43;
+  transform:translateX(-50%) rotate(45deg);
+}
+
+/* Le jalon de contexte actif reste actif, mais n'est plus le marqueur "tu es ici". */
+.hb-daypath-step.is-current .hb-daypath-copy>small{
+  color:rgba(35,29,51,.48);
+  font-weight:400;
+}
+
+@media (max-width:760px){
+  .hb-daypath-live-time{
+    top:-23px;
+    font-size:9px;
+  }
+}
+/* =========================================================
+   HB+ — TIMELINE PROPORTIONNELLE
+   ========================================================= */
+
+.hb-daypath-scale {
+  position: relative;
+  width: 100%;
+  height: 125px;
+  margin-top: 18px;
+  padding: 0;
+}
+
+/* La vraie ligne du temps */
+.hb-daypath-scale-line {
+  position: absolute;
+  top: 47px;
+  left: 0;
+  right: 0;
+
+  height: 2px;
+
+  background: rgba(38, 32, 49, 0.14);
+  border-radius: 999px;
+}
+
+/* ── Changements de contexte ── */
+
+.hb-daypath-marker {
+  position: absolute;
+  top: 40px;
+
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.hb-daypath-marker:first-of-type {
+  transform: none;
+}
+
+.hb-daypath-marker-dot {
+  display: block;
+
+  width: 14px;
+  height: 14px;
+
+  border: 3px solid white;
+  border-radius: 50%;
+
+  background: #b8afc4;
+
+  box-shadow:
+    0 0 0 1px rgba(47, 38, 59, 0.14),
+    0 2px 8px rgba(47, 38, 59, 0.08);
+}
+
+.hb-daypath-marker-copy {
+  position: absolute;
+
+  top: 23px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 90px;
+
+  text-align: center;
+}
+
+.hb-daypath-marker-copy strong {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--hb-text);
+}
+
+.hb-daypath-marker-copy small {
+  margin-top: 3px;
+
+  font-size: 9px;
+  color: var(--hb-text-muted);
+
+  white-space: nowrap;
+}
+
+
+/* Premier repère */
+
+.hb-daypath-marker:first-of-type
+.hb-daypath-marker-copy {
+  left: 0;
+  transform: none;
+
+  text-align: left;
+}
+
+
+/* Fin */
+
+.hb-daypath-marker--end {
+  transform: translateX(-100%);
+}
+
+.hb-daypath-marker--end
+.hb-daypath-marker-copy {
+  left: auto;
+  right: 0;
+
+  transform: none;
+
+  text-align: right;
+}
+
+
+/* ── Rendez-vous ── */
+
+.hb-daypath-event {
+  position: absolute;
+
+  top: 43px;
+
+  transform: translateX(-50%);
+
+  z-index: 4;
+}
+
+.hb-daypath-event > span {
+  display: block;
+
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+
+  background: var(--hb-accent);
+
+  border: 2px solid white;
+
+  box-shadow:
+    0 0 0 1px rgba(98, 70, 145, 0.18);
+}
+
+.hb-daypath-event > div {
+  position: absolute;
+
+  bottom: 18px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  min-width: 90px;
+
+  text-align: center;
+}
+
+.hb-daypath-event strong {
+  display: block;
+
+  font-size: 9px;
+  font-weight: 700;
+
+  color: var(--hb-accent);
+}
+
+.hb-daypath-event small {
+  display: block;
+
+  max-width: 120px;
+
+  margin-top: 2px;
+
+  overflow: hidden;
+
+  font-size: 8px;
+  color: var(--hb-text-muted);
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ── Maintenant ── */
+
+.hb-daypath-now {
+  position: absolute;
+
+  top: 39px;
+
+  transform: translateX(-50%);
+
+  z-index: 10;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hb-daypath-now i {
+  display: block;
+
+  width: 16px;
+  height: 16px;
+
+  border-radius: 50%;
+
+  background: var(--hb-accent);
+
+  border: 4px solid white;
+
+  box-shadow:
+    0 0 0 2px rgba(126, 94, 176, 0.16),
+    0 3px 10px rgba(63, 45, 91, 0.16);
+}
+
+.hb-daypath-now-time {
+  position: absolute;
+
+  bottom: 23px;
+
+  padding: 4px 7px;
+
+  border-radius: 6px;
+
+  background: var(--hb-text);
+  color: white;
+
+  font-size: 9px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+.hb-daypath-now small {
+  position: absolute;
+
+  top: 23px;
+
+  font-size: 8px;
+  font-weight: 600;
+
+  color: var(--hb-accent);
+
+  white-space: nowrap;
+}
+/* =========================================================
+   HB+ · TIMELINE VERTICALE — MA JOURNÉE
+   ========================================================= */
+
+.hb-day-agenda-card {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 24px;
+
+  border: 1px solid rgba(35, 29, 51, 0.07);
+  border-radius: 22px;
+
+  background: rgba(255, 255, 255, 0.76);
+
+  box-shadow:
+    0 1px 2px rgba(35, 29, 51, 0.02),
+    0 12px 32px rgba(35, 29, 51, 0.035);
+}
+
+
+/* HEADER */
+
+.hb-day-agenda-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  margin-bottom: 24px;
+}
+
+.hb-day-agenda-head > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hb-day-agenda-head h2 {
+  margin: 0;
+
+  font-size: 15px;
+  font-weight: 750;
+
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  color: var(--hb-text);
+}
+
+.hb-day-agenda-head > span {
+  font-size: 10px;
+  color: var(--hb-text-muted);
+}
+
+.hb-day-agenda-icon {
+  display: grid;
+  place-items: center;
+
+  width: 24px;
+  height: 24px;
+
+  color: var(--hb-text);
+}
+
+
+/* LISTE */
+
+.hb-day-agenda-list {
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* UNE LIGNE */
+
+.hb-day-agenda-row {
+  display: grid;
+
+  grid-template-columns:
+    54px
+    20px
+    minmax(0, 1fr)
+    auto;
+
+  column-gap: 10px;
+
+  min-height: 72px;
+}
+
+
+/* HEURE */
+
+.hb-day-agenda-time {
+  padding-top: 3px;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  color: rgba(35, 29, 51, 0.62);
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* AXE */
+
+.hb-day-agenda-axis {
+  position: relative;
+
+  display: flex;
+  justify-content: center;
+}
+
+.hb-day-agenda-dot {
+  position: relative;
+
+  z-index: 2;
+
+  display: block;
+
+  width: 11px;
+  height: 11px;
+
+  margin-top: 4px;
+
+  border-radius: 50%;
+
+  border: 2px solid white;
+
+  box-shadow:
+    0 0 0 1px rgba(35, 29, 51, 0.06);
+}
+
+.hb-day-agenda-line {
+  position: absolute;
+
+  top: 15px;
+  bottom: -4px;
+
+  left: 50%;
+
+  width: 1px;
+
+  transform: translateX(-50%);
+
+  background:
+    rgba(78, 67, 93, 0.16);
+}
+
+
+/* COULEURS */
+
+.hb-day-agenda-dot.color-0 {
+  background: #ef5a7c;
+}
+
+.hb-day-agenda-dot.color-1 {
+  background: #9c56c9;
+}
+
+.hb-day-agenda-dot.color-2 {
+  background: #ef4768;
+}
+
+.hb-day-agenda-dot.color-3 {
+  background: #9c56c9;
+}
+
+.hb-day-agenda-dot.color-4 {
+  background: #377dd0;
+}
+
+
+/* CONTENU */
+
+.hb-day-agenda-content {
+  min-width: 0;
+
+  padding-bottom: 24px;
+}
+
+.hb-day-agenda-content strong {
+  display: block;
+
+  color: var(--hb-text);
+
+  font-size: 13px;
+  font-weight: 650;
+
+  line-height: 1.35;
+}
+
+.hb-day-agenda-content small {
+  display: block;
+
+  margin-top: 6px;
+
+  color: var(--hb-text-muted);
+
+  font-size: 10px;
+}
+
+
+/* DURÉE */
+
+.hb-day-agenda-duration {
+  padding-top: 3px;
+
+  color: rgba(35, 29, 51, 0.50);
+
+  font-size: 10px;
+
+  white-space: nowrap;
+}
+
+
+/* PASSÉ */
+
+.hb-day-agenda-row.is-past {
+  opacity: 0.42;
+}
+
+
+/* PROCHAIN ÉVÉNEMENT */
+
+.hb-day-agenda-row.is-next
+.hb-day-agenda-content strong {
+  font-weight: 750;
+}
+
+.hb-day-agenda-row.is-next
+.hb-day-agenda-dot {
+  box-shadow:
+    0 0 0 4px rgba(170, 59, 255, 0.09);
+}
+
+
+/* FIN DE JOURNÉE */
+
+.hb-day-agenda-end {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  gap: 7px;
+
+  margin: 2px 0 18px;
+
+  color: rgba(35, 29, 51, 0.48);
+
+  font-size: 10px;
+}
+
+
+/* BOUTON */
+
+.hb-day-agenda-add {
+  width: 100%;
+
+  padding: 11px 14px;
+
+  border: 1px solid rgba(35, 29, 51, 0.09);
+  border-radius: 11px;
+
+  background: rgba(255, 255, 255, 0.58);
+
+  color: var(--hb-text);
+
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+
+  cursor: pointer;
+}
+
+.hb-day-agenda-add:hover {
+  background: white;
+
+  border-color:
+    rgba(170, 59, 255, 0.18);
+}
+
+
+/* VIDE */
+
+.hb-day-agenda-empty {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  padding: 20px;
+
+  border-radius: 14px;
+
+  background: rgba(247, 246, 249, 0.68);
+}
+
+.hb-day-agenda-empty strong {
+  font-size: 12px;
+}
+
+.hb-day-agenda-empty span {
+  color: var(--hb-text-muted);
+
+  font-size: 10px;
+}
+/* =========================================================
+   HB+ — TOP 3 FLOTTANT SOUS LE HEADER
+   ========================================================= */
+
+.hb-dash-focus {
+  position: relative;
+  z-index: 10;
+
+  width: calc(100% - 80px);
+  max-width: 1080px;
+
+  margin: -46px auto 34px;
+  padding: 18px 26px 16px;
+
+  border: 1px solid rgba(35, 29, 51, 0.07);
+  border-radius: 18px;
+
+  background: rgba(255, 255, 255, 0.94);
+
+  box-shadow:
+    0 18px 45px rgba(35, 29, 51, 0.08),
+    0 2px 8px rgba(35, 29, 51, 0.03);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+
+/* On retire le gros aspect "carte TOP 3" */
+
+.hb-dash-focus::before,
+.hb-dash-focus::after {
+  display: none;
+}
+
+
+/* Petit header */
+
+.hb-dash-focus-head {
+  margin-bottom: 13px;
+}
+
+.hb-dash-focus .hb-dash-kicker {
+  margin: 0;
+
+  font-size: 9px;
+  font-weight: 750;
+
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  color: var(--hb-text);
+}
+
+
+/* Le gros titre n'est plus nécessaire */
+
+.hb-dash-focus h2 {
+  display: none;
+}
+
+.hb-dash-focus-subtitle {
+  display: none;
+}
+
+
+/* Les trois priorités sur UNE ligne */
+
+.hb-dash-top3-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 0;
+}
+
+
+/* Chaque priorité */
+
+.hb-dash-top3-row {
+  position: relative;
+
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+
+  align-items: center;
+
+  min-height: 66px;
+
+  padding: 8px 24px;
+
+  border: 0;
+  border-radius: 0;
+
+  background: transparent;
+}
+
+
+/* séparateurs */
+
+.hb-dash-top3-row + .hb-dash-top3-row {
+  border-left: 1px solid rgba(35, 29, 51, 0.09);
+}
+
+
+/* Numéros 01 / 02 / 03 */
+
+.hb-dash-top3-rank {
+  font-family: Georgia, "Times New Roman", serif;
+
+  font-size: 32px;
+  font-weight: 400;
+
+  line-height: 1;
+
+  color: rgba(170, 59, 255, 0.55);
+}
+
+
+/* contenu */
+
+.hb-dash-top3-copy {
+  min-width: 0;
+}
+
+.hb-dash-top3-copy strong {
+  display: block;
+
+  overflow: hidden;
+
+  color: var(--hb-text);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.35;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hb-dash-top3-copy small {
+  display: block;
+
+  margin-top: 6px;
+
+  color: var(--hb-text-muted);
+
+  font-size: 9px;
+}
+
+
+/* État terminé */
+
+.hb-dash-top3-row.is-done {
+  opacity: 0.45;
+}
+
+
+/* Footer progression : très discret */
+
+.hb-dash-focus-progress {
+  margin-top: 10px;
+}
+
+
+/* Responsive */
+
+@media (max-width: 900px) {
+
+  .hb-dash-focus {
+    width: calc(100% - 24px);
+
+    margin-top: -24px;
+  }
+
+  .hb-dash-top3-list {
+    grid-template-columns: 1fr;
+  }
+
+  .hb-dash-top3-row + .hb-dash-top3-row {
+    border-left: 0;
+    border-top: 1px solid rgba(35, 29, 51, 0.07);
+  }
+}
+/* =========================================================
+   HB+ — TOP 3 BANDEAU FLOTTANT
+   ========================================================= */
+
+.hb-dash-focus {
+  position: relative;
+  z-index: 20;
+
+  width: calc(100% - 70px);
+  max-width: 1080px;
+
+  margin: -42px auto 30px;
+  padding: 17px 22px 18px;
+
+  min-height: auto;
+
+  border: 1px solid rgba(35, 29, 51, 0.07);
+  border-radius: 18px;
+
+  background: rgba(255, 255, 255, 0.96);
+
+  box-shadow:
+    0 18px 45px rgba(35, 29, 51, 0.08),
+    0 2px 8px rgba(35, 29, 51, 0.025);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  overflow: visible;
+}
+
+/* on retire les anciens effets */
+.hb-dash-focus-glow,
+.hb-dash-eyebrow,
+.hb-dash-focus-title,
+.hb-dash-focus-hint,
+.hb-dash-focus-foot {
+  display: none !important;
+}
+
+
+/* ── titre du bandeau ── */
+
+.hb-top3-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 12px;
+}
+
+.hb-top3-band-head > span {
+  color: #25202c;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: 0.05em;
+}
+
+.hb-top3-band-head small {
+  color: rgba(35, 29, 51, 0.42);
+
+  font-size: 9px;
+}
+
+
+/* ── les 3 priorités ── */
+
+.hb-top3-band-list {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  width: 100%;
+}
+
+
+/* chaque colonne */
+
+.hb-top3-band-item {
+  display: grid;
+
+  grid-template-columns:
+    52px
+    minmax(0, 1fr)
+    auto;
+
+  align-items: center;
+
+  gap: 12px;
+
+  min-width: 0;
+  min-height: 65px;
+
+  padding: 7px 20px;
+
+  border: 0;
+  border-radius: 0;
+
+  background: transparent;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+
+/* traits entre 01 / 02 / 03 */
+
+.hb-top3-band-item + .hb-top3-band-item {
+  border-left:
+    1px solid rgba(35, 29, 51, 0.09);
+}
+
+
+/* ── gros numéro ── */
+
+.hb-top3-band-number {
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif;
+
+  font-size: 35px;
+  font-weight: 400;
+
+  line-height: 1;
+}
+
+
+/* couleurs illustration */
+
+.hb-top3-band-number.rank-1 {
+  color: #f06b8d;
+}
+
+.hb-top3-band-number.rank-2 {
+  color: #a56bd4;
+}
+
+.hb-top3-band-number.rank-3 {
+  color: #e9a65b;
+}
+
+
+/* ── contenu ── */
+
+.hb-top3-band-copy {
+  min-width: 0;
+}
+
+.hb-top3-band-copy > strong {
+  display: block;
+
+  overflow: hidden;
+
+  color: #231d33;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.35;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hb-top3-band-copy > small {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+
+  margin-top: 7px;
+
+  color: rgba(35, 29, 51, 0.46);
+
+  font-size: 9px;
+}
+
+.hb-top3-band-copy > small span {
+  color: #9971bd;
+}
+
+
+/* deadline à droite */
+
+.hb-top3-band-deadline {
+  color: rgba(35, 29, 51, 0.48);
+
+  font-size: 9px;
+
+  white-space: nowrap;
+}
+
+
+/* terminé */
+
+.hb-top3-band-item.is-done {
+  opacity: 0.4;
+}
+
+.hb-top3-band-item.is-done
+.hb-top3-band-copy strong {
+  text-decoration: line-through;
+}
+
+
+/* petit hover */
+.hb-top3-band-item:hover {
+  background:
+    rgba(248, 246, 251, 0.55);
+}
+
+
+/* MOBILE */
+
+@media (max-width: 800px) {
+
+  .hb-dash-focus {
+    width: calc(100% - 20px);
+
+    margin-top: -25px;
+
+    padding: 15px;
+  }
+
+  .hb-top3-band-list {
+    grid-template-columns: 1fr;
+  }
+
+  .hb-top3-band-item {
+    padding: 12px 8px;
+  }
+
+  .hb-top3-band-item + .hb-top3-band-item {
+    border-left: 0;
+
+    border-top:
+      1px solid rgba(35, 29, 51, 0.07);
+  }
+}
+/* =========================================================
+   HB+ — LAYOUT FINAL EN COURS
+   TOP 3 bandeau + timeline gauche
+   ========================================================= */
+
+
+/* ─────────────────────────────
+   TOP 3 À CHEVAL SUR LE HEADER
+   ───────────────────────────── */
+
+.hb-dash-focus {
+  position: relative !important;
+  z-index: 20 !important;
+
+  width: calc(100% - 80px) !important;
+  max-width: 1080px !important;
+
+  margin: -34px auto 30px !important;
+  padding: 16px 22px 17px !important;
+
+  min-height: auto !important;
+
+  border-radius: 18px !important;
+
+  background: rgba(255, 255, 255, 0.96) !important;
+
+  border: 1px solid rgba(35, 29, 51, 0.07) !important;
+
+  box-shadow:
+    0 18px 45px rgba(35, 29, 51, 0.08),
+    0 2px 8px rgba(35, 29, 51, 0.03) !important;
+
+  overflow: hidden !important;
+}
+
+
+/* On retire l'ancien look violet */
+
+.hb-dash-focus-glow {
+  display: none !important;
+}
+
+.hb-dash-focus-title {
+  font-size: 11px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  margin: 0 0 13px !important;
+}
+
+.hb-dash-focus-hint {
+  display: none !important;
+}
+
+.hb-dash-eyebrow {
+  display: none !important;
+}
+
+
+/* 3 priorités SUR UNE LIGNE */
+
+.hb-dash-prios {
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr)) !important;
+
+  gap: 0 !important;
+
+  margin: 0 !important;
+
+  overflow: visible !important;
+}
+
+
+/* Une priorité */
+
+.hb-dash-prio {
+  display: grid !important;
+
+  grid-template-columns:
+    48px minmax(0, 1fr) !important;
+
+  align-items: center !important;
+
+  min-width: 0 !important;
+  min-height: 65px !important;
+
+  padding: 8px 20px !important;
+
+  border: 0 !important;
+  border-radius: 0 !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+}
+
+
+/* Traits séparateurs */
+
+.hb-dash-prio + .hb-dash-prio {
+  border-left:
+    1px solid rgba(35, 29, 51, 0.09) !important;
+}
+
+
+/* Numéros 01 / 02 / 03 */
+
+.hb-dash-prio-dot {
+  width: auto !important;
+  height: auto !important;
+
+  border-radius: 0 !important;
+
+  background: transparent !important;
+
+  font-family:
+    Georgia,
+    "Times New Roman",
+    serif !important;
+
+  font-size: 0 !important;
+
+  font-weight: 400 !important;
+}
+
+
+/* On recrée 01 / 02 / 03 */
+
+.hb-dash-prio:nth-child(1)
+.hb-dash-prio-dot::after {
+  content: "01";
+
+  font-size: 34px;
+
+  color: #ef7594;
+}
+
+.hb-dash-prio:nth-child(2)
+.hb-dash-prio-dot::after {
+  content: "02";
+
+  font-size: 34px;
+
+  color: #a76ad0;
+}
+
+.hb-dash-prio:nth-child(3)
+.hb-dash-prio-dot::after {
+  content: "03";
+
+  font-size: 34px;
+
+  color: #e6a05b;
+}
+
+
+.hb-dash-prio-body {
+  min-width: 0 !important;
+}
+
+
+.hb-dash-prio-body strong {
+  display: block !important;
+
+  overflow: hidden !important;
+
+  font-size: 12px !important;
+  font-weight: 700 !important;
+
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+
+.hb-dash-prio-body small {
+  margin-top: 6px !important;
+
+  font-size: 9px !important;
+}
+
+
+/* progression ultra discrète */
+
+.hb-dash-focus-foot {
+  display: none !important;
+}
+
+
+/* ─────────────────────────────
+   CONTENU SOUS LE TOP 3
+   ───────────────────────────── */
+
+.hb-dash-grid {
+  display: grid !important;
+
+  grid-template-columns:
+    360px minmax(0, 1fr) !important;
+
+  gap: 20px !important;
+
+  align-items: start !important;
+}
+
+
+/* Timeline = gauche */
+
+.hb-day-agenda-card {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+
+  width: 100% !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* Attente + reprise = droite */
+
+.hb-dash-side {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+
+  gap: 18px !important;
+}
+
+
+/* Mobile */
+
+@media (max-width: 900px) {
+
+  .hb-dash-focus {
+    width: calc(100% - 20px) !important;
+
+    margin-top: -20px !important;
+  }
+
+  .hb-dash-prios {
+    grid-template-columns: 1fr !important;
+  }
+
+  .hb-dash-prio + .hb-dash-prio {
+    border-left: 0 !important;
+
+    border-top:
+      1px solid rgba(35, 29, 51, 0.07) !important;
+  }
+
+  .hb-dash-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .hb-day-agenda-card,
+  .hb-dash-side {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+}
+/* TOP 3 vraiment à cheval sur le header */
+
+.hb-dash-hero {
+  margin-bottom: 0 !important;
+  overflow: visible !important;
+}
+
+.hb-dash-focus {
+  position: relative !important;
+  z-index: 30 !important;
+
+  margin-top: -62px !important;
+  margin-bottom: 34px !important;
+
+  width: calc(100% - 180px) !important;
+  max-width: 980px !important;
+}
+.hb-dash-hero {
+  min-height: 260px !important;
+}
+/* =========================================================
+   HB+ — 3 CARRÉS HARMONISÉS
+   Timeline / En attente / Là où tu t'es arrêtée
+   ========================================================= */
+
+.hb-dash-grid {
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr)) !important;
+
+  gap: 18px !important;
+
+  width: 100% !important;
+
+  align-items: stretch !important;
+}
+
+
+/*
+  Le wrapper hb-dash-side ne doit plus créer
+  une colonne verticale.
+  Ses enfants participent directement à la grille.
+*/
+.hb-dash-side {
+  display: contents !important;
+}
+
+
+/* ─────────────────────────────
+   1 — MA JOURNÉE
+   ───────────────────────────── */
+
+.hb-day-agenda-card {
+  grid-column: auto !important;
+  grid-row: auto !important;
+
+  width: 100% !important;
+  max-width: none !important;
+
+  height: 370px !important;
+  min-height: 370px !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* ─────────────────────────────
+   2 — EN ATTENTE
+   ───────────────────────────── */
+
+.hb-wait-decision {
+  grid-column: auto !important;
+  grid-row: auto !important;
+
+  width: 100% !important;
+  max-width: none !important;
+
+  height: 370px !important;
+  min-height: 370px !important;
+
+  aspect-ratio: auto !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* ─────────────────────────────
+   3 — LÀ OÙ TU T'ES ARRÊTÉE
+   ───────────────────────────── */
+
+.hb-dash-resume-card {
+  grid-column: auto !important;
+  grid-row: auto !important;
+
+  width: 100% !important;
+  max-width: none !important;
+
+  height: 370px !important;
+  min-height: 370px !important;
+
+  box-sizing: border-box !important;
+
+  margin: 0 !important;
+
+  border-radius: 24px !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+
+/* Le bouton reprendre descend naturellement en bas */
+
+.hb-dash-resume-action {
+  margin-top: auto !important;
+}
+
+
+/* TABLETTE */
+
+@media (max-width: 1100px) {
+
+  .hb-dash-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+
+/* MOBILE */
+
+@media (max-width: 760px) {
+
+  .hb-dash-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .hb-day-agenda-card,
+  .hb-wait-decision,
+  .hb-dash-resume-card {
+    height: auto !important;
+    min-height: 320px !important;
+  }
+}

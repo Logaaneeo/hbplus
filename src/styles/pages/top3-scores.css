@@ -1,0 +1,97 @@
+/* src/styles/pages/top3-scores.css
+   TOP 3 — explication du score : décorticage au dos des cartes + dans la
+   liste Modifier, avec un "?" par critère. Liste Modifier redessinée.
+   À importer APRÈS decharge.css et top3-flip.css. */
+
+/* Les bulles ne doivent pas être coupées par le retournement 3D */
+.hb-top-card-back { overflow: visible !important; }
+.hb-top-card.is-flip:hover { z-index: 10; }
+
+/* ── Décorticage du score (dos de carte) ── */
+.hb-score-breakdown { display: flex; flex-direction: column; gap: 9px; width: 100%; }
+.hb-bd-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: #6b6675; font-weight: 600; }
+.hb-bd-lab { display: inline-flex; align-items: center; gap: 6px; }
+.hb-bd-dots { display: inline-flex; gap: 4px; }
+.hb-bd-dots i { width: 8px; height: 8px; border-radius: 50%; background: #e4e0d8; }
+.hb-bd-dots i.on { background: #aa3bff; }
+
+/* ── Le "?" et sa bulle ── */
+.hb-bd-q { position: relative; width: 16px; height: 16px; border-radius: 50%; border: 1.4px solid #cfc9bf; background: transparent; color: #9b9790; font-size: 10px; font-weight: 800; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.hb-bd-q:hover, .hb-bd-q:focus { border-color: #aa3bff; color: #aa3bff; outline: none; }
+
+.hb-bd-tip {
+  position: absolute; bottom: 130%; left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  width: 190px; background: #2a2732; color: #fff;
+  font-size: 11px; font-weight: 500; line-height: 1.45;
+  padding: 9px 11px; border-radius: 10px;
+  opacity: 0; visibility: hidden; transition: all .16s ease;
+  box-shadow: 0 8px 24px rgba(20,18,28,.28); z-index: 20; text-align: left;
+}
+.hb-bd-tip::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #2a2732; }
+.hb-bd-q:hover .hb-bd-tip, .hb-bd-q:focus .hb-bd-tip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+/* ── Bulle "Pourquoi X ?" dans la liste (mini-décorticage) ── */
+.hb-bd-tip-score { width: 196px; left: auto; right: -6px; transform: translateY(4px); display: flex; flex-direction: column; gap: 7px; }
+.hb-bd-q:hover .hb-bd-tip-score, .hb-bd-q:focus .hb-bd-tip-score { transform: translateY(0); }
+.hb-bd-tip-score::after { left: auto; right: 9px; transform: none; }
+.hb-bd-tip-title { font-size: 11px; font-weight: 700; color: #cbb6f0; }
+.hb-bd-tip-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 500; }
+.hb-bd-dots-sm i { width: 7px; height: 7px; background: #565163; }
+.hb-bd-dots-sm i.on { background: #c9a8ff; }
+
+/* ── Liste Modifier redessinée ── */
+.hb-modif-list { display: flex; flex-direction: column; gap: 10px; }
+.hb-modif-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #fff; border: 1px solid #ececec; border-radius: 16px; cursor: pointer; transition: all .15s ease; }
+.hb-modif-row:hover { border-color: #d9b8ff; }
+.hb-modif-row.is-selected { background: rgba(168,85,247,.08); border-color: rgba(168,85,247,.45); box-shadow: 0 0 0 1px rgba(168,85,247,.25); }
+.hb-modif-check { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #d8d4cc; display: grid; place-items: center; transition: all .15s ease; }
+.hb-modif-row.is-selected .hb-modif-check { background: #aa3bff; border-color: #aa3bff; }
+.hb-modif-check svg { width: 18px; height: 18px; }
+.hb-modif-txt { flex: 1; min-width: 0; }
+.hb-modif-txt p { margin: 0; font-size: 14px; color: #33302b; font-weight: 500; }
+.hb-modif-txt small { font-size: 11px; font-weight: 700; }
+.hb-modif-score { display: inline-flex; align-items: center; gap: 7px; }
+.hb-modif-score strong { font-size: 14px; font-weight: 800; color: #9b9790; }
+
+/* ── Bouton "Revenir au TOP 3 de HB+" en verre ── */
+.hb-modif-reset {
+  margin: 18px auto 0; display: block; padding: 12px 20px; border-radius: 14px;
+  font-size: 13.5px; font-weight: 560; cursor: pointer; color: #5a2a99;
+  background: rgba(168,59,255,.14);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(168,59,255,.4);
+  box-shadow: 0 8px 22px rgba(120,60,190,.16);
+}
+/* La bulle "Pourquoi X ?" de la liste s'ouvre vers le BAS
+   (sinon elle est coupée pour la première pensée). */
+.hb-bd-tip-score {
+  top: 135%;
+  bottom: auto;
+  transform: translateY(-4px);
+}
+.hb-bd-q:hover .hb-bd-tip-score,
+.hb-bd-q:focus .hb-bd-tip-score {
+  transform: translateY(0);
+}
+.hb-bd-tip-score::after {
+  top: auto;
+  bottom: 100%;
+  right: 9px;
+  left: auto;
+  border-top-color: transparent;
+  border-bottom-color: #2a2732;
+}
+
+/* Face avant : phrase de motivation "pourquoi elle est là" */
+.hb-top-card-motiv {
+  margin: 12px 0 0;
+  padding-left: 11px;
+  border-left: 2.5px solid #aa3bff;
+  font-size: 12.5px;
+  color: #6b6675;
+  line-height: 1.5;
+  font-style: italic;
+  flex: 1;
+}
+

@@ -1,0 +1,29 @@
+.hb-project-card{
+display:grid;
+gap:22px;
+cursor:pointer;
+transition:.2s ease;
+}
+
+.hb-project-card:hover{
+transform:translateY(-2px);
+box-shadow:var(--hb-shadow-float);
+}
+
+.hb-project-card-head{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:18px;
+}
+
+.hb-project-card h3{
+margin:0;
+font-size:1.15rem;
+color:var(--hb-text-strong);
+}
+.hb-project-open{
+all:unset;
+cursor:pointer;
+display:block;
+}

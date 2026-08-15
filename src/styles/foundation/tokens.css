@@ -1,0 +1,24 @@
+:root {
+  --hb-bg: #f8f7f4;
+  --hb-surface: #ffffff;
+  --hb-surface-soft: #fcfbf8;
+
+  --hb-text: #6b6375;
+  --hb-text-strong: #08060d;
+  --hb-text-muted: #a39bae;
+
+  --hb-border: #e8e5de;
+  --hb-border-strong: #d8d3c8;
+
+  --hb-accent: #aa3bff;
+  --hb-accent-soft: rgba(170, 59, 255, 0.1);
+  --hb-accent-border: rgba(170, 59, 255, 0.35);
+
+  --hb-radius: 18px;
+  --hb-radius-lg: 28px;
+
+  --hb-shadow-soft: 0 8px 24px rgba(28, 24, 18, 0.05);
+  --hb-shadow-float: 0 18px 50px rgba(28, 24, 18, 0.08);
+
+  --hb-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}

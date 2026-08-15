@@ -1,0 +1,35 @@
+body {
+  font-family: var(--hb-font);
+  color: var(--hb-text);
+  background: var(--hb-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  color: var(--hb-text-strong);
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  font-weight: 560;
+}
+
+.hb-kicker {
+  color: var(--hb-text-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hb-date {
+  color: var(--hb-text-muted);
+  font-size: 0.9rem;
+}
