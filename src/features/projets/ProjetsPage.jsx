@@ -988,6 +988,7 @@ export default function ProjetsPage({ user, onNavigate, projetOuvert }) {
 
   return (
   <MonEntreprisePage
+    user={user}
     entreprise={{
       nom: 'HB+',
     }}

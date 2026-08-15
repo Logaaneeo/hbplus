@@ -4,6 +4,10 @@ import { analyserTexte, scoreSur10 } from '../../utils/scoring5S.js'
 import BrainSketch from '../../components/sketches/Brain.jsx'
 import { BrainLoader, Button } from '../../components/ui/index.js'
 import NeuralBackground from '../../components/sketches/NeuralBackground.jsx'
+import { classifierCapture } from '../../utils/classifierCapture.js'
+import { creerDecision } from '../../services/hbplusIntelligence.js'
+import DecisionFlow from '../decisions/DecisionFlow.jsx'
+import { analyserDechargeAvecBrain } from '../../services/brain/dechargeService.js'
 
 const STORAGE_KEY = 'hbplus_decharge_session'
 
@@ -233,6 +237,11 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
   const [garderTop3Actuel, setGarderTop3Actuel] = useState(false)
   const [erreurMicro, setErreurMicro] = useState(null)
   const [modeModification, setModeModification] = useState(false)
+
+  // ── Intelligence HB+ : décisions ───────────────────────────
+  const [decisionActive, setDecisionActive] = useState(null)
+  const [decisionQueue, setDecisionQueue] = useState([])
+  const [finDechargeEnAttente, setFinDechargeEnAttente] = useState(false)
 
   // ── Séquence de soulagement avant le CTA (étape Sélectionner) ──
   // settling : les cartes finissent leur montée, silence
@@ -510,37 +519,481 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
     await stocker([])
   }
 
+  function terminerDecharge() {
+    localStorage.removeItem(STORAGE_KEY)
+
+    setDecisionActive(null)
+    setDecisionQueue([])
+    setFinDechargeEnAttente(false)
+
+    if (onFinish) {
+      onFinish()
+    } else if (onNavigate) {
+      onNavigate('dashboard')
+    }
+  }
+
+  function passerDecisionSuivante() {
+    if (decisionQueue.length > 0) {
+      const [next, ...reste] = decisionQueue
+
+      setDecisionActive(next)
+      setDecisionQueue(reste)
+
+      return
+    }
+
+    setDecisionActive(null)
+    setDecisionQueue([])
+
+    if (finDechargeEnAttente) {
+      setFinDechargeEnAttente(false)
+
+      // Navigation après la mise à jour React,
+      // jamais à l'intérieur d'un setter.
+      setTimeout(() => {
+        terminerDecharge()
+      }, 0)
+    }
+  }
+
+  function typeHBDepuisBrain(type) {
+    switch (
+      String(type || '')
+        .toLowerCase()
+        .trim()
+    ) {
+      case 'tache':
+      case 'tâche':
+        return 'Tâche'
+
+      case 'idee':
+      case 'idée':
+        return 'Idée'
+
+      case 'preoccupation':
+      case 'préoccupation':
+        return 'Préoccupation'
+
+      /*
+       * Ces objets ont leur propre logique métier.
+       * Ils restent hors des 3 types visuels classiques.
+       *
+       * Pour l'instant :
+       * - décision : interceptée avant Banque
+       * - événement : gardé comme tâche jusqu'au
+       *   branchement Agenda
+       * - blocage : devient une préoccupation en attente
+       * - information : conservée comme idée
+       */
+      case 'evenement':
+      case 'événement':
+        return 'Tâche'
+
+      case 'blocage':
+        return 'Préoccupation'
+
+      case 'information':
+        return 'Idée'
+
+      default:
+        return null
+    }
+  }
+
+  function sphereHBDepuisBrain(sphere) {
+    const value =
+      String(sphere || '')
+        .toLowerCase()
+        .trim()
+
+    if (
+      value === 'personnel' ||
+      value === 'perso'
+    ) {
+      return 'perso'
+    }
+
+    return 'pro'
+  }
+
+  function normaliserPourCorrespondance(value) {
+    return String(value || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/[’']/g, ' ')
+      .replace(/\\s+/g, ' ')
+      .trim()
+  }
+
+  function trouverAnalyseBrain(
+    idea,
+    analysesBrain,
+    index
+  ) {
+    if (!Array.isArray(analysesBrain)) {
+      return null
+    }
+
+    /*
+     * Brain doit renvoyer 1 élément par ligne et
+     * conserver le même ordre.
+     */
+    const positionnelle =
+      analysesBrain[index]
+
+    if (positionnelle) {
+      return positionnelle
+    }
+
+    /*
+     * Filet de sécurité si un jour l'ordre change.
+     */
+    const cible =
+      normaliserPourCorrespondance(
+        idea.texte
+      )
+
+    return (
+      analysesBrain.find((analyse) => {
+        const original =
+          analyse?.texte_original ||
+          analyse?.texte ||
+          analyse?.title
+
+        return (
+          normaliserPourCorrespondance(
+            original
+          ) === cible
+        )
+      }) || null
+    )
+  }
+
   async function stocker() {
     const ideasToStore = idees.filter((idea) => idea.keep)
-    const isFree = user?.user_metadata?.estPremium === false || user?.estPremium === false
-    if (isFree && ideasToStore.length > 30) { onUpgradeRequired?.('ideas_limit'); return }
-    setSaving(true)
-    try {
-      const nouveauxTop3Ids = []
 
-      for (const idea of ideasToStore) {
-        const saved = await sauvegarderIdee({
-          utilisateur_id: user.id, texte: idea.texte, type: idea.type, sphere: idea.sphere ?? 'pro',
-          clarte: idea.clarte, validation_marche: idea.validation_marche,
-          ressources: idea.ressources, plan_action: idea.plan_action,
-          urgence: idea.urgence, score: idea.score, est_top3: false,
-          statut: 'Active', archive: false, date_creation: new Date().toISOString().slice(0, 10),
+    const isFree =
+      user?.user_metadata?.estPremium === false ||
+      user?.estPremium === false
+
+    if (isFree && ideasToStore.length > 30) {
+      onUpgradeRequired?.('ideas_limit')
+      return
+    }
+
+    setSaving(true)
+
+    try {
+      // ── Brain / Claude : analyse globale de la Décharge ───
+      //
+      // Une SEULE requête Claude pour toutes les pensées.
+      // Le moteur local reste le fallback si Brain ne répond pas.
+      const texteLot = ideasToStore
+        .map((idea) => idea.texte)
+        .join('\n')
+
+      const sphereActive =
+        ideasToStore[0]?.sphere ??
+        'pro'
+
+      const analysesBrain =
+        await analyserDechargeAvecBrain({
+          texte: texteLot,
+          sphereActive,
         })
 
-        if (!garderTop3Actuel && selectedIds.includes(idea.id)) {
-          const row = Array.isArray(saved) ? saved[0] : saved
-          if (row?.id) nouveauxTop3Ids.push(row.id)
+      if (analysesBrain) {
+        console.log(
+          '[HB+] Brain a compris la Décharge :',
+          analysesBrain
+        )
+      } else {
+        console.warn(
+          '[HB+] Brain indisponible → fallback local'
+        )
+      }
+
+      const analyses =
+        ideasToStore.map(
+          (idea, index) => {
+            const brain =
+              trouverAnalyseBrain(
+                idea,
+                analysesBrain,
+                index
+              )
+
+            /*
+             * Brain est la source principale.
+             */
+            if (brain) {
+              const typeBrain =
+                String(
+                  brain.type || ''
+                )
+                  .toLowerCase()
+                  .trim()
+
+              const estDecision =
+                typeBrain ===
+                'decision'
+
+              const typeHB =
+                typeHBDepuisBrain(
+                  brain.type
+                )
+
+              const ideeEnrichie = {
+                ...idea,
+
+                /*
+                 * On ne remplace que ce que Brain
+                 * comprend avec suffisamment
+                 * de confiance.
+                 */
+                ...(typeHB
+                  ? {
+                      type:
+                        typeHB,
+                    }
+                  : {}),
+
+                sphere:
+                  sphereHBDepuisBrain(
+                    brain.sphere
+                  ),
+
+                /*
+                 * Métadonnées non envoyées à Supabase
+                 * pour le moment.
+                 * Elles servent au moteur pendant
+                 * cette session.
+                 */
+                _brain: brain,
+
+                _brainType:
+                  typeBrain,
+
+                _brainDate:
+                  brain.date ||
+                  null,
+
+                _brainHeure:
+                  brain.heure ||
+                  null,
+
+                _brainDeadline:
+                  brain.deadline ||
+                  null,
+
+                _brainConfidence:
+                  Number(
+                    brain.confidence ||
+                    0
+                  ),
+              }
+
+              return {
+                idea:
+                  ideeEnrichie,
+
+                classification: {
+                  destination:
+                    estDecision
+                      ? 'decision'
+                      : (
+                          typeBrain ===
+                          'evenement'
+                            ? 'evenement'
+                            : (
+                                typeBrain ===
+                                'blocage'
+                                  ? 'blocage'
+                                  : 'idee'
+                              )
+                        ),
+
+                  source: 'brain',
+
+                  brain,
+
+                  decision:
+                    estDecision
+                      ? {
+                          score:
+                            Math.max(
+                              3,
+                              Math.round(
+                                Number(
+                                  brain.confidence ||
+                                  0.7
+                                ) * 10
+                              )
+                            ),
+
+                          options:
+                            brain.options ||
+                            [],
+                        }
+                      : null,
+                },
+              }
+            }
+
+            /*
+             * Fallback local.
+             */
+            return {
+              idea,
+
+              classification: {
+                ...classifierCapture(
+                  idea.texte
+                ),
+
+                source: 'local',
+              },
+            }
+          }
+        )
+
+      const decisionsDetectees =
+        analyses.filter(
+          ({ classification }) =>
+            classification.destination ===
+            'decision'
+        )
+
+      /*
+       * Pour l'instant les événements restent dans
+       * le flux normal afin de NE RIEN perdre.
+       *
+       * À l'étape suivante on ouvrira la confirmation
+       * "Ajouter à mon agenda ?" avant de les stocker
+       * comme tâche.
+       */
+      const ideesNormales =
+        analyses
+          .filter(
+            ({ classification }) =>
+              classification.destination !==
+              'decision'
+          )
+          .map(({ idea }) => idea)
+
+      // Si une décision faisait partie du TOP 3,
+      // on complète avec la meilleure idée normale disponible.
+      const top3Locaux = ideesNormales
+        .filter((idea) => selectedIds.includes(idea.id))
+        .map((idea) => idea.id)
+
+      if (!garderTop3Actuel && top3Locaux.length < 3) {
+        const complements = [...ideesNormales]
+          .filter((idea) => !top3Locaux.includes(idea.id))
+          .sort(
+            (a, b) =>
+              Number(b.score || 0) - Number(a.score || 0)
+          )
+
+        for (const idea of complements) {
+          if (top3Locaux.length >= 3) break
+          top3Locaux.push(idea.id)
         }
       }
 
-      if (!garderTop3Actuel && nouveauxTop3Ids.length > 0) {
-        await setTop3(user.id, nouveauxTop3Ids)
+      const nouveauxTop3Ids = []
+
+      // ── Flux HB+ classique ─────────────────────────────────
+      for (const idea of ideesNormales) {
+        const saved = await sauvegarderIdee({
+          utilisateur_id: user.id,
+          texte: idea.texte,
+          type: idea.type,
+          sphere: idea.sphere ?? 'pro',
+
+          clarte: idea.clarte,
+          validation_marche: idea.validation_marche,
+          ressources: idea.ressources,
+          plan_action: idea.plan_action,
+          urgence: idea.urgence,
+          score: idea.score,
+
+          est_top3: false,
+          statut: 'Active',
+          archive: false,
+
+          date_creation: new Date()
+            .toISOString()
+            .slice(0, 10),
+        })
+
+        if (
+          !garderTop3Actuel &&
+          top3Locaux.includes(idea.id)
+        ) {
+          const row = Array.isArray(saved)
+            ? saved[0]
+            : saved
+
+          if (row?.id) {
+            nouveauxTop3Ids.push(row.id)
+          }
+        }
+      }
+
+      // ── Décisions ──────────────────────────────────────────
+      const decisionsCreees = []
+
+      for (const { idea, classification } of decisionsDetectees) {
+        const decision = await creerDecision({
+          utilisateurId: user.id,
+          question: idea.texte,
+          sphere: idea.sphere ?? 'pro',
+
+          importance:
+            classification.decision?.score >= 6
+              ? 3
+              : 2,
+        })
+
+        if (decision) {
+          decisionsCreees.push(decision)
+        }
+      }
+
+      // ── Nouveau TOP 3 ──────────────────────────────────────
+      if (
+        !garderTop3Actuel &&
+        nouveauxTop3Ids.length > 0
+      ) {
+        await setTop3(
+          user.id,
+          nouveauxTop3Ids.slice(0, 3)
+        )
       }
 
       localStorage.removeItem(STORAGE_KEY)
-      if (onFinish) { onFinish() } else if (onNavigate) { onNavigate('dashboard') }
+
+      // ── Ouvrir DecisionFlow ────────────────────────────────
+      if (decisionsCreees.length > 0) {
+        const [premiere, ...reste] = decisionsCreees
+
+        setDecisionActive(premiere)
+        setDecisionQueue(reste)
+        setFinDechargeEnAttente(true)
+
+        return
+      }
+
+      terminerDecharge()
+
     } catch (e) {
-      console.error('Erreur stockage:', e)
+      console.error(
+        'Erreur stockage / intelligence décharge :',
+        e
+      )
     } finally {
       setSaving(false)
     }
@@ -555,9 +1008,21 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
 
   function reset() {
     localStorage.removeItem(STORAGE_KEY)
-    setEtape(1); setTexte(''); setTexteInterim('')
-    setIdees([]); setSelectedIds([]); setAncienTop3([]); setGarderTop3Actuel(false)
+
+    setEtape(1)
+    setTexte('')
+    setTexteInterim('')
+
+    setIdees([])
+    setSelectedIds([])
+    setAncienTop3([])
+
+    setGarderTop3Actuel(false)
     setModeModification(false)
+
+    setDecisionActive(null)
+    setDecisionQueue([])
+    setFinDechargeEnAttente(false)
   }
 
   const nbPensees = countThoughts(texte)
@@ -891,7 +1356,16 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
             <button key={i} type="button" className={`hb-decharge-progress-dot ${etape >= i ? 'is-active' : ''}`} onClick={() => scrollToEtape(i)} />
           ))}
         </div>
-      </div>
+      
+      {decisionActive && (
+        <DecisionFlow
+          user={user}
+          decision={decisionActive}
+          onClose={passerDecisionSuivante}
+          onDone={passerDecisionSuivante}
+        />
+      )}
+</div>
     </>
   )
 }

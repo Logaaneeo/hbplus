@@ -1,0 +1,39 @@
+.hb-imprevu-backdrop{
+  position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:24px;
+  background:rgba(31,25,37,.15);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)
+}
+.hb-imprevu-modal{
+  position:relative;width:min(560px,calc(100vw - 36px));padding:30px;border:1px solid rgba(255,255,255,.75);
+  border-radius:28px;background:rgba(255,255,255,.88);box-shadow:0 30px 80px rgba(35,29,51,.18);
+  color:#231d33
+}
+.hb-imprevu-close{
+  position:absolute;right:16px;top:16px;width:34px;height:34px;border:0;border-radius:50%;
+  background:#f4eff6;font-size:19px;cursor:pointer
+}
+.hb-imprevu-kicker{
+  color:#9b55bb;font-size:8px;font-weight:850;letter-spacing:.12em;text-transform:uppercase
+}
+.hb-imprevu-modal h2{margin:8px 35px 15px 0;font-size:22px}
+.hb-imprevu-modal>input{
+  width:100%;padding:12px;border:1px solid rgba(35,29,51,.08);border-radius:12px;
+  background:rgba(255,255,255,.8);font:inherit;font-size:10px
+}
+.hb-imprevu-chips{display:flex;gap:8px;flex-wrap:wrap}
+.hb-imprevu-chips.vertical{flex-direction:column}
+.hb-imprevu-chips button{
+  padding:10px 13px;border:1px solid rgba(35,29,51,.07);border-radius:999px;
+  background:white;color:#564c5b;font:inherit;font-size:9px;font-weight:700;cursor:pointer
+}
+.hb-imprevu-chips button.is-active{
+  border-color:rgba(151,82,182,.22);background:rgba(151,82,182,.09);color:#8c4dac
+}
+.hb-imprevu-copy{color:#655b6a;font-size:10px;line-height:1.55}
+.hb-imprevu-note{display:block;margin-top:8px;color:#968c99;font-size:8px}
+.hb-imprevu-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
+.hb-imprevu-footer button{
+  min-height:38px;padding:0 14px;border-radius:11px;font:inherit;font-size:9px;font-weight:800;cursor:pointer
+}
+.hb-imprevu-footer .secondary{border:1px solid rgba(35,29,51,.07);background:white;color:#564c5b}
+.hb-imprevu-footer .primary{border:0;background:#9858b9;color:white}
+.hb-imprevu-footer button:disabled{opacity:.4;cursor:not-allowed}

@@ -622,7 +622,8 @@ export default function DashboardPage({ user, onNavigate }) {
           {/* Colonne droite : ce qui ne doit pas se perdre */}
           <div className="hb-dash-side">
             <WaitingDecisionCarousel
-              enAttente={enAttenteTest}
+                            user={user}
+enAttente={enAttenteTest}
               projets={projets}
               top3={top3}
               idees={idees}

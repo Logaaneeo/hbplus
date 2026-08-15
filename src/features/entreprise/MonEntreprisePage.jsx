@@ -1,5 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import '../../styles/pages/mon-entreprise-v5.css'
+import { getDecisionsOuvertes } from '../../services/hbplusIntelligence.js'
+import DecisionFlow from '../decisions/DecisionFlow.jsx'
 
 const clamp = (n, min = 0, max = 100) => Math.max(min, Math.min(max, Number(n) || 0))
 const labelProjet = (p) => p?.nom || p?.titre || p?.title || 'Projet'
@@ -230,49 +232,206 @@ function ProjectCarousel({ projets = [], onOpenProject, onCreateProject }) {
   )
 }
 
-function EmailsPanel({ emails = [], onOpenMail }) {
+function EmailsPanel({
+  user,
+  emails = [],
+  onOpenMail,
+}) {
+  const [decisions, setDecisions] =
+    useState([])
+
+  const [decisionActive, setDecisionActive] =
+    useState(null)
+
+  async function chargerDecisions() {
+    if (!user?.id) {
+      setDecisions([])
+      return
+    }
+
+    const data =
+      await getDecisionsOuvertes(user.id)
+
+    // Mon Entreprise ne montre que les décisions professionnelles.
+    setDecisions(
+      (data || []).filter(
+        (decision) =>
+          (decision.sphere || 'pro') === 'pro'
+      )
+    )
+  }
+
+  useEffect(() => {
+    chargerDecisions()
+  }, [user?.id])
+
+  const items = [
+    ...decisions.map((decision) => ({
+      ...decision,
+      _kind: 'decision',
+      _date:
+        decision.created_at || '',
+    })),
+
+    ...emails.map((mail) => ({
+      ...mail,
+      _kind: 'email',
+      _date:
+        mail.date ||
+        mail.created_at ||
+        mail.received_at ||
+        '',
+    })),
+  ].sort(
+    (a, b) =>
+      String(b._date).localeCompare(
+        String(a._date)
+      )
+  )
+
   return (
-    <section className="me5-panel me5-list-panel">
-      <div className="me5-panel-head">
-        <div>
-          <span className="me5-kicker">EMAILS & DÉCISIONS</span>
-          <h2>À traiter</h2>
+    <>
+      <section className="me5-panel me5-list-panel">
+        <div className="me5-panel-head">
+          <div>
+            <span className="me5-kicker">
+              EMAILS & DÉCISIONS
+            </span>
+
+            <h2>À traiter</h2>
+          </div>
+
+          <span className="me5-count">
+            {items.length}
+          </span>
         </div>
 
-        <span className="me5-count">{emails.length}</span>
-      </div>
+        <div className="me5-list">
+          {items.length ? (
+            items
+              .slice(0, 6)
+              .map((item, index) => {
+                const estDecision =
+                  item._kind ===
+                  'decision'
 
-      <div className="me5-list">
-        {emails.length ? (
-          emails.slice(0, 6).map((mail, index) => (
-            <button
-              type="button"
-              className="me5-list-row"
-              key={mail.id || index}
-              onClick={() => onOpenMail?.(mail)}
-            >
-              <span className={`me5-status-dot ${!mail.read && !mail.lu ? 'is-live' : ''}`} />
+                return (
+                  <button
+                    type="button"
+                    className="me5-list-row"
+                    key={`${item._kind}-${item.id || index}`}
 
-              <div>
-                <strong>{mail.objet || mail.subject || 'Email à traiter'}</strong>
-                <small>{mail.expediteur || mail.from || 'Expéditeur'}</small>
-              </div>
+                    onClick={() => {
+                      if (estDecision) {
+                        setDecisionActive(
+                          item
+                        )
+                      } else {
+                        onOpenMail?.(
+                          item
+                        )
+                      }
+                    }}
+                  >
+                    <span
+                      className={`me5-status-dot ${
+                        estDecision ||
+                        (!item.read &&
+                          !item.lu)
+                          ? 'is-live'
+                          : ''
+                      }`}
+                    />
 
-              <b>→</b>
-            </button>
-          ))
-        ) : (
-          <div className="me5-empty">
-            <strong>Aucun email à traiter.</strong>
-            <small>Quand Gmail sera connecté, les réponses utiles apparaîtront ici.</small>
-          </div>
-        )}
-      </div>
+                    <div>
+                      <strong>
+                        {estDecision
+                          ? (
+                              item.question ||
+                              'Décision à prendre'
+                            )
+                          : (
+                              item.objet ||
+                              item.subject ||
+                              'Email à traiter'
+                            )}
+                      </strong>
 
-      <button type="button" className="me5-bottom-action">
-        Ouvrir la messagerie →
-      </button>
-    </section>
+                      <small>
+                        {estDecision
+                          ? (
+                              item.projet_id
+                                ? 'Décision · projet'
+                                : (
+                                    item.statut ===
+                                    'reportee'
+                                      ? 'Décision reportée'
+                                      : 'Décision à trancher'
+                                  )
+                            )
+                          : (
+                              item.expediteur ||
+                              item.from ||
+                              'Expéditeur'
+                            )}
+                      </small>
+                    </div>
+
+                    <b>
+                      {estDecision
+                        ? 'Décider →'
+                        : '→'}
+                    </b>
+                  </button>
+                )
+              })
+          ) : (
+            <div className="me5-empty">
+              <strong>
+                Rien à traiter.
+              </strong>
+
+              <small>
+                Les emails utiles et les décisions professionnelles apparaîtront ici.
+              </small>
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="me5-bottom-action"
+        >
+          {decisions.length
+            ? `${decisions.length} décision${
+                decisions.length > 1
+                  ? 's'
+                  : ''
+              } ouverte${
+                decisions.length > 1
+                  ? 's'
+                  : ''
+              }`
+            : 'Ouvrir la messagerie →'}
+        </button>
+      </section>
+
+      {decisionActive && (
+        <DecisionFlow
+          user={user}
+          decision={decisionActive}
+
+          onClose={() =>
+            setDecisionActive(null)
+          }
+
+          onDone={async () => {
+            setDecisionActive(null)
+            await chargerDecisions()
+          }}
+        />
+      )}
+    </>
   )
 }
 
@@ -361,6 +520,7 @@ function ContactsPanel({ contacts = [], onOpenContact }) {
 }
 
 export default function MonEntreprisePage({
+  user,
   entreprise = {},
   projets = [],
   emails = [],
@@ -466,6 +626,7 @@ export default function MonEntreprisePage({
           />
 
           <EmailsPanel
+            user={user}
             emails={emails}
             onOpenMail={onOpenMail}
           />

@@ -1,0 +1,29 @@
+.hb-event-suggestion-backdrop{
+  position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:24px;
+  background:rgba(31,25,37,.15);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)
+}
+.hb-event-suggestion{
+  position:relative;width:min(520px,calc(100vw - 36px));padding:28px;border:1px solid rgba(255,255,255,.75);
+  border-radius:26px;background:rgba(255,255,255,.9);box-shadow:0 30px 80px rgba(35,29,51,.18);color:#231d33
+}
+.hb-event-suggestion-close{
+  position:absolute;right:15px;top:15px;width:32px;height:32px;border:0;border-radius:50%;
+  background:#f4eff6;font-size:18px;cursor:pointer
+}
+.hb-event-suggestion>span{
+  color:#9b55bb;font-size:8px;font-weight:850;letter-spacing:.1em;text-transform:uppercase
+}
+.hb-event-suggestion h2{margin:8px 34px 18px 0;font-size:20px;line-height:1.25}
+.hb-event-suggestion label{display:block;margin-top:11px;color:#615766;font-size:8px;font-weight:800}
+.hb-event-suggestion input{
+  width:100%;margin-top:6px;padding:10px 11px;border:1px solid rgba(35,29,51,.07);border-radius:11px;
+  background:white;font:inherit;font-size:9px
+}
+.hb-event-suggestion-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hb-event-suggestion-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
+.hb-event-suggestion-footer button{
+  min-height:38px;padding:0 14px;border-radius:11px;font:inherit;font-size:9px;font-weight:800;cursor:pointer
+}
+.hb-event-suggestion-footer .secondary{border:1px solid rgba(35,29,51,.07);background:white;color:#564c5b}
+.hb-event-suggestion-footer .primary{border:0;background:#9858b9;color:white}
+@media(max-width:600px){.hb-event-suggestion-grid{grid-template-columns:1fr}}
