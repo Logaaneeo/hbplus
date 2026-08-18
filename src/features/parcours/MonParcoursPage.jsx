@@ -3,6 +3,7 @@ import '../../styles/pages/parcours.css'
 import { Card, EmptyState, PageHeader } from '../../components/ui/index.js'
 import BrainSketch from '../../components/sketches/Brain.jsx'
 import { supabase } from '../../services/supabase/client.js'
+import { useTempsReel } from '../../hooks/useTempsReel.js'
 
 const BADGES = [
   {
@@ -140,7 +141,7 @@ export default function MonParcoursPage({ user }) {
       supabase
         .from('streaks')
         .select('*')
-        .eq('utilisateur_id', user.id)
+        .eq('user_id', user.id)
         .maybeSingle(),
 
       supabase
@@ -156,8 +157,9 @@ export default function MonParcoursPage({ user }) {
         .eq('utilisateur_id', user.id),
 
       supabase
-        .from('taches_projet')
-        .select('*'),
+        .from('idees')
+        .select('*')
+        .eq('utilisateur_id', user.id),
 
       supabase
         .from('evenements')
@@ -186,6 +188,29 @@ export default function MonParcoursPage({ user }) {
     setLoading(false)
   }
 
+  function estTacheTerminee(tache) {
+    return (
+      tache?.traite === true ||
+      tache?.completee === true ||
+      tache?.statut === 'Terminée' ||
+      tache?.statut === 'Terminé' ||
+      tache?.statut_tache === 'Terminé'
+    )
+  }
+
+  useTempsReel(
+    user?.id,
+    (table) => {
+
+      loadData()
+    },
+    [
+      'idees',
+      'projets',
+      'evenements',
+    ]
+  )
+
   const stats = useMemo(() => {
     const weekStart = startOfWeek()
     const weekStartKey = dateKey(weekStart)
@@ -202,7 +227,8 @@ export default function MonParcoursPage({ user }) {
       String(idee.date_creation || idee.created_at || '').slice(0, 10) >= weekStartKey,
     ).length
 
-    const tachesCompletees = taches.filter((tache) => tache.completee || tache.statut_tache === 'Terminé')
+    const tachesCompletees =
+      taches.filter(estTacheTerminee)
     const tachesSemaine = tachesCompletees.filter((tache) =>
       String(tache.updated_at || tache.created_at || '').slice(0, 10) >= weekStartKey,
     ).length
@@ -244,7 +270,7 @@ export default function MonParcoursPage({ user }) {
       ).length
 
       const taskCount = taches.filter((tache) =>
-        (tache.completee || tache.statut_tache === 'Terminé') &&
+        estTacheTerminee(tache) &&
         String(tache.updated_at || tache.created_at || '').slice(0, 10) === key,
       ).length
 

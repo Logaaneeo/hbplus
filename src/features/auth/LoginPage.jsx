@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import BrainSketch from '../../components/sketches/Brain.jsx'
-import { supabase } from '../../services/supabaseClient.js'
+import { supabase } from '../../services/supabase/client.js'
 
 export default function LoginPage({ onLogin }) {
   const [mode, setMode] = useState('connexion')

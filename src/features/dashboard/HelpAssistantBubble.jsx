@@ -97,14 +97,6 @@ export default function HelpAssistantBubble({ user, pageActuelle = 'Dashboard' }
   }
 
   function soumettreFormulaire(type) {
-    console.log(`[HB+ ${type}]`, {
-      userId: user?.id,
-      email: user?.email,
-      support,
-      idee,
-      bug,
-      pageActuelle,
-    })
 
     setVue('merci')
   }

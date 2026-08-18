@@ -7,6 +7,7 @@ import NeuralBackground from '../../components/sketches/NeuralBackground.jsx'
 import { classifierCapture } from '../../utils/classifierCapture.js'
 import { creerDecision } from '../../services/hbplusIntelligence.js'
 import DecisionFlow from '../decisions/DecisionFlow.jsx'
+import EventSuggestionModal from '../planning/EventSuggestionModal.jsx'
 import { analyserDechargeAvecBrain } from '../../services/brain/dechargeService.js'
 
 const STORAGE_KEY = 'hbplus_decharge_session'
@@ -242,6 +243,9 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
   const [decisionActive, setDecisionActive] = useState(null)
   const [decisionQueue, setDecisionQueue] = useState([])
   const [finDechargeEnAttente, setFinDechargeEnAttente] = useState(false)
+
+  const [eventActive, setEventActive] = useState(null)
+  const [eventQueue, setEventQueue] = useState([])
 
   // ── Séquence de soulagement avant le CTA (étape Sélectionner) ──
   // settling : les cartes finissent leur montée, silence
@@ -500,22 +504,17 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
   // ── Validation : vérifie top3 existant puis stocke ──
   async function validerTop3() {
     if (saving) return
-    console.log('[validerTop3] clic détecté')
     try {
       const topExistant = await getTop3(user.id)
-      console.log('[validerTop3] topExistant =', topExistant)
       const nonTraites = (topExistant || []).filter((i) => !i.traite)
-      console.log('[validerTop3] nonTraites =', nonTraites.length)
       if (nonTraites.length > 0) {
         setAncienTop3(topExistant)
         setShowAvertissement(true)
-        console.log('[validerTop3] → ouverture popup avertissement')
         return
       }
     } catch (e) {
       console.error('[validerTop3] erreur:', e)
     }
-    console.log('[validerTop3] → stockage direct')
     await stocker([])
   }
 
@@ -524,6 +523,8 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
 
     setDecisionActive(null)
     setDecisionQueue([])
+    setEventActive(null)
+    setEventQueue([])
     setFinDechargeEnAttente(false)
 
     if (onFinish) {
@@ -546,15 +547,86 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
     setDecisionActive(null)
     setDecisionQueue([])
 
+    /*
+     * Une fois les décisions traitées,
+     * HB+ passe aux événements détectés.
+     */
+    if (eventQueue.length > 0) {
+      const [next, ...reste] = eventQueue
+
+      setEventActive(next)
+      setEventQueue(reste)
+
+      return
+    }
+
     if (finDechargeEnAttente) {
       setFinDechargeEnAttente(false)
 
-      // Navigation après la mise à jour React,
-      // jamais à l'intérieur d'un setter.
       setTimeout(() => {
         terminerDecharge()
       }, 0)
     }
+  }
+
+  function passerEvenementSuivant() {
+    if (eventQueue.length > 0) {
+      const [next, ...reste] = eventQueue
+
+      setEventActive(next)
+      setEventQueue(reste)
+      return
+    }
+
+    setEventActive(null)
+    setEventQueue([])
+
+    if (finDechargeEnAttente) {
+      setFinDechargeEnAttente(false)
+
+      setTimeout(() => {
+        terminerDecharge()
+      }, 0)
+    }
+  }
+
+  async function garderEvenementCommeNote(suggestion) {
+    if (!suggestion) return
+
+    const idea = suggestion._idea
+
+    if (!idea) return
+
+    await sauvegarderIdee({
+      utilisateur_id: user.id,
+      texte: idea.texte,
+
+      type: 'Tâche',
+      sphere: idea.sphere ?? 'pro',
+
+      clarte: idea.clarte,
+      validation_marche: idea.validation_marche,
+      ressources: idea.ressources,
+      plan_action: idea.plan_action,
+      urgence: idea.urgence,
+      score: idea.score,
+
+      est_top3: false,
+
+      deadline:
+        suggestion.date ||
+        idea._brainDeadline ||
+        idea._brainDate ||
+        null,
+
+      statut: 'Active',
+      traite: false,
+      archive: false,
+
+      date_creation: new Date()
+        .toISOString()
+        .slice(0, 10),
+    })
   }
 
   function typeHBDepuisBrain(type) {
@@ -705,10 +777,6 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
         })
 
       if (analysesBrain) {
-        console.log(
-          '[HB+] Brain a compris la Décharge :',
-          analysesBrain
-        )
       } else {
         console.warn(
           '[HB+] Brain indisponible → fallback local'
@@ -874,24 +942,88 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
        * "Ajouter à mon agenda ?" avant de les stocker
        * comme tâche.
        */
+      const evenementsDetectes =
+        analyses
+          .filter(
+            ({ classification }) =>
+              classification.destination ===
+              'evenement'
+          )
+          .map(({ idea, classification }) => {
+            const brain =
+              classification?.brain ||
+              idea?._brain ||
+              {}
+
+            return {
+              titre:
+                brain.title ||
+                idea.texte,
+
+              date:
+                brain.date ||
+                brain.deadline ||
+                idea._brainDate ||
+                idea._brainDeadline ||
+                null,
+
+              heure:
+                brain.heure ||
+                idea._brainHeure ||
+                '',
+
+              sphere:
+                idea.sphere ??
+                'pro',
+
+              _idea: {
+                ...idea,
+
+                _destinationBrain:
+                  'evenement',
+
+                _brain:
+                  brain,
+              },
+            }
+          })
+
       const ideesNormales =
         analyses
           .filter(
             ({ classification }) =>
               classification.destination !==
-              'decision'
+                'decision' &&
+              classification.destination !==
+                'evenement'
           )
-          .map(({ idea }) => idea)
+          .map(({ idea, classification }) => ({
+            ...idea,
+
+            _destinationBrain:
+              classification?.destination || null,
+
+            _brain:
+              classification?.brain || null,
+          }))
 
       // Si une décision faisait partie du TOP 3,
       // on complète avec la meilleure idée normale disponible.
       const top3Locaux = ideesNormales
-        .filter((idea) => selectedIds.includes(idea.id))
+        .filter(
+          (idea) =>
+            selectedIds.includes(idea.id) &&
+            idea._destinationBrain !== 'blocage'
+        )
         .map((idea) => idea.id)
 
       if (!garderTop3Actuel && top3Locaux.length < 3) {
         const complements = [...ideesNormales]
-          .filter((idea) => !top3Locaux.includes(idea.id))
+          .filter(
+            (idea) =>
+              !top3Locaux.includes(idea.id) &&
+              idea._destinationBrain !== 'blocage'
+          )
           .sort(
             (a, b) =>
               Number(b.score || 0) - Number(a.score || 0)
@@ -921,7 +1053,33 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
           score: idea.score,
 
           est_top3: false,
-          statut: 'Active',
+
+          /*
+           * Brain peut avoir compris une échéance
+           * ou une date explicite dans la pensée.
+           *
+           * On conserve cette information dans
+           * la colonne centrale idees.deadline.
+           */
+          deadline:
+            idea._brainDeadline ||
+            idea._brainDate ||
+            idea.deadline ||
+            null,
+
+          // Un blocage détecté par Brain devient
+          // immédiatement un élément "En attente".
+          statut:
+            idea._destinationBrain === 'blocage'
+              ? 'En attente'
+              : 'Active',
+
+          /*
+           * Une idée créée depuis la Décharge
+           * commence toujours non traitée.
+           */
+          traite: false,
+
           archive: false,
 
           date_creation: new Date()
@@ -976,12 +1134,34 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
 
       localStorage.removeItem(STORAGE_KEY)
 
-      // ── Ouvrir DecisionFlow ────────────────────────────────
+      /*
+       * La séquence de sortie de Décharge est :
+       *
+       * 1. décisions
+       * 2. événements
+       * 3. fin
+       */
       if (decisionsCreees.length > 0) {
-        const [premiere, ...reste] = decisionsCreees
+        const [premiere, ...reste] =
+          decisionsCreees
 
         setDecisionActive(premiere)
         setDecisionQueue(reste)
+
+        setEventQueue(evenementsDetectes)
+
+        setFinDechargeEnAttente(true)
+
+        return
+      }
+
+      if (evenementsDetectes.length > 0) {
+        const [premier, ...reste] =
+          evenementsDetectes
+
+        setEventActive(premier)
+        setEventQueue(reste)
+
         setFinDechargeEnAttente(true)
 
         return
@@ -1067,7 +1247,7 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
             <div className="hb-decharge-popup-actions">
               <Button variant="ghost" onClick={() => setShowAvertissement(false)}>Annuler</Button>
               <Button variant="secondary" onClick={garderAncienTop3}>Garder l'actuel</Button>
-              <Button variant="primary" onClick={() => { setShowAvertissement(false); stocker(ancienTop3) }}>Remplacer</Button>
+              <Button variant="primary" onClick={() => { setShowAvertissement(false); stocker() }}>Remplacer</Button>
             </div>
           </div>
         </div>
@@ -1283,9 +1463,9 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
                               ?
                               <span className="hb-bd-tip hb-bd-tip-score">
                                 <span className="hb-bd-tip-title">Pourquoi {idea.score} ?</span>
-                                <span className="hb-bd-tip-row"><span>Urgence</span><span className="hb-bd-dots hb-bd-dots-sm">{[1, 2, 3].map((n) => <i key={n} className={n <= a.urgence ? 'on' : ''} />)}</span></span>
-                                <span className="hb-bd-tip-row"><span>Impact marché</span><span className="hb-bd-dots hb-bd-dots-sm">{[1, 2, 3].map((n) => <i key={n} className={n <= a.validation_marche ? 'on' : ''} />)}</span></span>
-                                <span className="hb-bd-tip-row"><span>Facilité</span><span className="hb-bd-dots hb-bd-dots-sm">{[1, 2, 3].map((n) => <i key={n} className={n <= a.ressources ? 'on' : ''} />)}</span></span>
+                                <span className="hb-bd-tip-row"><span>Urgence</span><span className="hb-bd-dots hb-bd-dots-sm">{[1, 2, 3].map((n) => <i key={n} className={n <= idea.urgence ? 'on' : ''} />)}</span></span>
+                                <span className="hb-bd-tip-row"><span>Impact marché</span><span className="hb-bd-dots hb-bd-dots-sm">{[1, 2, 3].map((n) => <i key={n} className={n <= idea.validation_marche ? 'on' : ''} />)}</span></span>
+                                <span className="hb-bd-tip-row"><span>Facilité</span><span className="hb-bd-dots hb-bd-dots-sm">{[1, 2, 3].map((n) => <i key={n} className={n <= idea.ressources ? 'on' : ''} />)}</span></span>
                               </span>
                             </button>
                           </div>
@@ -1363,6 +1543,25 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
           decision={decisionActive}
           onClose={passerDecisionSuivante}
           onDone={passerDecisionSuivante}
+        />
+      )}
+
+      {eventActive && (
+        <EventSuggestionModal
+          user={user}
+          suggestion={eventActive}
+          sphere={eventActive.sphere || 'pro'}
+
+          onCreated={() => {
+            /*
+             * L'événement a été enregistré.
+             * onClose fera avancer la file.
+             */
+          }}
+
+          onKeepNote={garderEvenementCommeNote}
+
+          onClose={passerEvenementSuivant}
         />
       )}
 </div>

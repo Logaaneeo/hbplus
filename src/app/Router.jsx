@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ecouterAuth, deconnecter } from '../services/supabase/auth.js'
-import { getOrUpdateStreak, getContextesDeVie } from '../db.js'
+import { getOrUpdateStreak, getContextesDeVie, getEtatQuotidien } from '../db.js'
 import { pageAutorisee, estPremium } from '../lib/access.js'
 import { demarrerCheckout } from '../services/stripe.js'
 import LoginPage from '../features/auth/LoginPage.jsx'
@@ -14,24 +14,22 @@ import MonParcoursPage from '../features/parcours/MonParcoursPage.jsx'
 import SettingsPage from '../features/settings/SettingsPage.jsx'
 import PremiumPage from '../features/premium/PremiumPage.jsx'
 import Layout from '../components/layout/Layout.jsx'
-import DechargePopup from '../components/business/DechargePopup.jsx'
 import OnboardingExperience from '../features/onboarding/OnboardingExperience.jsx'
 import BriefingPage from '../features/briefing/BriefingPage.jsx'
+import CheckInPage from '../features/checkin/CheckInPage.jsx'
+import CloturePage from '../features/cloture/CloturePage.jsx'
 
 export default function Router() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState('login')
   const [projetOuvert, setProjetOuvert] = useState(null)
+  const [ideeOuverte, setIdeeOuverte] = useState(null)
 
   // ── Garde la trace de l'utilisateur déjà connu pour ignorer les ──
   // ── ré-émissions silencieuses de Supabase (refresh token, retour d'onglet) ──
   const knownUserId = useRef(null)
   const hasInitialized = useRef(false)
-
-  // ── Pop-up décharge matinale : une seule fois par jour, à la première ──
-  // ── connexion. On arrive toujours sur la Décharge, le pop-up vient dessus. ──
-  const [showDechargePopup, setShowDechargePopup] = useState(false)
 
   // ── Onboarding : joué une seule fois à la première inscription. ──
   const [showOnboarding, setShowOnboarding] = useState(false)
@@ -39,42 +37,27 @@ export default function Router() {
   // ── Config des contextes de vie : requise une fois. Pas de blocs = pas fait. ──
   // null = pas encore vérifié.
   const [aDesBlocs, setADesBlocs] = useState(null)
+
+  // null = vérification en cours
+  // false = check-in à faire
+  // true = check-in déjà fait aujourd'hui
+  const [checkInVu, setCheckInVu] = useState(null)
+
   const [briefingVu, setBriefingVu] = useState(false)
 
   const isPremium = estPremium(user)
 
   function terminerOnboarding(updatedUser) {
     if (updatedUser) setUser(updatedUser)
+
     setShowOnboarding(false)
-    setShowDechargePopup(false)
     setADesBlocs(true)
-    setCurrentPage('decharge')
+
+    // Après l'onboarding, on passe par le check-in quotidien.
+    setCheckInVu(false)
+    setCurrentPage('dashboard')
+
     window.scrollTo(0, 0)
-  }
-
-  function popupDejaVuAujourdhui(userId) {
-    try {
-      return localStorage.getItem(`hb-decharge-popup-vu-${userId}`) === new Date().toDateString()
-    } catch { return false }
-  }
-
-  function marquerPopupVu(userId) {
-    try { localStorage.setItem(`hb-decharge-popup-vu-${userId}`, new Date().toDateString()) } catch { /* mode privé */ }
-  }
-
-  function arriveeDuJour(userId) {
-    if (!popupDejaVuAujourdhui(userId)) setShowDechargePopup(true)
-    return 'decharge'
-  }
-
-  function fermerPopup() {
-    if (knownUserId.current) marquerPopupVu(knownUserId.current)
-    setShowDechargePopup(false)
-  }
-
-  function lancerRituel() {
-    fermerPopup()
-    navigate('decharge')
   }
 
   useEffect(() => {
@@ -110,7 +93,7 @@ export default function Router() {
         // On n'affiche le pop-up de décharge que lors d'une vraie nouvelle
         // connexion (premier chargement ou login explicite).
         if (!hasInitialized.current || isNouvelleConnexion) {
-          setCurrentPage(arriveeDuJour(u.id))
+          setCurrentPage('dashboard')
         }
       } else if (isDeconnexion) {
         setCurrentPage('decharge')
@@ -135,6 +118,34 @@ export default function Router() {
     return () => { actif = false }
   }, [user?.id])
 
+  // Vérifie si l'état quotidien a déjà été renseigné aujourd'hui.
+  useEffect(() => {
+    if (!user?.id) {
+      setCheckInVu(null)
+      return
+    }
+
+    let actif = true
+
+    setCheckInVu(null)
+
+    getEtatQuotidien(user.id)
+      .then((etat) => {
+        if (actif) setCheckInVu(Boolean(etat))
+      })
+      .catch((error) => {
+        console.error('[HB+] Vérification check-in :', error)
+
+        // En cas d'erreur, on laisse le check-in accessible
+        // plutôt que de considérer silencieusement qu'il a été fait.
+        if (actif) setCheckInVu(false)
+      })
+
+    return () => {
+      actif = false
+    }
+  }, [user?.id])
+
   useEffect(() => {
     if (!user?.id) { setBriefingVu(false); return }
     const key = `hb-briefing-vu-${user.id}-${new Date().toDateString()}`
@@ -151,8 +162,17 @@ export default function Router() {
       return
     }
 
-    if (page === 'projet' && data) setProjetOuvert(data)
-    else setProjetOuvert(null)
+    if (page === 'projet' && data) {
+      setProjetOuvert(data)
+    } else {
+      setProjetOuvert(null)
+    }
+
+    if (page === 'idees' && data) {
+      setIdeeOuverte(data)
+    } else {
+      setIdeeOuverte(null)
+    }
 
     setCurrentPage(page)
     window.scrollTo(0, 0)
@@ -187,7 +207,7 @@ export default function Router() {
       setUser(u)
       knownUserId.current = u?.id || null
       if (!u?.user_metadata?.onboarding_vu) setShowOnboarding(true)
-      setCurrentPage(arriveeDuJour(u.id))
+      setCurrentPage('dashboard')
     }} />
   }
 
@@ -209,35 +229,78 @@ export default function Router() {
     return <OnboardingExperience user={user} onDone={terminerOnboarding} />
   }
 
-  // Briefing du jour : première ouverture du jour → on l'affiche avant l'app.
+  // Vérification du check-in quotidien.
+  if (checkInVu === null) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '100svh',
+          background: 'var(--hb-bg)',
+        }}
+      >
+        <div className="hb-brain-loader" />
+      </div>
+    )
+  }
+
+  // Première étape quotidienne : l'état humain avant l'état opérationnel.
+  if (!checkInVu) {
+    return (
+      <CheckInPage
+        user={user}
+        prenom={
+          user?.user_metadata?.prenom ||
+          user?.user_metadata?.first_name ||
+          ''
+        }
+        onDone={() => {
+          setCheckInVu(true)
+          window.scrollTo(0, 0)
+        }}
+      />
+    )
+  }
+
+  // Briefing du jour : après le check-in, avant l'app.
   if (!briefingVu) {
     return (
       <BriefingPage
         user={user}
         onDecharge={() => terminerBriefing('decharge')}
-        onEntrer={() => terminerBriefing()}
+        onEntrer={() => terminerBriefing('dashboard')}
       />
     )
   }
 
   return (
     <Layout currentPage={currentPage} onNavigate={navigate} user={user} isPremium={isPremium} onDeconnexion={handleDeconnexion}>
-      {showDechargePopup && (
-        <DechargePopup user={user} onStart={lancerRituel} onClose={fermerPopup} />
-      )}
-
       {/* ── Gratuit ── */}
       {currentPage === 'decharge' && (
         <DechargePage user={user} onFinish={() => navigate('idees')} onNavigate={navigate} onUpgradeRequired={() => navigate('premium')} />
       )}
       {currentPage === 'idees' && (
-        <IdeesPage user={user} onNavigate={navigate} onUpgradeRequired={() => navigate('premium')} />
+        <IdeesPage
+          user={user}
+          onNavigate={navigate}
+          ideeOuverte={ideeOuverte}
+          onUpgradeRequired={() => navigate('premium')}
+        />
       )}
 
       {/* ── Premium (le rendu n'est atteint que si navigate() a autorisé l'accès) ── */}
       {currentPage === 'dashboard' && (
         <DashboardPage user={user} onNavigate={navigate} />
       )}
+      {currentPage === 'cloture' && (
+        <CloturePage
+          user={user}
+          onNavigate={navigate}
+        />
+      )}
+
       {currentPage === 'projets' && (
         <ProjetsPage user={user} onNavigate={navigate} projetOuvert={projetOuvert} />
       )}

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useTempsReel } from '../../hooks/useTempsReel.js'
 import {
   creerProjet,
   getProjets,
@@ -17,10 +18,15 @@ import {
   setContactsProjet,
   setObjectifsProjet,
   getIdeesLieesProjets,
+  getObjectifsEntreprise,
 } from '../../db.js'
-import FolderSketch from '../../components/sketches/Folder.jsx'
-import { Button, Card, EmptyState } from '../../components/ui/index.js'
+import { Button, Card } from '../../components/ui/index.js'
 import MonEntreprisePage from '../entreprise/MonEntreprisePage.jsx'
+import {
+  scorePrioriteProjet,
+  raisonPrioriteProjet,
+  urgenceProjetDepuisDeadline,
+} from '../../services/projectPriorityService.js'
 
 // ──────────────────────────────────────────────────────────────
 // HB+ · Page Projets
@@ -72,13 +78,6 @@ const COULEUR_STATUT = {
   'En pause':     { fg: '#8A8397', bg: '#F0EEF4' },
 }
 
-const TRIS = [
-  { id: 'priorite',   label: 'Priorité' },
-  { id: 'deadline',   label: 'Échéance' },
-  { id: 'avancement', label: 'Avancement' },
-  { id: 'idees',      label: 'Idées' },
-  { id: 'recents',    label: 'Récents' },
-]
 
 function joursRestants(deadline) {
   if (!deadline) return null
@@ -145,38 +144,16 @@ function phraseVie(projet) {
   return `Cette idée avance depuis ${j} jours.`
 }
 
-// Urgence dérivée de la vraie deadline (date ISO), pas d'un libellé fixe.
-function urgenceDeDeadline(deadline) {
-  const j = joursRestants(deadline)
-  if (j === null) return 0
-  if (j <= 0) return 30
-  if (j <= 3) return 26
-  if (j <= 7) return 20
-  if (j <= 14) return 12
-  if (j <= 30) return 6
-  return 3
-}
+// Priorité projet centralisée dans projectPriorityService.
+// ProjetsPage n'invente plus son propre moteur.
+const urgenceDeDeadline =
+  urgenceProjetDepuisDeadline
 
-// Classement transparent : Impact (posé, 1-5) × Attention (idées liées,
-// réel via idees_projets) + une pincée d'urgence de deadline.
-function scoreProjet(p, nbIdees) {
-  const impact = Number.isFinite(p.impact) ? p.impact : IMPACT_PAR_DEFAUT
-  const attention = Math.min(nbIdees, 12) * 3.2
-  return Math.round(impact * 20 + attention + urgenceDeDeadline(p.deadline))
-}
+const scoreProjet =
+  scorePrioriteProjet
 
-function raison(p, nbIdees) {
-  const impact = Number.isFinite(p.impact) ? p.impact : IMPACT_PAR_DEFAUT
-  const bouts = []
-  if (impact >= 5) bouts.push('impact majeur')
-  else if (impact >= 4) bouts.push('fort impact')
-  if (nbIdees >= 10) bouts.push('ton cerveau y revient souvent')
-  else if (nbIdees >= 5) bouts.push('ton cerveau y revient')
-  const j = joursRestants(p.deadline)
-  if (j !== null && j <= 7) bouts.push('échéance proche')
-  if (Number(p.progression || 0) >= 80) bouts.push('à deux doigts du bout')
-  return bouts.slice(0, 2).join(' · ') || 'avance régulièrement'
-}
+const raison =
+  raisonPrioriteProjet
 
 function formatDeadline(deadline) {
   if (!deadline) return null
@@ -244,97 +221,13 @@ function ImpactSelect({ valeur, onChange }) {
   )
 }
 
-// ── Une marche du podium (cliquable → ouvre la fiche projet) ──
-function PodiumMarche({ p, place, onOuvrir }) {
-  const st = COULEUR_STATUT[p.statut] || COULEUR_STATUT['En cours']
-  const gagnant = place === 1
-  const deadline = formatDeadline(p.deadline)
-  return (
-    <div className={`hb-pod-col hb-pod--${place}`}>
-      <article
-        className={`hb-pod-card ${gagnant ? 'hb-pod-card--win' : ''}`}
-        role="button" tabIndex={0}
-        onClick={() => onOuvrir(p)}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOuvrir(p) } }}
-      >
-        {gagnant && <span className="hb-tete"><Ico.crown style={{ flexShrink: 0 }} />En tête</span>}
-        <h3 className="hb-pod-nom">{p.nom}</h3>
-        <p className="hb-raison"><Ico.spark style={{ flexShrink: 0 }} /><span>{raison(p, p.nbIdees)}</span></p>
-
-        <div className="hb-pod-prog">
-          <div className="hb-pod-prog-row"><span>{Number(p.progression || 0)}%</span></div>
-          <Barre valeur={Number(p.progression || 0)} fort={gagnant} />
-        </div>
-
-        <footer className="hb-pod-foot">
-          <span className="hb-meta"><Ico.bulb />{p.nbIdees || 0}</span>
-          {deadline && <span className="hb-meta"><Ico.clock />{deadline}</span>}
-          <span className="hb-statut" style={{ color: st.fg, background: st.bg }}>{p.statut || 'En cours'}</span>
-        </footer>
-      </article>
-
-      <div className={`hb-step hb-step--${place}`}>
-        <span className="hb-step-num">{place}</span>
-      </div>
-    </div>
-  )
-}
-
-function ProjetCarte({ p, onOuvrir }) {
-  const st = COULEUR_STATUT[p.statut] || COULEUR_STATUT['En cours']
-  const deadline = formatDeadline(p.deadline)
-  return (
-    <article
-      className="hb-card"
-      role="button" tabIndex={0}
-      onClick={() => onOuvrir(p)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOuvrir(p) } }}
-    >
-      <div className="hb-card-head">
-        <h4 className="hb-card-nom">{p.nom}</h4>
-        <span className="hb-statut" style={{ color: st.fg, background: st.bg }}>{p.statut || 'En cours'}</span>
-      </div>
-      <div className="hb-card-prog">
-        <div className="hb-card-prog-row">
-          <span>Avancement</span><span style={{ color: '#1A1626', fontWeight: 600 }}>{Number(p.progression || 0)}%</span>
-        </div>
-        <Barre valeur={Number(p.progression || 0)} />
-      </div>
-      <div className="hb-card-foot">
-        <span className="hb-meta"><Ico.bulb />{p.nbIdees || 0} idée{p.nbIdees > 1 ? 's' : ''}</span>
-        {deadline
-          ? <span className="hb-meta"><Ico.clock />{deadline}</span>
-          : <span className="hb-meta hb-meta--faible">pas d'échéance</span>}
-      </div>
-      <Attention n={p.nbIdees} />
-    </article>
-  )
-}
-
-function TrefleSketch({ className }) {
-  const feuille =
-    'M100 92 C 93 74, 76 70, 71 56 C 67 44, 77 34, 88 39 C 94 42, 98 47, 100 53 C 102 47, 106 42, 112 39 C 123 34, 133 44, 129 56 C 124 70, 107 74, 100 92 Z'
-
-  return (
-    <svg viewBox="0 0 200 224" className={className} aria-hidden="true">
-      <g
-        stroke="currentColor"
-        strokeWidth="4"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        fill="rgba(168, 85, 247, 0.07)"
-      >
-        <path fill="none" d="M100 110 C 105 134, 91 148, 99 176 C 103 190, 96 200, 99 212" />
-        <g transform="rotate(43 100 100)"><path d={feuille} /></g>
-        <g transform="rotate(134 100 100)"><path d={feuille} /></g>
-        <g transform="rotate(224 100 100)"><path d={feuille} /></g>
-        <g transform="rotate(313 100 100)"><path d={feuille} /></g>
-      </g>
-    </svg>
-  )
-}
-
-function ProjetDetail({ projet: projetInitial, user, onRetour, onMiseAJour }) {
+function ProjetDetail({
+  projet: projetInitial,
+  user,
+  onRetour,
+  onMiseAJour,
+  onOpenIdee,
+}) {
   const uid = user?.id || projetInitial.utilisateur_id
   const prenom = user?.user_metadata?.prenom || 'toi'
 
@@ -368,12 +261,30 @@ function ProjetDetail({ projet: projetInitial, user, onRetour, onMiseAJour }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projet.id])
 
+  // Synchronisation temps réel de la fiche Projet.
+  // Les éléments restent les mêmes objets centraux de `idees`.
+  useTempsReel(
+    uid,
+    (table) => {
+
+      if (table === 'idees' || table === 'idees_projets') {
+        chargerTaches()
+      }
+    },
+    ['idees', 'idees_projets']
+  )
+
   async function chargerTaches() {
     const data = await getElementsProjet(projet.id)
     const liste = data || []
     setTaches(liste)
 
-    const completees = liste.filter((t) => t.statut === 'Terminée' || t.statut === 'Terminé' || t.completee).length
+    const completees = liste.filter((t) =>
+      t.traite === true ||
+      t.completee === true ||
+      t.statut === 'Terminée' ||
+      t.statut === 'Terminé'
+    ).length
     const progression = liste.length > 0 ? Math.round((completees / liste.length) * 100) : Number(projet.progression || 0)
     if (progression !== projet.progression) {
       const projetMisAJour = { ...projet, progression }
@@ -390,10 +301,10 @@ function ProjetDetail({ projet: projetInitial, user, onRetour, onMiseAJour }) {
       getContactsProjet(projet, uid),
       getContacts(uid),
     ])
-    setDocuments(docs)
-    setNotesProjet(notes)
-    setContactsProjet(contactsLies)
-    setTousContacts(allContacts)
+    setDocuments(Array.isArray(docs) ? docs : [])
+    setNotesProjet(Array.isArray(notes) ? notes : [])
+    setContactsProjet(Array.isArray(contactsLies) ? contactsLies : [])
+    setTousContacts(Array.isArray(allContacts) ? allContacts : [])
   }
 
   // ── Impact (édition rapide) ──
@@ -409,14 +320,45 @@ function ProjetDetail({ projet: projetInitial, user, onRetour, onMiseAJour }) {
   // V1 : aucune création ici. Tout naît dans la Banque / Décharge, puis
   // l'IA (ou l'utilisatrice) rattache le même objet central au projet.
   async function toggleTache(tache) {
-    const estTerminee = tache.statut === 'Terminée' || tache.statut === 'Terminé' || tache.completee
-    await mettreAJourIdee(tache.id, { statut: estTerminee ? 'Active' : 'Terminée' })
+    const estTerminee =
+      tache.traite === true ||
+      tache.statut === 'Terminée' ||
+      tache.statut === 'Terminé' ||
+      tache.completee === true
+
+    const modifications = estTerminee
+      ? {
+          statut: 'Active',
+          traite: false,
+        }
+      : {
+          statut: 'Terminée',
+          traite: true,
+        }
+
+    await mettreAJourIdee(tache.id, modifications)
     await chargerTaches()
   }
 
   async function changerStatutTache(id, statut) {
-    await mettreAJourIdee(id, { statut })
-    setTaches((current) => current.map((t) => (t.id === id ? { ...t, statut } : t)))
+    const estTerminee =
+      statut === 'Terminée' ||
+      statut === 'Terminé'
+
+    const modifications = {
+      statut,
+      traite: estTerminee,
+    }
+
+    await mettreAJourIdee(id, modifications)
+
+    setTaches((current) =>
+      current.map((t) =>
+        t.id === id
+          ? { ...t, ...modifications }
+          : t
+      )
+    )
   }
 
   // ── Objectifs (autosave) ──
@@ -462,15 +404,67 @@ function ProjetDetail({ projet: projetInitial, user, onRetour, onMiseAJour }) {
 
   // ── Contacts liés ──
   async function lierContact(contact) {
-    const ids = [...contactsProjet.map((c) => c.id), contact.id]
+    const listeActuelle =
+      Array.isArray(contactsProjet)
+        ? contactsProjet
+        : []
+
+    const ids = [
+      ...listeActuelle.map((c) => c.id),
+      contact.id,
+    ]
+
     await setContactsProjet(projet.id, ids)
-    setContactsProjet((c) => [...c, contact])
+
+    setContactsProjet((current) => {
+      const liste =
+        Array.isArray(current)
+          ? current
+          : []
+
+      if (
+        liste.some(
+          (item) =>
+            String(item.id) ===
+            String(contact.id)
+        )
+      ) {
+        return liste
+      }
+
+      return [...liste, contact]
+    })
+
     setAjoutContactOuvert(false)
   }
+
   async function delierContact(id) {
-    const ids = contactsProjet.filter((c) => c.id !== id).map((c) => c.id)
+    const listeActuelle =
+      Array.isArray(contactsProjet)
+        ? contactsProjet
+        : []
+
+    const ids =
+      listeActuelle
+        .filter(
+          (c) =>
+            String(c.id) !== String(id)
+        )
+        .map((c) => c.id)
+
     await setContactsProjet(projet.id, ids)
-    setContactsProjet((c) => c.filter((x) => x.id !== id))
+
+    setContactsProjet((current) => {
+      const liste =
+        Array.isArray(current)
+          ? current
+          : []
+
+      return liste.filter(
+        (item) =>
+          String(item.id) !== String(id)
+      )
+    })
   }
 
   // ── Ressources unifiées (fichiers + liens) ──
@@ -485,7 +479,23 @@ function ProjetDetail({ projet: projetInitial, user, onRetour, onMiseAJour }) {
           : 'fichier'
     return { ...d, kind: type }
   })
-  const contactsDispo = tousContacts.filter((c) => !contactsProjet.some((cp) => cp.id === c.id))
+  const contactsProjetListe =
+    Array.isArray(contactsProjet)
+      ? contactsProjet
+      : []
+
+  const tousContactsListe =
+    Array.isArray(tousContacts)
+      ? tousContacts
+      : []
+
+  const contactsDispo =
+    tousContactsListe.filter(
+      (c) =>
+        !contactsProjetListe.some(
+          (cp) => cp.id === c.id
+        )
+    )
 
   const completees = taches.filter((t) => t.statut === 'Terminée' || t.statut === 'Terminé' || t.completee).length
   const badge = badgeDeadline(projet.deadline)
@@ -562,7 +572,7 @@ function ProjetDetail({ projet: projetInitial, user, onRetour, onMiseAJour }) {
               <div className="hb-cluster">
                 <p className="hb-panel-label">Équipe</p>
                 <div className="hb-cluster-row">
-                  {contactsProjet.map((c) => {
+                  {contactsProjetListe.map((c) => {
                     const cat = categorieContact(c.categorie)
                     return (
                       <button
@@ -664,7 +674,14 @@ function ProjetDetail({ projet: projetInitial, user, onRetour, onMiseAJour }) {
                         <button className={`hb-check-box ${terminee ? 'is-checked' : ''}`} onClick={() => toggleTache(tache)} type="button">
                           {terminee ? '✓' : ''}
                         </button>
-                        <span className="hb-tache-texte" title={tache.texte || tache.titre}>{tache.texte || tache.titre}</span>
+                        <button
+                          type="button"
+                          className="hb-tache-texte hb-tache-open"
+                          title="Ouvrir la fiche"
+                          onClick={() => onOpenIdee?.(tache)}
+                        >
+                          {tache.texte || tache.titre}
+                        </button>
                         {!terminee && (
                           <select className="hb-tache-statut" value={tache.statut || 'Active'} onChange={(e) => changerStatutTache(tache.id, e.target.value)}>
                             <option value="Active">À faire</option>
@@ -853,10 +870,11 @@ function ProjetDetail({ projet: projetInitial, user, onRetour, onMiseAJour }) {
 
 export default function ProjetsPage({ user, onNavigate, projetOuvert }) {
   const [projets, setProjets] = useState([])
+  const [contacts, setContacts] = useState([])
+  const [objectifsEntreprise, setObjectifsEntreprise] = useState([])
   const [ideesParProjet, setIdeesParProjet] = useState({})
   const [chargement, setChargement] = useState(true)
   const [projetSelectionne, setProjetSelectionne] = useState(projetOuvert || null)
-  const [tri, setTri] = useState('priorite')
   const [afficherFormulaire, setAfficherFormulaire] = useState(false)
   const [nouveauProjet, setNouveauProjet] = useState({
     nom: '',
@@ -889,14 +907,48 @@ export default function ProjetsPage({ user, onNavigate, projetOuvert }) {
 
   async function chargerProjets() {
     setChargement(true)
-    const data = await getProjets(user.id)
-    const liste = data || []
-    setProjets(liste)
 
-    const actifsIds = liste.filter((p) => !p.archive && p.statut !== 'Terminé').map((p) => p.id)
-    setIdeesParProjet(actifsIds.length > 0 ? await getIdeesLieesProjets(actifsIds) : {})
+    const [
+      data,
+      contactsData,
+      objectifsData,
+    ] = await Promise.all([
+      getProjets(user.id),
+      getContacts(user.id),
+      getObjectifsEntreprise(user.id),
+    ])
+
+    const liste = data || []
+
+    setProjets(liste)
+    setContacts(contactsData || [])
+    setObjectifsEntreprise(objectifsData || [])
+
+    const actifsIds =
+      liste
+        .filter(
+          (p) =>
+            !p.archive &&
+            p.statut !== 'Terminé'
+        )
+        .map((p) => p.id)
+
+    setIdeesParProjet(
+      actifsIds.length > 0
+        ? await getIdeesLieesProjets(actifsIds)
+        : {}
+    )
+
     setChargement(false)
   }
+
+  useTempsReel(
+    user?.id,
+    (table) => {
+      chargerProjets()
+    },
+    ['projets', 'idees', 'idees_projets']
+  )
 
   function descendreDansProjet(projet) {
     if (timerAscenseur.current) clearTimeout(timerAscenseur.current)
@@ -960,6 +1012,7 @@ export default function ProjetsPage({ user, onNavigate, projetOuvert }) {
       user={user}
       onRetour={remonterAuxProjets}
       onMiseAJour={chargerProjets}
+      onOpenIdee={(idee) => onNavigate?.('idees', idee)}
     />
   )
 }
@@ -971,176 +1024,190 @@ export default function ProjetsPage({ user, onNavigate, projetOuvert }) {
     return { ...p, nbIdees, score: scoreProjet(p, nbIdees) }
   })
 
-  const top3 = [...avecScore].sort((a, b) => b.score - a.score).slice(0, 3)
-  const idsTop = new Set(top3.map((p) => p.id))
-
-  // « Tous tes projets » = tout SAUF le TOP 3 (pas de doublon).
-  const tousBase = avecScore.filter((p) => !idsTop.has(p.id))
-  const tous = [...tousBase].sort((a, b) => {
-    switch (tri) {
-      case 'deadline':   return urgenceDeDeadline(b.deadline) - urgenceDeDeadline(a.deadline)
-      case 'avancement': return Number(b.progression || 0) - Number(a.progression || 0)
-      case 'idees':      return b.nbIdees - a.nbIdees
-      case 'recents':    return new Date(b.created_at || 0) - new Date(a.created_at || 0)
-      default:           return b.score - a.score
-    }
-  })
-
-  return (
-  <MonEntreprisePage
-    user={user}
-    entreprise={{
-      nom: 'HB+',
-    }}
-    projets={avecScore}
-    emails={[]}
-    objectifs={[]}
-    onOpenProject={descendreDansProjet}
-    onCreateProject={() => setAfficherFormulaire(true)}
-    onOpenMail={() => {}}
-    onOpenGoals={() => {}}
-  />
-)
   return (
     <div className="hb-root">
       <style>{CSS}</style>
 
-      <div className="hb-wrap">
-        {/* ── Hero ── */}
-        <header className="hb-hero">
-          <div className="hb-hero-txt">
-            <span className="hb-eyebrow">Tes projets</span>
-            <h1 className="hb-hero-titre">
-              Tu ne construis pas seulement une entreprise.<br />
-              <span className="hb-hero-accent">Tu construis la vie que tu veux vivre.</span>
-            </h1>
-            <p className="hb-hero-sous">Voici où ta boîte en est, aujourd'hui — sans avoir à tout garder en tête.</p>
-          </div>
-          <div className="hb-hero-brain"><Brain size={64} /></div>
-        </header>
+      <MonEntreprisePage
+        user={user}
 
+        entreprise={{
+          nom: 'HB+',
+        }}
 
-        {chargement ? (
-          <div className="hb-loading">Chargement...</div>
-        ) : projetsActifs.length === 0 ? (
-          <EmptyState
-            sketch={<FolderSketch />}
-            title="Aucun projet actif."
-            description="Crée ton premier projet ou transforme une idée depuis la décharge mentale."
-            actionLabel="Créer mon premier projet"
-            onAction={() => setAfficherFormulaire(true)}
-          />
-        ) : (
-          <>
-            {/* ── TOP 3 · podium sur panneau effet verre ── */}
-            <section className="hb-podium-wrap">
-              <div className="hb-aura" aria-hidden="true" />
-              <div className="hb-glass">
-                <div className="hb-glass-head">
-                  <h2 className="hb-h2">Là où ton énergie compte le plus</h2>
-                  <p className="hb-section-sous">Classé par impact et par ce qui occupe vraiment ton esprit. Clique pour ouvrir.</p>
-                </div>
+        projets={avecScore}
 
-                <div className="hb-podium">
-                  {top3.map((p, i) => <PodiumMarche key={p.id} p={p} place={i + 1} onOuvrir={descendreDansProjet} />)}
-                </div>
-              </div>
-            </section>
+        objectifs={objectifsEntreprise}
 
-            {/* ── Tous les projets + filtres ── */}
-            <section className="hb-section">
-              <div className="hb-tous-head">
-                <h2 className="hb-h2">Tous tes projets <span className="hb-count">{tous.length}</span></h2>
-                <div className="hb-tous-actions">
-                  <div className="hb-tris" role="tablist" aria-label="Trier les projets">
-                    {TRIS.map((t) => (
-                      <button
-                        key={t.id}
-                        className={`hb-tri ${tri === t.id ? 'is-actif' : ''}`}
-                        onClick={() => setTri(t.id)}
-                        style={tri === t.id ? { background: VIOLET, borderColor: VIOLET } : undefined}
-                      >
-                        {t.label}
-                      </button>
-                    ))}
-                  </div>
-                  <button className="hb-new-btn" type="button" onClick={() => setAfficherFormulaire(true)}>
-                    + Nouveau projet
-                  </button>
-                </div>
-              </div>
+        contacts={contacts}
 
-              {tous.length === 0 ? (
-                <p className="hb-section-sous">Tout ton potentiel est dans le podium ci-dessus, pour l’instant.</p>
-              ) : (
-                <div className="hb-scroll">
-                  {tous.map((p) => <ProjetCarte key={p.id} p={p} onOuvrir={descendreDansProjet} />)}
-                </div>
-              )}
-            </section>
-          </>
-        )}
-      </div>
+        onOpenProject={
+          descendreDansProjet
+        }
 
-      {/* ── Modal création ── */}
+        onCreateProject={() =>
+          setAfficherFormulaire(true)
+        }
+
+        onOpenGoals={() => {}}
+
+        onGoalsChanged={chargerProjets}
+      />
+
+      {/* ── Création d'un projet ── */}
       {afficherFormulaire && (
-        <div className="hb-overlay">
-          <div className="hb-popup hb-project-modal">
+        <div
+          className="hb-overlay"
+          onMouseDown={(event) => {
+            if (
+              event.target ===
+              event.currentTarget
+            ) {
+              setAfficherFormulaire(false)
+            }
+          }}
+        >
+          <div
+            className="hb-popup hb-project-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Créer un nouveau projet"
+          >
             <div className="hb-popup-header">
               <div>
-                <p className="hb-kicker">Création</p>
-                <h2>Nouveau projet</h2>
+                <p className="hb-kicker">
+                  Création
+                </p>
+
+                <h2>
+                  Nouveau projet
+                </h2>
               </div>
 
-              <button className="hb-popup-close" onClick={() => setAfficherFormulaire(false)} type="button">×</button>
+              <button
+                className="hb-popup-close"
+                onClick={() =>
+                  setAfficherFormulaire(false)
+                }
+                type="button"
+                aria-label="Fermer"
+              >
+                ×
+              </button>
             </div>
 
             <div className="hb-popup-body">
               <div className="hb-field">
-                <label className="hb-field-label">Nom du projet</label>
+                <label className="hb-field-label">
+                  Nom du projet
+                </label>
+
                 <input
                   className="hb-field-input"
                   value={nouveauProjet.nom}
-                  onChange={(event) => setNouveauProjet((p) => ({ ...p, nom: event.target.value }))}
+                  onChange={(event) =>
+                    setNouveauProjet(
+                      (current) => ({
+                        ...current,
+                        nom:
+                          event.target.value,
+                      })
+                    )
+                  }
                   placeholder="Ex : Lancer HB+"
                   autoFocus
                 />
               </div>
 
               <div className="hb-field">
-                <label className="hb-field-label">Description</label>
+                <label className="hb-field-label">
+                  Description
+                </label>
+
                 <textarea
                   className="hb-field-textarea"
-                  value={nouveauProjet.description}
-                  onChange={(event) => setNouveauProjet((p) => ({ ...p, description: event.target.value }))}
+                  value={
+                    nouveauProjet.description
+                  }
+                  onChange={(event) =>
+                    setNouveauProjet(
+                      (current) => ({
+                        ...current,
+                        description:
+                          event.target.value,
+                      })
+                    )
+                  }
                   placeholder="Objectif, contexte, intention..."
                   rows={3}
                 />
               </div>
 
               <div className="hb-field">
-                <label className="hb-field-label">Deadline</label>
+                <label className="hb-field-label">
+                  Deadline
+                </label>
+
                 <input
                   className="hb-field-input"
                   type="date"
-                  value={nouveauProjet.deadline}
-                  onChange={(event) => setNouveauProjet((p) => ({ ...p, deadline: event.target.value }))}
+                  value={
+                    nouveauProjet.deadline
+                  }
+                  onChange={(event) =>
+                    setNouveauProjet(
+                      (current) => ({
+                        ...current,
+                        deadline:
+                          event.target.value,
+                      })
+                    )
+                  }
                 />
               </div>
 
               <div className="hb-field">
-                <label className="hb-field-label">Impact (1-5)</label>
+                <label className="hb-field-label">
+                  Impact (1-5)
+                </label>
+
                 <ImpactSelect
-                  valeur={nouveauProjet.impact}
-                  onChange={(valeur) => setNouveauProjet((p) => ({ ...p, impact: valeur }))}
+                  valeur={
+                    nouveauProjet.impact
+                  }
+                  onChange={(valeur) =>
+                    setNouveauProjet(
+                      (current) => ({
+                        ...current,
+                        impact: valeur,
+                      })
+                    )
+                  }
                 />
               </div>
             </div>
 
             <div className="hb-popup-footer">
-              <Button variant="ghost" onClick={() => setAfficherFormulaire(false)}>Annuler</Button>
-              <Button variant="primary" onClick={creerNouveauProjet} disabled={!nouveauProjet.nom.trim() || creation}>
-                {creation ? 'Création...' : 'Créer le projet'}
+              <Button
+                variant="ghost"
+                onClick={() =>
+                  setAfficherFormulaire(false)
+                }
+              >
+                Annuler
+              </Button>
+
+              <Button
+                variant="primary"
+                onClick={creerNouveauProjet}
+                disabled={
+                  !nouveauProjet.nom.trim() ||
+                  creation
+                }
+              >
+                {creation
+                  ? 'Création...'
+                  : 'Créer le projet'}
               </Button>
             </div>
           </div>

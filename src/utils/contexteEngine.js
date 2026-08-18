@@ -142,6 +142,42 @@ export function familleness(blocs, jour, min, ramp = RAMP_DEFAUT) {
   return clamp01(tgt(proche.sphere))
 }
 
+// Dernière fin configurée pour un jour.
+// Renvoie null lorsqu'aucun bloc exploitable n'existe.
+export function finJournee(blocs, jour) {
+  const jd = blocsDuJour(blocs, jour)
+
+  if (jd.length === 0) {
+    return null
+  }
+
+  return Math.max(
+    ...jd.map((bloc) => bloc.fin_min)
+  )
+}
+
+// Indique si l'instant courant se situe après la dernière
+// plage configurée de la journée.
+//
+// Important : cela signifie uniquement que le rythme configuré
+// est terminé. Cette fonction ne décide jamais d'ouvrir ou
+// d'imposer la clôture à l'utilisatrice.
+export function journeeTerminee(blocs, jour, min) {
+  const m = Number(min)
+
+  if (!estFini(m)) {
+    return false
+  }
+
+  const fin = finJournee(blocs, jour)
+
+  if (fin === null) {
+    return false
+  }
+
+  return m >= fin
+}
+
 // Date -> { min, jour } (jour ISO 1..7). Impur par nature : isolé ici.
 export function maintenant(date = new Date()) {
   const min = date.getHours() * 60 + date.getMinutes()
@@ -157,6 +193,8 @@ export function lireContexte(blocs, instant, ramp = RAMP_DEFAUT) {
     contexte: contexteActif(blocs, jour, min),
     familleness: familleness(blocs, jour, min, ramp),
     prochaineBascule: prochaineBascule(blocs, jour, min),
+    finJournee: finJournee(blocs, jour),
+    journeeTerminee: journeeTerminee(blocs, jour, min),
     min,
     jour,
   }

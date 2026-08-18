@@ -34,3 +34,10 @@ dist-ssr
 
 # Supabase local temp
 supabase/.temp/
+
+# HB+ development backups
+*.before-*
+*.backup.*
+*.backup
+*.bak
+_backups/

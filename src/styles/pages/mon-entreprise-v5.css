@@ -1013,3 +1013,48 @@
     grid-template-columns:1fr;
   }
 }
+
+.me5-goals-editor{
+  display:grid;
+  gap:14px;
+  margin-top:20px;
+}
+
+.me5-goal-editor-block{
+  display:grid;
+  gap:10px;
+  padding:14px;
+  border:1px solid rgba(30,25,60,.08);
+  border-radius:16px;
+  background:rgba(255,255,255,.5);
+}
+
+.me5-goal-editor-row{
+  display:grid;
+  grid-template-columns:1fr 120px;
+  gap:10px;
+}
+
+.me5-goal-input{
+  width:100%;
+  box-sizing:border-box;
+  border:1px solid rgba(30,25,60,.10);
+  border-radius:12px;
+  padding:10px 12px;
+  font:inherit;
+  color:inherit;
+  background:rgba(255,255,255,.8);
+}
+
+.me5-modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:20px;
+}
+
+@media (max-width:640px){
+  .me5-goal-editor-row{
+    grid-template-columns:1fr;
+  }
+}

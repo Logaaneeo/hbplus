@@ -1,23 +1,60 @@
 import { supabase } from '../supabase/client.js'
 
-const FALLBACK = (question) => [
-  {
-    texte: `Lister les options possibles pour : ${question}`,
-    valide: true,
-  },
-  {
-    texte:
-      'Identifier le critère qui compte le plus pour trancher',
-    valide: true,
-  },
-  {
-    texte:
-      'Identifier l’information qui manque avant de décider',
-    valide: true,
-  },
-]
+function fallbackAnalyse(question) {
+  return {
+    resume: question,
+    enjeu:
+      'Brain ne peut pas analyser davantage cette décision pour le moment.',
+    impact: null,
+    urgence: null,
+    options: [],
+    criteres: [],
+    informations_manquantes: [],
+    recommandation: null,
+    suggestions: [
+      {
+        texte: `Lister les options possibles pour : ${question}`,
+        valide: true,
+      },
+      {
+        texte:
+          'Identifier le critère qui compte le plus pour trancher',
+        valide: true,
+      },
+      {
+        texte:
+          'Identifier l’information qui manque avant de décider',
+        valide: true,
+      },
+    ],
+    source: 'fallback',
+  }
+}
 
-export async function suggererActionsDecision({
+function normaliserSuggestions(items = []) {
+  if (!Array.isArray(items)) return []
+
+  return items
+    .filter(
+      (item) =>
+        typeof item === 'string' ||
+        item?.texte
+    )
+    .slice(0, 4)
+    .map((item) => ({
+      texte:
+        typeof item === 'string'
+          ? item
+          : item.texte,
+
+      valide:
+        typeof item === 'string'
+          ? true
+          : item.valide !== false,
+    }))
+}
+
+export async function analyserDecision({
   question,
   sphere = 'pro',
   contexte = {},
@@ -44,59 +81,92 @@ export async function suggererActionsDecision({
 
       try {
         if (error.context) {
-          const details = await error.context.json()
+          const details =
+            await error.context.json()
 
           console.error(
             '[HB+] Réponse exacte de Brain :',
             details
           )
         }
-      } catch (lectureError) {
-        console.error(
-          '[HB+] Impossible de lire la réponse Brain :',
-          lectureError
-        )
-      }
+      } catch {}
 
-      return FALLBACK(question)
+      return fallbackAnalyse(question)
     }
 
     const resultat =
       data?.data || data
 
-    if (
-      Array.isArray(
-        resultat?.suggestions
-      ) &&
-      resultat.suggestions.length
-    ) {
-      return resultat.suggestions
-        .filter(
-          (item) =>
-            item?.texte ||
-            typeof item === 'string'
-        )
-        .slice(0, 4)
-        .map((item) => ({
-          texte:
-            typeof item === 'string'
-              ? item
-              : item.texte,
-
-          valide:
-            typeof item === 'string'
-              ? true
-              : item.valide !== false,
-        }))
+    if (!resultat) {
+      return fallbackAnalyse(question)
     }
 
-    return FALLBACK(question)
+    const suggestions =
+      normaliserSuggestions(
+        resultat.suggestions
+      )
+
+    return {
+      resume:
+        resultat.resume ||
+        question,
+
+      enjeu:
+        resultat.enjeu ||
+        null,
+
+      impact:
+        resultat.impact ||
+        null,
+
+      urgence:
+        resultat.urgence ||
+        null,
+
+      options:
+        Array.isArray(resultat.options)
+          ? resultat.options
+          : [],
+
+      criteres:
+        Array.isArray(resultat.criteres)
+          ? resultat.criteres
+          : [],
+
+      informations_manquantes:
+        Array.isArray(
+          resultat.informations_manquantes
+        )
+          ? resultat.informations_manquantes
+          : [],
+
+      recommandation:
+        resultat.recommandation ||
+        null,
+
+      suggestions:
+        suggestions.length
+          ? suggestions
+          : fallbackAnalyse(question).suggestions,
+
+      source: 'brain',
+    }
   } catch (error) {
     console.error(
       '[HB+] Brain décision erreur :',
       error
     )
 
-    return FALLBACK(question)
+    return fallbackAnalyse(question)
   }
+}
+
+/*
+ * Compatibilité avec l'ancien code.
+ */
+export async function suggererActionsDecision(args) {
+  const analyse =
+    await analyserDecision(args)
+
+  return analyse.suggestions
 }

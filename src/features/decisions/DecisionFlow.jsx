@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getProjets, creerProjet } from '../../db.js'
 import { lireDate } from '../../utils/detecterEvenement.js'
-import { suggererActionsDecision } from '../../services/brain/decisionService.js'
+import { analyserDecision } from '../../services/brain/decisionService.js'
+import { construireContexteBrain } from '../../services/brain/brainContextService.js'
 import {
   cloreDecision,
   creerEvenementDepuisCapture,
@@ -15,6 +16,7 @@ export default function DecisionFlow({
   onDone,
 }) {
   const [suggestions, setSuggestions] = useState([])
+  const [analyseBrain, setAnalyseBrain] = useState(null)
   const [loading, setLoading] = useState(true)
   const [projets, setProjets] = useState([])
   const [projetId, setProjetId] = useState(decision?.projet_id || '')
@@ -34,13 +36,32 @@ export default function DecisionFlow({
     async function charger() {
       if (!user?.id || !decision) return
 
-      const [liste, actions] = await Promise.all([
-        getProjets(user.id),
-        suggererActionsDecision({
+      /*
+       * Brain doit comprendre l'état réel de HB+
+       * avant de conseiller l'utilisatrice.
+       */
+      const [liste, contexteBrain] =
+        await Promise.all([
+          getProjets(user.id),
+          construireContexteBrain(user.id),
+        ])
+
+      const analyse =
+        await analyserDecision({
           question: decision.question,
-          sphere: decision.sphere || 'pro',
-        }),
-      ])
+
+          sphere:
+            decision.sphere ||
+            'pro',
+
+          contexte: {
+            ...contexteBrain,
+
+            projet_id:
+              decision.projet_id ||
+              null,
+          },
+        })
 
       if (!actif) return
 
@@ -54,7 +75,10 @@ export default function DecisionFlow({
         )
       )
 
-      setSuggestions(actions)
+      setAnalyseBrain(analyse)
+      setSuggestions(
+        analyse?.suggestions || []
+      )
       setLoading(false)
     }
 
@@ -187,6 +211,151 @@ export default function DecisionFlow({
               <small>Date détectée · {dateDetectee}</small>
             </span>
           </label>
+        )}
+
+        {!loading && analyseBrain && (
+          <div className="hb-decision-brain">
+            <div className="hb-decision-brain-head">
+              <div>
+                <span className="hb-decision-brain-kicker">
+                  Ce que Brain voit
+                </span>
+
+                {analyseBrain.resume && (
+                  <strong>
+                    {analyseBrain.resume}
+                  </strong>
+                )}
+              </div>
+
+              <div className="hb-decision-signals">
+                {analyseBrain.impact && (
+                  <span>
+                    Impact · {analyseBrain.impact}
+                  </span>
+                )}
+
+                {analyseBrain.urgence && (
+                  <span>
+                    Urgence · {analyseBrain.urgence}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {analyseBrain.enjeu && (
+              <article className="hb-decision-insight hb-decision-enjeu">
+                <span>L’enjeu</span>
+                <p>{analyseBrain.enjeu}</p>
+              </article>
+            )}
+
+            {analyseBrain.options?.length > 0 && (
+              <div className="hb-decision-options">
+                <span className="hb-decision-mini-title">
+                  Les options
+                </span>
+
+                <div className="hb-decision-options-grid">
+                  {analyseBrain.options.map(
+                    (option, index) => (
+                      <article
+                        className="hb-decision-option"
+                        key={`${option.nom || 'option'}-${index}`}
+                      >
+                        <strong>
+                          {option.nom ||
+                            `Option ${index + 1}`}
+                        </strong>
+
+                        {option.avantages?.length > 0 && (
+                          <div>
+                            <small>Pour</small>
+                            <ul>
+                              {option.avantages.map(
+                                (item, i) => (
+                                  <li key={i}>
+                                    {item}
+                                  </li>
+                                )
+                              )}
+                            </ul>
+                          </div>
+                        )}
+
+                        {option.risques?.length > 0 && (
+                          <div>
+                            <small>À surveiller</small>
+                            <ul>
+                              {option.risques.map(
+                                (item, i) => (
+                                  <li key={i}>
+                                    {item}
+                                  </li>
+                                )
+                              )}
+                            </ul>
+                          </div>
+                        )}
+                      </article>
+                    )
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="hb-decision-analysis-grid">
+              {analyseBrain.criteres?.length > 0 && (
+                <article className="hb-decision-insight">
+                  <span>
+                    Pour trancher
+                  </span>
+
+                  <ul>
+                    {analyseBrain.criteres.map(
+                      (item, index) => (
+                        <li key={index}>
+                          {item}
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </article>
+              )}
+
+              {analyseBrain
+                .informations_manquantes
+                ?.length > 0 && (
+                <article className="hb-decision-insight">
+                  <span>
+                    Ce qu’il manque
+                  </span>
+
+                  <ul>
+                    {analyseBrain.informations_manquantes.map(
+                      (item, index) => (
+                        <li key={index}>
+                          {item}
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </article>
+              )}
+            </div>
+
+            {analyseBrain.recommandation && (
+              <article className="hb-decision-reco">
+                <span>
+                  Recommandation de Brain
+                </span>
+
+                <p>
+                  {analyseBrain.recommandation}
+                </p>
+              </article>
+            )}
+          </div>
         )}
 
         <div className="hb-decision-section">

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import '../../styles/components/waiting-decision.css'
 import { getDecisionsOuvertes } from '../../services/hbplusIntelligence.js'
+import { mettreAJourIdee } from '../../db.js'
 import DecisionFlow from '../decisions/DecisionFlow.jsx'
 
 const label = (x) =>
@@ -372,6 +373,27 @@ export default function WaitingDecisionCarousel({
     setOuverte(true)
   }
 
+  async function debloquerAttente() {
+    if (!attente || estDecision) return
+
+    const updated = await mettreAJourIdee(
+      attente.id,
+      {
+        statut: 'Active',
+        traite: false,
+      }
+    )
+
+    if (!updated) {
+      console.error(
+        '[HB+] Impossible de débloquer cet élément'
+      )
+      return
+    }
+
+    setOuverte(false)
+  }
+
   if (!total) {
     return (
       <section className="hb-wait-decision">
@@ -649,6 +671,14 @@ export default function WaitingDecisionCarousel({
                     }
                   >
                     Ça peut attendre
+                  </button>
+
+                  <button
+                    className="hb-brain-action hb-brain-action--ghost"
+                    type="button"
+                    onClick={debloquerAttente}
+                  >
+                    C’est débloqué
                   </button>
 
                   <button

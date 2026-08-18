@@ -49,3 +49,166 @@
 .hb-decision-footer button{min-height:38px;padding:0 15px;border-radius:11px;font:inherit;font-size:9px;font-weight:800;cursor:pointer}
 .hb-decision-secondary{border:1px solid rgba(35,29,51,.07);background:white;color:#564c5b}
 .hb-decision-primary{border:0;background:#9858b9;color:white}
+
+
+/* ============================================================
+   BRAIN — ANALYSE DE DÉCISION
+   ============================================================ */
+
+.hb-decision-brain {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid rgba(151,82,182,.10);
+  border-radius: 22px;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(151,82,182,.055),
+      rgba(255,255,255,.68)
+    );
+}
+
+.hb-decision-brain-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+
+.hb-decision-brain-kicker,
+.hb-decision-mini-title,
+.hb-decision-insight > span,
+.hb-decision-reco > span {
+  display: block;
+  margin-bottom: 7px;
+  color: rgba(108,68,143,.66);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.hb-decision-brain-head strong {
+  display: block;
+  max-width: 520px;
+  color: #271f31;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.hb-decision-signals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.hb-decision-signals span {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.72);
+  color: rgba(39,31,49,.62);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.hb-decision-insight {
+  padding: 14px;
+  border: 1px solid rgba(39,31,49,.055);
+  border-radius: 15px;
+  background: rgba(255,255,255,.58);
+}
+
+.hb-decision-insight p,
+.hb-decision-insight ul,
+.hb-decision-reco p {
+  margin: 0;
+  color: rgba(39,31,49,.68);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.hb-decision-insight ul {
+  padding-left: 16px;
+}
+
+.hb-decision-insight li + li {
+  margin-top: 5px;
+}
+
+.hb-decision-enjeu {
+  margin-bottom: 12px;
+}
+
+.hb-decision-options {
+  margin: 14px 0;
+}
+
+.hb-decision-options-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(180px, 1fr)
+    );
+  gap: 10px;
+}
+
+.hb-decision-option {
+  padding: 14px;
+  border: 1px solid rgba(39,31,49,.055);
+  border-radius: 16px;
+  background: rgba(255,255,255,.64);
+}
+
+.hb-decision-option > strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #271f31;
+  font-size: 12px;
+}
+
+.hb-decision-option small {
+  display: block;
+  margin-top: 8px;
+  color: rgba(108,68,143,.64);
+  font-size: 8px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.hb-decision-option ul {
+  margin: 5px 0 0;
+  padding-left: 15px;
+  color: rgba(39,31,49,.62);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.hb-decision-analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hb-decision-reco {
+  margin-top: 12px;
+  padding: 15px;
+  border-radius: 16px;
+  background: rgba(151,82,182,.08);
+}
+
+@media (max-width: 680px) {
+  .hb-decision-brain-head {
+    flex-direction: column;
+  }
+
+  .hb-decision-signals {
+    justify-content: flex-start;
+  }
+
+  .hb-decision-analysis-grid {
+    grid-template-columns: 1fr;
+  }
+}

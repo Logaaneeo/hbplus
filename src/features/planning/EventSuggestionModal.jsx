@@ -8,6 +8,7 @@ export default function EventSuggestionModal({
   sphere = 'pro',
   onClose,
   onCreated,
+  onKeepNote,
 }) {
   const [titre, setTitre] = useState(suggestion?.titre || '')
   const [date, setDate] = useState(suggestion?.date || '')
@@ -43,7 +44,13 @@ export default function EventSuggestionModal({
         <button
           type="button"
           className="hb-event-suggestion-close"
-          onClick={onClose}
+          onClick={() => {
+            if (onKeepNote) {
+              onKeepNote()
+            } else {
+              onClose?.()
+            }
+          }}
         >
           ×
         </button>
@@ -84,7 +91,13 @@ export default function EventSuggestionModal({
           <button
             type="button"
             className="secondary"
-            onClick={onClose}
+            onClick={() => {
+              if (onKeepNote) {
+                onKeepNote()
+              } else {
+                onClose?.()
+              }
+            }}
           >
             Garder comme note
           </button>

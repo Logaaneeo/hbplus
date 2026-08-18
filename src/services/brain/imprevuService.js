@@ -8,9 +8,10 @@ export async function analyserImprevu({
 }) {
   try {
     const { data, error } = await supabase.functions.invoke(
-      'brain-imprevu',
+      'brain',
       {
         body: {
+          mode: 'imprevu',
           imprevu,
           dureeMin,
           prioritaire,
@@ -19,13 +20,32 @@ export async function analyserImprevu({
       }
     )
 
-    if (error || data?.erreur || !data?.message) return null
+    if (error) {
+      console.error(
+        '[HB+] Brain imprévu indisponible :',
+        error
+      )
+      return null
+    }
+
+    const resultat = data?.data || data
+
+    if (
+      !resultat ||
+      typeof resultat !== 'object'
+    ) {
+      return null
+    }
 
     return {
-      message: data.message,
-      reporter: Array.isArray(data.reporter)
-        ? data.reporter
+      message: resultat.message || '',
+      impact: resultat.impact || null,
+      reporter: Array.isArray(resultat.reporter)
+        ? resultat.reporter
         : [],
+      raison: resultat.raison || null,
+      recommandation:
+        resultat.recommandation || null,
     }
   } catch {
     return null

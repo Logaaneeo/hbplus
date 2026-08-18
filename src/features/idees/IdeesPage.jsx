@@ -2,9 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import BulbSketch from '../../components/sketches/Bulb.jsx'
 import { Button, Card, EmptyState, PageHeader } from '../../components/ui/index.js'
 import { supabase } from '../../services/supabase/client.js'
-import { ajouterAuTop3, retirerDuTop3 } from '../../db.js'
+import {
+  ajouterAuTop3,
+  retirerDuTop3,
+  lierElementAProjet,
+} from '../../db.js'
 import { analyserTexte, scoreSur10 } from '../../utils/scoring5S.js'
 import CerveauMascotte from '../../components/mascotte/CerveauMascotte.jsx'
+import { useTempsReel } from '../../hooks/useTempsReel.js'
 
 const TYPES = [
   { id: 'Tous', label: 'Toutes' },
@@ -107,14 +112,14 @@ function FicheIdee({
   function computeNextScore(next) {
     return scoreSur10({
       ...next,
-      texte: next.texte || next.titre || '',
+      texte: next.texte || '',
       plan_action: next.plan_action ?? 1,
     })
   }
 
   function updateField(field, value) {
     const next = { ...idee, [field]: value }
-    const scoreFields = ['type', 'impact', 'urgence', 'effort', 'clarte', 'texte', 'titre']
+    const scoreFields = ['type', 'impact', 'urgence', 'effort', 'clarte', 'texte']
 
     if (scoreFields.includes(field)) {
       next.score = computeNextScore(next)
@@ -132,7 +137,6 @@ function FicheIdee({
 
     const payload = {
       texte: next.texte,
-      titre: next.titre || next.texte,
       description: next.description || '',
       type: next.type,
       deadline: next.deadline || null,
@@ -158,42 +162,24 @@ function FicheIdee({
       setLastSaved(new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }))
       onUpdated?.(next)
 
-      if (next.deadline) await syncDeadlineEvent(next)
     }
 
     setSaving(false)
   }
 
-  async function syncDeadlineEvent(next) {
-    const titre = next.prochaine_action || next.texte || next.titre
-
-    await supabase
-      .from('evenements')
-      .upsert({
-        utilisateur_id: next.utilisateur_id,
-        idee_id: next.id,
-        titre,
-        date: next.deadline,
-        heure_debut: '09:00',
-        duree: 60,
-        categorie: 'HB+',
-        source: 'hbplus',
-      })
-  }
 
   async function attachProject() {
     if (!linkedProjectId) return
 
-    const { error } = await supabase
-      .from('idees_projets')
-      .insert({
-        idee_id: idee.id,
-        projet_id: linkedProjectId,
-        statut: 'À faire',
-      })
+    const lien = await lierElementAProjet(
+      idee.id,
+      linkedProjectId
+    )
 
-    if (error) {
-      console.error('Erreur rattachement projet :', error)
+    if (!lien) {
+      console.error(
+        'Erreur rattachement projet'
+      )
       return
     }
 
@@ -252,9 +238,8 @@ function FicheIdee({
 
           <input
             className="hb-idea-title-input hb-idea-title-input-v3"
-            value={idee.titre || idee.texte || ''}
+            value={idee.texte || ''}
             onChange={(event) => {
-              updateField('titre', event.target.value)
               updateField('texte', event.target.value)
             }}
             placeholder="Titre de l’idée"
@@ -317,14 +302,83 @@ function FicheIdee({
             />
           </label>
         </Card>
+          <Card className="hb-idea-project-card">
+            <div className="hb-idea-section-heading">
+              <p className="hb-panel-label">Projet associé</p>
+              <h2>Relier cette idée à un projet</h2>
+            </div>
+
+            {links.length > 0 && (
+              <div className="hb-idea-project-links">
+                {links.map((link) => (
+                  <div
+                    key={link.id || `${link.idee_id}-${link.projet_id}`}
+                    className="hb-idea-project-badge"
+                  >
+                    ✓ {projectNamesById[link.projet_id] || 'Projet'}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="hb-idea-project-selector">
+              <select
+                value={linkedProjectId}
+                onChange={(event) =>
+                  setLinkedProjectId(event.target.value)
+                }
+              >
+                <option value="">
+                  Choisir un projet...
+                </option>
+
+                {projets
+                  .filter(
+                    (project) =>
+                      !links.some(
+                        (link) =>
+                          String(link.projet_id) === String(project.id)
+                      )
+                  )
+                  .map((project) => (
+                    <option
+                      key={project.id}
+                      value={project.id}
+                    >
+                      {project.nom}
+                    </option>
+                  ))}
+              </select>
+
+              <Button
+                variant="primary"
+                size="small"
+                disabled={!linkedProjectId}
+                onClick={attachProject}
+              >
+                Associer
+              </Button>
+            </div>
+
+            <p className="hb-idea-project-help">
+              L’idée reste dans ta banque. Elle est simplement reliée au projet sélectionné.
+            </p>
+          </Card>
       </section>
     </main>
   )
 }
 
-export default function IdeesPage({ user, onNavigate, onUpgradeRequired }) {
+export default function IdeesPage({
+  user,
+  onNavigate,
+  ideeOuverte = null,
+  onUpgradeRequired,
+}) {
   const [idees, setIdees] = useState([])
   const [projets, setProjets] = useState([])
+  const [liensProjets, setLiensProjets] = useState([])
+  const [vueBibliotheque, setVueBibliotheque] = useState('banque')
   const [selectedIdee, setSelectedIdee] = useState(null)
   const [quickText, setQuickText] = useState('')
   const [query, setQuery] = useState('')
@@ -365,36 +419,80 @@ export default function IdeesPage({ user, onNavigate, onUpgradeRequired }) {
     loadAll()
   }, [user?.id])
 
+  useEffect(() => {
+    if (!ideeOuverte?.id) return
+
+    const ideeLocale =
+      idees.find(
+        (idee) =>
+          String(idee.id) ===
+          String(ideeOuverte.id)
+      )
+
+    setSelectedIdee(
+      ideeLocale || ideeOuverte
+    )
+  }, [ideeOuverte, idees])
+
   async function loadAll() {
     if (!user?.id) return
 
     setLoading(true)
 
-    const [{ data: ideaData, error: ideaError }, { data: projectData, error: projectError }] =
-      await Promise.all([
-        supabase
-          .from('idees')
-          .select('*')
-          .eq('utilisateur_id', user.id)
-          .eq('archive', false)
-          .order('date_creation', { ascending: false }),
+    const [
+      { data: ideaData, error: ideaError },
+      { data: projectData, error: projectError },
+      { data: linksData, error: linksError },
+    ] = await Promise.all([
+      supabase
+        .from('idees')
+        .select('*')
+        .eq('utilisateur_id', user.id)
+        .eq('archive', false)
+        .order('date_creation', { ascending: false }),
 
-        supabase
-          .from('projets')
-          .select('id, nom, statut, archive')
-          .eq('utilisateur_id', user.id)
-          .eq('archive', false)
-          .neq('statut', 'Terminé')
-          .order('nom', { ascending: true }),
-      ])
+      supabase
+        .from('projets')
+        .select('id, nom, statut, archive')
+        .eq('utilisateur_id', user.id)
+        .eq('archive', false)
+        .neq('statut', 'Terminé')
+        .order('nom', { ascending: true }),
+
+      supabase
+        .from('idees_projets')
+        .select('id, idee_id, projet_id'),
+    ])
 
     if (ideaError) console.error('Erreur idées :', ideaError)
     if (projectError) console.error('Erreur projets :', projectError)
+    if (linksError) console.error('Erreur liens idées/projets :', linksError)
 
     setIdees(ideaData || [])
     setProjets(projectData || [])
+
+    const ideaIds = new Set((ideaData || []).map((idee) => String(idee.id)))
+
+    setLiensProjets(
+      (linksData || []).filter((lien) =>
+        ideaIds.has(String(lien.idee_id))
+      )
+    )
     setLoading(false)
   }
+
+  useTempsReel(
+    user?.id,
+    (table) => {
+
+      loadAll()
+    },
+    [
+      'idees',
+      'idees_projets',
+      'projets',
+    ]
+  )
 
   async function quickCreate() {
     if (!quickText.trim()) return
@@ -411,7 +509,6 @@ export default function IdeesPage({ user, onNavigate, onUpgradeRequired }) {
     const payload = {
       utilisateur_id: user.id,
       texte: quickText.trim(),
-      titre: quickText.trim(),
       description: '',
       type: analyse?.type || 'Idée',
       clarte: analyse?.clarte ?? 1,
@@ -465,11 +562,43 @@ export default function IdeesPage({ user, onNavigate, onUpgradeRequired }) {
   }
 
   async function ideeVersProjet(idee) {
-    const { data, error } = await supabase.from('projets').insert({ nom: idee.texte, utilisateur_id: user.id }).select().single()
-    if (error) { console.error('Erreur création projet :', error); return }
-    await supabase.from('idees_projets').insert({ idee_id: idee.id, projet_id: data.id })
-    await supabase.from('idees').update({ projet_id: data.id }).eq('id', idee.id)
-    setIdees((current) => current.map((item) => (item.id === idee.id ? { ...item, projet_id: data.id } : item)))
+    const { data, error } =
+      await supabase
+        .from('projets')
+        .insert({
+          nom: idee.texte,
+          utilisateur_id: user.id,
+          statut: 'En cours',
+          progression: 0,
+          archive: false,
+        })
+        .select()
+        .single()
+
+    if (error) {
+      console.error(
+        'Erreur création projet :',
+        error
+      )
+      return
+    }
+
+    const lien = await lierElementAProjet(
+      idee.id,
+      data.id
+    )
+
+    if (!lien) {
+      console.error(
+        'Projet créé mais rattachement impossible'
+      )
+      return
+    }
+
+    /*
+     * Pas de projet_id écrit dans idees.
+     * La relation officielle est idees_projets.
+     */
     onNavigate?.('projets')
   }
 
@@ -491,6 +620,27 @@ export default function IdeesPage({ user, onNavigate, onUpgradeRequired }) {
   onBack()
 }
 
+  async function remettreEnBanque(idee) {
+    if (!idee?.id) return
+
+    const { error } = await supabase
+      .from('idees_projets')
+      .delete()
+      .eq('idee_id', idee.id)
+
+    if (error) {
+      console.error('Erreur remise en banque :', error)
+      return
+    }
+
+    setLiensProjets((current) =>
+      current.filter(
+        (lien) =>
+          String(lien.idee_id) !== String(idee.id)
+      )
+    )
+
+  }
   async function toggleDone(idee) {
     const next = { ...idee, traite: !idee.traite }
     await supabase.from('idees').update({ traite: next.traite }).eq('id', idee.id)
@@ -524,7 +674,16 @@ export default function IdeesPage({ user, onNavigate, onUpgradeRequired }) {
       const text = `${idee.texte || ''} ${idee.titre || ''} ${idee.description || ''}`.toLowerCase()
       const matchQuery = !normalized || text.includes(normalized)
 
-      return matchType && matchDone && matchQuery && matchSphere
+      const estRattachee = liensProjets.some(
+        (lien) => String(lien.idee_id) === String(idee.id)
+      )
+
+      const matchVue =
+        vueBibliotheque === 'projets'
+          ? estRattachee
+          : !estRattachee
+
+      return matchType && matchDone && matchQuery && matchSphere && matchVue
     })
 
     if (sort === 'score') list = list.sort((a, b) => Number(b.score || 0) - Number(a.score || 0))
@@ -532,7 +691,7 @@ export default function IdeesPage({ user, onNavigate, onUpgradeRequired }) {
     if (sort === 'alpha') list = list.sort((a, b) => String(a.texte || '').localeCompare(String(b.texte || '')))
 
     return list
-  }, [idees, query, typeFilter, hideDone, sort, sphereFilter])
+  }, [idees, query, typeFilter, hideDone, sort, sphereFilter, liensProjets, vueBibliotheque])
 
   const groupedByPeriod = useMemo(() => {
     const result = {}
@@ -707,6 +866,25 @@ export default function IdeesPage({ user, onNavigate, onUpgradeRequired }) {
               </div>
             </div>
 
+              {!showCorbeille && (
+                <div className="hb-ideas-library-tabs">
+                  <button
+                    type="button"
+                    className={vueBibliotheque === 'banque' ? 'is-active' : ''}
+                    onClick={() => setVueBibliotheque('banque')}
+                  >
+                    Mes idées
+                  </button>
+
+                  <button
+                    type="button"
+                    className={vueBibliotheque === 'projets' ? 'is-active' : ''}
+                    onClick={() => setVueBibliotheque('projets')}
+                  >
+                    Rattachées à un projet
+                  </button>
+                </div>
+              )}
             <div className="hb-ideas-v2-toolbar">
               <div className="hb-ideas-filter-menu">
                 <button
@@ -831,6 +1009,23 @@ export default function IdeesPage({ user, onNavigate, onUpgradeRequired }) {
                       {list.map((idee) => {
                         const typeKey = idee.type === 'Idée' ? 'idee' : idee.type === 'Préoccupation' ? 'preo' : 'tache'
                         const tone = idee.score >= 7 ? 'high' : idee.score >= 5.8 ? 'mid' : 'low'
+                          const liensIdee =
+                            liensProjets.filter(
+                              (lien) =>
+                                String(lien.idee_id) ===
+                                String(idee.id)
+                            )
+
+                          const nomsProjets =
+                            liensIdee
+                              .map((lien) =>
+                                projets.find(
+                                  (projet) =>
+                                    String(projet.id) ===
+                                    String(lien.projet_id)
+                                )?.nom
+                              )
+                              .filter(Boolean)
                         return (
                           <div
                             key={idee.id}
@@ -847,14 +1042,75 @@ export default function IdeesPage({ user, onNavigate, onUpgradeRequired }) {
                               <span style={{ color: (idee.sphere ?? 'pro') === 'perso' ? '#e26d8f' : '#94a3b8', fontWeight: 600 }}>
                                 {(idee.sphere ?? 'pro') === 'perso' ? 'Perso' : 'Pro'}
                               </span>
+                                {vueBibliotheque === 'projets' && nomsProjets.length > 0 && (
+                                  <>
+                                    {' · '}
+                                    <strong>
+                                      Projet : {nomsProjets.join(', ')}
+                                    </strong>
+                                  </>
+                                )}
                             </span>
-                            <span className="hb-lib-actions" onClick={(e) => e.stopPropagation()}>
-                              <button type="button" className="hb-lib-act" onClick={() => ideeVersProjet(idee)}>＋ Projet</button>
-                              <button type="button" className="hb-lib-act" onClick={() => promoteTop3(idee)}>{idee.est_top3 ? '★ Retirer du TOP 3' : '★ TOP 3'}</button>
-                              <button type="button" className="hb-lib-act hb-lib-act-ic" aria-label="Archiver" onClick={() => archiveIdee(idee)}>
-                                <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                              </button>
-                            </span>
+                              <span
+                                className="hb-lib-actions"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {vueBibliotheque === 'projets' ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="hb-lib-act"
+                                      onClick={() => setSelectedIdee(idee)}
+                                    >
+                                      Ouvrir
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      className="hb-lib-act"
+                                      onClick={() => remettreEnBanque(idee)}
+                                    >
+                                      Remettre en banque
+                                    </button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="hb-lib-act"
+                                      onClick={() => ideeVersProjet(idee)}
+                                    >
+                                      ＋ Projet
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      className="hb-lib-act"
+                                      onClick={() => promoteTop3(idee)}
+                                    >
+                                      {idee.est_top3 ? '★ Retirer du TOP 3' : '★ TOP 3'}
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      className="hb-lib-act hb-lib-act-ic"
+                                      aria-label="Archiver"
+                                      onClick={() => archiveIdee(idee)}
+                                    >
+                                      <svg viewBox="0 0 24 24">
+                                        <path
+                                          d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="1.8"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        />
+                                      </svg>
+                                    </button>
+                                  </>
+                                )}
+                              </span>
                             <span className={`hb-lib-score s-${tone}`}>{Number(idee.score || 0).toFixed(1)}</span>
                           </div>
                         )

@@ -15,6 +15,9 @@ export default function ImprevuModal({
   const [prioritaire, setPrioritaire] = useState(null)
   const [analyse, setAnalyse] = useState(false)
   const [reorganisation, setReorganisation] = useState(null)
+  const [reporterChoisis, setReporterChoisis] = useState([])
+  const [validation, setValidation] = useState(false)
+  const [erreurValidation, setErreurValidation] = useState('')
 
   const dernierTop = useMemo(
     () => top3.filter((item) => !item.traite).at(-1) || null,
@@ -30,6 +33,9 @@ export default function ImprevuModal({
     setPrioritaire(null)
     setAnalyse(false)
     setReorganisation(null)
+    setReporterChoisis([])
+    setValidation(false)
+    setErreurValidation('')
   }, [open])
 
   useEffect(() => {
@@ -50,6 +56,12 @@ export default function ImprevuModal({
     }).then((resultat) => {
       if (!actif) return
       setReorganisation(resultat)
+
+      const proposes = Array.isArray(resultat?.reporter)
+        ? resultat.reporter.filter(Boolean)
+        : []
+
+      setReporterChoisis(proposes)
       setAnalyse(false)
     })
 
@@ -197,25 +209,143 @@ export default function ImprevuModal({
               </>
             ) : prioritaire ? (
               <>
-                <h2>On fait de la place.</h2>
+                <span className="hb-imprevu-decision-label">
+                  Impact sur ta journée
+                </span>
 
-                <p className="hb-imprevu-copy">
+                <h2>
                   {reorganisation?.message ||
-                    (
-                      dernierTop
-                        ? `Je peux faire passer « ${quoi} » maintenant et remettre « ${dernierTop.texte || dernierTop.titre} » dans le fil pour plus tard.`
-                        : `Je peux faire passer « ${quoi} » maintenant.`
-                    )}
-                </p>
+                    "Cet imprévu mérite une place aujourd’hui."}
+                </h2>
+
+                {reorganisation?.raison && (
+                  <p className="hb-imprevu-copy">
+                    {reorganisation.raison}
+                  </p>
+                )}
+
+                {reorganisation?.recommandation && (
+                  <div className="hb-imprevu-brain-reco">
+                    <strong>Ce que Brain te propose</strong>
+                    <p>
+                      {reorganisation.recommandation}
+                    </p>
+                  </div>
+                )}
+
+                <div className="hb-imprevu-current-day">
+                  <span className="hb-imprevu-section-title">
+                    Pour lui faire une place
+                  </span>
+
+                  <p className="hb-imprevu-copy">
+                    Choisis ce qui peut quitter ton TOP 3 aujourd’hui.
+                    Rien ne sera supprimé.
+                  </p>
+
+                  <div className="hb-imprevu-priority-list">
+                    {top3
+                      .filter((item) => !item.traite)
+                      .map((item, index) => {
+                        const titre =
+                          item.texte ||
+                          item.titre ||
+                          'Priorité'
+
+                        const selectionnee =
+                          reporterChoisis.some(
+                            (value) =>
+                              String(value)
+                                .trim()
+                                .toLowerCase() ===
+                              String(titre)
+                                .trim()
+                                .toLowerCase()
+                          )
+
+                        return (
+                          <button
+                            key={item.id || index}
+                            type="button"
+                            className={
+                              `hb-imprevu-priority-choice ${
+                                selectionnee
+                                  ? 'is-selected'
+                                  : ''
+                              }`
+                            }
+                            onClick={() => {
+                              setReporterChoisis((current) => {
+                                if (
+                                  current.some(
+                                    (value) =>
+                                      String(value)
+                                        .trim()
+                                        .toLowerCase() ===
+                                      String(titre)
+                                        .trim()
+                                        .toLowerCase()
+                                  )
+                                ) {
+                                  return current.filter(
+                                    (value) =>
+                                      String(value)
+                                        .trim()
+                                        .toLowerCase() !==
+                                      String(titre)
+                                        .trim()
+                                        .toLowerCase()
+                                  )
+                                }
+
+                                return [titre]
+                              })
+                            }}
+                          >
+                            <span>
+                              0{index + 1}
+                            </span>
+
+                            <strong>{titre}</strong>
+
+                            <small>
+                              {selectionnee
+                                ? 'Sera remise dans le fil'
+                                : 'Garder aujourd’hui'}
+                            </small>
+                          </button>
+                        )
+                      })}
+                  </div>
+                </div>
+
+                <div className="hb-imprevu-new-priority">
+                  <span>Nouvel imprévu</span>
+                  <strong>{quoi}</strong>
+                  <small>
+                    {duree < 60
+                      ? `${duree} min`
+                      : duree === 60
+                        ? '1 h'
+                        : `${duree / 60} h`}
+                  </small>
+                </div>
 
                 <small className="hb-imprevu-note">
-                  Rien ne bouge tant que tu n’as pas validé.
+                  Brain propose. Tu gardes toujours le dernier mot.
                 </small>
+
+                {erreurValidation && (
+                  <p className="hb-imprevu-error">
+                    {erreurValidation}
+                  </p>
+                )}
 
                 <div className="hb-imprevu-footer">
                   <button
                     type="button"
                     className="secondary"
+                    disabled={validation}
                     onClick={onClose}
                   >
                     Ne rien changer
@@ -224,23 +354,52 @@ export default function ImprevuModal({
                   <button
                     type="button"
                     className="primary"
-                    onClick={() => {
-                      onPrioriser?.({
-                        texte: quoi,
-                        dureeMin: duree || 30,
-                        reporter:
-                          reorganisation?.reporter ||
-                          (
-                            dernierTop
-                              ? [dernierTop.texte || dernierTop.titre]
-                              : []
-                          ),
-                      })
+                    disabled={
+                      validation ||
+                      (
+                        top3.filter(
+                          (item) => !item.traite
+                        ).length >= 3 &&
+                        reporterChoisis.length === 0
+                      )
+                    }
+                    onClick={async () => {
+                      setValidation(true)
+                      setErreurValidation('')
 
-                      onClose?.()
+                      try {
+                        const resultat =
+                          await onPrioriser?.({
+                            texte: quoi,
+                            dureeMin: duree || 30,
+                            reporter: reporterChoisis,
+                          })
+
+                        if (resultat?.choix_requis) {
+                          setErreurValidation(
+                            resultat.raison ||
+                            "Choisis une priorité à reporter."
+                          )
+                          return
+                        }
+
+                        if (resultat?.ok === false) {
+                          setErreurValidation(
+                            resultat.raison ||
+                            "La modification n’a pas pu être appliquée."
+                          )
+                          return
+                        }
+
+                        onClose?.()
+                      } finally {
+                        setValidation(false)
+                      }
                     }}
                   >
-                    Valider cette organisation
+                    {validation
+                      ? 'Application…'
+                      : 'Appliquer cette organisation'}
                   </button>
                 </div>
               </>

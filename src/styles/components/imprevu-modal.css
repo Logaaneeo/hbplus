@@ -37,3 +37,48 @@
 .hb-imprevu-footer .secondary{border:1px solid rgba(35,29,51,.07);background:white;color:#564c5b}
 .hb-imprevu-footer .primary{border:0;background:#9858b9;color:white}
 .hb-imprevu-footer button:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── Déclencheur Dashboard ───────────────────────────── */
+
+.hb-imprevu-trigger-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin: 8px 0 12px;
+}
+
+.hb-imprevu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid rgba(35,29,51,.07);
+  border-radius: 999px;
+  background: rgba(255,255,255,.62);
+  color: rgba(35,29,51,.68);
+  font: inherit;
+  font-size: 9px;
+  font-weight: 760;
+  cursor: pointer;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition:
+    transform .18s ease,
+    background .18s ease;
+}
+
+.hb-imprevu-trigger:hover {
+  transform: translateY(-1px);
+  background: rgba(255,255,255,.9);
+}
+
+.hb-imprevu-trigger span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(151,82,182,.10);
+  color: #9551b6;
+  font-size: 13px;
+}

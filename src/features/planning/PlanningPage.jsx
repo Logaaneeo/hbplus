@@ -1,5 +1,10 @@
 import { useState, useEffect, useMemo } from 'react'
-import { supabase } from '../../services/supabaseClient.js'
+import {
+  creerEvenement,
+  getEvenements,
+  mettreAJourEvenement,
+  supprimerEvenement,
+} from '../../db.js'
 import { Button, Card, EmptyState, PageHeader } from '../../components/ui/index.js'
 import CalendarSketch from '../../components/sketches/Calendar.jsx'
 import BrainTag from '../../components/sketches/BrainTag.jsx'
@@ -105,8 +110,7 @@ export default function PlanningPage({ user, onNavigate }) {
     // (La sauvegarde ne fonctionnait pas non plus avant — 0 ligne touchée.)
   }
   async function loadEvents() {
-    const { data, error } = await supabase.from('evenements').select('*').eq('utilisateur_id', user.id).order('date').order('heure')
-    if (error) console.error('Erreur chargement planning :', error)
+    const data = await getEvenements(user.id)
     setEvents(data || [])
     setLoading(false)
   }
@@ -157,23 +161,40 @@ export default function PlanningPage({ user, onNavigate }) {
         eventsToCreate.push({ ...baseEvent, date: toDateKey(d) })
       }
     }
-    const { error } = await supabase.from('evenements').insert(eventsToCreate)
-    if (error) { console.error('Erreur création événement :', error); return }
+    const created = await creerEvenement(eventsToCreate)
+
+    if (!created) {
+      console.error(
+        'Erreur création événement'
+      )
+      return
+    }
+
     setModalOpen(false)
     await loadEvents()
   }
 
   async function updateEvent() {
     if (!eventForm.titre.trim() || !editingEvent) return
-    const { error } = await supabase.from('evenements').update({
-      titre: eventForm.titre.trim(),
-      date: eventForm.date,
-      heure: eventForm.heure,
-      duree_minutes: Number(eventForm.duree_minutes) || 60,
-      tag: eventForm.tag,
-      notes: eventForm.notes,
-    }).eq('id', editingEvent.id)
-    if (error) { console.error('Erreur mise à jour :', error); return }
+    const updated = await mettreAJourEvenement(
+      editingEvent.id,
+      {
+        titre: eventForm.titre.trim(),
+        date: eventForm.date,
+        heure: eventForm.heure,
+        duree_minutes:
+          Number(eventForm.duree_minutes) || 60,
+        tag: eventForm.tag,
+        notes: eventForm.notes,
+      }
+    )
+
+    if (!updated) {
+      console.error(
+        'Erreur mise à jour événement'
+      )
+      return
+    }
     setModalOpen(false)
     setEditingEvent(null)
     await loadEvents()
@@ -182,8 +203,7 @@ export default function PlanningPage({ user, onNavigate }) {
   async function deleteEvent() {
     if (!editingEvent) return
     if (!window.confirm('Supprimer cet événement ?')) return
-    const { error } = await supabase.from('evenements').delete().eq('id', editingEvent.id)
-    if (error) { console.error('Erreur suppression :', error); return }
+    await supprimerEvenement(editingEvent.id)
     setModalOpen(false)
     setEditingEvent(null)
     await loadEvents()

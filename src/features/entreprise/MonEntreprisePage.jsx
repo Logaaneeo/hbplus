@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import '../../styles/pages/mon-entreprise-v5.css'
+import {
+  scorePrioriteProjet,
+} from '../../services/projectPriorityService.js'
 import { getDecisionsOuvertes } from '../../services/hbplusIntelligence.js'
 import DecisionFlow from '../decisions/DecisionFlow.jsx'
+import {
+  creerObjectifEntreprise,
+  mettreAJourObjectifEntreprise,
+  supprimerObjectifEntreprise,
+} from '../../db.js'
 
 const clamp = (n, min = 0, max = 100) => Math.max(min, Math.min(max, Number(n) || 0))
 const labelProjet = (p) => p?.nom || p?.titre || p?.title || 'Projet'
@@ -14,16 +22,24 @@ function formatDate(value) {
 }
 
 function scoreProjet(project) {
-  if (Number.isFinite(Number(project?.score))) {
-    return Math.max(0, Math.min(10, Number(project.score)))
+  /*
+   * Si ProjetsPage fournit déjà le score central,
+   * on le consomme tel quel.
+   *
+   * Sinon on repasse par le même moteur central.
+   */
+  if (
+    Number.isFinite(
+      Number(project?.score)
+    )
+  ) {
+    return Number(project.score)
   }
 
-  let score = 4
-  if (project?.deadline || project?.echeance) score += 1.5
-  if (String(project?.statut || '').toLowerCase().includes('cours')) score += 1
-  if (Number(project?.progression || project?.progress || 0) > 0) score += 1
-  if (String(project?.priorite || '').toLowerCase() === 'haute') score += 1.5
-  return Math.max(0, Math.min(10, score))
+  return scorePrioriteProjet(
+    project,
+    Number(project?.nbIdees || 0)
+  )
 }
 
 function LegalModal({ entreprise, onClose }) {
@@ -234,8 +250,6 @@ function ProjectCarousel({ projets = [], onOpenProject, onCreateProject }) {
 
 function EmailsPanel({
   user,
-  emails = [],
-  onOpenMail,
 }) {
   const [decisions, setDecisions] =
     useState([])
@@ -265,27 +279,10 @@ function EmailsPanel({
     chargerDecisions()
   }, [user?.id])
 
-  const items = [
-    ...decisions.map((decision) => ({
-      ...decision,
-      _kind: 'decision',
-      _date:
-        decision.created_at || '',
-    })),
-
-    ...emails.map((mail) => ({
-      ...mail,
-      _kind: 'email',
-      _date:
-        mail.date ||
-        mail.created_at ||
-        mail.received_at ||
-        '',
-    })),
-  ].sort(
+  const items = [...decisions].sort(
     (a, b) =>
-      String(b._date).localeCompare(
-        String(a._date)
+      String(b.created_at || '').localeCompare(
+        String(a.created_at || '')
       )
   )
 
@@ -295,7 +292,7 @@ function EmailsPanel({
         <div className="me5-panel-head">
           <div>
             <span className="me5-kicker">
-              EMAILS & DÉCISIONS
+              DÉCISIONS
             </span>
 
             <h2>À traiter</h2>
@@ -311,76 +308,39 @@ function EmailsPanel({
             items
               .slice(0, 6)
               .map((item, index) => {
-                const estDecision =
-                  item._kind ===
-                  'decision'
-
                 return (
                   <button
                     type="button"
                     className="me5-list-row"
-                    key={`${item._kind}-${item.id || index}`}
+                    key={item.id || index}
 
                     onClick={() => {
-                      if (estDecision) {
-                        setDecisionActive(
-                          item
-                        )
-                      } else {
-                        onOpenMail?.(
-                          item
-                        )
-                      }
+                      setDecisionActive(item)
                     }}
                   >
                     <span
-                      className={`me5-status-dot ${
-                        estDecision ||
-                        (!item.read &&
-                          !item.lu)
-                          ? 'is-live'
-                          : ''
-                      }`}
+                      className="me5-status-dot is-live" 
                     />
 
                     <div>
                       <strong>
-                        {estDecision
-                          ? (
-                              item.question ||
-                              'Décision à prendre'
-                            )
-                          : (
-                              item.objet ||
-                              item.subject ||
-                              'Email à traiter'
-                            )}
+                        {item.question ||
+                          'Décision à prendre'}
                       </strong>
 
                       <small>
-                        {estDecision
-                          ? (
-                              item.projet_id
-                                ? 'Décision · projet'
-                                : (
-                                    item.statut ===
-                                    'reportee'
-                                      ? 'Décision reportée'
-                                      : 'Décision à trancher'
-                                  )
-                            )
+                        {item.projet_id
+                          ? 'Décision · projet'
                           : (
-                              item.expediteur ||
-                              item.from ||
-                              'Expéditeur'
+                              item.statut === 'reportee'
+                                ? 'Décision reportée'
+                                : 'Décision à trancher'
                             )}
                       </small>
                     </div>
 
                     <b>
-                      {estDecision
-                        ? 'Décider →'
-                        : '→'}
+                      Décider →
                     </b>
                   </button>
                 )
@@ -392,7 +352,7 @@ function EmailsPanel({
               </strong>
 
               <small>
-                Les emails utiles et les décisions professionnelles apparaîtront ici.
+                Les décisions professionnelles qui demandent ton attention apparaîtront ici.
               </small>
             </div>
           )}
@@ -404,15 +364,11 @@ function EmailsPanel({
         >
           {decisions.length
             ? `${decisions.length} décision${
-                decisions.length > 1
-                  ? 's'
-                  : ''
+                decisions.length > 1 ? 's' : ''
               } ouverte${
-                decisions.length > 1
-                  ? 's'
-                  : ''
+                decisions.length > 1 ? 's' : ''
               }`
-            : 'Ouvrir la messagerie →'}
+            : 'Aucune décision en attente'}
         </button>
       </section>
 
@@ -519,20 +475,313 @@ function ContactsPanel({ contacts = [], onOpenContact }) {
   )
 }
 
+
+function GoalsModal({
+  user,
+  objectifs = [],
+  saving = false,
+  onSaving,
+  onClose,
+  onSaved,
+}) {
+  const principal =
+    objectifs.find((o) => o.principal) ||
+    objectifs[0] ||
+    null
+
+  const sousObjectifs =
+    principal
+      ? objectifs
+          .filter((o) => o.id !== principal.id)
+          .slice(0, 3)
+      : []
+
+  const [principalForm, setPrincipalForm] = useState({
+    id: principal?.id || null,
+    titre: principal?.titre || '',
+    deadline: principal?.deadline || '',
+    progression: Number(principal?.progression || 0),
+  })
+
+  const [sousForms, setSousForms] = useState(
+    [0, 1, 2].map((index) => {
+      const item = sousObjectifs[index]
+
+      return {
+        id: item?.id || null,
+        titre: item?.titre || '',
+        progression: Number(item?.progression || 0),
+        ordre: index + 1,
+      }
+    })
+  )
+
+  async function sauvegarder() {
+    if (!user?.id || saving) return
+
+    onSaving?.(true)
+
+    try {
+      let principalId = principalForm.id
+
+      const principalPayload = {
+        utilisateur_id: user.id,
+        titre: principalForm.titre.trim(),
+        principal: true,
+        parent_id: null,
+        progression: Math.max(
+          0,
+          Math.min(100, Number(principalForm.progression) || 0)
+        ),
+        deadline: principalForm.deadline || null,
+        statut: 'actif',
+        ordre: 0,
+      }
+
+      if (principalId) {
+        await mettreAJourObjectifEntreprise(
+          principalId,
+          principalPayload
+        )
+      } else if (principalPayload.titre) {
+        const cree =
+          await creerObjectifEntreprise(
+            principalPayload
+          )
+
+        principalId = cree?.id || null
+      }
+
+      for (const item of sousForms) {
+        const titre = item.titre.trim()
+
+        if (!titre) {
+          if (item.id) {
+            await supprimerObjectifEntreprise(item.id)
+          }
+          continue
+        }
+
+        const payload = {
+          utilisateur_id: user.id,
+          titre,
+          principal: false,
+          parent_id: principalId,
+          progression: Math.max(
+            0,
+            Math.min(100, Number(item.progression) || 0)
+          ),
+          deadline: null,
+          statut: 'actif',
+          ordre: item.ordre,
+        }
+
+        if (item.id) {
+          await mettreAJourObjectifEntreprise(
+            item.id,
+            payload
+          )
+        } else {
+          await creerObjectifEntreprise(payload)
+        }
+      }
+
+      await onSaved?.()
+      onClose?.()
+    } catch (error) {
+      console.error(
+        '[HB+] Sauvegarde objectifs entreprise :',
+        error
+      )
+    } finally {
+      onSaving?.(false)
+    }
+  }
+
+  return (
+    <div
+      className="me5-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose?.()
+        }
+      }}
+    >
+      <section
+        className="me5-modal"
+        role="dialog"
+        aria-modal="true"
+      >
+        <button
+          type="button"
+          className="me5-modal-close"
+          onClick={onClose}
+        >
+          ×
+        </button>
+
+        <span className="me5-kicker">
+          OBJECTIFS
+        </span>
+
+        <h2>
+          Le cap de ton entreprise
+        </h2>
+
+        <p>
+          Définis un objectif principal et jusqu’à
+          trois étapes pour y arriver.
+        </p>
+
+        <div className="me5-goals-editor">
+          <div className="me5-goal-editor-block">
+            <strong>
+              Objectif principal
+            </strong>
+
+            <input
+              className="me5-goal-input"
+              value={principalForm.titre}
+              onChange={(event) =>
+                setPrincipalForm((current) => ({
+                  ...current,
+                  titre: event.target.value,
+                }))
+              }
+              placeholder="Ex : Atteindre 100 clientes"
+            />
+
+            <div className="me5-goal-editor-row">
+              <input
+                className="me5-goal-input"
+                type="date"
+                value={principalForm.deadline}
+                onChange={(event) =>
+                  setPrincipalForm((current) => ({
+                    ...current,
+                    deadline: event.target.value,
+                  }))
+                }
+              />
+
+              <input
+                className="me5-goal-input"
+                type="number"
+                min="0"
+                max="100"
+                value={principalForm.progression}
+                onChange={(event) =>
+                  setPrincipalForm((current) => ({
+                    ...current,
+                    progression: event.target.value,
+                  }))
+                }
+                placeholder="%"
+              />
+            </div>
+          </div>
+
+          {[0, 1, 2].map((index) => {
+            const item = sousForms[index]
+
+            return (
+              <div
+                key={index}
+                className="me5-goal-editor-block"
+              >
+                <strong>
+                  Sous-objectif {index + 1}
+                </strong>
+
+                <input
+                  className="me5-goal-input"
+                  value={item.titre}
+                  onChange={(event) =>
+                    setSousForms((current) =>
+                      current.map((goal, i) =>
+                        i === index
+                          ? {
+                              ...goal,
+                              titre:
+                                event.target.value,
+                            }
+                          : goal
+                      )
+                    )
+                  }
+                  placeholder={`Sous-objectif ${index + 1}`}
+                />
+
+                <input
+                  className="me5-goal-input"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={item.progression}
+                  onChange={(event) =>
+                    setSousForms((current) =>
+                      current.map((goal, i) =>
+                        i === index
+                          ? {
+                              ...goal,
+                              progression:
+                                event.target.value,
+                            }
+                          : goal
+                      )
+                    )
+                  }
+                  placeholder="Progression %"
+                />
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="me5-modal-actions">
+          <button
+            type="button"
+            className="me5-bottom-action"
+            onClick={onClose}
+            disabled={saving}
+          >
+            Annuler
+          </button>
+
+          <button
+            type="button"
+            className="me5-new-project"
+            onClick={sauvegarder}
+            disabled={
+              saving ||
+              !principalForm.titre.trim()
+            }
+          >
+            {saving
+              ? 'Enregistrement…'
+              : 'Enregistrer'}
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 export default function MonEntreprisePage({
   user,
   entreprise = {},
   projets = [],
-  emails = [],
   objectifs = [],
   contacts = [],
   onOpenProject,
   onCreateProject,
-  onOpenMail,
   onOpenGoals,
   onOpenContact,
+  onGoalsChanged,
 }) {
   const [infosOpen, setInfosOpen] = useState(false)
+  const [goalsOpen, setGoalsOpen] = useState(false)
+  const [goalsSaving, setGoalsSaving] = useState(false)
 
   const actifs = useMemo(
     () =>
@@ -616,7 +865,13 @@ export default function MonEntreprisePage({
           </div>
         </header>
 
-        <GoalBand objectifs={objectifs} onOpenGoals={onOpenGoals} />
+        <GoalBand
+          objectifs={objectifs}
+          onOpenGoals={() => {
+            setGoalsOpen(true)
+            onOpenGoals?.()
+          }}
+        />
 
         <section className="me5-main-grid">
           <ProjectCarousel
@@ -627,8 +882,6 @@ export default function MonEntreprisePage({
 
           <EmailsPanel
             user={user}
-            emails={emails}
-            onOpenMail={onOpenMail}
           />
 
           <ContactsPanel
@@ -636,6 +889,17 @@ export default function MonEntreprisePage({
             onOpenContact={onOpenContact}
           />
         </section>
+
+        {goalsOpen && (
+          <GoalsModal
+            user={user}
+            objectifs={objectifs}
+            saving={goalsSaving}
+            onClose={() => setGoalsOpen(false)}
+            onSaving={setGoalsSaving}
+            onSaved={onGoalsChanged}
+          />
+        )}
 
         {infosOpen && (
           <LegalModal

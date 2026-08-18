@@ -1,4 +1,5 @@
 import { supabase } from './supabase/client.js'
+import { creerEvenement } from '../db.js'
 
 export async function creerDecision({
   utilisateurId,
@@ -51,11 +52,16 @@ export async function cloreDecision({
   actions = [],
   projetId = null,
 }) {
+  const finalProjetId =
+    projetId ||
+    decision.projet_id ||
+    null
+
   const { error: decisionError } = await supabase
     .from('decisions')
     .update({
       statut: 'decidee',
-      projet_id: projetId || decision.projet_id || null,
+      projet_id: finalProjetId,
       decided_at: new Date().toISOString(),
     })
     .eq('id', decision.id)
@@ -87,10 +93,10 @@ export async function cloreDecision({
 
     if (ideesError) {
       console.error('[HB+] Erreur création actions décision :', ideesError)
-    } else if (projetId && creees?.length) {
+    } else if (finalProjetId && creees?.length) {
       const liens = creees.map(({ id }) => ({
         idee_id: id,
-        projet_id: projetId,
+        projet_id: finalProjetId,
       }))
 
       const { error: liensError } = await supabase
@@ -113,26 +119,19 @@ export async function creerEvenementDepuisCapture({
   heure = null,
   sphere = 'pro',
 }) {
-  if (!date) return null
+  if (!date || !titre?.trim()) return null
 
-  const payload = {
+  return creerEvenement({
     utilisateur_id: utilisateurId,
-    titre,
+    titre: titre.trim(),
     date,
-    heure,
+    heure: heure || null,
+    duree_minutes: 60,
+    tag: sphere === 'perso'
+      ? 'Perso'
+      : 'HB+',
+    source: 'hbplus',
     sphere,
-  }
-
-  const { data, error } = await supabase
-    .from('evenements')
-    .insert(payload)
-    .select()
-    .single()
-
-  if (error) {
-    console.error('[HB+] Erreur création événement :', error)
-    return null
-  }
-
-  return data
+    recurrence: 'none',
+  })
 }

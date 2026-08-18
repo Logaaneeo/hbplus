@@ -12,14 +12,23 @@ import {
 import {
   getContextesDeVie,
   getEvenements,
+  getEtatQuotidien,
+  getDerniereCloture,
   getProfil,
   getProjets,
   getElementsProjet,
   getTop3,
+  setTop3,
   mettreAJourIdee,
 } from '../../db.js'
 import { maintenant } from '../../utils/contexteEngine.js'
 import { etatDuJour } from '../../utils/etatDuJour.js'
+import { construireContexteBrain } from '../../services/brain/brainContextService.js'
+import {
+  genererBriefingBrain,
+  genererPropositionJourneeAllegee,
+} from '../../services/brain/briefingService.js'
+import { useTempsReel } from '../../hooks/useTempsReel.js'
 import './briefing.css'
 
 const ACC = { perso: '226,109,143', pro: '139,123,240', neutre: '139,123,240' }
@@ -83,8 +92,18 @@ function getTaskUpdatedDate(task) {
   return task?.updated_at || task?.date_modification || task?.completed_at || task?.date_completion || null
 }
 
-export default function BriefingPage({ user, onDecharge, onEntrer }) {
+export default function BriefingPage({
+ user, onDecharge, onEntrer }) {
+
+  const [showAllegement, setShowAllegement] = useState(false)
+  const [propositionAllegee, setPropositionAllegee] = useState(null)
+  const [allegementChargement, setAllegementChargement] = useState(false)
+  const [allegementErreur, setAllegementErreur] = useState('')
+
   const [chargement, setChargement] = useState(true)
+  const [briefingBrain, setBriefingBrain] = useState(null)
+  const [brainChargement, setBrainChargement] = useState(false)
+  const [versionTempsReel, setVersionTempsReel] = useState(0)
   const [data, setData] = useState({
     contextes: [],
     evenements: [],
@@ -92,35 +111,297 @@ export default function BriefingPage({ user, onDecharge, onEntrer }) {
     projets: [],
     taches: [],
     profil: null,
+    etatQuotidien: null,
+    derniereCloture: null,
   })
+
+  async function validerJourneeAllegee() {
+    if (
+      !user?.id ||
+      !propositionAllegee ||
+      allegementChargement
+    ) {
+      return
+    }
+
+    setAllegementChargement(true)
+    setAllegementErreur('')
+
+    try {
+      // Source de vérité : TOP 3 réellement présent en base.
+      const top3Actuel = await getTop3(user.id)
+
+      const idsActuels = new Set(
+        (top3Actuel || [])
+          .map((item) => String(item.id))
+          .filter(Boolean)
+      )
+
+      /*
+       * Brain propose les éléments à protéger.
+       * On accepte uniquement les IDs qui existent réellement
+       * dans le TOP 3 actuel.
+       */
+      const idsProteges = (
+        propositionAllegee.a_proteger || []
+      )
+        .map((item) => item?.id)
+        .filter(
+          (id) =>
+            id != null &&
+            idsActuels.has(String(id))
+        )
+
+      /*
+       * Les éléments "à réduire" restent eux aussi dans le TOP 3.
+       * Brain n'a pas le droit de modifier leur contenu automatiquement.
+       */
+      const idsReduits = (
+        propositionAllegee.a_reduire || []
+      )
+        .map((item) => item?.id)
+        .filter(
+          (id) =>
+            id != null &&
+            idsActuels.has(String(id))
+        )
+
+      const idsConserves = [
+        ...new Set([
+          ...idsProteges,
+          ...idsReduits,
+        ]),
+      ].slice(0, 3)
+
+      /*
+       * Sécurité :
+       * si Brain n'a retourné aucun ID exploitable,
+       * on ne touche surtout pas au TOP 3.
+       */
+      if (idsConserves.length === 0) {
+        setAllegementErreur(
+          "Je n’ai pas pu relier cette proposition à tes priorités actuelles. Rien n’a été modifié."
+        )
+        return
+      }
+
+      const ok = await setTop3(
+        user.id,
+        idsConserves
+      )
+
+      if (!ok) {
+        throw new Error(
+          "La mise à jour du TOP 3 a échoué."
+        )
+      }
+
+      const nouveauTop3 =
+        await getTop3(user.id)
+
+      setData((current) => ({
+        ...current,
+        top3: nouveauTop3 || [],
+      }))
+
+      console.log(
+        '[HB+] Journée allégée validée :',
+        {
+          avant:
+            (top3Actuel || []).map(
+              (item) => item.id
+            ),
+          apres:
+            (nouveauTop3 || []).map(
+              (item) => item.id
+            ),
+        }
+      )
+
+      /*
+       * La décision appartient maintenant à l'utilisatrice.
+       * On entre dans le Dashboard avec le TOP 3 synchronisé.
+       */
+      onEntrer()
+    } catch (error) {
+      console.error(
+        '[HB+] Erreur validation journée allégée :',
+        error
+      )
+
+      setAllegementErreur(
+        "La journée n’a pas été modifiée. Réessaie dans un instant."
+      )
+    } finally {
+      setAllegementChargement(false)
+    }
+  }
+
+  async function demanderJourneeAllegee() {
+    if (!user?.id || allegementChargement) return
+
+    setShowAllegement(true)
+    setAllegementChargement(true)
+    setAllegementErreur('')
+    setPropositionAllegee(null)
+
+    try {
+      const contexte =
+        await construireContexteBrain(user.id)
+
+      const aujourdHui =
+        new Date().toISOString().slice(0, 10)
+
+      const evenementsAujourdhui =
+        (data.evenements || [])
+          .filter(
+            (event) =>
+              String(event.date || '').slice(0, 10) ===
+              aujourdHui
+          )
+          .map((event) => ({
+            id: event.id || null,
+            titre:
+              event.titre ||
+              event.nom ||
+              event.title ||
+              'Rendez-vous',
+            heure: event.heure || null,
+          }))
+
+      const priorites =
+        (data.top3 || []).map((item) => ({
+          id: item.id || null,
+          titre:
+            item.texte ||
+            item.titre ||
+            item.nom ||
+            '',
+          projet:
+            item.projet_nom ||
+            item.categorie ||
+            null,
+          traite: Boolean(
+            item.traite ||
+            item.completee
+          ),
+          score: Number(item.score || 0),
+          deadline: item.deadline || null,
+        }))
+
+      const journee = {
+        date: aujourdHui,
+
+        rendez_vous:
+          evenementsAujourdhui,
+
+        nombre_rendez_vous:
+          evenementsAujourdhui.length,
+
+        nombre_priorites:
+          priorites.length,
+
+        priorites_terminees:
+          priorites.filter(
+            (item) => item.traite
+          ).length,
+
+        etat_utilisatrice:
+          data.etatQuotidien
+            ? {
+                energie: {
+                  valeur: Number(
+                    data.etatQuotidien.energie
+                  ),
+                  minimum: 1,
+                  maximum: 5,
+                },
+                humeur: {
+                  valeur: Number(
+                    data.etatQuotidien.humeur
+                  ),
+                  minimum: 1,
+                  maximum: 5,
+                },
+                charge_mentale: {
+                  valeur: Number(
+                    data.etatQuotidien.charge_mentale
+                  ),
+                  minimum: 1,
+                  maximum: 5,
+                },
+              }
+            : null,
+      }
+
+      const resultat =
+        await genererPropositionJourneeAllegee({
+          contexte,
+          journee,
+          priorites,
+        })
+
+      if (!resultat) {
+        setAllegementErreur(
+          "Brain n’a pas réussi à préparer une proposition."
+        )
+        return
+      }
+
+      setPropositionAllegee(resultat)
+
+    } catch (error) {
+      console.error(
+        '[HB+] Erreur préparation journée allégée :',
+        error
+      )
+
+      setAllegementErreur(
+        "Impossible de préparer la proposition pour le moment."
+      )
+    } finally {
+      setAllegementChargement(false)
+    }
+  }
+
+  async function basculerPriorite(idee) {
+    const nouvelEtat = !idee.traite
+
+    setData((current) => ({
+      ...current,
+      top3: current.top3.map((item) =>
+        item.id === idee.id
+          ? { ...item, traite: nouvelEtat }
+          : item
+      ),
+    }))
+
+    await mettreAJourIdee(idee.id, {
+      traite: nouvelEtat,
+    })
+  }
 
   useEffect(() => {
     let vivant = true
 
     async function charger() {
       try {
-        const [cx, ev, t3, projets, profil] = await Promise.all([
+        const [cx, ev, t3, projets, profil, etatQuotidien, derniereCloture] = await Promise.all([
           getContextesDeVie(user.id),
           getEvenements(user.id),
           getTop3(user.id),
           getProjets(user.id),
           getProfil(user.id),
+          getEtatQuotidien(user.id),
+          getDerniereCloture(user.id),
         ])
 
         const projetsActifs = (projets || []).filter((p) => !p.archive && p.statut !== 'Terminé')
         const tachesParProjet = await Promise.all(
           projetsActifs.map(async (projet) => {
             const taches = await getElementsProjet(projet.id)
-            async function basculerPriorite(idee) {
-    const nouvelEtat = !idee.traite
-    setData((current) => ({
-      ...current,
-      top3: current.top3.map((item) => item.id === idee.id ? { ...item, traite: nouvelEtat } : item),
-    }))
-    await mettreAJourIdee(idee.id, { traite: nouvelEtat })
-  }
 
-  return (taches || []).map((tache) => ({
+            return (taches || []).map((tache) => ({
               ...tache,
               projet_id: projet.id,
               projet_nom: projet.nom || projet.titre || 'Projet',
@@ -136,6 +417,8 @@ export default function BriefingPage({ user, onDecharge, onEntrer }) {
             projets: projets || [],
             taches: tachesParProjet.flat(),
             profil: profil || null,
+            etatQuotidien: etatQuotidien || null,
+            derniereCloture: derniereCloture || null,
           })
         }
       } catch (error) {
@@ -147,7 +430,214 @@ export default function BriefingPage({ user, onDecharge, onEntrer }) {
 
     if (user?.id) charger()
     return () => { vivant = false }
-  }, [user?.id])
+  }, [user?.id, versionTempsReel])
+
+  useEffect(() => {
+    if (
+      !user?.id ||
+      chargement
+    ) {
+      return
+    }
+
+    let vivant = true
+
+    async function chargerBrain() {
+      setBrainChargement(true)
+
+      try {
+        const contexte =
+          await construireContexteBrain(
+            user.id
+          )
+
+        if (!vivant) return
+
+        const aujourdHui =
+          new Date()
+            .toISOString()
+            .slice(0, 10)
+
+        const evenementsAujourdhui =
+          (data.evenements || [])
+            .filter(
+              (event) =>
+                String(event.date || '')
+                  .slice(0, 10) ===
+                aujourdHui
+            )
+            .map((event) => ({
+              titre:
+                event.titre ||
+                event.nom ||
+                event.title ||
+                'Rendez-vous',
+
+              heure:
+                event.heure ||
+                null,
+            }))
+
+        const top3Jour =
+          (data.top3 || [])
+            .map((item) => ({
+              texte:
+                item.texte ||
+                item.titre ||
+                '',
+
+              traite:
+                Boolean(
+                  item.traite ||
+                  item.completee
+                ),
+
+              score:
+                Number(
+                  item.score || 0
+                ),
+
+              deadline:
+                item.deadline ||
+                null,
+            }))
+
+        const journee = {
+          date:
+            aujourdHui,
+
+          top3:
+            top3Jour,
+
+          rendez_vous:
+            evenementsAujourdhui,
+
+          nombre_rendez_vous:
+            evenementsAujourdhui.length,
+
+          nombre_priorites:
+            top3Jour.length,
+
+          priorites_terminees:
+            top3Jour.filter(
+              (item) =>
+                item.traite
+            ).length,
+
+          etat_utilisatrice: data.etatQuotidien
+            ? {
+                energie: {
+                  valeur: Number(data.etatQuotidien.energie),
+                  minimum: 1,
+                  maximum: 5,
+                },
+                humeur: {
+                  valeur: Number(data.etatQuotidien.humeur),
+                  minimum: 1,
+                  maximum: 5,
+                },
+                charge_mentale: {
+                  valeur: Number(data.etatQuotidien.charge_mentale),
+                  minimum: 1,
+                  maximum: 5,
+                },
+              }
+            : null,
+        }
+
+        /*
+         * Continuité cognitive HB+ :
+         * la clôture précédente peut transmettre un contexte utile
+         * au briefing suivant.
+         *
+         * Ce relais est informatif uniquement :
+         * il ne décide jamais du TOP 3.
+         */
+        const relaisPrecedent =
+          data.derniereCloture?.statut === 'cloturee'
+            ? {
+                date:
+                  data.derniereCloture.date || null,
+
+                synthese:
+                  data.derniereCloture.synthese_brain || null,
+
+                passage_relais:
+                  data.derniereCloture.passage_relais || null,
+
+                energie_fin:
+                  data.derniereCloture.energie_fin ?? null,
+
+                charge_fin:
+                  data.derniereCloture.charge_fin ?? null,
+              }
+            : null
+
+        const resultat =
+          await genererBriefingBrain({
+            contexte: {
+              ...contexte,
+              relais_precedent: relaisPrecedent,
+            },
+            journee,
+          })
+
+        if (!vivant) return
+
+        setBriefingBrain(
+          resultat || null
+        )
+
+        if (resultat) {
+        }
+      } catch (error) {
+        console.error(
+          '[HB+] Erreur briefing intelligent :',
+          error
+        )
+
+        if (vivant) {
+          setBriefingBrain(null)
+        }
+      } finally {
+        if (vivant) {
+          setBrainChargement(false)
+        }
+      }
+    }
+
+    chargerBrain()
+
+    return () => {
+      vivant = false
+    }
+  }, [
+    user?.id,
+    chargement,
+    data.top3,
+    data.projets,
+    data.evenements,
+    data.etatQuotidien,
+    data.derniereCloture,
+  ])
+
+  useTempsReel(
+    user?.id,
+    (table) => {
+
+      setVersionTempsReel(
+        (version) => version + 1
+      )
+    },
+    [
+      'idees',
+      'idees_projets',
+      'projets',
+      'evenements',
+      'contextes_de_vie',
+      'decisions',
+    ]
+  )
 
   const prenom = data.profil?.prenom || user?.user_metadata?.prenom || user?.email?.split('@')[0] || 'toi'
 
@@ -197,13 +687,50 @@ export default function BriefingPage({ user, onDecharge, onEntrer }) {
   const totalActionsJour = priorites.length + rdvAujourdhui
   const prochaineBascule = etat.prochaineBascule
 
-  let resumeExecutif = `Tu as ${priorites.length} priorité${priorites.length > 1 ? 's' : ''}`
-  if (rdvAujourdhui > 0) resumeExecutif += ` et ${rdvAujourdhui} rendez-vous aujourd'hui.`
-  else resumeExecutif += ` et aucun rendez-vous aujourd'hui.`
+  let resumeExecutif =
+    `Tu as ${priorites.length} priorité${priorites.length > 1 ? 's' : ''}`
 
-  let conseil = 'Ton agenda est respirable : garde ton énergie pour ce qui fait avancer ton entreprise.'
-  if (totalActionsJour >= 5) conseil = 'La journée est dense. Protège un vrai bloc de concentration et évite d’ajouter de nouvelles urgences.'
-  else if (prochaineBascule) conseil = `Ton prochain changement de rythme est prévu à ${prochaineBascule.at}. Garde ce repère pour ne pas déborder.`
+  if (rdvAujourdhui > 0) {
+    resumeExecutif +=
+      ` et ${rdvAujourdhui} rendez-vous aujourd'hui.`
+  } else {
+    resumeExecutif +=
+      ` et aucun rendez-vous aujourd'hui.`
+  }
+
+  let conseil =
+    'Ton agenda est respirable : garde ton énergie pour ce qui fait avancer ton entreprise.'
+
+  if (totalActionsJour >= 5) {
+    conseil =
+      'La journée est dense. Protège un vrai bloc de concentration et évite d’ajouter de nouvelles urgences.'
+  } else if (prochaineBascule) {
+    conseil =
+      `Ton prochain changement de rythme est prévu à ${prochaineBascule.at}. Garde ce repère pour ne pas déborder.`
+  }
+
+  /*
+   * Les faits restent calculés par HB+.
+   * Brain ne fait qu'interpréter la situation.
+   */
+  const situationDuJour =
+    briefingBrain?.situation ||
+    resumeExecutif
+
+  const capDuJour =
+    briefingBrain?.cap ||
+    conseil
+
+  const pointAttention =
+    briefingBrain?.risque ||
+    briefingBrain?.attention ||
+    (
+      totalActionsJour >= 5
+        ? `Tu cumules ${totalActionsJour} éléments importants aujourd’hui. Garde de la marge plutôt que de remplir chaque créneau.`
+        : radarJ7.length >= 4
+          ? `${radarJ7.length} éléments arrivent dans les 7 prochains jours. Rien d’alarmant, mais c’est le bon moment pour anticiper.`
+          : 'Aucun signal de surcharge évident ce matin. Tu peux avancer sans chercher à remplir davantage ta journée.'
+    )
 
   return (
     <main className="hb-briefing-page" style={{ '--briefing-accent': `rgb(${accent})`, '--briefing-accent-rgb': accent }}>
@@ -228,8 +755,19 @@ export default function BriefingPage({ user, onDecharge, onEntrer }) {
                 <div className="hb-section-icon"><Target size={20} /></div>
                 <div>
                   <span className="hb-section-kicker">Situation du jour</span>
-                  <h2>{resumeExecutif}</h2>
-                  <p>{conseil}</p>
+                  <h2>
+                    {brainChargement
+                      ? 'Brain regarde ta journée…'
+                      : situationDuJour}
+                  </h2>
+
+                  <p>{capDuJour}</p>
+
+                  {briefingBrain?.peut_attendre && (
+                    <small className="hb-briefing-can-wait">
+                      Peut attendre aujourd’hui · {briefingBrain.peut_attendre}
+                    </small>
+                  )}
                 </div>
               </section>
 
@@ -331,24 +869,182 @@ export default function BriefingPage({ user, onDecharge, onEntrer }) {
                 <TriangleAlert size={19} />
                 <div>
                   <span>Point d’attention</span>
-                  <p>{totalActionsJour >= 5
-                    ? `Tu cumules ${totalActionsJour} éléments importants aujourd’hui. Garde de la marge plutôt que de remplir chaque créneau.`
-                    : radarJ7.length >= 4
-                      ? `${radarJ7.length} éléments arrivent dans les 7 prochains jours. Rien d’alarmant, mais c’est le bon moment pour anticiper.`
-                      : 'Aucun signal de surcharge évident ce matin. Tu peux avancer sans chercher à remplir davantage ta journée.'}
-                  </p>
+                  <p>{pointAttention}</p>
+
+                  {briefingBrain?.niveau_charge && (
+                    <small className="hb-briefing-charge">
+                      Charge {briefingBrain.niveau_charge}
+                      {briefingBrain.raison_charge
+                        ? ` · ${briefingBrain.raison_charge}`
+                        : ''}
+                    </small>
+                  )}
                 </div>
               </section>
 
+              {briefingBrain?.proposer_allegement && (
+                <section className="hb-briefing-rhythm">
+                  <div className="hb-briefing-rhythm-copy">
+                    <span>Ton rythme aujourd’hui</span>
+
+                    <strong>
+                      Brain te propose une journée plus légère.
+                    </strong>
+
+                    <p>
+                      {briefingBrain.raison_rythme ||
+                        "Ta capacité semble plus limitée aujourd’hui. On peut protéger l’essentiel sans te demander d’en faire autant."}
+                    </p>
+                  </div>
+
+                  {!showAllegement ? (
+                    <button
+                      type="button"
+                      className="hb-btn-secondary"
+                      onClick={demanderJourneeAllegee}
+                    >
+                      Voir la proposition
+                    </button>
+                  ) : (
+                    <div className="hb-briefing-light-preview">
+                      {allegementChargement ? (
+                        <>
+                          <span>Brain prépare ta journée</span>
+                          <h3>
+                            Je regarde ce qu’on peut alléger sans perdre l’essentiel…
+                          </h3>
+                        </>
+                      ) : allegementErreur ? (
+                        <>
+                          <span>Proposition indisponible</span>
+                          <p>{allegementErreur}</p>
+
+                          <button
+                            type="button"
+                            className="hb-btn-secondary"
+                            onClick={demanderJourneeAllegee}
+                          >
+                            Réessayer
+                          </button>
+                        </>
+                      ) : propositionAllegee ? (
+                        <>
+                          <span>Proposition de Brain</span>
+
+                          <h3>
+                            {propositionAllegee.resume ||
+                              "On protège l’essentiel et on crée de la marge."}
+                          </h3>
+
+                          <div className="hb-light-columns">
+                            <LightColumn
+                              title="À protéger"
+                              items={propositionAllegee.a_proteger}
+                              type="protect"
+                            />
+
+                            <LightColumn
+                              title="À réduire"
+                              items={propositionAllegee.a_reduire}
+                              type="reduce"
+                            />
+
+                            <LightColumn
+                              title="Peut attendre"
+                              items={propositionAllegee.peut_attendre}
+                              type="wait"
+                            />
+                          </div>
+
+                          {propositionAllegee.attention && (
+                            <div className="hb-light-attention">
+                              <TriangleAlert size={17} />
+
+                              <p>
+                                {propositionAllegee.attention}
+                              </p>
+                            </div>
+                          )}
+
+                          <div className="hb-briefing-light-actions">
+                            <button
+                              type="button"
+                              className="hb-btn-secondary"
+                              onClick={() => {
+                                setShowAllegement(false)
+                                setPropositionAllegee(null)
+                                setAllegementErreur('')
+                              }}
+                            >
+                              Garder ma journée
+                            </button>
+
+                            <button
+                              type="button"
+                              className="hb-btn-primary"
+                              onClick={validerJourneeAllegee}
+                              disabled={allegementChargement}
+                            >
+                              {allegementChargement
+                                ? 'Validation…'
+                                : 'Valider cette journée'}
+                            </button>
+                          </div>
+                        </>
+                      ) : null}
+                    </div>
+                  )}
+                </section>
+              )}
+
               <footer className="hb-briefing-actions">
-                <button type="button" className="hb-btn-secondary" onClick={onDecharge}>Vider ma tête</button>
-                <button type="button" className="hb-btn-primary" onClick={onEntrer}>Entrer dans ma journée <Clock3 size={16} /></button>
+                <button
+                  type="button"
+                  className="hb-btn-primary"
+                  onClick={onEntrer}
+                >
+                  C’est parti
+                  <Clock3 size={16} />
+                </button>
               </footer>
             </>
           )}
         </div>
       </section>
     </main>
+  )
+}
+
+function LightColumn({ title, items = [], type }) {
+  return (
+    <section className={`hb-light-column is-${type}`}>
+      <h4>{title}</h4>
+
+      {items.length > 0 ? (
+        items.map((item, index) => (
+          <div
+            className="hb-light-item"
+            key={item.id || `${type}-${index}`}
+          >
+            <strong>{item.titre}</strong>
+
+            {item.raison && (
+              <p>{item.raison}</p>
+            )}
+
+            {item.suggestion && (
+              <small>
+                Proposition · {item.suggestion}
+              </small>
+            )}
+          </div>
+        ))
+      ) : (
+        <p className="hb-empty">
+          Rien ici.
+        </p>
+      )}
+    </section>
   )
 }
 
