@@ -24,7 +24,7 @@ export default function OnboardingCarousel({ user, onTerminer }) {
       kicker: 'La décharge mentale',
       titre: <>Vide ton cerveau,<br />sans filtre.</>,
       texte:
-        'Dépose tout ce qui t’encombre l’esprit — idées, tâches, préoccupations. HB+ t’aide à faire le tri après. Pour l’instant, laisse sortir.',
+        'Dépose tout ce qui t’encombre l’esprit · idées, tâches, préoccupations. HB+ t’aide à faire le tri après. Pour l’instant, laisse sortir.',
     },
     {
       Icone: GridSketch,
@@ -74,7 +74,7 @@ export default function OnboardingCarousel({ user, onTerminer }) {
           {ecran.kicker} · {index + 1} sur {ecrans.length}
         </p>
 
-        <h1 className="hb-onb-titre">{ecran.titre}</h1>
+        <h1 className="hb-onb-titre hb-type-t1">{ecran.titre}</h1>
 
         <p className="hb-onb-texte">{ecran.texte}</p>
       </div>

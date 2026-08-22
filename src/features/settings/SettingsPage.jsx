@@ -56,7 +56,7 @@ export default function SettingsPage({ onNavigate }) {
  <div className="hb-panel-head">
  <div>
  <p className="hb-panel-label">Connexions</p>
- <h2>Services externes</h2>
+ <h2 className="hb-type-t3">Services externes</h2>
  </div>
 
  <SettingsSketch className="hb-panel-sketch" />
@@ -80,7 +80,7 @@ export default function SettingsPage({ onNavigate }) {
 
  <Card variant="soft">
  <p className="hb-panel-label">Apparence</p>
- <h2>La couleur de ton cockpit</h2>
+ <h2 className="hb-type-t3">La couleur de ton cockpit</h2>
  <p>Choisis la teinte qui t’accompagne. Elle colore les boutons, le bandeau du jour et les accents partout dans HB+.</p>
 
  <div className="hb-theme-grid">
@@ -105,7 +105,7 @@ export default function SettingsPage({ onNavigate }) {
 
  <Card variant="soft">
  <p className="hb-panel-label">Compte</p>
- <h2>Profil utilisateur</h2>
+ <h2 className="hb-type-t3">Profil utilisateur</h2>
  <p>L’authentification Supabase sera reconnectée au prochain sprint technique.</p>
  </Card>
  </section>

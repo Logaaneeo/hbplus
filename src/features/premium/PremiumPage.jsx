@@ -35,7 +35,7 @@ export default function PremiumPage({ user, onNavigate, onCheckout }) {
         <span className="discover-hb__badge">HB+ Premium</span>
 
         <div className="discover-hb__hero">
-          <h1 className="discover-hb__title">
+          <h1 className="discover-hb__title hb-type-t1">
             Transformez vos meilleures idées en projets concrets.
           </h1>
 
@@ -95,7 +95,7 @@ export default function PremiumPage({ user, onNavigate, onCheckout }) {
                     className="discover-hb__confirm"
                     style={{ fontWeight: 600, color: 'var(--hb-accent, #aa3bff)' }}
                   >
-                    ✓ Tu es sur la liste — on te prévient le 7 septembre.
+                    ✓ Tu es sur la liste · on te prévient le 7 septembre.
                   </div>
                 ) : (
                   <button

@@ -15,7 +15,6 @@ import SettingsPage from '../features/settings/SettingsPage.jsx'
 import PremiumPage from '../features/premium/PremiumPage.jsx'
 import Layout from '../components/layout/Layout.jsx'
 import OnboardingExperience from '../features/onboarding/OnboardingExperience.jsx'
-import BriefingPage from '../features/briefing/BriefingPage.jsx'
 import CheckInPage from '../features/checkin/CheckInPage.jsx'
 import CloturePage from '../features/cloture/CloturePage.jsx'
 
@@ -42,8 +41,6 @@ export default function Router() {
   // false = check-in à faire
   // true = check-in déjà fait aujourd'hui
   const [checkInVu, setCheckInVu] = useState(null)
-
-  const [briefingVu, setBriefingVu] = useState(false)
 
   const isPremium = estPremium(user)
 
@@ -110,24 +107,48 @@ export default function Router() {
 
   // Vérifie la présence de blocs dès qu'on connaît l'utilisateur (hors du lock auth).
   useEffect(() => {
-    if (!user?.id) { setADesBlocs(null); return }
     let actif = true
+
+    if (!user?.id) {
+      const timer = window.setTimeout(() => {
+        if (actif) setADesBlocs(null)
+      }, 0)
+
+      return () => {
+        actif = false
+        window.clearTimeout(timer)
+      }
+    }
+
     getContextesDeVie(user.id)
-      .then((blocs) => { if (actif) setADesBlocs((blocs?.length ?? 0) > 0) })
-      .catch(() => { if (actif) setADesBlocs(true) })
-    return () => { actif = false }
+      .then((blocs) => {
+        if (actif) {
+          setADesBlocs((blocs?.length ?? 0) > 0)
+        }
+      })
+      .catch(() => {
+        if (actif) setADesBlocs(true)
+      })
+
+    return () => {
+      actif = false
+    }
   }, [user?.id])
 
   // Vérifie si l'état quotidien a déjà été renseigné aujourd'hui.
   useEffect(() => {
-    if (!user?.id) {
-      setCheckInVu(null)
-      return
-    }
-
     let actif = true
 
-    setCheckInVu(null)
+    const resetTimer = window.setTimeout(() => {
+      if (actif) setCheckInVu(null)
+    }, 0)
+
+    if (!user?.id) {
+      return () => {
+        actif = false
+        window.clearTimeout(resetTimer)
+      }
+    }
 
     getEtatQuotidien(user.id)
       .then((etat) => {
@@ -143,13 +164,8 @@ export default function Router() {
 
     return () => {
       actif = false
+      window.clearTimeout(resetTimer)
     }
-  }, [user?.id])
-
-  useEffect(() => {
-    if (!user?.id) { setBriefingVu(false); return }
-    const key = `hb-briefing-vu-${user.id}-${new Date().toDateString()}`
-    try { setBriefingVu(localStorage.getItem(key) === '1') } catch { setBriefingVu(false) }
   }, [user?.id])
 
   // ── Verrou unique : une page premium n'est accessible qu'à un abonné. ──
@@ -183,15 +199,6 @@ export default function Router() {
     setUser(null)
     knownUserId.current = null
     setCurrentPage('decharge')
-  }
-
-  // Briefing du jour : une fois par jour, après la config, avant l'app.
-  function terminerBriefing(dest) {
-    if (user?.id) {
-      try { localStorage.setItem(`hb-briefing-vu-${user.id}-${new Date().toDateString()}`, '1') } catch { /* mode privé */ }
-    }
-    setBriefingVu(true)
-    if (dest) navigate(dest)
   }
 
   if (loading) {
@@ -260,17 +267,6 @@ export default function Router() {
           setCheckInVu(true)
           window.scrollTo(0, 0)
         }}
-      />
-    )
-  }
-
-  // Briefing du jour : après le check-in, avant l'app.
-  if (!briefingVu) {
-    return (
-      <BriefingPage
-        user={user}
-        onDecharge={() => terminerBriefing('decharge')}
-        onEntrer={() => terminerBriefing('dashboard')}
       />
     )
   }

@@ -14,7 +14,7 @@ export function createThought(text) {
     category: analyse.category,
     priority: analyse.priority,
     score: analyse.score,
-    clarte: analyse.clarte,       // 0 | 1 | 2 — smallint Supabase
+    clarte: analyse.clarte,       // 0 | 1 | 2 · smallint Supabase
     transformed: false,
     createdAt: new Date().toISOString(),
   }

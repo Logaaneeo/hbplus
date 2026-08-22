@@ -1,5 +1,5 @@
 // ============================================================
-// HB+ — MOTEUR DES CONTEXTES DE VIE (fond / blocs) — durci
+// HB+ · MOTEUR DES CONTEXTES DE VIE (fond / blocs) · durci
 // Fonctions PURES, sans React ni Supabase. Ne mutent jamais
 // le tableau ni les objets reçus. Ne plantent jamais.
 //
@@ -186,7 +186,7 @@ export function maintenant(date = new Date()) {
   return { min, jour }
 }
 
-// Réponse complète — API consommée par les composants (inchangée).
+// Réponse complète · API consommée par les composants (inchangée).
 export function lireContexte(blocs, instant, ramp = RAMP_DEFAUT) {
   const { min, jour } = instant || {}
   return {

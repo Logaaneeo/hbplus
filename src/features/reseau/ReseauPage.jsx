@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import NetworkSketch from '../../components/sketches/Network.jsx'
 import { Button, Card, EmptyState, PageHeader } from '../../components/ui/index.js'
 import { supabase } from '../../services/supabase/client.js'
+import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
 
 const CATEGORIES = [
   { id: 'Tous', label: 'Tous', color: 'var(--hb-text-strong)', bg: 'var(--hb-surface-soft)' },
@@ -35,7 +36,7 @@ function ContactFormSheet({ open, onClose, onCreate, projets, nouveauContact, se
         <div className="hb-contact-sheet-head">
           <div>
             <p className="hb-kicker">Création</p>
-            <h2>Nouveau contact</h2>
+            <h2 className="hb-type-t3">Nouveau contact</h2>
           </div>
           <button type="button" onClick={onClose}>×</button>
         </div>
@@ -99,11 +100,12 @@ function FicheContact({ contactInitial, projets, onRetour, onUpdated, onDeleted,
 
   useEffect(() => {
     onOuvrirFicheContact?.()
+
     return () => {
       onFermerFicheContact?.()
       if (saveTimer.current) clearTimeout(saveTimer.current)
     }
-  }, [])
+  }, [onOuvrirFicheContact, onFermerFicheContact])
 
   function updateField(field, value) {
     const next = { ...contact, [field]: value }
@@ -139,115 +141,385 @@ function FicheContact({ contactInitial, projets, onRetour, onUpdated, onDeleted,
   async function deleteContact() {
     const ok = window.confirm('Supprimer ce contact ?')
     if (!ok) return
-    const { error } = await supabase.from('contacts').delete().eq('id', contact.id)
+    /*
+     * Avant suppression du contact,
+     * retirer sa référence de tous les projets.
+     */
+    const contactId = String(contact.id)
+
+    for (const projet of projets || []) {
+      const ids =
+        String(projet?.contacts_lies || '')
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean)
+
+      if (!ids.includes(contactId)) {
+        continue
+      }
+
+      const nextIds =
+        ids.filter(
+          (id) => id !== contactId
+        )
+
+      const { error: projectError } =
+        await supabase
+          .from('projets')
+          .update({
+            contacts_lies:
+              nextIds.join(','),
+          })
+          .eq('id', projet.id)
+
+      if (projectError) {
+        console.error(
+          'Erreur nettoyage contact/projet :',
+          projectError
+        )
+
+        return
+      }
+    }
+
+    const { error } =
+      await supabase
+        .from('contacts')
+        .delete()
+        .eq('id', contact.id)
     if (error) { console.error('Erreur suppression contact :', error); return }
     onDeleted?.(contact.id)
     onRetour()
   }
 
   const category = getCategory(contact.categorie)
-  const linkedProject = projets.find((p) => p.id === contact.projet_lie)
+
+  /*
+   * Les projets associés sont lus depuis
+   * projets.contacts_lies, source de vérité actuelle.
+   */
+  const linkedProjects = (projets || []).filter((projet) => {
+    const ids = String(projet?.contacts_lies || '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean)
+
+    return ids.includes(String(contact.id))
+  })
+
+  const dernierePriseContact =
+    contact.derniere_prise_contact
+      ? new Date(contact.derniere_prise_contact)
+      : null
+
+  const dernierePriseContactLabel =
+    dernierePriseContact
+      ? dernierePriseContact.toLocaleDateString(
+          'fr-FR',
+          {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          }
+        )
+      : 'Pas encore renseigné'
 
   return (
-    <main className="hb-feature-page hb-contact-detail-page">
-      <div className="hb-contact-detail-topbar">
-        <button className="hb-contact-back" type="button" onClick={onRetour}>← Réseau</button>
+    <main className="hb-feature-page hb-contact-detail-page hb-contact-relational">
+      
+      {/* ── Barre supérieure ───────────────────────────── */}
+      <div className="hb-contact-detail-topbar hb-contact-relational-topbar">
+        <button
+          className="hb-contact-back"
+          type="button"
+          onClick={onRetour}
+        >
+          ← Mon réseau
+        </button>
+
         <div className="hb-contact-save-status">
-          {saving ? 'Sauvegarde...' : lastSaved ? `Sauvegardé à ${lastSaved}` : 'Autosave actif'}
+          {saving
+            ? 'Sauvegarde...'
+            : lastSaved
+              ? `Sauvegardé à ${lastSaved}`
+              : 'Modifications enregistrées automatiquement'}
         </div>
-        <Button variant="secondary" onClick={() => saveContact()}>Enregistrer</Button>
+
+        <Button
+          variant="secondary"
+          onClick={() => saveContact()}
+        >
+          Enregistrer
+        </Button>
       </div>
 
-      <section className="hb-contact-hero-new">
-        <div className="hb-contact-avatar hb-contact-avatar-large" style={{ color: category.color, background: category.bg }}>
+
+      {/* ── Identité ────────────────────────────────────── */}
+      <section className="hb-rel-contact-identity">
+        <div
+          className="hb-contact-avatar hb-rel-contact-avatar"
+          style={{
+            color: category.color,
+            background: category.bg,
+          }}
+        >
           {getInitials(contact)}
         </div>
-        <div className="hb-contact-hero-info">
-          <div className="hb-contact-title-grid">
-            <input value={contact.prenom || ''} onChange={(e) => updateField('prenom', e.target.value)} placeholder="Prénom" />
-            <input value={contact.nom || ''} onChange={(e) => updateField('nom', e.target.value)} placeholder="Nom" />
+
+        <div className="hb-rel-contact-person">
+          <div className="hb-rel-contact-name">
+            <input
+              value={contact.prenom || ''}
+              onChange={(e) =>
+                updateField(
+                  'prenom',
+                  e.target.value
+                )
+              }
+              placeholder="Prénom"
+              aria-label="Prénom"
+            />
+
+            <input
+              value={contact.nom || ''}
+              onChange={(e) =>
+                updateField(
+                  'nom',
+                  e.target.value
+                )
+              }
+              placeholder="Nom"
+              aria-label="Nom"
+            />
           </div>
-          <div className="hb-contact-hero-meta">
-            <span className="hb-contact-category-badge" style={{ color: category.color, background: category.bg }}>
-              {contact.categorie || 'Autre'}
-            </span>
-            {contact.derniere_prise_contact && (
-              <span className="hb-contact-last-touch">
-                Dernier contact : {new Date(contact.derniere_prise_contact).toLocaleDateString('fr-FR')}
+
+          <div className="hb-rel-contact-meta">
+            <select
+              className="hb-rel-category-select"
+              value={contact.categorie || 'Autre'}
+              onChange={(e) =>
+                updateField(
+                  'categorie',
+                  e.target.value
+                )
+              }
+              style={{
+                color: category.color,
+                background: category.bg,
+              }}
+              aria-label="Catégorie"
+            >
+              {CATEGORIES
+                .filter(
+                  (item) =>
+                    item.id !== 'Tous'
+                )
+                .map((item) => (
+                  <option
+                    key={item.id}
+                    value={item.id}
+                  >
+                    {item.label}
+                  </option>
+                ))}
+            </select>
+
+            <div className="hb-rel-inline-contact">
+              <input
+                type="email"
+                value={contact.email || ''}
+                onChange={(e) =>
+                  updateField(
+                    'email',
+                    e.target.value
+                  )
+                }
+                placeholder="Ajouter un email"
+                aria-label="Email"
+              />
+
+              {contact.email && (
+                <a
+                  className="hb-rel-inline-action"
+                  href={`mailto:${contact.email}`}
+                  aria-label="Envoyer un email"
+                  title="Envoyer un email"
+                >
+                  ↗
+                </a>
+              )}
+            </div>
+
+            <div className="hb-rel-inline-contact">
+              <input
+                type="tel"
+                value={contact.telephone || ''}
+                onChange={(e) =>
+                  updateField(
+                    'telephone',
+                    e.target.value
+                  )
+                }
+                placeholder="Ajouter un téléphone"
+                aria-label="Téléphone"
+              />
+
+              {contact.telephone && (
+                <a
+                  className="hb-rel-inline-action"
+                  href={`tel:${contact.telephone}`}
+                  aria-label="Appeler"
+                  title="Appeler"
+                >
+                  ↗
+                </a>
+              )}
+            </div>
+          </div>
+
+          {linkedProjects.length > 0 && (
+            <div className="hb-rel-project-links">
+              <span className="hb-rel-project-caption">
+                Projet{linkedProjects.length > 1 ? 's' : ''}
               </span>
-            )}
-          </div>
+
+              {linkedProjects.map((projet) => (
+                <span
+                  key={projet.id}
+                  className="hb-rel-project-chip"
+                >
+                  {projet.nom}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="hb-contact-layout-new">
-        <Card className="hb-contact-left-card">
-          <p className="hb-panel-label">Coordonnées</p>
-          <div className="hb-contact-edit-grid">
-            <label>
-              Catégorie
-              <select value={contact.categorie || 'Autre'} onChange={(e) => updateField('categorie', e.target.value)}>
-                {CATEGORIES.filter((item) => item.id !== 'Tous').map((c) => (
-                  <option key={c.id} value={c.id}>{c.label}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Email
-              <input type="email" value={contact.email || ''} onChange={(e) => updateField('email', e.target.value)} placeholder="email@exemple.fr" />
-            </label>
-            <label>
-              Téléphone
-              <input value={contact.telephone || ''} onChange={(e) => updateField('telephone', e.target.value)} placeholder="06..." />
-            </label>
-            <label>
-              Projet lié
-              <select value={contact.projet_lie || ''} onChange={(e) => updateField('projet_lie', e.target.value || null)}>
-                <option value="">Aucun projet</option>
-                {projets.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
-              </select>
-            </label>
+
+      {/* ── Corps relationnel ───────────────────────────── */}
+      <section className="hb-rel-contact-body">
+
+        {/* Relation */}
+        <Card className="hb-rel-relation-card">
+          <div className="hb-rel-section-head">
+            <div>
+              <p className="hb-panel-label">
+                Relation
+              </p>
+
+              <h2 className="hb-rel-section-title">
+                Garder le lien simplement.
+              </h2>
+            </div>
           </div>
-          <p className="hb-panel-label" style={{ marginTop: 24 }}>Actions rapides</p>
-          <div className="hb-contact-action-buttons">
-            <a className={`hb-contact-action-btn ${!contact.email ? 'is-disabled' : ''}`} href={contact.email ? `mailto:${contact.email}` : undefined}>
-              ✉ Email
-            </a>
-            <a className={`hb-contact-action-btn ${!contact.telephone ? 'is-disabled' : ''}`} href={contact.telephone ? `tel:${contact.telephone}` : undefined}>
-              📞 Appel
-            </a>
-            <button type="button" className="hb-contact-action-btn" onClick={markContacted}>
-              ✓ Marquer contacté
-            </button>
+
+          <div className="hb-rel-last-contact">
+            <span>
+              Dernier échange
+            </span>
+
+            <strong>
+              {dernierePriseContactLabel}
+            </strong>
           </div>
+
+          <div className="hb-rel-actions">
+            <a
+              className={`hb-rel-action ${
+                !contact.email
+                  ? 'is-disabled'
+                  : ''
+              }`}
+              href={
+                contact.email
+                  ? `mailto:${contact.email}`
+                  : undefined
+              }
+            >
+              <span>Email</span>
+              <small>
+                Écrire un message
+              </small>
+            </a>
+
+            <a
+              className={`hb-rel-action ${
+                !contact.telephone
+                  ? 'is-disabled'
+                  : ''
+              }`}
+              href={
+                contact.telephone
+                  ? `tel:${contact.telephone}`
+                  : undefined
+              }
+            >
+              <span>Appeler</span>
+              <small>
+                Lancer un appel
+              </small>
+            </a>
+          </div>
+
+          <button
+            type="button"
+            className="hb-rel-contacted-btn"
+            onClick={markContacted}
+          >
+            Marquer comme contacté aujourd'hui
+          </button>
         </Card>
 
-        <Card className="hb-contact-notes-card-new">
-          <p className="hb-panel-label">Mémoire relationnelle</p>
-          <h2>Notes</h2>
+
+        {/* Mémoire */}
+        <Card className="hb-rel-memory-card">
+          <div className="hb-rel-section-head">
+            <div>
+              <p className="hb-panel-label">
+                Mémoire relationnelle
+              </p>
+
+              <h2 className="hb-rel-section-title">
+                Ce que tu veux retenir.
+              </h2>
+
+              <p className="hb-rel-section-description">
+                Contexte, discussions, sujets à reprendre ou informations importantes.
+              </p>
+            </div>
+          </div>
+
           <textarea
+            className="hb-rel-memory-textarea"
             value={contact.notes || ''}
-            onChange={(e) => updateField('notes', e.target.value)}
-            placeholder="Contexte, sujet à aborder, historique de la relation..."
-            rows={14}
+            onChange={(e) =>
+              updateField(
+                'notes',
+                e.target.value
+              )
+            }
+            placeholder="Ex. : rencontrée lors de..., nous avons parlé de..., penser à lui reparler de..."
+            rows={12}
           />
         </Card>
-
-        <div className="hb-contact-right-col">
-          {linkedProject && (
-            <Card>
-              <p className="hb-panel-label">Projet lié</p>
-              <h2>{linkedProject.nom}</h2>
-              <p style={{ color: 'var(--hb-text-muted)', fontSize: '0.88rem', marginTop: 8 }}>{linkedProject.statut}</p>
-            </Card>
-          )}
-          <button type="button" className="hb-contact-delete-btn" onClick={deleteContact}>
-            Supprimer ce contact
-          </button>
-        </div>
       </section>
+
+
+      {/* ── Zone dangereuse ─────────────────────────────── */}
+      <div className="hb-rel-danger-zone">
+        <button
+          type="button"
+          className="hb-contact-delete-btn hb-rel-delete-btn"
+          onClick={deleteContact}
+        >
+          Supprimer ce contact
+        </button>
+      </div>
+
     </main>
   )
+
 }
 
 export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheContact }) {
@@ -256,14 +528,13 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
   const [selectedCategory, setSelectedCategory] = useState('Tous')
   const [query, setQuery] = useState('')
   const [selectedContact, setSelectedContact] = useState(null)
+  const [projectContactsOpen, setProjectContactsOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [creation, setCreation] = useState(false)
   const [nouveauContact, setNouveauContact] = useState({
     prenom: '', nom: '', categorie: 'Professionnel', email: '', telephone: '', notes: '', projet_lie: null,
   })
-
-  useEffect(() => { loadAll() }, [user?.id])
 
   async function loadAll() {
     if (!user?.id) return
@@ -278,6 +549,19 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
     setProjets(projectData || [])
     setLoading(false)
   }
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      loadAll()
+    }, 0)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+
+    // Recharge uniquement lorsque l'utilisateur change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id])
 
   async function createContact() {
     if (!nouveauContact.prenom.trim()) return
@@ -317,7 +601,56 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
     })
   }, [contacts, selectedCategory, query])
 
-  const contactsWithProject = contacts.filter((c) => c.projet_lie).length
+  /*
+   * ==========================================================
+   * SOURCE DE VÉRITÉ CONTACT <-> PROJET
+   * ==========================================================
+   *
+   * La relation est lue uniquement depuis :
+   * projets.contacts_lies
+   *
+   * contacts.projet_lie est désormais considéré comme legacy.
+   */
+
+  const contactsByProject = useMemo(() => {
+    return (projets || [])
+      .map((projet) => {
+        const ids =
+          String(projet?.contacts_lies || '')
+            .split(',')
+            .map((id) => id.trim())
+            .filter(Boolean)
+
+        return {
+          projet,
+
+          contacts: contacts.filter((contact) =>
+            ids.includes(String(contact.id))
+          ),
+        }
+      })
+      .filter(
+        (group) =>
+          group.contacts.length > 0
+      )
+  }, [contacts, projets])
+
+  const contactsWithProject = useMemo(() => {
+    const ids = new Set()
+
+    ;(projets || []).forEach((projet) => {
+      String(projet?.contacts_lies || '')
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean)
+        .forEach((id) => ids.add(id))
+    })
+
+    return contacts.filter((contact) =>
+      ids.has(String(contact.id))
+    ).length
+  }, [contacts, projets])
+
 
   if (selectedContact) {
     return (
@@ -325,16 +658,32 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
         contactInitial={selectedContact}
         projets={projets}
         onRetour={() => setSelectedContact(null)}
+        onUpdated={(contactMisAJour) => {
+          setContacts((current) =>
+            current.map((contact) =>
+              contact.id === contactMisAJour.id
+                ? contactMisAJour
+                : contact
+            )
+          )
+
+          setSelectedContact(contactMisAJour)
+        }}
+        onDeleted={(contactId) => {
+          setContacts((current) =>
+            current.filter((contact) =>
+              contact.id !== contactId
+            )
+          )
+
+          setSelectedContact(null)
+        }}
         onOuvrirFicheContact={onOuvrirFicheContact}
         onFermerFicheContact={onFermerFicheContact}
-        onUpdated={(updated) => {
-          setContacts((current) => current.map((c) => (c.id === updated.id ? updated : c)))
-          setSelectedContact(updated)
-        }}
-        onDeleted={(id) => setContacts((current) => current.filter((c) => c.id !== id))}
       />
     )
   }
+
 
   return (
     <main className="hb-feature-page hb-network-page">
@@ -348,18 +697,22 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
       <section className="hb-network-stats">
         <Card>
           <p className="hb-panel-label">Contacts</p>
-          <h2>{contacts.length}</h2>
+          <strong className="hb-contact-stat-value hb-type-t9">{contacts.length}</strong>
           <p>Total dans ton réseau.</p>
         </Card>
         <Card>
           <p className="hb-panel-label">Liés aux projets</p>
-          <h2>{contactsWithProject}</h2>
+
+          <button
+            type="button"
+            className="hb-contact-stat-value hb-type-t9 hb-contact-stat-project-link"
+            onClick={() => setProjectContactsOpen(true)}
+            aria-label="Voir les contacts liés aux projets"
+          >
+            {contactsWithProject}
+          </button>
+
           <p>Relations rattachées à un projet actif.</p>
-        </Card>
-        <Card>
-          <p className="hb-panel-label">Projets actifs</p>
-          <h2>{projets.length}</h2>
-          <p>Disponibles pour les liaisons.</p>
         </Card>
       </section>
 
@@ -418,6 +771,124 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
         )}
       </div>
 
+      {projectContactsOpen && (
+        <div
+          className="hb-project-contacts-overlay"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setProjectContactsOpen(false)
+            }
+          }}
+        >
+          <section
+            className="hb-project-contacts-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="hb-project-contacts-title"
+          >
+            <button
+              type="button"
+              className="hb-project-contacts-close"
+              onClick={() => setProjectContactsOpen(false)}
+              aria-label="Fermer"
+            >
+              ×
+            </button>
+
+            <div className="hb-project-contacts-head">
+              <p className="hb-kicker">Réseau</p>
+
+              <h2
+                id="hb-project-contacts-title"
+                className="hb-type-t3"
+              >
+                Contacts liés aux projets
+              </h2>
+
+              <p>
+                {contactsWithProject} relation{contactsWithProject > 1 ? 's' : ''} rattachée{contactsWithProject > 1 ? 's' : ''} à tes projets.
+              </p>
+            </div>
+
+            <div className="hb-project-contacts-groups">
+              {contactsByProject.length === 0 ? (
+                <div className="hb-project-contacts-empty">
+                  Aucun contact n'est encore rattaché à un projet.
+                </div>
+              ) : (
+                contactsByProject.map(({ projet, contacts: linkedContacts }) => (
+                  <div
+                    key={projet.id}
+                    className="hb-project-contacts-group"
+                  >
+                    <div className="hb-project-contacts-project">
+                      <div>
+                        <span className="hb-panel-label">
+                          Projet
+                        </span>
+
+                        <h3 className="hb-type-t4">
+                          {projet.nom}
+                        </h3>
+                      </div>
+
+                      <span className="hb-project-contacts-count">
+                        {linkedContacts.length}
+                      </span>
+                    </div>
+
+                    <div className="hb-project-contacts-list">
+                      {linkedContacts.map((contact) => {
+                        const category = getCategory(contact.categorie)
+
+                        return (
+                          <button
+                            key={contact.id}
+                            type="button"
+                            className="hb-project-contact-row"
+                            onClick={() => {
+                              setProjectContactsOpen(false)
+                              setSelectedContact(contact)
+                            }}
+                          >
+                            <span
+                              className="hb-contact-avatar"
+                              style={{
+                                color: category.color,
+                                background: category.bg,
+                              }}
+                            >
+                              {getInitials(contact)}
+                            </span>
+
+                            <span className="hb-project-contact-copy">
+                              <strong>
+                                {contact.prenom} {contact.nom}
+                              </strong>
+
+                              <small>
+                                {contact.categorie || 'Autre'}
+                              </small>
+                            </span>
+
+                            <span
+                              className="hb-project-contact-arrow"
+                              aria-hidden="true"
+                            >
+                              →
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
       <ContactFormSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
@@ -427,6 +898,11 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
         setNouveauContact={setNouveauContact}
         creation={creation}
       />
-    </main>
+          <HelpAssistantBubble
+        user={user}
+        pageActuelle="Mon Réseau"
+      />
+
+</main>
   )
 }

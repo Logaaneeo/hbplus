@@ -20,5 +20,64 @@
   --hb-shadow-soft: 0 8px 24px rgba(28, 24, 18, 0.05);
   --hb-shadow-float: 0 18px 50px rgba(28, 24, 18, 0.08);
 
-  --hb-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* =========================================================
+     HB+ — SYSTÈME TYPOGRAPHIQUE
+     ========================================================= */
+
+  /* T1 — Hero / grandes phrases */
+  --hb-font-t1:
+    "DM Serif Display",
+    Georgia,
+    "Times New Roman",
+    serif;
+
+  /* T2 — Titres de page */
+  --hb-font-t2:
+    "Manrope",
+    Inter,
+    system-ui,
+    sans-serif;
+
+  /* T3 — Titres de modules */
+  --hb-font-t3:
+    "Instrument Serif",
+    Georgia,
+    "Times New Roman",
+    serif;
+
+  /* T4 — Titres de cartes */
+  --hb-font-t4:
+    "Manrope",
+    Inter,
+    system-ui,
+    sans-serif;
+
+  /* T5 — Kickers / eyebrows / labels */
+  --hb-font-t5:
+    "Space Grotesk",
+    Inter,
+    system-ui,
+    sans-serif;
+
+  /* T6 à T10 — interface et lecture */
+  --hb-font-body:
+    "Inter",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  --hb-font-ui:
+    "Inter",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  /* Compatibilité avec le code historique HB+ */
+  --hb-font: var(--hb-font-body);
+
+  --hb-font-display: var(--hb-font-t1);
 }

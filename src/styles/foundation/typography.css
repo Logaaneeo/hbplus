@@ -1,35 +1,246 @@
+/* ============================================================
+   HB+ — SYSTÈME TYPOGRAPHIQUE GLOBAL
+   ============================================================ */
+
+
+/* ============================================================
+   BASE — T8
+   Texte courant
+   ============================================================ */
+
 body {
-  font-family: var(--hb-font);
+  font-family: var(--hb-font-body);
   color: var(--hb-text);
   background: var(--hb-bg);
+
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
   text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: var(--hb-font-ui);
 }
 
 h1,
 h2,
 h3,
+h4,
 p {
   margin: 0;
 }
 
+
+/* ============================================================
+   T1 — HERO
+   DM Serif Display
+
+   Exemple :
+   Bonjour Logane.
+   Vide ton esprit, Logane.
+   Ton esprit est libéré.
+   ============================================================ */
+
+h1,
+.hb-type-t1 {
+  font-family: var(--hb-font-t1) !important;
+
+  font-weight: 400;
+
+  font-optical-sizing: auto;
+}
+
+
+/* On conserve les dimensions historiques du H1 HB+ */
+
 h1 {
   color: var(--hb-text-strong);
+
   font-size: clamp(2rem, 5vw, 4rem);
+
   line-height: 1.04;
-  letter-spacing: -0.055em;
-  font-weight: 560;
+
+  letter-spacing: -0.035em;
 }
 
-.hb-kicker {
-  color: var(--hb-text-strong);
-  font-size: 0.78rem;
+
+/* ============================================================
+   T2 — TITRE DE PAGE
+   Manrope
+
+   Usage volontaire via :
+   class="hb-type-t2"
+   ============================================================ */
+
+.hb-type-t2,
+.hb-page-title {
+  font-family: var(--hb-font-t2) !important;
+
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+
+  letter-spacing: -0.035em;
 }
 
-.hb-date {
-  color: var(--hb-text-muted);
-  font-size: 0.9rem;
+
+/* ============================================================
+   T3 — TITRE DE MODULE
+   Instrument Serif
+
+   h2 par défaut dans HB+
+   ============================================================ */
+
+h2,
+.hb-type-t3 {
+  font-family: var(--hb-font-t3) !important;
+
+  font-weight: 400;
+
+  letter-spacing: -0.02em;
 }
+
+
+/* ============================================================
+   T4 — TITRE DE CARTE
+   Manrope
+
+   h3 par défaut
+   ============================================================ */
+
+h3,
+h4,
+.hb-type-t4 {
+  font-family: var(--hb-font-t4) !important;
+
+  font-weight: 650;
+
+  letter-spacing: -0.02em;
+}
+
+
+/* ============================================================
+   T5 — KICKER / EYEBROW / LABEL
+   Space Grotesk
+   ============================================================ */
+
+.hb-kicker,
+.hb-panel-label,
+
+.hb-dash-kicker,
+.hb-dash-hero-kicker,
+.hb-dash-eyebrow,
+.hb-dash-reprise-eyebrow,
+
+.hb-briefing-eyebrow,
+.hb-section-kicker,
+
+.hb-onb-eyebrow,
+.hb-onb-kicker,
+
+.hb-decision-kicker,
+.hb-decision-brain-kicker,
+
+.hb-imprevu-kicker,
+
+.hb-checkin-kicker,
+
+.hb-type-t5 {
+  font-family: var(--hb-font-t5) !important;
+
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   T6 — SOUS-TITRES / INTRODUCTIONS
+   Inter Regular
+   ============================================================ */
+
+.hb-type-t6,
+.hb-subtitle,
+.hb-page-subtitle,
+.hb-dash-focus-hint {
+  font-family: var(--hb-font-body) !important;
+
+  font-weight: 400;
+}
+
+
+/* ============================================================
+   T7 — ACTIONS / TÂCHES / PRIORITÉS
+   Inter SemiBold
+   ============================================================ */
+
+.hb-type-t7,
+.hb-dash-prio-body > strong,
+.hb-top-card-action {
+  font-family: var(--hb-font-ui) !important;
+
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   T8 — TEXTE COURANT
+   Inter Regular
+   ============================================================ */
+
+.hb-type-t8 {
+  font-family: var(--hb-font-body) !important;
+
+  font-weight: 400;
+}
+
+
+/* ============================================================
+   T9 — MÉTADONNÉES
+   Inter Medium
+   ============================================================ */
+
+small,
+.hb-date,
+.hb-type-t9 {
+  font-family: var(--hb-font-body);
+
+  font-weight: 500;
+}
+
+
+/* ============================================================
+   T10 — UI
+   Boutons / navigation / champs
+   ============================================================ */
+
+button,
+input,
+textarea,
+select,
+.hb-sidebar-item,
+.hb-type-t10 {
+  font-family: var(--hb-font-ui) !important;
+}
+
+
+/* ============================================================
+   CLASSES UTILITAIRES
+
+   Elles permettront de corriger précisément une exception
+   sans écrire une nouvelle font-family dans un CSS de page.
+   ============================================================ */
+
+.hb-type-t1 { font-family: var(--hb-font-t1) !important; }
+.hb-type-t2 { font-family: var(--hb-font-t2) !important; }
+.hb-type-t3 { font-family: var(--hb-font-t3) !important; }
+.hb-type-t4 { font-family: var(--hb-font-t4) !important; }
+.hb-type-t5 { font-family: var(--hb-font-t5) !important; }
+.hb-type-t6,
+.hb-type-t7,
+.hb-type-t8,
+.hb-type-t9,
+.hb-type-t10 {
+  font-family: var(--hb-font-body) !important;
+}
+

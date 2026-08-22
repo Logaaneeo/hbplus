@@ -1,23 +1,9 @@
+import { joursRestantsLocal } from '../utils/dateLocal.js'
+
 const IMPACT_PAR_DEFAUT = 3
 
 function joursRestants(deadline) {
-  if (!deadline) return null
-
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-
-  const date = new Date(deadline)
-
-  if (Number.isNaN(date.getTime())) {
-    return null
-  }
-
-  date.setHours(0, 0, 0, 0)
-
-  return Math.ceil(
-    (date - today) /
-      (1000 * 60 * 60 * 24)
-  )
+  return joursRestantsLocal(deadline)
 }
 
 export function urgenceProjetDepuisDeadline(

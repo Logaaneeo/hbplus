@@ -1,0 +1,449 @@
+
+/* ============================================================
+   HB+ — LE FIL
+   Bandeau temps réel
+   ============================================================ */
+
+.hb-fil {
+  position: relative;
+  z-index: 60;
+
+  width: 100%;
+  height: 54px;
+
+  display: flex;
+  align-items: stretch;
+
+  margin:
+    0
+    0
+    32px;
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+
+  border:
+    1px solid
+    rgba(255,255,255,.30);
+
+  border-radius: 18px;
+
+  background:
+    linear-gradient(
+      110deg,
+      rgba(113, 80, 180, .91),
+      rgba(139, 101, 211, .86),
+      rgba(102, 72, 168, .92)
+    );
+
+  box-shadow:
+    0 18px 42px
+    rgba(77, 51, 132, .17),
+    inset 0 1px 0
+    rgba(255,255,255,.25);
+
+  backdrop-filter:
+    blur(24px)
+    saturate(145%);
+
+  -webkit-backdrop-filter:
+    blur(24px)
+    saturate(145%);
+}
+
+
+/* ============================================================
+   LABEL FIXE
+   ============================================================ */
+
+.hb-fil-brand {
+  position: relative;
+  z-index: 5;
+
+  flex:
+    0 0
+    auto;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding:
+    0
+    20px;
+
+  border-right:
+    1px solid
+    rgba(255,255,255,.16);
+
+  background:
+    rgba(73, 48, 128, .30);
+
+  box-shadow:
+    13px 0 25px
+    rgba(62, 39, 110, .10);
+}
+
+
+.hb-fil-brand > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 1px;
+}
+
+
+.hb-fil-brand strong {
+  color:
+    #fff;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: .12em;
+}
+
+
+.hb-fil-brand small {
+  color:
+    rgba(255,255,255,.55);
+
+  font-size: 6px;
+  font-weight: 700;
+
+  letter-spacing: .17em;
+}
+
+
+/* Point live */
+
+.hb-fil-live-dot {
+  width: 7px;
+  height: 7px;
+
+  flex:
+    0 0
+    auto;
+
+  border-radius: 50%;
+
+  background:
+    rgba(255,255,255,.96);
+
+  box-shadow:
+    0 0 0 4px
+    rgba(255,255,255,.10);
+
+  animation:
+    hbFilPulse
+    2.1s
+    ease-in-out
+    infinite;
+}
+
+
+@keyframes hbFilPulse {
+
+  0%,
+  100% {
+    opacity: .55;
+    transform:
+      scale(.82);
+  }
+
+  50% {
+    opacity: 1;
+    transform:
+      scale(1);
+  }
+
+}
+
+
+/* ============================================================
+   ZONE DE DEFILEMENT
+   ============================================================ */
+
+.hb-fil-window {
+  position: relative;
+
+  min-width: 0;
+
+  flex: 1;
+
+  overflow: hidden;
+
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      #000 3%,
+      #000 97%,
+      transparent
+    );
+
+  -webkit-mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      #000 3%,
+      #000 97%,
+      transparent
+    );
+}
+
+
+/* ============================================================
+   TRACK
+   ============================================================ */
+
+.hb-fil-track {
+  width:
+    max-content;
+
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+
+  will-change:
+    transform;
+
+  animation:
+    hbFilScroll
+    55s
+    linear
+    infinite;
+}
+
+
+/* Pause au survol */
+
+.hb-fil-window:hover
+.hb-fil-track {
+  animation-play-state:
+    paused;
+}
+
+
+@keyframes hbFilScroll {
+
+  from {
+    transform:
+      translateX(0);
+  }
+
+  to {
+    transform:
+      translateX(-50%);
+  }
+
+}
+
+
+/* ============================================================
+   GROUPES
+   ============================================================ */
+
+.hb-fil-group {
+  height: 100%;
+
+  flex:
+    0 0
+    auto;
+
+  display: flex;
+  align-items: center;
+}
+
+
+/* ============================================================
+   INFORMATIONS
+   ============================================================ */
+
+.hb-fil-item {
+  appearance: none;
+
+  height: 100%;
+
+  flex:
+    0 0
+    auto;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  padding:
+    0
+    24px;
+
+  border: 0;
+
+  background:
+    transparent;
+
+  color:
+    rgba(255,255,255,.78);
+
+  font: inherit;
+
+  white-space:
+    nowrap;
+
+  cursor:
+    pointer;
+
+  transition:
+    background
+    150ms
+    ease;
+}
+
+
+.hb-fil-item:disabled {
+  cursor:
+    default;
+
+  opacity: 1;
+}
+
+
+.hb-fil-item:not(:disabled):hover {
+  background:
+    rgba(255,255,255,.07);
+}
+
+
+/* séparateur */
+
+.hb-fil-item::after {
+  content: '';
+
+  width: 1px;
+  height: 15px;
+
+  margin-left: 16px;
+
+  background:
+    rgba(255,255,255,.18);
+}
+
+
+/* petit point */
+
+.hb-fil-item-dot {
+  width: 5px;
+  height: 5px;
+
+  flex:
+    0 0
+    auto;
+
+  border-radius: 50%;
+
+  background:
+    rgba(255,255,255,.58);
+}
+
+
+/* catégorie */
+
+.hb-fil-item strong {
+  color:
+    rgba(255,255,255,.98);
+
+  font-size: 9px;
+  font-weight: 780;
+
+  letter-spacing:
+    .035em;
+}
+
+
+/* contenu */
+
+.hb-fil-item > span:last-child {
+  color:
+    rgba(255,255,255,.76);
+
+  font-size: 9px;
+  font-weight: 500;
+}
+
+
+/* ============================================================
+   VARIATIONS
+   ============================================================ */
+
+.hb-fil-item.is-echeance
+.hb-fil-item-dot {
+  background:
+    #f4cf7c;
+}
+
+
+.hb-fil-item.is-attente
+.hb-fil-item-dot {
+  background:
+    #efadca;
+}
+
+
+.hb-fil-item.is-top3
+.hb-fil-item-dot {
+  background:
+    #d9cdf8;
+}
+
+
+.hb-fil-item.is-agenda
+.hb-fil-item-dot {
+  background:
+    #bfe2d0;
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 760px) {
+
+  .hb-fil {
+    height: 48px;
+
+    margin-bottom: 24px;
+
+    border-radius: 15px;
+  }
+
+
+  .hb-fil-brand {
+    padding:
+      0
+      13px;
+  }
+
+
+  .hb-fil-brand strong {
+    font-size: 8px;
+  }
+
+
+  .hb-fil-brand small {
+    display: none;
+  }
+
+
+  .hb-fil-item {
+    padding:
+      0
+      17px;
+  }
+
+}
+

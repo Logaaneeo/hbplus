@@ -5,21 +5,12 @@ import {
 } from '../../services/projectPriorityService.js'
 import { getDecisionsOuvertes } from '../../services/hbplusIntelligence.js'
 import DecisionFlow from '../decisions/DecisionFlow.jsx'
-import {
-  creerObjectifEntreprise,
-  mettreAJourObjectifEntreprise,
-  supprimerObjectifEntreprise,
-} from '../../db.js'
+import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
+
 
 const clamp = (n, min = 0, max = 100) => Math.max(min, Math.min(max, Number(n) || 0))
 const labelProjet = (p) => p?.nom || p?.titre || p?.title || 'Projet'
 
-function formatDate(value) {
-  if (!value) return null
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
-}
 
 function scoreProjet(project) {
   /*
@@ -42,211 +33,628 @@ function scoreProjet(project) {
   )
 }
 
-function LegalModal({ entreprise, onClose }) {
-  const infos = [
-    ['Raison sociale', entreprise?.raison_sociale || entreprise?.nom || 'À renseigner'],
-    ['SIREN', entreprise?.siren || 'À connecter'],
-    ['SIRET', entreprise?.siret || 'À connecter'],
-    ['Forme juridique', entreprise?.forme_juridique || 'À connecter'],
-    ['Adresse du siège', entreprise?.adresse || 'À connecter'],
-    ['Code APE / NAF', entreprise?.ape || entreprise?.naf || 'À connecter'],
-    ['TVA intracommunautaire', entreprise?.tva || 'À connecter'],
-    ['Capital social', entreprise?.capital || 'À connecter'],
-  ]
+
+
+function GoalBand({
+  projets = [],
+  onOpenProject,
+}) {
+  const [projetsOpen, setProjetsOpen] = useState(false)
+
+  const top3 = projets.slice(0, 3)
+
+  function ouvrirProjet(projet) {
+    setProjetsOpen(false)
+    onOpenProject?.(projet)
+  }
 
   return (
-    <div className="me5-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section className="me5-modal" role="dialog" aria-modal="true">
-        <button type="button" className="me5-modal-close" onClick={onClose}>×</button>
-        <span className="me5-kicker">MES INFOS</span>
-        <h2>{entreprise?.nom || 'Mon entreprise'}</h2>
-        <p>Informations légales et administratives de l’entreprise.</p>
+    <>
+      <section
+        className="me5-goal-band me5-top3-band"
+        aria-label="Top 3 des projets"
+      >
+        <div className="me5-top3-band-head">
 
-        <div className="me5-legal-grid">
-          {infos.map(([label, value]) => (
-            <div key={label}>
-              <small>{label}</small>
-              <strong>{value}</strong>
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
-  )
-}
+          <div>
+            <span className="me5-kicker">
+              PRIORITÉS
+            </span>
 
-function GoalBand({ objectifs = [], onOpenGoals }) {
-  const principal =
-    objectifs.find((o) => o.principal || o.type === 'principal') ||
-    objectifs[0] ||
-    null
+            <h2 className="hb-type-t3">
+              TOP 3 projets
+            </h2>
+          </div>
 
-  const sousObjectifs = principal
-    ? objectifs.filter((o) => o.id !== principal.id).slice(0, 3)
-    : objectifs.slice(1, 4)
+          <p>
+            Les projets qui méritent ton attention maintenant.
+          </p>
 
-  const progression = clamp(principal?.progression)
+          <button
+            type="button"
+            className="me5-top3-see-all"
+            onClick={() => setProjetsOpen(true)}
+          >
+            Voir les projets
+            <span>→</span>
+          </button>
 
-  const fallbacks = [
-    { titre: 'Sous-objectif 1', progression: 0 },
-    { titre: 'Sous-objectif 2', progression: 0 },
-    { titre: 'Sous-objectif 3', progression: 0 },
-  ]
-
-  const rows = sousObjectifs.length ? sousObjectifs : fallbacks
-
-  return (
-    <section className="me5-goal-band">
-      <div className="me5-goal-main">
-        <div>
-          <span className="me5-kicker">OBJECTIF PRINCIPAL</span>
-          <h2>
-            {principal?.titre ||
-              principal?.nom ||
-              principal?.texte ||
-              'Définir l’objectif principal de l’entreprise'}
-          </h2>
-          {principal?.deadline && (
-            <small>Échéance · {formatDate(principal.deadline)}</small>
-          )}
         </div>
 
-        <button type="button" className="me5-goal-main-progress" onClick={onOpenGoals}>
-          <strong>{progression}%</strong>
-          <span>atteint</span>
-        </button>
-      </div>
+        <div className="me5-top3-band-list">
 
-      <div className="me5-subgoals">
-        {rows.slice(0, 3).map((goal, index) => {
-          const p = clamp(goal?.progression)
+          {top3.length ? (
+            top3.map((projet, index) => {
 
-          return (
-            <button type="button" className="me5-subgoal" key={goal.id || index} onClick={onOpenGoals}>
-              <span className="me5-subgoal-index">0{index + 1}</span>
+              const progression = clamp(
+                projet?.progression ||
+                projet?.progress
+              )
 
+              const score = scoreProjet(projet)
+
+              return (
+                <button
+                  type="button"
+                  className="me5-top3-band-project"
+                  key={projet.id || index}
+                  onClick={() => ouvrirProjet(projet)}
+                >
+                  <span className="me5-top3-band-rank">
+                    0{index + 1}
+                  </span>
+
+                  <div className="me5-top3-band-project-main">
+
+                    <strong>
+                      {labelProjet(projet)}
+                    </strong>
+
+                    <div className="me5-top3-band-progress">
+                      <i>
+                        <b
+                          style={{
+                            width: `${progression}%`,
+                          }}
+                        />
+                      </i>
+
+                      <span>
+                        {progression}%
+                      </span>
+                    </div>
+
+                  </div>
+
+                  <div className="me5-top3-band-score">
+                    <strong>
+                      {score.toFixed(1)}
+                    </strong>
+
+                    <small>
+                      score
+                    </small>
+                  </div>
+
+                  <span className="me5-top3-band-arrow">
+                    →
+                  </span>
+                </button>
+              )
+            })
+          ) : (
+            <div className="me5-top3-band-empty">
               <strong>
-                {goal?.titre ||
-                  goal?.nom ||
-                  goal?.texte ||
-                  `Sous-objectif ${index + 1}`}
+                Aucun projet prioritaire.
               </strong>
 
-              <div className="me5-subgoal-progress">
-                <i><b style={{ width: `${p}%` }} /></i>
-                <span>{p}%</span>
+              <span>
+                Tes trois projets prioritaires apparaîtront ici.
+              </span>
+            </div>
+          )}
+
+        </div>
+      </section>
+
+
+      {projetsOpen && (
+        <div
+          className="me5-project-list-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              setProjetsOpen(false)
+            }
+          }}
+        >
+          <section
+            className="me5-project-list-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mes projets"
+          >
+
+            <header className="me5-project-list-header">
+
+              <div>
+                <span className="me5-kicker">
+                  MON ENTREPRISE
+                </span>
+
+                <h2 className="hb-type-t3">
+                  Mes projets
+                </h2>
+
+                <p>
+                  {projets.length} projet
+                  {projets.length > 1 ? 's' : ''} actif
+                  {projets.length > 1 ? 's' : ''}
+                </p>
               </div>
-            </button>
-          )
-        })}
-      </div>
-    </section>
+
+              <button
+                type="button"
+                className="me5-project-list-close"
+                onClick={() => setProjetsOpen(false)}
+                aria-label="Fermer"
+              >
+                ×
+              </button>
+
+            </header>
+
+
+            <div className="me5-project-list-content">
+
+              {projets.length ? (
+                projets.map((projet, index) => {
+
+                  const progression = clamp(
+                    projet?.progression ||
+                    projet?.progress
+                  )
+
+                  const score = scoreProjet(projet)
+
+                  return (
+                    <button
+                      type="button"
+                      className="me5-project-list-row"
+                      key={projet.id || index}
+                      onClick={() => ouvrirProjet(projet)}
+                    >
+
+                      <span className="me5-project-list-number">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+
+                      <div className="me5-project-list-main">
+
+                        <div className="me5-project-list-title">
+                          <strong>
+                            {labelProjet(projet)}
+                          </strong>
+
+                          <span>
+                            {projet?.statut || 'Actif'}
+                          </span>
+                        </div>
+
+                        <div className="me5-project-list-progress">
+                          <i>
+                            <b
+                              style={{
+                                width: `${progression}%`,
+                              }}
+                            />
+                          </i>
+
+                          <small>
+                            {progression}%
+                          </small>
+                        </div>
+
+                      </div>
+
+                      <div className="me5-project-list-score">
+                        <strong>
+                          {score.toFixed(1)}
+                        </strong>
+
+                        <small>
+                          score
+                        </small>
+                      </div>
+
+                      <span className="me5-project-list-arrow">
+                        →
+                      </span>
+
+                    </button>
+                  )
+                })
+              ) : (
+                <div className="me5-project-list-empty">
+                  Aucun projet actif.
+                </div>
+              )}
+
+            </div>
+
+          </section>
+        </div>
+      )}
+    </>
   )
 }
 
-function ProjectCarousel({ projets = [], onOpenProject, onCreateProject }) {
-  const [index, setIndex] = useState(0)
 
-  if (!projets.length) {
-    return (
-      <section className="me5-panel me5-project-panel">
-        <div className="me5-panel-head">
-          <div>
-            <span className="me5-kicker">PILOTAGE</span>
-            <h2>Sur quoi avancer maintenant ?</h2>
-          </div>
-        </div>
-
-        <button type="button" className="me5-project-empty" onClick={onCreateProject}>
-          <span>+</span>
-          <strong>Créer ton premier projet</strong>
-          <small>Pose le prochain sujet à faire avancer.</small>
-        </button>
-      </section>
+function OverviewPanel({
+  projets = [],
+}) {
+  const projetsActifs =
+    projets.filter(
+      (projet) =>
+        !projet?.archive &&
+        !['terminé', 'terminée'].includes(
+          String(projet?.statut || '').toLowerCase()
+        )
     )
-  }
 
-  const projet = projets[Math.min(index, projets.length - 1)]
-  const score = scoreProjet(projet)
-  const progression = clamp(projet?.progression || projet?.progress)
+  const top3 =
+    projetsActifs.slice(0, 3)
 
-  const prev = (e) => {
-    e.stopPropagation()
-    setIndex((i) => (i - 1 + projets.length) % projets.length)
-  }
+  const projetsEnAttente =
+    projetsActifs.filter((projet) => {
+      const statut =
+        String(projet?.statut || '')
+          .toLowerCase()
 
-  const next = (e) => {
-    e.stopPropagation()
-    setIndex((i) => (i + 1) % projets.length)
-  }
+      return (
+        statut.includes('attente') ||
+        statut.includes('bloqué') ||
+        statut.includes('bloquee') ||
+        statut.includes('bloquée')
+      )
+    })
+
+  const maintenant = new Date()
+
+  const projetsEcheanceProche =
+    projetsActifs.filter((projet) => {
+      const value =
+        projet?.deadline ||
+        projet?.echeance
+
+      if (!value) return false
+
+      const deadline = new Date(value)
+
+      if (Number.isNaN(deadline.getTime())) {
+        return false
+      }
+
+      const jours =
+        Math.ceil(
+          (
+            deadline.getTime() -
+            maintenant.getTime()
+          ) /
+          (1000 * 60 * 60 * 24)
+        )
+
+      return jours >= 0 && jours <= 7
+    })
+
+
+  /* ==========================================================
+     ACTIVITÉ DES 5 DERNIERS JOURS
+
+     On utilise updated_at lorsqu'il existe.
+     Sinon created_at.
+     ========================================================== */
+
+  const joursActivite =
+    Array.from(
+      { length: 5 },
+      (_, index) => {
+        const date = new Date()
+
+        date.setHours(0, 0, 0, 0)
+
+        date.setDate(
+          date.getDate() - (4 - index)
+        )
+
+        const lendemain =
+          new Date(date)
+
+        lendemain.setDate(
+          lendemain.getDate() + 1
+        )
+
+        const activite =
+          projetsActifs.some((projet) => {
+            const raw =
+              projet?.updated_at ||
+              projet?.created_at
+
+            if (!raw) return false
+
+            const d = new Date(raw)
+
+            return (
+              !Number.isNaN(d.getTime()) &&
+              d >= date &&
+              d < lendemain
+            )
+          })
+
+        return {
+          date,
+          activite,
+        }
+      }
+    )
+
+  const joursAvecActivite =
+    joursActivite.filter(
+      (jour) => jour.activite
+    ).length
+
+  const nomsJours = [
+    'D',
+    'L',
+    'M',
+    'M',
+    'J',
+    'V',
+    'S',
+  ]
+
+
+  const message =
+    projetsActifs.length === 0
+      ? 'Ton entreprise est prête pour son premier projet.'
+      : projetsEnAttente.length > 0
+        ? `${projetsEnAttente.length} sujet${projetsEnAttente.length > 1 ? 's' : ''} mérite${projetsEnAttente.length > 1 ? 'nt' : ''} ton attention.`
+        : joursAvecActivite >= 3
+          ? 'Ton entreprise est en mouvement cette semaine.'
+          : joursAvecActivite > 0
+            ? 'Le mouvement est lancé. Continue à faire avancer l’essentiel.'
+            : 'Peu de mouvement récent. Ton TOP 3 te donne le prochain cap.'
+
 
   return (
-    <section className="me5-panel me5-project-panel">
+    <section className="me5-panel me5-overview-radar">
+
+      {/* ==============================================
+          HEADER
+          ============================================== */}
+
       <div className="me5-panel-head">
+
         <div>
-          <span className="me5-kicker">PILOTAGE</span>
-          <h2>Sur quoi avancer maintenant ?</h2>
+          <span className="me5-kicker">
+            MON ENTREPRISE
+          </span>
+
+          <h2 className="hb-type-t3">
+            En un coup d’œil
+          </h2>
         </div>
 
-        <small>Un projet à la fois.</small>
-      </div>
-
-      <div className="me5-project-carousel">
-        {projets.length > 1 && (
-          <button type="button" className="me5-arrow me5-arrow-left" onClick={prev}>‹</button>
-        )}
-
-        <button
-          type="button"
-          className="me5-project-card"
-          onClick={() => onOpenProject?.(projet)}
+        <span
+          className="me5-radar-live"
+          aria-hidden="true"
         >
-          <div className="me5-project-top">
-            <span className="me5-project-number">0{index + 1}</span>
-            <span className="me5-score">
-              <strong>{score.toFixed(1)}</strong>
-              <small>Score</small>
-            </span>
-          </div>
+          <i />
+        </span>
 
-          <div className="me5-project-copy">
-            <span>PROJET PRIORITAIRE</span>
-            <h3>{labelProjet(projet)}</h3>
-            <p>
-              {score >= 8
-                ? 'À pousser maintenant'
-                : score >= 6
-                  ? 'À faire avancer'
-                  : score >= 4
-                    ? 'À surveiller'
-                    : 'Peut attendre'}
-            </p>
-          </div>
-
-          <div className="me5-project-meta">
-            <span>{projet?.statut || 'Actif'}</span>
-            <span>{formatDate(projet?.deadline || projet?.echeance) || 'Sans échéance'}</span>
-          </div>
-
-          <div className="me5-project-progress">
-            <i><b style={{ width: `${progression}%` }} /></i>
-            <strong>{progression}%</strong>
-          </div>
-
-          <div className="me5-project-action">Faire avancer →</div>
-        </button>
-
-        {projets.length > 1 && (
-          <button type="button" className="me5-arrow me5-arrow-right" onClick={next}>›</button>
-        )}
       </div>
 
-      <div className="me5-pagination">
-        <span>{index + 1}</span><i>/</i><span>{projets.length}</span>
+
+      {/* ==============================================
+          PREMIÈRE LIGNE
+          ============================================== */}
+
+      <div className="me5-radar-primary">
+
+        <div className="me5-radar-project-count">
+
+          <span>
+            PROJETS
+          </span>
+
+          <strong>
+            {String(projetsActifs.length)
+              .padStart(2, '0')}
+          </strong>
+
+          <small>
+            actifs
+          </small>
+
+        </div>
+
+
+        <div className="me5-radar-priority">
+
+          <span>
+            PRIORITÉS
+          </span>
+
+          <div className="me5-radar-priority-dots">
+
+            {[0, 1, 2].map((index) => (
+              <i
+                key={index}
+                className={
+                  index < top3.length
+                    ? 'is-active'
+                    : ''
+                }
+              />
+            ))}
+
+          </div>
+
+          <small>
+            TOP 3
+          </small>
+
+        </div>
+
       </div>
+
+
+      {/* ==============================================
+          SIGNAUX
+          ============================================== */}
+
+      <div className="me5-radar-signals">
+
+        <div
+          className={`me5-radar-signal ${
+            projetsEnAttente.length
+              ? 'is-warning'
+              : 'is-clear'
+          }`}
+        >
+
+          <div className="me5-radar-signal-icon">
+            <span>Ⅱ</span>
+          </div>
+
+          <div>
+            <small>
+              EN ATTENTE
+            </small>
+
+            <strong>
+              {projetsEnAttente.length
+                ? `${projetsEnAttente.length} sujet${projetsEnAttente.length > 1 ? 's' : ''}`
+                : 'Rien à signaler'}
+            </strong>
+          </div>
+
+        </div>
+
+
+        <div
+          className={`me5-radar-signal ${
+            projetsEcheanceProche.length
+              ? 'is-deadline'
+              : 'is-clear'
+          }`}
+        >
+
+          <div className="me5-radar-signal-icon">
+            <span>◷</span>
+          </div>
+
+          <div>
+            <small>
+              ÉCHÉANCE PROCHE
+            </small>
+
+            <strong>
+              {projetsEcheanceProche.length
+                ? `${projetsEcheanceProche.length} cette semaine`
+                : 'Aucune urgence'}
+            </strong>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      {/* ==============================================
+          RYTHME
+          ============================================== */}
+
+      <div className="me5-radar-rhythm">
+
+        <div className="me5-radar-rhythm-head">
+
+          <span>
+            RYTHME · 5 DERNIERS JOURS
+          </span>
+
+          <small>
+            {joursAvecActivite}/5
+          </small>
+
+        </div>
+
+
+        <div className="me5-radar-days">
+
+          {joursActivite.map(
+            (jour, index) => (
+
+              <div
+                className="me5-radar-day"
+                key={index}
+              >
+
+                <span>
+                  {nomsJours[
+                    jour.date.getDay()
+                  ]}
+                </span>
+
+                <div
+                  className={
+                    jour.activite
+                      ? 'is-active'
+                      : ''
+                  }
+                >
+                  <i />
+                </div>
+
+              </div>
+            )
+          )}
+
+          <span
+            className="me5-radar-day-line"
+            aria-hidden="true"
+          />
+
+        </div>
+
+      </div>
+
+
+      {/* ==============================================
+          SYNTHÈSE
+          ============================================== */}
+
+      <div className="me5-radar-summary">
+
+        <span className="me5-radar-summary-dot" />
+
+        <div>
+
+          <small>
+            SITUATION
+          </small>
+
+          <strong>
+            {message}
+          </strong>
+
+        </div>
+
+      </div>
+
     </section>
   )
 }
+
 
 function EmailsPanel({
   user,
@@ -276,7 +684,13 @@ function EmailsPanel({
   }
 
   useEffect(() => {
-    chargerDecisions()
+    const timer = setTimeout(() => {
+      chargerDecisions()
+    }, 0)
+
+    return () => clearTimeout(timer)
+    // chargerDecisions dépend uniquement de user?.id ici.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id])
 
   const items = [...decisions].sort(
@@ -295,7 +709,7 @@ function EmailsPanel({
               DÉCISIONS
             </span>
 
-            <h2>À traiter</h2>
+            <h2 className="hb-type-t3">À traiter</h2>
           </div>
 
           <span className="me5-count">
@@ -391,397 +805,69 @@ function EmailsPanel({
   )
 }
 
-function ContactActions({ contact }) {
-  const email = contact?.email || contact?.mail || ''
-  const telephone = contact?.telephone || contact?.phone || ''
 
-  function stop(event) {
-    event.stopPropagation()
-  }
 
+
+function VisionPlaceholder() {
   return (
-    <div className="me5-contact-actions" onClick={stop}>
-      {email && (
-        <a href={`mailto:${email}`} aria-label={`Envoyer un email à ${contact?.nom || contact?.prenom || 'ce contact'}`}>
-          ✉
-        </a>
-      )}
-
-      {telephone && (
-        <a href={`tel:${telephone}`} aria-label={`Appeler ${contact?.nom || contact?.prenom || 'ce contact'}`}>
-          ☎
-        </a>
-      )}
-    </div>
-  )
-}
-
-function ContactsPanel({ contacts = [], onOpenContact }) {
-  return (
-    <section className="me5-panel me5-list-panel">
+    <section
+      className="me5-panel me5-vision-placeholder"
+      aria-label="Ma vision"
+    >
       <div className="me5-panel-head">
+
         <div>
-          <span className="me5-kicker">CONTACTS</span>
-          <h2>Mon réseau</h2>
+          <span className="me5-kicker">
+            DIRECTION
+          </span>
+
+          <h2 className="hb-type-t3">
+            Ma vision
+          </h2>
         </div>
 
-        <span className="me5-count">{contacts.length}</span>
+        <span
+          className="me5-vision-placeholder-icon"
+          aria-hidden="true"
+        >
+          ✦
+        </span>
+
       </div>
 
-      <div className="me5-list me5-contact-list">
-        {contacts.length ? (
-          contacts.slice(0, 6).map((contact, index) => (
-            <button
-              type="button"
-              className="me5-list-row me5-contact-row"
-              key={contact.id || index}
-              onClick={() => onOpenContact?.(contact)}
-            >
-              <span className="me5-avatar">
-                {(contact?.prenom?.[0] || contact?.nom?.[0] || 'C').toUpperCase()}
-              </span>
+      <div className="me5-vision-placeholder-body">
 
-              <div>
-                <strong>
-                  {[contact?.prenom, contact?.nom].filter(Boolean).join(' ') ||
-                    contact?.entreprise ||
-                    'Contact'}
-                </strong>
+        <span className="me5-vision-placeholder-status">
+          Bientôt
+        </span>
 
-                <small>
-                  {contact?.role ||
-                    contact?.fonction ||
-                    contact?.entreprise ||
-                    contact?.email ||
-                    'Contact professionnel'}
-                </small>
-              </div>
+        <strong>
+          Construis la vision de ton entreprise.
+        </strong>
 
-              <ContactActions contact={contact} />
-            </button>
-          ))
-        ) : (
-          <div className="me5-empty">
-            <strong>Aucun contact chargé.</strong>
-            <small>Les contacts enregistrés dans HB+ apparaîtront ici.</small>
-          </div>
-        )}
+        <p>
+          Objectifs, direction et vision long terme
+          seront réunis ici.
+        </p>
+
       </div>
 
-      <button type="button" className="me5-bottom-action">
-        Voir tous les contacts →
-      </button>
+      <div className="me5-vision-placeholder-footer">
+        En cours de développement
+      </div>
+
     </section>
   )
 }
 
 
-function GoalsModal({
-  user,
-  objectifs = [],
-  saving = false,
-  onSaving,
-  onClose,
-  onSaved,
-}) {
-  const principal =
-    objectifs.find((o) => o.principal) ||
-    objectifs[0] ||
-    null
-
-  const sousObjectifs =
-    principal
-      ? objectifs
-          .filter((o) => o.id !== principal.id)
-          .slice(0, 3)
-      : []
-
-  const [principalForm, setPrincipalForm] = useState({
-    id: principal?.id || null,
-    titre: principal?.titre || '',
-    deadline: principal?.deadline || '',
-    progression: Number(principal?.progression || 0),
-  })
-
-  const [sousForms, setSousForms] = useState(
-    [0, 1, 2].map((index) => {
-      const item = sousObjectifs[index]
-
-      return {
-        id: item?.id || null,
-        titre: item?.titre || '',
-        progression: Number(item?.progression || 0),
-        ordre: index + 1,
-      }
-    })
-  )
-
-  async function sauvegarder() {
-    if (!user?.id || saving) return
-
-    onSaving?.(true)
-
-    try {
-      let principalId = principalForm.id
-
-      const principalPayload = {
-        utilisateur_id: user.id,
-        titre: principalForm.titre.trim(),
-        principal: true,
-        parent_id: null,
-        progression: Math.max(
-          0,
-          Math.min(100, Number(principalForm.progression) || 0)
-        ),
-        deadline: principalForm.deadline || null,
-        statut: 'actif',
-        ordre: 0,
-      }
-
-      if (principalId) {
-        await mettreAJourObjectifEntreprise(
-          principalId,
-          principalPayload
-        )
-      } else if (principalPayload.titre) {
-        const cree =
-          await creerObjectifEntreprise(
-            principalPayload
-          )
-
-        principalId = cree?.id || null
-      }
-
-      for (const item of sousForms) {
-        const titre = item.titre.trim()
-
-        if (!titre) {
-          if (item.id) {
-            await supprimerObjectifEntreprise(item.id)
-          }
-          continue
-        }
-
-        const payload = {
-          utilisateur_id: user.id,
-          titre,
-          principal: false,
-          parent_id: principalId,
-          progression: Math.max(
-            0,
-            Math.min(100, Number(item.progression) || 0)
-          ),
-          deadline: null,
-          statut: 'actif',
-          ordre: item.ordre,
-        }
-
-        if (item.id) {
-          await mettreAJourObjectifEntreprise(
-            item.id,
-            payload
-          )
-        } else {
-          await creerObjectifEntreprise(payload)
-        }
-      }
-
-      await onSaved?.()
-      onClose?.()
-    } catch (error) {
-      console.error(
-        '[HB+] Sauvegarde objectifs entreprise :',
-        error
-      )
-    } finally {
-      onSaving?.(false)
-    }
-  }
-
-  return (
-    <div
-      className="me5-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose?.()
-        }
-      }}
-    >
-      <section
-        className="me5-modal"
-        role="dialog"
-        aria-modal="true"
-      >
-        <button
-          type="button"
-          className="me5-modal-close"
-          onClick={onClose}
-        >
-          ×
-        </button>
-
-        <span className="me5-kicker">
-          OBJECTIFS
-        </span>
-
-        <h2>
-          Le cap de ton entreprise
-        </h2>
-
-        <p>
-          Définis un objectif principal et jusqu’à
-          trois étapes pour y arriver.
-        </p>
-
-        <div className="me5-goals-editor">
-          <div className="me5-goal-editor-block">
-            <strong>
-              Objectif principal
-            </strong>
-
-            <input
-              className="me5-goal-input"
-              value={principalForm.titre}
-              onChange={(event) =>
-                setPrincipalForm((current) => ({
-                  ...current,
-                  titre: event.target.value,
-                }))
-              }
-              placeholder="Ex : Atteindre 100 clientes"
-            />
-
-            <div className="me5-goal-editor-row">
-              <input
-                className="me5-goal-input"
-                type="date"
-                value={principalForm.deadline}
-                onChange={(event) =>
-                  setPrincipalForm((current) => ({
-                    ...current,
-                    deadline: event.target.value,
-                  }))
-                }
-              />
-
-              <input
-                className="me5-goal-input"
-                type="number"
-                min="0"
-                max="100"
-                value={principalForm.progression}
-                onChange={(event) =>
-                  setPrincipalForm((current) => ({
-                    ...current,
-                    progression: event.target.value,
-                  }))
-                }
-                placeholder="%"
-              />
-            </div>
-          </div>
-
-          {[0, 1, 2].map((index) => {
-            const item = sousForms[index]
-
-            return (
-              <div
-                key={index}
-                className="me5-goal-editor-block"
-              >
-                <strong>
-                  Sous-objectif {index + 1}
-                </strong>
-
-                <input
-                  className="me5-goal-input"
-                  value={item.titre}
-                  onChange={(event) =>
-                    setSousForms((current) =>
-                      current.map((goal, i) =>
-                        i === index
-                          ? {
-                              ...goal,
-                              titre:
-                                event.target.value,
-                            }
-                          : goal
-                      )
-                    )
-                  }
-                  placeholder={`Sous-objectif ${index + 1}`}
-                />
-
-                <input
-                  className="me5-goal-input"
-                  type="number"
-                  min="0"
-                  max="100"
-                  value={item.progression}
-                  onChange={(event) =>
-                    setSousForms((current) =>
-                      current.map((goal, i) =>
-                        i === index
-                          ? {
-                              ...goal,
-                              progression:
-                                event.target.value,
-                            }
-                          : goal
-                      )
-                    )
-                  }
-                  placeholder="Progression %"
-                />
-              </div>
-            )
-          })}
-        </div>
-
-        <div className="me5-modal-actions">
-          <button
-            type="button"
-            className="me5-bottom-action"
-            onClick={onClose}
-            disabled={saving}
-          >
-            Annuler
-          </button>
-
-          <button
-            type="button"
-            className="me5-new-project"
-            onClick={sauvegarder}
-            disabled={
-              saving ||
-              !principalForm.titre.trim()
-            }
-          >
-            {saving
-              ? 'Enregistrement…'
-              : 'Enregistrer'}
-          </button>
-        </div>
-      </section>
-    </div>
-  )
-}
-
 export default function MonEntreprisePage({
   user,
   entreprise = {},
   projets = [],
-  objectifs = [],
-  contacts = [],
   onOpenProject,
   onCreateProject,
-  onOpenGoals,
-  onOpenContact,
-  onGoalsChanged,
 }) {
-  const [infosOpen, setInfosOpen] = useState(false)
-  const [goalsOpen, setGoalsOpen] = useState(false)
-  const [goalsSaving, setGoalsSaving] = useState(false)
 
   const actifs = useMemo(
     () =>
@@ -814,19 +900,12 @@ export default function MonEntreprisePage({
           <div className="me5-hero-left">
             <span className="me5-kicker">MON ENTREPRISE</span>
 
-            <h1>
+            <h1 className="hb-type-t2">
               {entreprise?.nom ||
                 entreprise?.raison_sociale ||
                 'Mon entreprise'}
             </h1>
 
-            <button
-              type="button"
-              className="me5-info-btn"
-              onClick={() => setInfosOpen(true)}
-            >
-              ⓘ &nbsp; Mes infos →
-            </button>
 
             <p>
               Pilote ton entreprise,
@@ -866,48 +945,28 @@ export default function MonEntreprisePage({
         </header>
 
         <GoalBand
-          objectifs={objectifs}
-          onOpenGoals={() => {
-            setGoalsOpen(true)
-            onOpenGoals?.()
-          }}
+          projets={actifs}
+          onOpenProject={onOpenProject}
         />
 
         <section className="me5-main-grid">
-          <ProjectCarousel
+          <OverviewPanel
             projets={actifs}
-            onOpenProject={onOpenProject}
-            onCreateProject={onCreateProject}
           />
 
           <EmailsPanel
             user={user}
           />
 
-          <ContactsPanel
-            contacts={contacts}
-            onOpenContact={onOpenContact}
-          />
+          <VisionPlaceholder />
         </section>
 
-        {goalsOpen && (
-          <GoalsModal
-            user={user}
-            objectifs={objectifs}
-            saving={goalsSaving}
-            onClose={() => setGoalsOpen(false)}
-            onSaving={setGoalsSaving}
-            onSaved={onGoalsChanged}
-          />
-        )}
-
-        {infosOpen && (
-          <LegalModal
-            entreprise={entreprise}
-            onClose={() => setInfosOpen(false)}
-          />
-        )}
       </div>
-    </main>
+          <HelpAssistantBubble
+        user={user}
+        pageActuelle="Mon Entreprise"
+      />
+
+</main>
   )
 }

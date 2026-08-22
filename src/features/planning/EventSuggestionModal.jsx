@@ -8,7 +8,6 @@ export default function EventSuggestionModal({
   sphere = 'pro',
   onClose,
   onCreated,
-  onKeepNote,
 }) {
   const [titre, setTitre] = useState(suggestion?.titre || '')
   const [date, setDate] = useState(suggestion?.date || '')
@@ -45,11 +44,7 @@ export default function EventSuggestionModal({
           type="button"
           className="hb-event-suggestion-close"
           onClick={() => {
-            if (onKeepNote) {
-              onKeepNote()
-            } else {
-              onClose?.()
-            }
+            onClose?.()
           }}
         >
           ×
@@ -57,7 +52,11 @@ export default function EventSuggestionModal({
 
         <span>Événement détecté</span>
 
-        <h2>Je crois que tu viens de noter un rendez-vous.</h2>
+        <h2 className="hb-type-t3">
+          {date
+            ? "J'ai repéré un événement dans ta décharge."
+            : "J'ai repéré un événement, mais il me manque la date exacte."}
+        </h2>
 
         <label>
           Titre
@@ -88,20 +87,6 @@ export default function EventSuggestionModal({
         </div>
 
         <div className="hb-event-suggestion-footer">
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => {
-              if (onKeepNote) {
-                onKeepNote()
-              } else {
-                onClose?.()
-              }
-            }}
-          >
-            Garder comme note
-          </button>
-
           <button
             type="button"
             className="primary"

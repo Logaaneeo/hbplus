@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  ArrowLeft,
   Check,
   CheckCircle2,
   Moon,
@@ -37,9 +36,6 @@ export default function CloturePage({
 
   const [historique, setHistorique] =
     useState([])
-
-  const [clotureExistante, setClotureExistante] =
-    useState(null)
 
   const [decharge, setDecharge] =
     useState('')
@@ -87,7 +83,6 @@ export default function CloturePage({
         if (!actif) return
 
         setHistorique(hist || [])
-        setClotureExistante(cloture || null)
         setIdees(ideesExistantes || [])
 
         if (cloture) {
@@ -418,7 +413,6 @@ export default function CloturePage({
         return
       }
 
-      setClotureExistante(resultat)
       setTerminee(true)
 
     } catch (error) {
@@ -431,6 +425,17 @@ export default function CloturePage({
     }
   }
 
+  const [etapeCloture, setEtapeCloture] = useState(1)
+
+  /*
+   * Dès que Brain a préparé le relais,
+   * on affiche automatiquement l'étape finale.
+   */
+  const etapeClotureAffichee = brainResultat
+    ? 4
+    : etapeCloture
+
+
   if (chargement) {
     return (
       <main className="hb-cloture">
@@ -441,280 +446,521 @@ export default function CloturePage({
     )
   }
 
+
+  /* ==========================================================
+     JOURNEE DEJA CLOTUREE
+     ========================================================== */
+
   if (terminee) {
     return (
-      <main className="hb-cloture">
-        <div className="hb-cloture-shell">
+      <main className="hb-cloture hb-cloture--done">
+        <div className="hb-cloture-done-shell">
+
           <section className="hb-cloture-done">
+
             <div className="hb-cloture-done-icon">
               <Moon size={25} />
             </div>
 
             <span>Journée clôturée</span>
 
-            <h1>
+            <h1 className="hb-type-t1">
               Ta journée est posée.
             </h1>
 
             <p>
               Ce qui devait rester dans HB+ y reste.
-              Tu n’as pas besoin de continuer à le
-              porter ce soir.
+              Tu n’as pas besoin de continuer à le porter ce soir.
             </p>
 
             <button
               type="button"
               className="hb-cloture-primary"
-              onClick={() =>
-                onNavigate?.('dashboard')
-              }
+              onClick={() => onNavigate?.('dashboard')}
             >
               Revenir à mon espace
             </button>
+
           </section>
+
         </div>
       </main>
     )
   }
 
+
+  /* ==========================================================
+     TUNNEL DE CLOTURE
+     ========================================================== */
+
   return (
     <main className="hb-cloture">
-      <div className="hb-cloture-shell">
 
-        <header className="hb-cloture-header">
+      <div
+        className="hb-cloture-backdrop"
+        aria-hidden="true"
+      />
+
+      <section
+        className="hb-cloture-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Clôture de la journée"
+      >
+
+        {/* ====================================================
+            TOP BAR
+            ==================================================== */}
+
+        <header className="hb-cloture-modal-top">
+
           <button
             type="button"
-            className="hb-cloture-back"
-            onClick={() =>
-              onNavigate?.('dashboard')
-            }
+            className="hb-cloture-close"
+            onClick={() => onNavigate?.('dashboard')}
+            aria-label="Quitter la clôture"
           >
-            <ArrowLeft size={17} />
-            Retour
+            ×
           </button>
 
-          <div className="hb-cloture-heading">
-            <span>Fin de journée</span>
 
-            <h1>
-              On pose la journée ici.
-            </h1>
+          <div className="hb-cloture-progress">
 
-            <p>
-              Pas besoin de tout finir.
-              On regarde ce qui a avancé,
-              puis on laisse le reste à HB+.
-            </p>
+            {[1, 2, 3, 4].map((numero) => (
+              <span
+                key={numero}
+                className={
+                  numero === etapeClotureAffichee
+                    ? 'is-active'
+                    : numero < etapeClotureAffichee
+                      ? 'is-done'
+                      : ''
+                }
+              />
+            ))}
+
           </div>
+
+
+          <span className="hb-cloture-step-count">
+            {etapeClotureAffichee}/4
+          </span>
+
         </header>
 
-        <section className="hb-cloture-card">
-          <div className="hb-cloture-section-title">
-            <CheckCircle2 size={19} />
 
-            <div>
-              <span>Ce qui a avancé</span>
-              <small>
-                Les faits de ta journée
-              </small>
+        {/* ====================================================
+            ETAPE 1
+            CE QUI A ETE REALISE
+            ==================================================== */}
+
+        {etapeClotureAffichee === 1 && (
+
+          <div className="hb-cloture-screen">
+
+            <div className="hb-cloture-screen-head">
+
+              <span className="hb-cloture-kicker">
+                Aujourd’hui
+              </span>
+
+              <h1 className="hb-type-t2">
+                Regarde ce que tu as avancé.
+              </h1>
+
+              <p>
+                Avant de penser à demain, on regarde simplement
+                ce qui est déjà derrière toi.
+              </p>
+
             </div>
-          </div>
 
-          {terminees.length > 0 ? (
-            <div className="hb-cloture-list">
-              {terminees.map((item) => (
-                <div
-                  className="hb-cloture-row is-done"
-                  key={item.id}
-                >
-                  <span className="hb-cloture-check">
-                    <Check size={14} />
-                  </span>
+
+            <div className="hb-cloture-screen-body">
+
+              <div className="hb-cloture-block">
+
+                <div className="hb-cloture-block-head">
+                  <CheckCircle2 size={18} />
 
                   <div>
-                    <strong>
-                      {labelItem(item)}
-                    </strong>
-
+                    <strong>Réalisé aujourd’hui</strong>
                     <small>
-                      Priorité terminée
+                      {terminees.length} élément
+                      {terminees.length > 1 ? 's' : ''}
                     </small>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <p className="hb-cloture-empty">
-              Aucune priorité n’est marquée
-              terminée aujourd’hui.
-            </p>
-          )}
 
-          {ouvertes.length > 0 && (
-            <div className="hb-cloture-open">
-              <span>
-                Encore ouvert
-              </span>
 
-              {ouvertes.map((item) => (
-                <div
-                  key={item.id}
-                  className="hb-cloture-open-row"
-                >
-                  <span />
-                  <strong>
-                    {labelItem(item)}
-                  </strong>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+                {terminees.length > 0 ? (
 
-        <section className="hb-cloture-card">
-          <div className="hb-cloture-question">
-            <span>
-              Avant de fermer
-            </span>
+                  <div className="hb-cloture-list">
 
-            <h2>
-              Qu’est-ce qui tourne encore
-              dans ta tête ?
-            </h2>
+                    {terminees.map((item) => (
 
-            <p>
-              Facultatif. Pose ici ce que tu
-              ne veux pas emmener avec toi
-              jusqu’à demain.
-            </p>
-          </div>
+                      <div
+                        className="hb-cloture-row is-done"
+                        key={item.id}
+                      >
 
-          <textarea
-            className="hb-cloture-textarea"
-            value={decharge}
-            onChange={(event) =>
-              setDecharge(event.target.value)
-            }
-            placeholder="Je pense encore à…"
-            rows={5}
-          />
-        </section>
+                        <span className="hb-cloture-check">
+                          <Check size={13} />
+                        </span>
 
-        <section className="hb-cloture-card">
-          <div className="hb-cloture-question">
-            <span>
-              Ton état maintenant
-            </span>
+                        <div>
+                          <strong>
+                            {labelItem(item)}
+                          </strong>
 
-            <h2>
-              Comment tu termines
-              cette journée ?
-            </h2>
-          </div>
+                          <small>
+                            Terminé aujourd’hui
+                          </small>
+                        </div>
 
-          <Echelle
-            label="Énergie"
-            value={energie}
-            onChange={setEnergie}
-            gauche="À plat"
-            droite="Encore de l’énergie"
-          />
+                      </div>
 
-          <Echelle
-            label="Charge mentale"
-            value={charge}
-            onChange={setCharge}
-            gauche="Légère"
-            droite="Très chargée"
-          />
-        </section>
+                    ))}
 
-        {!brainResultat ? (
-          <footer className="hb-cloture-footer">
-            <p>
-              Brain va simplement préparer le passage
-              de relais. Rien ne sera enregistré
-              sans ta validation.
-            </p>
+                  </div>
 
-            <button
-              type="button"
-              className="hb-cloture-primary"
-              onClick={preparerCloture}
-              disabled={brainChargement}
-            >
-              {brainChargement
-                ? 'Brain prépare la clôture…'
-                : 'Préparer ma clôture'}
-            </button>
-          </footer>
-        ) : (
-          <>
-            <section className="hb-cloture-card hb-cloture-brain">
-              <div className="hb-cloture-question">
-                <span>
-                  Passage de relais
-                </span>
+                ) : (
 
-                <h2>
-                  Voilà ce que Brain retient.
-                </h2>
+                  <div className="hb-cloture-soft-empty">
+                    <strong>
+                      Pas de priorité cochée aujourd’hui.
+                    </strong>
+
+                    <span>
+                      Ça ne veut pas dire que ta journée n’a pas compté.
+                    </span>
+                  </div>
+
+                )}
+
               </div>
 
-              {brainResultat.synthese && (
-                <p className="hb-cloture-brain-summary">
-                  {brainResultat.synthese}
+
+              {ouvertes.length > 0 && (
+
+                <div className="hb-cloture-open">
+
+                  <div className="hb-cloture-open-head">
+                    <span>Encore ouvert</span>
+
+                    <small>
+                      HB+ ne les perd pas.
+                    </small>
+                  </div>
+
+                  <div className="hb-cloture-open-list">
+
+                    {ouvertes.map((item) => (
+
+                      <div
+                        key={item.id}
+                        className="hb-cloture-open-row"
+                      >
+
+                        <span />
+
+                        <strong>
+                          {labelItem(item)}
+                        </strong>
+
+                      </div>
+
+                    ))}
+
+                  </div>
+
+                </div>
+
+              )}
+
+            </div>
+
+
+            <footer className="hb-cloture-actions">
+
+              <button
+                type="button"
+                className="hb-cloture-primary"
+                onClick={() =>
+                  setEtapeCloture(2)
+                }
+              >
+                Continuer
+              </button>
+
+            </footer>
+
+          </div>
+
+        )}
+
+
+        {/* ====================================================
+            ETAPE 2
+            DECHARGE DU SOIR
+            ==================================================== */}
+
+        {etapeClotureAffichee === 2 && (
+
+          <div className="hb-cloture-screen">
+
+            <div className="hb-cloture-screen-head">
+
+              <span className="hb-cloture-kicker">
+                Avant de décrocher
+              </span>
+
+              <h1 className="hb-type-t2">
+                Qu’est-ce qui tourne encore dans ta tête ?
+              </h1>
+
+              <p>
+                Pose ici ce que tu ne veux pas emmener
+                avec toi ce soir.
+              </p>
+
+            </div>
+
+
+            <div className="hb-cloture-screen-body hb-cloture-screen-body--center">
+
+              <textarea
+                className="hb-cloture-textarea"
+                value={decharge}
+                onChange={(event) =>
+                  setDecharge(event.target.value)
+                }
+                placeholder="Je pense encore à…"
+                rows={7}
+                autoFocus
+              />
+
+              <small className="hb-cloture-optional">
+                Facultatif. HB+ peut garder la suite pour toi.
+              </small>
+
+            </div>
+
+
+            <footer className="hb-cloture-actions is-between">
+
+              <button
+                type="button"
+                className="hb-cloture-secondary"
+                onClick={() =>
+                  setEtapeCloture(1)
+                }
+              >
+                Retour
+              </button>
+
+
+              <div className="hb-cloture-actions-right">
+
+                {!decharge.trim() && (
+                  <button
+                    type="button"
+                    className="hb-cloture-ghost"
+                    onClick={() =>
+                      setEtapeCloture(3)
+                    }
+                  >
+                    Rien d’autre
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="hb-cloture-primary"
+                  onClick={() =>
+                    setEtapeCloture(3)
+                  }
+                >
+                  Continuer
+                </button>
+
+              </div>
+
+            </footer>
+
+          </div>
+
+        )}
+
+
+        {/* ====================================================
+            ETAPE 3
+            ETAT DE FIN DE JOURNEE
+            ==================================================== */}
+
+        {etapeClotureAffichee === 3 && (
+
+          <div className="hb-cloture-screen">
+
+            <div className="hb-cloture-screen-head">
+
+              <span className="hb-cloture-kicker">
+                Ton état maintenant
+              </span>
+
+              <h1 className="hb-type-t2">
+                Comment tu termines cette journée ?
+              </h1>
+
+              <p>
+                Deux repères suffisent. Pas besoin d’analyser davantage.
+              </p>
+
+            </div>
+
+
+            <div className="hb-cloture-screen-body">
+
+              <div className="hb-cloture-scales">
+
+                <Echelle
+                  label="Énergie"
+                  value={energie}
+                  onChange={setEnergie}
+                  gauche="À plat"
+                  droite="Pleine d’énergie"
+                />
+
+                <Echelle
+                  label="Charge mentale"
+                  value={charge}
+                  onChange={setCharge}
+                  gauche="Légère"
+                  droite="Très chargée"
+                />
+
+              </div>
+
+              <p className="hb-cloture-state-note">
+                Ces repères permettront à HB+ de mieux comprendre
+                ton rythme au fil des jours.
+              </p>
+
+              {erreurBrain && (
+                <p className="hb-cloture-error">
+                  {erreurBrain}
                 </p>
               )}
 
-              {brainResultat.avancee && (
-                <div className="hb-cloture-brain-point">
-                  <small>Avancée</small>
-                  <strong>
-                    {brainResultat.avancee}
-                  </strong>
-                </div>
-              )}
+            </div>
 
-              {brainResultat.reste_ouvert && (
-                <div className="hb-cloture-brain-point">
-                  <small>Reste ouvert</small>
-                  <strong>
-                    {brainResultat.reste_ouvert}
-                  </strong>
-                </div>
-              )}
+
+            <footer className="hb-cloture-actions is-between">
+
+              <button
+                type="button"
+                className="hb-cloture-secondary"
+                onClick={() =>
+                  setEtapeCloture(2)
+                }
+                disabled={brainChargement}
+              >
+                Retour
+              </button>
+
+
+              <button
+                type="button"
+                className="hb-cloture-primary"
+                onClick={preparerCloture}
+                disabled={
+                  brainChargement ||
+                  !energie ||
+                  !charge
+                }
+              >
+                {brainChargement
+                  ? 'HB+ prépare demain…'
+                  : 'Préparer demain'}
+              </button>
+
+            </footer>
+
+          </div>
+
+        )}
+
+
+        {/* ====================================================
+            ETAPE 4
+            PASSAGE DE RELAIS
+            ==================================================== */}
+
+        {etapeClotureAffichee === 4 && brainResultat && (
+
+          <div className="hb-cloture-screen">
+
+            <div className="hb-cloture-screen-head">
+
+              <span className="hb-cloture-kicker">
+                Passage de relais
+              </span>
+
+              <h1 className="hb-type-t2">
+                C’est bon. HB+ a la suite.
+              </h1>
+
+              <p>
+                Vérifie simplement ce que tu veux vraiment
+                laisser ici pour demain.
+              </p>
+
+            </div>
+
+
+            <div className="hb-cloture-screen-body">
 
               {brainResultat.passage_relais && (
-                <div className="hb-cloture-brain-relay">
-                  <small>
-                    Pour demain
-                  </small>
 
-                  <p>
+                <div className="hb-cloture-relay-main">
+
+                  <small>Pour demain</small>
+
+                  <strong>
                     {brainResultat.passage_relais}
-                  </p>
+                  </strong>
+
                 </div>
+
               )}
+
 
               {(brainResultat.elements_a_conserver || [])
                 .length > 0 && (
-                <div className="hb-cloture-proposals">
-                  <span className="hb-cloture-proposals-title">
-                    Ce que tu peux laisser à HB+
-                  </span>
 
-                  <p>
-                    Coche uniquement ce que tu veux
-                    réellement conserver.
-                  </p>
+                <div className="hb-cloture-proposals">
+
+                  <div className="hb-cloture-proposals-head">
+
+                    <strong>
+                      Je garde aussi de côté
+                    </strong>
+
+                    <small>
+                      Coche uniquement ce que tu veux conserver.
+                    </small>
+
+                  </div>
+
 
                   {(brainResultat.elements_a_conserver || [])
                     .map((element, index) => {
+
                       const checked =
                         elementsSelectionnes.includes(index)
 
                       return (
+
                         <button
                           key={`${element.titre}-${index}`}
                           type="button"
@@ -726,6 +972,7 @@ export default function CloturePage({
                             }`
                           }
                           onClick={() => {
+
                             setElementsSelectionnes(
                               (current) =>
                                 checked
@@ -738,20 +985,24 @@ export default function CloturePage({
                                       index,
                                     ]
                             )
+
                           }}
                         >
+
                           <span className="hb-cloture-proposal-check">
                             {checked ? '✓' : ''}
                           </span>
 
+
                           <div>
+
                             <strong>
                               {element.titre}
                             </strong>
 
                             <small>
                               {element.type}
-                              {' · '}
+                              {' '}
                               {element.sphere === 'perso'
                                 ? 'Perso'
                                 : 'Entreprise'}
@@ -762,36 +1013,49 @@ export default function CloturePage({
                                 {element.raison}
                               </p>
                             )}
+
                           </div>
+
                         </button>
+
                       )
                     })}
+
                 </div>
+
               )}
 
+
               {brainResultat.message_cloture && (
+
                 <p className="hb-cloture-final-message">
                   {brainResultat.message_cloture}
                 </p>
-              )}
-            </section>
 
-            <footer className="hb-cloture-footer">
+              )}
+
+            </div>
+
+
+            <footer className="hb-cloture-actions is-between">
+
               <button
                 type="button"
-                className="hb-cloture-back"
+                className="hb-cloture-secondary"
                 onClick={() => {
                   setBrainResultat(null)
                   setElementsSelectionnes([])
+                  setEtapeCloture(3)
                 }}
                 disabled={enregistrement}
               >
                 Modifier
               </button>
 
+
               <button
                 type="button"
-                className="hb-cloture-primary"
+                className="hb-cloture-primary hb-cloture-primary--final"
                 onClick={fermerJournee}
                 disabled={enregistrement}
               >
@@ -799,17 +1063,15 @@ export default function CloturePage({
                   ? 'Je pose la journée…'
                   : 'Fermer ma journée'}
               </button>
+
             </footer>
-          </>
+
+          </div>
+
         )}
 
-        {erreurBrain && (
-          <p className="hb-cloture-error">
-            {erreurBrain}
-          </p>
-        )}
+      </section>
 
-      </div>
     </main>
   )
 }

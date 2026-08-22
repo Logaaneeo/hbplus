@@ -1058,3 +1058,2183 @@
     grid-template-columns:1fr;
   }
 }
+
+
+/* ============================================================
+   HB+ — MA VISION · PLACEHOLDER V1
+   ============================================================ */
+
+.me5-vision-placeholder {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 405px;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.96),
+      rgba(250,247,252,.92)
+    ) !important;
+}
+
+
+/* Petit halo très discret */
+
+.me5-vision-placeholder::after {
+  content: "";
+
+  position: absolute;
+
+  width: 150px;
+  height: 150px;
+
+  right: -70px;
+  bottom: -70px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(181, 86, 213, .045);
+
+  pointer-events: none;
+}
+
+
+/* Icône */
+
+.me5-vision-placeholder-icon {
+  display: grid;
+  place-items: center;
+
+  flex: 0 0 auto;
+
+  width: 30px;
+  height: 30px;
+
+  border-radius: 9px;
+
+  background:
+    rgba(181, 86, 213, .07);
+
+  color:
+    #a653c2;
+
+  font-size: 11px;
+}
+
+
+/* Centre */
+
+.me5-vision-placeholder-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  justify-content: center;
+
+  max-width: 250px;
+
+  padding:
+    30px 0 35px;
+}
+
+
+.me5-vision-placeholder-status {
+  align-self: flex-start;
+
+  margin-bottom: 14px;
+
+  padding:
+    5px 8px;
+
+  border-radius: 7px;
+
+  background:
+    rgba(181, 86, 213, .07);
+
+  color:
+    #a451bf;
+
+  font-size: 7px;
+  font-weight: 800;
+
+  letter-spacing: .08em;
+
+  text-transform: uppercase;
+}
+
+
+.me5-vision-placeholder-body strong {
+  color:
+    #403844;
+
+  font-size: 14px;
+  font-weight: 650;
+
+  line-height: 1.35;
+}
+
+
+.me5-vision-placeholder-body p {
+  margin:
+    9px 0 0;
+
+  color:
+    rgba(64,56,68,.48);
+
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+
+/* Footer */
+
+.me5-vision-placeholder-footer {
+  position: relative;
+  z-index: 1;
+
+  padding-top: 14px;
+
+  border-top:
+    1px solid rgba(57,45,64,.06);
+
+  color:
+    rgba(64,56,68,.38);
+
+  font-size: 8px;
+  font-weight: 650;
+}
+
+
+/* Aucun comportement interactif */
+
+.me5-vision-placeholder {
+  cursor: default;
+  user-select: none;
+}
+
+
+/* ============================================================
+   HB+ — TOP 3 PROJETS / BANDEAU ENTREPRISE
+   ============================================================ */
+
+.me5-top3-band {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+
+  gap: 34px;
+
+  min-height: 175px;
+
+  padding: 26px 30px !important;
+
+  align-items: center;
+}
+
+
+/* TITRE */
+
+.me5-top3-band-head {
+  padding-right: 28px;
+
+  border-right:
+    1px solid rgba(49, 39, 55, .07);
+}
+
+
+.me5-top3-band-head h2 {
+  margin: 3px 0 0 !important;
+
+  color: #332d37;
+}
+
+
+.me5-top3-band-head p {
+  max-width: 190px;
+
+  margin: 10px 0 0;
+
+  color:
+    rgba(51, 45, 55, .42);
+
+  font-size: 8px;
+  line-height: 1.55;
+}
+
+
+/* LES 3 PROJETS */
+
+.me5-top3-band-list {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 10px;
+
+  min-width: 0;
+}
+
+
+.me5-top3-band-project {
+  display: grid;
+
+  grid-template-columns:
+    30px minmax(0, 1fr);
+
+  grid-template-rows:
+    auto auto;
+
+  column-gap: 10px;
+
+  position: relative;
+
+  min-width: 0;
+  min-height: 105px;
+
+  padding: 14px;
+
+  border:
+    1px solid rgba(52, 42, 59, .06);
+
+  border-radius: 12px;
+
+  background:
+    rgba(255, 255, 255, .56);
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    transform .16s ease,
+    border-color .16s ease,
+    background .16s ease;
+}
+
+
+.me5-top3-band-project:hover {
+  transform:
+    translateY(-2px);
+
+  border-color:
+    rgba(174, 76, 204, .16);
+
+  background:
+    rgba(255, 255, 255, .8);
+}
+
+
+/* 01 / 02 / 03 */
+
+.me5-top3-band-rank {
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+
+  border-radius: 9px;
+
+  background:
+    rgba(176, 78, 207, .075);
+
+  color: #a350c1;
+
+  font-size: 8px;
+  font-weight: 800;
+}
+
+
+/* NOM */
+
+.me5-top3-band-project-main {
+  min-width: 0;
+
+  padding-top: 2px;
+}
+
+
+.me5-top3-band-project-main > strong {
+  display: block;
+
+  overflow: hidden;
+
+  color: #48404b;
+
+  font-size: 9.5px;
+  font-weight: 700;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* PROGRESSION */
+
+.me5-top3-band-progress {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr) 28px;
+
+  align-items: center;
+
+  gap: 7px;
+
+  margin-top: 10px;
+}
+
+
+.me5-top3-band-progress i {
+  display: block;
+
+  height: 3px;
+
+  overflow: hidden;
+
+  border-radius: 99px;
+
+  background:
+    rgba(176, 78, 207, .075);
+}
+
+
+.me5-top3-band-progress i b {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      #9e49bf,
+      #c767d8
+    );
+}
+
+
+.me5-top3-band-progress span {
+  color:
+    rgba(54, 46, 58, .42);
+
+  font-size: 7px;
+
+  text-align: right;
+}
+
+
+/* SCORE */
+
+.me5-top3-band-score {
+  grid-column: 2;
+
+  display: flex;
+  align-items: baseline;
+
+  gap: 4px;
+
+  margin-top: 11px;
+}
+
+
+.me5-top3-band-score strong {
+  color: #9f4dbd;
+
+  font-size: 11px;
+  font-weight: 750;
+}
+
+
+.me5-top3-band-score small {
+  color:
+    rgba(54, 46, 58, .32);
+
+  font-size: 6.5px;
+
+  text-transform: uppercase;
+}
+
+
+/* FLÈCHE */
+
+.me5-top3-band-arrow {
+  position: absolute;
+
+  right: 13px;
+  bottom: 13px;
+
+  color:
+    rgba(159, 77, 189, .42);
+
+  font-size: 10px;
+}
+
+
+/* VIDE */
+
+.me5-top3-band-empty {
+  grid-column: 1 / -1;
+
+  padding: 24px;
+
+  border:
+    1px dashed rgba(52, 42, 59, .09);
+
+  border-radius: 12px;
+}
+
+
+.me5-top3-band-empty strong,
+.me5-top3-band-empty span {
+  display: block;
+}
+
+
+.me5-top3-band-empty strong {
+  color: #504853;
+
+  font-size: 9px;
+}
+
+
+.me5-top3-band-empty span {
+  margin-top: 5px;
+
+  color:
+    rgba(54, 46, 58, .4);
+
+  font-size: 8px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+
+  .me5-top3-band {
+    grid-template-columns: 1fr;
+  }
+
+  .me5-top3-band-head {
+    padding-right: 0;
+    padding-bottom: 18px;
+
+    border-right: 0;
+    border-bottom:
+      1px solid rgba(49, 39, 55, .07);
+  }
+}
+
+
+@media (max-width: 760px) {
+
+  .me5-top3-band-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+/* ============================================================
+   HB+ — VOIR TOUS LES PROJETS
+   ============================================================ */
+
+
+/* BOUTON DANS LE BANDEAU */
+
+.me5-top3-see-all {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  align-self: flex-start;
+
+  margin-top: 17px;
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: #a24fc0;
+
+  font-size: 8.5px;
+  font-weight: 750;
+
+  cursor: pointer;
+}
+
+
+.me5-top3-see-all span {
+  transition:
+    transform .16s ease;
+}
+
+
+.me5-top3-see-all:hover span {
+  transform:
+    translateX(3px);
+}
+
+
+
+/* OVERLAY */
+
+.me5-project-list-backdrop {
+  position: fixed;
+  z-index: 9999;
+
+  inset: 0;
+
+  display: grid;
+  place-items: center;
+
+  padding: 28px;
+
+  background:
+    rgba(37, 29, 42, .20);
+
+  backdrop-filter:
+    blur(8px);
+}
+
+
+
+/* MODAL */
+
+.me5-project-list-modal {
+  width:
+    min(720px, 100%);
+
+  max-height:
+    min(720px, 88vh);
+
+  overflow: hidden;
+
+  border:
+    1px solid rgba(52, 41, 59, .08);
+
+  border-radius: 20px;
+
+  background:
+    rgba(255, 253, 255, .97);
+
+  box-shadow:
+    0 28px 80px
+    rgba(45, 31, 51, .16);
+}
+
+
+
+/* HEADER */
+
+.me5-project-list-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 30px;
+
+  padding:
+    27px 29px 21px;
+
+  border-bottom:
+    1px solid rgba(52, 41, 59, .06);
+}
+
+
+.me5-project-list-header h2 {
+  margin:
+    3px 0 0;
+
+  color: #352e39;
+}
+
+
+.me5-project-list-header p {
+  margin:
+    6px 0 0;
+
+  color:
+    rgba(53, 46, 57, .42);
+
+  font-size: 8px;
+}
+
+
+.me5-project-list-close {
+  display: grid;
+  place-items: center;
+
+  width: 31px;
+  height: 31px;
+
+  flex: 0 0 auto;
+
+  border:
+    1px solid rgba(52, 41, 59, .07);
+
+  border-radius: 9px;
+
+  background:
+    rgba(255,255,255,.7);
+
+  color: #645969;
+
+  font-size: 17px;
+  font-weight: 300;
+
+  cursor: pointer;
+}
+
+
+
+/* CONTENU */
+
+.me5-project-list-content {
+  max-height:
+    calc(88vh - 100px);
+
+  overflow-y: auto;
+
+  padding:
+    8px 20px 20px;
+}
+
+
+
+/* UNE LIGNE PROJET */
+
+.me5-project-list-row {
+  display: grid;
+
+  grid-template-columns:
+    34px
+    minmax(0,1fr)
+    46px
+    18px;
+
+  align-items: center;
+
+  gap: 13px;
+
+  width: 100%;
+
+  padding:
+    14px 9px;
+
+  border: 0;
+  border-bottom:
+    1px solid rgba(52,41,59,.055);
+
+  background: transparent;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background .15s ease,
+    padding .15s ease;
+}
+
+
+.me5-project-list-row:hover {
+  padding-left: 14px;
+
+  border-radius: 10px;
+
+  background:
+    rgba(173,75,205,.035);
+}
+
+
+
+/* NUMÉRO */
+
+.me5-project-list-number {
+  display: grid;
+  place-items: center;
+
+  width: 29px;
+  height: 29px;
+
+  border-radius: 9px;
+
+  background:
+    rgba(174,78,207,.07);
+
+  color: #a552c2;
+
+  font-size: 8px;
+  font-weight: 800;
+}
+
+
+
+/* NOM + STATUT */
+
+.me5-project-list-main {
+  min-width: 0;
+}
+
+
+.me5-project-list-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+
+.me5-project-list-title strong {
+  overflow: hidden;
+
+  color: #48404b;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.me5-project-list-title span {
+  flex: 0 0 auto;
+
+  padding:
+    3px 6px;
+
+  border-radius: 6px;
+
+  background:
+    rgba(66,58,70,.045);
+
+  color:
+    rgba(66,58,70,.48);
+
+  font-size: 6.5px;
+}
+
+
+
+/* PROGRESSION */
+
+.me5-project-list-progress {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0,1fr)
+    30px;
+
+  align-items: center;
+
+  gap: 8px;
+
+  margin-top: 8px;
+}
+
+
+.me5-project-list-progress i {
+  display: block;
+
+  height: 3px;
+
+  overflow: hidden;
+
+  border-radius: 99px;
+
+  background:
+    rgba(173,75,205,.07);
+}
+
+
+.me5-project-list-progress i b {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      #9e49bf,
+      #c767d8
+    );
+}
+
+
+.me5-project-list-progress small {
+  color:
+    rgba(53,46,57,.38);
+
+  font-size: 7px;
+
+  text-align: right;
+}
+
+
+
+/* SCORE */
+
+.me5-project-list-score {
+  text-align: center;
+}
+
+
+.me5-project-list-score strong,
+.me5-project-list-score small {
+  display: block;
+}
+
+
+.me5-project-list-score strong {
+  color: #9f4dbd;
+
+  font-size: 11px;
+  font-weight: 750;
+}
+
+
+.me5-project-list-score small {
+  margin-top: 2px;
+
+  color:
+    rgba(53,46,57,.3);
+
+  font-size: 6px;
+
+  text-transform: uppercase;
+}
+
+
+
+/* FLÈCHE */
+
+.me5-project-list-arrow {
+  color:
+    rgba(159,77,189,.4);
+
+  font-size: 11px;
+}
+
+
+
+/* EMPTY */
+
+.me5-project-list-empty {
+  padding:
+    45px 20px;
+
+  text-align: center;
+}
+
+
+.me5-project-list-empty strong {
+  color: #514954;
+
+  font-size: 10px;
+}
+
+
+.me5-project-list-empty p {
+  margin:
+    6px 0 0;
+
+  color:
+    rgba(53,46,57,.4);
+
+  font-size: 8px;
+}
+
+
+
+/* MOBILE */
+
+@media(max-width:650px) {
+
+  .me5-project-list-backdrop {
+    padding: 12px;
+  }
+
+  .me5-project-list-row {
+    grid-template-columns:
+      30px minmax(0,1fr) 18px;
+  }
+
+  .me5-project-list-score {
+    display: none;
+  }
+}
+
+
+/* ============================================================
+   HB+ — CTA VOIR LES PROJETS PLUS VISIBLE
+   ============================================================ */
+
+.me5-top3-see-all {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  gap: 8px !important;
+
+  width: fit-content !important;
+
+  margin-top: 18px !important;
+
+  padding: 9px 12px !important;
+
+  border:
+    1px solid rgba(164, 81, 193, .16) !important;
+
+  border-radius: 10px !important;
+
+  background:
+    rgba(164, 81, 193, .07) !important;
+
+  color: #9f4cbc !important;
+
+  font-size: 9px !important;
+  font-weight: 800 !important;
+
+  line-height: 1 !important;
+
+  text-decoration: none !important;
+
+  cursor: pointer !important;
+
+  opacity: 1 !important;
+
+  visibility: visible !important;
+}
+
+.me5-top3-see-all:hover {
+  background:
+    rgba(164, 81, 193, .12) !important;
+
+  border-color:
+    rgba(164, 81, 193, .26) !important;
+}
+
+.me5-top3-see-all span {
+  display: inline-block !important;
+
+  font-size: 11px !important;
+}
+
+
+/* ============================================================
+   HB+ — LISTE TOUS LES PROJETS
+   ============================================================ */
+
+.me5-top3-see-all {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: 16px;
+  padding: 0;
+
+  border: 0;
+  background: transparent;
+
+  color: #a24fc0;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+.me5-top3-see-all span {
+  transition: transform .15s ease;
+}
+
+.me5-top3-see-all:hover span {
+  transform: translateX(3px);
+}
+
+
+/* OVERLAY */
+
+.me5-project-list-backdrop {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+
+  display: grid;
+  place-items: center;
+
+  padding: 28px;
+
+  background: rgba(37, 29, 42, .20);
+
+  backdrop-filter: blur(8px);
+}
+
+
+/* FENÊTRE */
+
+.me5-project-list-modal {
+  width: min(720px, 100%);
+  max-height: 86vh;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(52, 41, 59, .08);
+  border-radius: 20px;
+
+  background: rgba(255, 253, 255, .98);
+
+  box-shadow:
+    0 28px 80px rgba(45, 31, 51, .16);
+}
+
+
+/* HEADER */
+
+.me5-project-list-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 30px;
+
+  padding: 27px 29px 21px;
+
+  border-bottom:
+    1px solid rgba(52, 41, 59, .06);
+}
+
+.me5-project-list-header h2 {
+  margin: 3px 0 0;
+}
+
+.me5-project-list-header p {
+  margin: 6px 0 0;
+
+  color: rgba(53, 46, 57, .42);
+
+  font-size: 8px;
+}
+
+.me5-project-list-close {
+  display: grid;
+  place-items: center;
+
+  width: 31px;
+  height: 31px;
+
+  border:
+    1px solid rgba(52, 41, 59, .07);
+
+  border-radius: 9px;
+
+  background: white;
+
+  color: #645969;
+
+  font-size: 17px;
+
+  cursor: pointer;
+}
+
+
+/* LISTE */
+
+.me5-project-list-content {
+  max-height: calc(86vh - 100px);
+
+  overflow-y: auto;
+
+  padding: 8px 20px 20px;
+}
+
+.me5-project-list-row {
+  display: grid;
+
+  grid-template-columns:
+    34px
+    minmax(0, 1fr)
+    46px
+    18px;
+
+  align-items: center;
+
+  gap: 13px;
+
+  width: 100%;
+
+  padding: 14px 9px;
+
+  border: 0;
+  border-bottom:
+    1px solid rgba(52, 41, 59, .055);
+
+  background: transparent;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.me5-project-list-row:hover {
+  border-radius: 10px;
+
+  background:
+    rgba(173, 75, 205, .035);
+}
+
+
+/* NUMÉRO */
+
+.me5-project-list-number {
+  display: grid;
+  place-items: center;
+
+  width: 29px;
+  height: 29px;
+
+  border-radius: 9px;
+
+  background:
+    rgba(174, 78, 207, .07);
+
+  color: #a552c2;
+
+  font-size: 8px;
+  font-weight: 800;
+}
+
+
+/* INFOS */
+
+.me5-project-list-main {
+  min-width: 0;
+}
+
+.me5-project-list-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+.me5-project-list-title strong {
+  overflow: hidden;
+
+  color: #48404b;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.me5-project-list-title span {
+  padding: 3px 6px;
+
+  border-radius: 6px;
+
+  background:
+    rgba(66, 58, 70, .045);
+
+  color:
+    rgba(66, 58, 70, .48);
+
+  font-size: 6.5px;
+}
+
+
+/* PROGRESSION */
+
+.me5-project-list-progress {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr) 30px;
+
+  align-items: center;
+
+  gap: 8px;
+
+  margin-top: 8px;
+}
+
+.me5-project-list-progress i {
+  height: 3px;
+
+  overflow: hidden;
+
+  border-radius: 99px;
+
+  background:
+    rgba(173, 75, 205, .07);
+}
+
+.me5-project-list-progress i b {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      #9e49bf,
+      #c767d8
+    );
+}
+
+.me5-project-list-progress small {
+  color:
+    rgba(53, 46, 57, .38);
+
+  font-size: 7px;
+
+  text-align: right;
+}
+
+
+/* SCORE */
+
+.me5-project-list-score {
+  text-align: center;
+}
+
+.me5-project-list-score strong,
+.me5-project-list-score small {
+  display: block;
+}
+
+.me5-project-list-score strong {
+  color: #9f4dbd;
+
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.me5-project-list-score small {
+  color:
+    rgba(53, 46, 57, .3);
+
+  font-size: 6px;
+}
+
+
+/* FLÈCHE */
+
+.me5-project-list-arrow {
+  color:
+    rgba(159, 77, 189, .4);
+
+  font-size: 11px;
+}
+
+.me5-project-list-empty {
+  padding: 40px;
+
+  color: rgba(53, 46, 57, .45);
+
+  font-size: 9px;
+
+  text-align: center;
+}
+
+
+/* ============================================================
+   HB+ — EN UN COUP D'ŒIL
+   ============================================================ */
+
+.me5-overview-panel {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 405px;
+}
+
+
+/* INDICATEUR */
+
+.me5-overview-indicator {
+  display: grid;
+  place-items: center;
+
+  width: 29px;
+  height: 29px;
+
+  border-radius: 9px;
+
+  background:
+    rgba(164, 78, 196, .07);
+
+  color: #a34fc0;
+
+  font-size: 7px;
+}
+
+
+/* INTRO */
+
+.me5-overview-intro {
+  max-width: 270px;
+
+  margin: 14px 0 22px;
+
+  color:
+    rgba(60, 51, 64, .48);
+
+  font-size: 8px;
+  line-height: 1.55;
+}
+
+
+/* CHIFFRES */
+
+.me5-overview-stats {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  border-top:
+    1px solid rgba(53, 43, 59, .06);
+
+  border-bottom:
+    1px solid rgba(53, 43, 59, .06);
+}
+
+
+.me5-overview-stat {
+  padding:
+    18px 10px 17px;
+
+  text-align: center;
+}
+
+
+.me5-overview-stat + .me5-overview-stat {
+  border-left:
+    1px solid rgba(53, 43, 59, .06);
+}
+
+
+.me5-overview-stat strong {
+  display: block;
+
+  color: #453c49;
+
+  font-size: 19px;
+  font-weight: 650;
+
+  letter-spacing: -.04em;
+}
+
+
+.me5-overview-stat span {
+  display: block;
+
+  margin-top: 4px;
+
+  color:
+    rgba(60, 51, 64, .42);
+
+  font-size: 7px;
+}
+
+
+/* AVANCEMENT */
+
+.me5-overview-progress {
+  padding:
+    21px 0 17px;
+}
+
+
+.me5-overview-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 9px;
+}
+
+
+.me5-overview-progress-head span {
+  color:
+    rgba(60, 51, 64, .48);
+
+  font-size: 8px;
+}
+
+
+.me5-overview-progress-head strong {
+  color: #9f4cbd;
+
+  font-size: 9px;
+  font-weight: 750;
+}
+
+
+.me5-overview-progress > i {
+  display: block;
+
+  height: 4px;
+
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background:
+    rgba(164, 78, 196, .07);
+}
+
+
+.me5-overview-progress > i > b {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      #9d48bd,
+      #c767d8
+    );
+}
+
+
+/* ÉTAT */
+
+.me5-overview-bottom {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 8px;
+
+  margin-top: auto;
+
+  padding-top: 15px;
+
+  border-top:
+    1px solid rgba(53, 43, 59, .055);
+}
+
+
+.me5-overview-dot {
+  width: 6px;
+  height: 6px;
+
+  flex: 0 0 auto;
+
+  margin-top: 3px;
+
+  border-radius: 50%;
+
+  background: #a450c1;
+}
+
+
+.me5-overview-bottom p {
+  margin: 0;
+
+  color:
+    rgba(60, 51, 64, .50);
+
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+
+/* ============================================================
+   HB+ — EN UN COUP D'ŒIL
+   ============================================================ */
+
+.me5-overview-panel {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 405px;
+}
+
+
+/* INDICATEUR */
+
+.me5-overview-indicator {
+  display: grid;
+  place-items: center;
+
+  width: 29px;
+  height: 29px;
+
+  border-radius: 9px;
+
+  background:
+    rgba(164, 78, 196, .07);
+
+  color: #a34fc0;
+
+  font-size: 7px;
+}
+
+
+/* INTRO */
+
+.me5-overview-intro {
+  max-width: 270px;
+
+  margin: 14px 0 22px;
+
+  color:
+    rgba(60, 51, 64, .48);
+
+  font-size: 8px;
+  line-height: 1.55;
+}
+
+
+/* CHIFFRES */
+
+.me5-overview-stats {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  border-top:
+    1px solid rgba(53, 43, 59, .06);
+
+  border-bottom:
+    1px solid rgba(53, 43, 59, .06);
+}
+
+
+.me5-overview-stat {
+  padding:
+    18px 10px 17px;
+
+  text-align: center;
+}
+
+
+.me5-overview-stat + .me5-overview-stat {
+  border-left:
+    1px solid rgba(53, 43, 59, .06);
+}
+
+
+.me5-overview-stat strong {
+  display: block;
+
+  color: #453c49;
+
+  font-size: 19px;
+  font-weight: 650;
+
+  letter-spacing: -.04em;
+}
+
+
+.me5-overview-stat span {
+  display: block;
+
+  margin-top: 4px;
+
+  color:
+    rgba(60, 51, 64, .42);
+
+  font-size: 7px;
+}
+
+
+/* AVANCEMENT */
+
+.me5-overview-progress {
+  padding:
+    21px 0 17px;
+}
+
+
+.me5-overview-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 9px;
+}
+
+
+.me5-overview-progress-head span {
+  color:
+    rgba(60, 51, 64, .48);
+
+  font-size: 8px;
+}
+
+
+.me5-overview-progress-head strong {
+  color: #9f4cbd;
+
+  font-size: 9px;
+  font-weight: 750;
+}
+
+
+.me5-overview-progress > i {
+  display: block;
+
+  height: 4px;
+
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background:
+    rgba(164, 78, 196, .07);
+}
+
+
+.me5-overview-progress > i > b {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      #9d48bd,
+      #c767d8
+    );
+}
+
+
+/* ÉTAT */
+
+.me5-overview-bottom {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 8px;
+
+  margin-top: auto;
+
+  padding-top: 15px;
+
+  border-top:
+    1px solid rgba(53, 43, 59, .055);
+}
+
+
+.me5-overview-dot {
+  width: 6px;
+  height: 6px;
+
+  flex: 0 0 auto;
+
+  margin-top: 3px;
+
+  border-radius: 50%;
+
+  background: #a450c1;
+}
+
+
+.me5-overview-bottom p {
+  margin: 0;
+
+  color:
+    rgba(60, 51, 64, .50);
+
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+
+
+/* ============================================================
+   HB+ — EN UN COUP D'ŒIL · RADAR V2
+   ============================================================ */
+
+.me5-overview-radar {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 405px;
+
+  overflow: hidden;
+}
+
+
+/* ============================================================
+   LIVE
+   ============================================================ */
+
+.me5-radar-live {
+  display: grid;
+  place-items: center;
+
+  width: 29px;
+  height: 29px;
+
+  border-radius: 9px;
+
+  background:
+    rgba(160, 72, 193, .06);
+}
+
+.me5-radar-live i {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background:
+    #a650c3;
+
+  box-shadow:
+    0 0 0 4px
+    rgba(166, 80, 195, .08);
+}
+
+
+/* ============================================================
+   PROJETS + PRIORITÉS
+   ============================================================ */
+
+.me5-radar-primary {
+  display: grid;
+
+  grid-template-columns:
+    1fr 1fr;
+
+  margin-top: 21px;
+
+  border-top:
+    1px solid rgba(52, 42, 58, .06);
+
+  border-bottom:
+    1px solid rgba(52, 42, 58, .06);
+}
+
+
+.me5-radar-project-count,
+.me5-radar-priority {
+  min-height: 96px;
+
+  padding:
+    16px 13px;
+}
+
+
+.me5-radar-priority {
+  border-left:
+    1px solid rgba(52, 42, 58, .06);
+}
+
+
+.me5-radar-project-count > span,
+.me5-radar-priority > span {
+  display: block;
+
+  color:
+    rgba(58, 49, 62, .38);
+
+  font-size: 6.5px;
+  font-weight: 800;
+
+  letter-spacing: .09em;
+}
+
+
+.me5-radar-project-count strong {
+  display: block;
+
+  margin-top: 7px;
+
+  color: #403744;
+
+  font-size: 29px;
+  font-weight: 580;
+
+  letter-spacing: -.06em;
+  line-height: 1;
+}
+
+
+.me5-radar-project-count small,
+.me5-radar-priority small {
+  display: block;
+
+  margin-top: 5px;
+
+  color:
+    rgba(58,49,62,.38);
+
+  font-size: 7px;
+}
+
+
+/* TOP 3 DOTS */
+
+.me5-radar-priority-dots {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  height: 29px;
+
+  margin-top: 7px;
+}
+
+
+.me5-radar-priority-dots i {
+  display: block;
+
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(166,80,195,.10);
+
+  border:
+    1px solid rgba(166,80,195,.12);
+}
+
+
+.me5-radar-priority-dots i.is-active {
+  background:
+    #a751c3;
+
+  border-color:
+    #a751c3;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(167,81,195,.07);
+}
+
+
+/* ============================================================
+   SIGNAUX
+   ============================================================ */
+
+.me5-radar-signals {
+  display: flex;
+  flex-direction: column;
+
+  margin-top: 11px;
+}
+
+
+.me5-radar-signal {
+  display: grid;
+
+  grid-template-columns:
+    31px minmax(0, 1fr);
+
+  align-items: center;
+
+  gap: 10px;
+
+  min-height: 52px;
+
+  padding:
+    8px 3px;
+
+  border-bottom:
+    1px solid rgba(52,42,58,.05);
+}
+
+
+.me5-radar-signal-icon {
+  display: grid;
+  place-items: center;
+
+  width: 29px;
+  height: 29px;
+
+  border-radius: 9px;
+
+  background:
+    rgba(64,55,68,.045);
+
+  color:
+    rgba(64,55,68,.47);
+
+  font-size: 10px;
+}
+
+
+.me5-radar-signal small {
+  display: block;
+
+  color:
+    rgba(58,49,62,.35);
+
+  font-size: 6px;
+  font-weight: 800;
+
+  letter-spacing: .07em;
+}
+
+
+.me5-radar-signal strong {
+  display: block;
+
+  margin-top: 3px;
+
+  color: #514956;
+
+  font-size: 8.5px;
+  font-weight: 650;
+}
+
+
+/* ATTENTION */
+
+.me5-radar-signal.is-warning
+.me5-radar-signal-icon {
+  background:
+    rgba(215, 158, 53, .08);
+
+  color:
+    #b8872d;
+}
+
+
+/* DEADLINE */
+
+.me5-radar-signal.is-deadline
+.me5-radar-signal-icon {
+  background:
+    rgba(178, 77, 198, .075);
+
+  color:
+    #a553bd;
+}
+
+
+/* CLEAR */
+
+.me5-radar-signal.is-clear strong {
+  color:
+    rgba(81,73,86,.56);
+}
+
+
+/* ============================================================
+   RYTHME
+   ============================================================ */
+
+.me5-radar-rhythm {
+  margin-top: 18px;
+}
+
+
+.me5-radar-rhythm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+}
+
+
+.me5-radar-rhythm-head span {
+  color:
+    rgba(58,49,62,.38);
+
+  font-size: 6.5px;
+  font-weight: 800;
+
+  letter-spacing: .08em;
+}
+
+
+.me5-radar-rhythm-head small {
+  color:
+    #9e4eba;
+
+  font-size: 7px;
+  font-weight: 750;
+}
+
+
+/* TIMELINE MINI */
+
+.me5-radar-days {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(5, 1fr);
+
+  margin-top: 12px;
+}
+
+
+.me5-radar-day {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 7px;
+}
+
+
+.me5-radar-day > span {
+  color:
+    rgba(58,49,62,.35);
+
+  font-size: 6.5px;
+  font-weight: 700;
+}
+
+
+.me5-radar-day > div {
+  display: grid;
+  place-items: center;
+
+  width: 15px;
+  height: 15px;
+
+  border-radius: 50%;
+
+  background:
+    #f7f4f8;
+}
+
+
+.me5-radar-day > div i {
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(68,58,72,.16);
+}
+
+
+.me5-radar-day > div.is-active {
+  background:
+    rgba(166,80,195,.10);
+}
+
+
+.me5-radar-day > div.is-active i {
+  background:
+    #a751c3;
+}
+
+
+.me5-radar-day-line {
+  position: absolute;
+
+  z-index: 1;
+
+  left: 10%;
+  right: 10%;
+
+  bottom: 7px;
+
+  height: 1px;
+
+  background:
+    rgba(72,61,76,.07);
+}
+
+
+/* ============================================================
+   SYNTHÈSE
+   ============================================================ */
+
+.me5-radar-summary {
+  display: grid;
+
+  grid-template-columns:
+    7px minmax(0,1fr);
+
+  gap: 9px;
+
+  align-items: start;
+
+  margin-top: auto;
+  padding-top: 17px;
+
+  border-top:
+    1px solid rgba(52,42,58,.055);
+}
+
+
+.me5-radar-summary-dot {
+  width: 6px;
+  height: 6px;
+
+  margin-top: 3px;
+
+  border-radius: 50%;
+
+  background:
+    #a650c3;
+}
+
+
+.me5-radar-summary small {
+  display: block;
+
+  color:
+    rgba(58,49,62,.32);
+
+  font-size: 6px;
+  font-weight: 800;
+
+  letter-spacing: .08em;
+}
+
+
+.me5-radar-summary strong {
+  display: block;
+
+  margin-top: 4px;
+
+  color:
+    rgba(66,57,70,.72);
+
+  font-size: 8px;
+  font-weight: 620;
+
+  line-height: 1.5;
+}
+

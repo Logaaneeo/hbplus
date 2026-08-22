@@ -720,3 +720,366 @@
   .hb-planning-modal { padding: 24px; }
   .hb-year-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ============================================================
+   HB+ — REPERE TEMPS REEL
+   Le trait suit réellement les minutes de la journée
+   ============================================================ */
+
+.hb-week-slot.is-now {
+  position: relative !important;
+
+  /* On retire l'ancien trait fixé au début du créneau */
+  border-top:
+    1px solid
+    var(--hb-border) !important;
+
+  background:
+    var(--hb-accent-soft) !important;
+
+  overflow: visible !important;
+}
+
+
+/* Trait à la minute exacte */
+.hb-week-slot.is-now::after {
+  content: '' !important;
+
+  position: absolute !important;
+
+  left: 0 !important;
+  right: 0 !important;
+
+  top: var(--hb-now-position, 0%) !important;
+
+  height: 2px !important;
+
+  background:
+    var(--hb-accent) !important;
+
+  z-index: 20 !important;
+
+  pointer-events: none !important;
+
+  transform: translateY(-1px) !important;
+}
+
+
+/* Petit point au début du trait */
+.hb-week-slot.is-now::before {
+  content: '' !important;
+
+  position: absolute !important;
+
+  left: -4px !important;
+  top: var(--hb-now-position, 0%) !important;
+
+  width: 8px !important;
+  height: 8px !important;
+
+  border-radius: 50% !important;
+
+  background:
+    var(--hb-accent) !important;
+
+  transform: translateY(-50%) !important;
+
+  z-index: 21 !important;
+
+  pointer-events: none !important;
+}
+
+
+/* HB+ — Supprimer le point à côté du créneau horaire */
+.hb-week-hour.is-now::after {
+  display: none !important;
+}
+
+
+/* ============================================================
+   HB+ · PLANNING — VRAIS CRÉNEAUX ÉVÉNEMENTS
+   ============================================================ */
+
+.hb-week-slot {
+  position: relative;
+
+  min-height: 32px;
+
+  padding: 0;
+
+  overflow: visible;
+
+  cursor: pointer;
+}
+
+.hb-week-slot.has-event {
+  background: transparent;
+}
+
+.hb-week-slot:hover {
+  background: rgba(170, 59, 255, 0.025);
+}
+
+
+/* ── Bloc événement ── */
+
+.hb-week-event {
+  position: absolute;
+
+  z-index: 8;
+
+  top: var(--hb-event-top, 0);
+
+  left: 4px;
+  right: 4px;
+
+  height: var(--hb-event-height, 32px);
+
+  min-height: 24px;
+
+  display: flex;
+
+  overflow: hidden;
+
+  border-radius: 9px;
+
+  border:
+    1px solid
+    color-mix(
+      in srgb,
+      var(--hb-event-color, #aa3bff) 20%,
+      transparent
+    );
+
+  background:
+    color-mix(
+      in srgb,
+      var(--hb-event-color, #aa3bff) 9%,
+      rgba(255, 255, 255, 0.94)
+    );
+
+  box-shadow:
+    0 3px 10px rgba(28, 20, 39, 0.035);
+
+  cursor: pointer;
+
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease;
+}
+
+.hb-week-event:hover {
+  z-index: 15;
+
+  transform: translateY(-1px);
+
+  background:
+    color-mix(
+      in srgb,
+      var(--hb-event-color, #aa3bff) 13%,
+      rgba(255, 255, 255, 0.96)
+    );
+
+  box-shadow:
+    0 8px 20px rgba(28, 20, 39, 0.08);
+}
+
+
+/* Trait coloré très fin */
+
+.hb-week-event-accent {
+  width: 3px;
+  min-width: 3px;
+
+  height: 100%;
+
+  background:
+    var(--hb-event-color, #aa3bff);
+}
+
+
+/* Contenu */
+
+.hb-week-event-copy {
+  min-width: 0;
+
+  padding: 5px 7px;
+
+  display: flex;
+  flex-direction: column;
+
+  justify-content: flex-start;
+}
+
+.hb-week-event-copy small {
+  display: block;
+
+  margin-bottom: 1px;
+
+  font-size: 9px;
+  line-height: 1;
+
+  font-weight: 700;
+
+  color:
+    color-mix(
+      in srgb,
+      var(--hb-event-color, #aa3bff) 78%,
+      #26202e
+    );
+}
+
+.hb-week-event-copy strong {
+  display: -webkit-box;
+
+  overflow: hidden;
+
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  font-size: 11px;
+  line-height: 1.08;
+
+  font-weight: 750;
+
+  letter-spacing: -0.015em;
+
+  color: var(--hb-text-strong);
+}
+
+.hb-week-event-copy > span {
+  margin-top: 3px;
+
+  font-size: 8.5px;
+  line-height: 1;
+
+  font-weight: 650;
+
+  color: var(--hb-text-muted);
+}
+
+
+/* Le repère de l'heure actuelle reste au-dessus du calendrier
+   mais sous un événement survolé */
+
+.hb-week-slot.is-now::after {
+  z-index: 12 !important;
+}
+
+.hb-week-slot.is-now::before {
+  z-index: 13 !important;
+}
+
+
+/* Mobile */
+
+@media (max-width: 760px) {
+  .hb-week-event {
+    left: 2px;
+    right: 2px;
+    border-radius: 7px;
+  }
+
+  .hb-week-event-copy {
+    padding: 4px;
+  }
+
+  .hb-week-event-copy small {
+    display: none;
+  }
+
+  .hb-week-event-copy strong {
+    font-size: 9px;
+  }
+}
+
+
+/* ============================================================
+   HB+ · PLANNING — 5 TAGS
+   ============================================================ */
+
+.hb-tag-dot {
+  width: 8px;
+  height: 8px;
+
+  flex: 0 0 8px;
+
+  display: inline-block;
+
+  border-radius: 50%;
+}
+
+
+/* Picker */
+
+.hb-tag-chip {
+  gap: 8px;
+}
+
+.hb-tag-chip.is-active {
+  font-weight: 700;
+}
+
+
+/* Gestion des 5 catégories */
+
+.hb-tag-manager-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  padding: 2px 2px 6px;
+}
+
+.hb-tag-manager-intro strong {
+  font-size: 0.82rem;
+
+  color: var(--hb-text-strong);
+}
+
+.hb-tag-manager-intro span {
+  font-size: 0.72rem;
+
+  color: var(--hb-text-muted);
+}
+
+.hb-tag-manager-row {
+  min-height: 44px;
+}
+
+.hb-tag-manager-row .hb-tag-name-input {
+  width: 100%;
+  min-width: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  padding: 4px 0;
+
+  font-size: 0.86rem;
+  font-weight: 600;
+
+  color: var(--hb-text-strong);
+
+  outline: none;
+}
+
+.hb-tag-manager-row .hb-tag-name-input:focus {
+  color: var(--hb-accent);
+}
+
+
+/* Le rond couleur reste propre */
+
+.hb-tag-color-input {
+  overflow: hidden;
+
+  border:
+    1px solid
+    rgba(28, 20, 39, 0.08) !important;
+}
+

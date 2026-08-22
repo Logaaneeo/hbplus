@@ -2,7 +2,7 @@
 import { supabase } from './supabase/client.js'
 
 // L'utilisateur est déjà connecté sur la page Premium : on inscrit son compte.
-// (Voir la migration SQL liste_attente.sql — RLS + GRANT obligatoires.)
+// (Voir la migration SQL liste_attente.sql · RLS + GRANT obligatoires.)
 export async function estInscrit(user) {
   if (!user?.id) return false
   const { data, error } = await supabase

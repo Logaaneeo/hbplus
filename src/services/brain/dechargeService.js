@@ -1,4 +1,5 @@
 import { supabase } from '../supabase/client.js'
+import { dateLocaleKey } from '../../utils/dateLocal.js'
 
 export async function analyserDechargeAvecBrain({
   texte,
@@ -16,14 +17,10 @@ export async function analyserDechargeAvecBrain({
             texte,
             contexte: {
               aujourdHui:
-                new Date()
-                  .toISOString()
-                  .slice(0, 10),
+                dateLocaleKey(),
 
               aujourdhui:
-                new Date()
-                  .toISOString()
-                  .slice(0, 10),
+                dateLocaleKey(),
 
               sphereActive:
                 sphereActive === 'perso'
@@ -50,7 +47,9 @@ export async function analyserDechargeAvecBrain({
             details
           )
         }
-      } catch {}
+      } catch {
+        /* Réponse d'erreur non lisible — on conserve le fallback prévu. */
+      }
 
       return null
     }

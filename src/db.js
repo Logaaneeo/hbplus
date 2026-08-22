@@ -1,4 +1,5 @@
 import { supabase } from './services/supabase/client.js'
+import { dateLocaleKey } from './utils/dateLocal.js'
 
 // ─── IDÉES ───────────────────────────────────────────────────────────────────
 
@@ -6,6 +7,49 @@ export async function sauvegarderIdee(idee) {
   const { data, error } = await supabase.from('idees').insert([idee]).select()
   if (error) console.error('Erreur sauvegarde idée:', error)
   return data
+}
+
+
+// ─── MÉMOIRE BRAIN ───────────────────────────────────────────────────────────
+
+export async function sauvegarderMemoireBrain(memoire) {
+  const { data, error } =
+    await supabase
+      .from('memoire_brain')
+      .insert([memoire])
+      .select()
+
+  if (error) {
+    console.error(
+      'Erreur sauvegarde mémoire Brain :',
+      error
+    )
+    return null
+  }
+
+  return data
+}
+
+export async function getMemoiresBrain(utilisateur_id) {
+  const { data, error } =
+    await supabase
+      .from('memoire_brain')
+      .select('*')
+      .eq('utilisateur_id', utilisateur_id)
+      .eq('archive', false)
+      .order('created_at', {
+        ascending: false,
+      })
+
+  if (error) {
+    console.error(
+      'Erreur récupération mémoire Brain :',
+      error
+    )
+    return []
+  }
+
+  return data || []
 }
 
 export async function getIdees(utilisateur_id) {
@@ -61,21 +105,170 @@ export async function setTop3(utilisateur_id, ideeIds = []) {
   return true
 }
 
-export async function ajouterAuTop3(utilisateur_id, idee_id) {
-  const actuel = await getTop3(utilisateur_id)
-  if (actuel.some((i) => i.id === idee_id)) return actuel
-  if (actuel.length >= 3) return null
+export async function modifierTop3AvecHistorique(
+  utilisateur_id,
+  ideeIds = [],
+  {
+    origine = 'utilisatrice',
+    raison_entree = null,
+    raison_sortie = 'Modification du TOP 3 par l’utilisatrice.',
+  } = {}
+) {
+  if (!utilisateur_id) return null
 
-  const ids = [...actuel.map((i) => i.id), idee_id]
-  const ok = await setTop3(utilisateur_id, ids)
-  return ok ? getTop3(utilisateur_id) : null
+  /*
+   * Lire l'état réel AVANT modification.
+   */
+  const avant =
+    await getTop3(utilisateur_id)
+
+  const idsAvant =
+    new Set(
+      (avant || []).map(
+        (item) => String(item.id)
+      )
+    )
+
+  const idsApres = [
+    ...new Set(
+      (ideeIds || [])
+        .filter(Boolean)
+        .map(String)
+    ),
+  ].slice(0, 3)
+
+  /*
+   * Modifier d'abord la source de vérité métier.
+   */
+  const ok =
+    await setTop3(
+      utilisateur_id,
+      idsApres
+    )
+
+  if (!ok) {
+    return null
+  }
+
+  /*
+   * Historiser les sorties.
+   */
+  for (const item of avant || []) {
+    if (
+      !idsApres.includes(
+        String(item.id)
+      )
+    ) {
+      await enregistrerSortieTop3(
+        utilisateur_id,
+        item.id,
+        {
+          raison_sortie,
+        }
+      )
+    }
+  }
+
+  /*
+   * Historiser / resynchroniser les entrées.
+   *
+   * enregistrerEntreeTop3 est idempotente :
+   * les éléments déjà présents voient simplement
+   * leur ordre actualisé.
+   */
+  for (
+    let index = 0;
+    index < idsApres.length;
+    index += 1
+  ) {
+    const ideeId =
+      idsApres[index]
+
+    await enregistrerEntreeTop3({
+      utilisateur_id,
+
+      idee_id:
+        ideeId,
+
+      ordre:
+        index + 1,
+
+      origine:
+        idsAvant.has(String(ideeId))
+          ? 'utilisatrice'
+          : origine,
+
+      raison_entree:
+        idsAvant.has(String(ideeId))
+          ? null
+          : raison_entree,
+    })
+  }
+
+  return await getTop3(
+    utilisateur_id
+  )
+}
+
+
+export async function ajouterAuTop3(utilisateur_id, idee_id) {
+  const actuel =
+    await getTop3(utilisateur_id)
+
+  if (
+    actuel.some(
+      (i) =>
+        String(i.id) ===
+        String(idee_id)
+    )
+  ) {
+    return actuel
+  }
+
+  if (actuel.length >= 3) {
+    return null
+  }
+
+  return await modifierTop3AvecHistorique(
+    utilisateur_id,
+    [
+      ...actuel.map((i) => i.id),
+      idee_id,
+    ],
+    {
+      origine:
+        'utilisatrice',
+
+      raison_entree:
+        'Priorité ajoutée au TOP 3 depuis la Banque à idées.',
+    }
+  )
 }
 
 export async function retirerDuTop3(utilisateur_id, idee_id) {
-  const actuel = await getTop3(utilisateur_id)
-  const ids = actuel.filter((i) => i.id !== idee_id).map((i) => i.id)
-  const ok = await setTop3(utilisateur_id, ids)
-  return ok ? getTop3(utilisateur_id) : null
+  const actuel =
+    await getTop3(utilisateur_id)
+
+  const ids =
+    actuel
+      .filter(
+        (i) =>
+          String(i.id) !==
+          String(idee_id)
+      )
+      .map((i) => i.id)
+
+  return await modifierTop3AvecHistorique(
+    utilisateur_id,
+    ids,
+    {
+      origine:
+        'utilisatrice',
+
+      raison_sortie:
+        'Priorité retirée du TOP 3 depuis la Banque à idées.',
+    }
+  )
 }
 
 
@@ -94,11 +287,7 @@ export async function retirerDuTop3(utilisateur_id, idee_id) {
 const initialisationsTop3EnCours = new Map()
 
 function dateTop3Locale(date = new Date()) {
-  const annee = date.getFullYear()
-  const mois = String(date.getMonth() + 1).padStart(2, '0')
-  const jour = String(date.getDate()).padStart(2, '0')
-
-  return `${annee}-${mois}-${jour}`
+  return dateLocaleKey(date)
 }
 
 
@@ -600,6 +789,68 @@ export async function initialiserHistoriqueTop3Jour(
 
   const travail = (async () => {
 
+  /*
+   * ========================================================
+   * GARANTIE MÉTIER · UNE SEULE INITIALISATION PAR JOUR
+   * ========================================================
+   *
+   * Le verrou `initialisationsTop3EnCours` protège uniquement
+   * contre deux appels simultanés dans cette instance JS.
+   *
+   * Il ne protège pas contre :
+   * - un remontage du Dashboard ;
+   * - un rechargement de page ;
+   * - une nouvelle session ;
+   * - un autre onglet/appareil.
+   *
+   * La base est donc la source de vérité :
+   * chaque priorité initiale déjà mémorisée est reconnue
+   * individuellement grâce à son `idee_id`.
+   *
+   * Une initialisation interrompue peut ainsi être complétée
+   * sans recréer les éléments déjà enregistrés.
+   */
+  /*
+   * On ne considère plus l'initialisation comme un simple
+   * booléen "faite / pas faite".
+   *
+   * Une initialisation peut avoir été interrompue après
+   * l'écriture de seulement 1 ou 2 éléments.
+   *
+   * On récupère donc les entrées initiales déjà mémorisées
+   * et on complètera uniquement celles qui manquent.
+   */
+  const {
+    data: initialisationsExistantes,
+    error: verificationError,
+  } = await supabase
+    .from('top3_journalier')
+    .select('id, idee_id')
+    .eq('utilisateur_id', utilisateur_id)
+    .eq('date', date)
+    .eq('origine', 'initial')
+
+  if (verificationError) {
+    console.error(
+      'Erreur vérification initialisation historique TOP 3 :',
+      verificationError
+    )
+
+    /*
+     * En cas d'incertitude, on préfère ne pas fabriquer
+     * un faux historique initial.
+     */
+    return []
+  }
+
+  const idsInitiauxDejaMemorises =
+    new Set(
+      (initialisationsExistantes || [])
+        .map((ligne) =>
+          String(ligne.idee_id)
+        )
+    )
+
 
   /*
    * On peut fournir le TOP 3 déjà chargé pour éviter
@@ -627,6 +878,21 @@ export async function initialiserHistoriqueTop3Jour(
   ) {
     const idee =
       top3[index]
+
+    /*
+     * Si cette priorité initiale a déjà été mémorisée,
+     * on ne la recrée pas.
+     *
+     * En revanche, les autres éléments du TOP 3 initial
+     * peuvent encore être complétés après une interruption.
+     */
+    if (
+      idsInitiauxDejaMemorises.has(
+        String(idee.id)
+      )
+    ) {
+      continue
+    }
 
     const entree =
       await enregistrerEntreeTop3({
@@ -707,13 +973,323 @@ export async function mettreAJourIdee(id, modifications) {
   return data
 }
 
+
+export async function terminerIdeeAvecSynchronisationTop3(
+  utilisateur_id,
+  idee_id,
+  {
+    raison_sortie =
+      'Priorité terminée depuis une autre vue — place libérée dans le TOP 3 actif.',
+  } = {}
+) {
+  if (!utilisateur_id || idee_id == null) {
+    return null
+  }
+
+  /*
+   * Lire l'état réel avant modification.
+   */
+  const { data: idee, error: lectureError } =
+    await supabase
+      .from('idees')
+      .select('*')
+      .eq('id', idee_id)
+      .eq('utilisateur_id', utilisateur_id)
+      .maybeSingle()
+
+  if (lectureError || !idee) {
+    console.error(
+      'Erreur récupération idée avant terminaison:',
+      lectureError
+    )
+    return null
+  }
+
+  const etaitTop3 =
+    idee.est_top3 === true
+
+  /*
+   * L'objet central est la source de vérité.
+   */
+  const { data, error } =
+    await supabase
+      .from('idees')
+      .update({
+        statut: 'Terminée',
+        traite: true,
+        est_top3: false,
+      })
+      .eq('id', idee_id)
+      .eq('utilisateur_id', utilisateur_id)
+      .select()
+
+  if (error) {
+    console.error(
+      'Erreur terminaison idée synchronisée:',
+      error
+    )
+    return null
+  }
+
+  /*
+   * Si l'idée faisait partie du TOP 3 actif,
+   * fermer aussi sa mémoire quotidienne.
+   */
+  if (etaitTop3) {
+    await marquerTop3Termine(
+      utilisateur_id,
+      idee_id
+    )
+
+    await enregistrerSortieTop3(
+      utilisateur_id,
+      idee_id,
+      {
+        raison_sortie,
+      }
+    )
+  }
+
+  return data
+}
+
+export async function archiverIdeeAvecSynchronisation(
+  utilisateur_id,
+  idee_id,
+  {
+    raison_sortie =
+      'Élément archivé — retrait du TOP 3 actif.',
+  } = {}
+) {
+  if (!utilisateur_id || idee_id == null) {
+    return null
+  }
+
+  const { data: idee, error: lectureError } =
+    await supabase
+      .from('idees')
+      .select('*')
+      .eq('id', idee_id)
+      .eq('utilisateur_id', utilisateur_id)
+      .maybeSingle()
+
+  if (lectureError || !idee) {
+    console.error(
+      'Erreur récupération idée avant archivage:',
+      lectureError
+    )
+    return null
+  }
+
+  const etaitTop3 =
+    idee.est_top3 === true
+
+  const { data, error } =
+    await supabase
+      .from('idees')
+      .update({
+        archive: true,
+        est_top3: false,
+      })
+      .eq('id', idee_id)
+      .eq('utilisateur_id', utilisateur_id)
+      .select()
+
+  if (error) {
+    console.error(
+      'Erreur archivage idée synchronisée:',
+      error
+    )
+    return null
+  }
+
+  /*
+   * Une idée archivée ne reste liée à aucun projet.
+   */
+  const { error: liaisonError } =
+    await supabase
+      .from('idees_projets')
+      .delete()
+      .eq('idee_id', idee_id)
+
+  if (liaisonError) {
+    console.error(
+      'Erreur suppression liaison projet lors archivage:',
+      liaisonError
+    )
+  }
+
+  /*
+   * Si elle faisait partie du TOP 3,
+   * fermer sa présence dans l'historique du jour.
+   */
+  if (etaitTop3) {
+    await enregistrerSortieTop3(
+      utilisateur_id,
+      idee_id,
+      {
+        raison_sortie,
+      }
+    )
+  }
+
+  return data
+}
+
+
+export async function restaurerIdeeAvecSynchronisation(
+  utilisateur_id,
+  idee_id
+) {
+  if (!utilisateur_id || idee_id == null) {
+    return null
+  }
+
+  /*
+   * Restaurer ne signifie pas réinitialiser.
+   *
+   * On conserve donc :
+   * - son statut réel
+   * - son état traite/non traité
+   * - son historique
+   *
+   * Mais une restauration :
+   * - remet archive = false
+   * - ne réinjecte jamais automatiquement dans le TOP 3
+   * - ne recrée jamais automatiquement une ancienne liaison projet
+   */
+  const { data, error } =
+    await supabase
+      .from('idees')
+      .update({
+        archive: false,
+        est_top3: false,
+      })
+      .eq('id', idee_id)
+      .eq('utilisateur_id', utilisateur_id)
+      .select()
+
+  if (error) {
+    console.error(
+      'Erreur restauration idée synchronisée:',
+      error
+    )
+    return null
+  }
+
+  return data
+}
+
+
+export async function supprimerIdeeDefinitivement(
+  utilisateur_id,
+  idee_id
+) {
+  if (!utilisateur_id || idee_id == null) {
+    return false
+  }
+
+  /*
+   * ========================================================
+   * SUPPRESSION DÉFINITIVE D'UN ÉLÉMENT
+   * ========================================================
+   *
+   * On supprime uniquement les données opérationnelles
+   * directement dépendantes de l'idée :
+   *
+   * - idee_notes
+   * - idee_historique
+   * - idees_projets
+   * - idees
+   *
+   * On CONSERVE volontairement :
+   *
+   * - top3_journalier
+   * - clotures_journalieres
+   * - historique_global
+   * - memoire_brain
+   *
+   * Ces tables représentent la mémoire de ce qui s'est
+   * réellement passé dans HB+ et ne doivent pas être
+   * réécrites rétroactivement.
+   */
+
+  const { data: idee, error: lectureError } =
+    await supabase
+      .from('idees')
+      .select('id')
+      .eq('id', idee_id)
+      .eq('utilisateur_id', utilisateur_id)
+      .maybeSingle()
+
+  if (lectureError || !idee) {
+    console.error(
+      'Erreur récupération idée avant suppression définitive:',
+      lectureError
+    )
+    return false
+  }
+
+  const suppressions = [
+    ['idee_notes', 'idee_id'],
+    ['idee_historique', 'idee_id'],
+    ['idees_projets', 'idee_id'],
+  ]
+
+  for (const [table, colonne] of suppressions) {
+    const { error } =
+      await supabase
+        .from(table)
+        .delete()
+        .eq(colonne, idee_id)
+
+    if (error) {
+      console.error(
+        `Erreur suppression ${table}:`,
+        error
+      )
+      return false
+    }
+  }
+
+  const { error } =
+    await supabase
+      .from('idees')
+      .delete()
+      .eq('id', idee_id)
+      .eq('utilisateur_id', utilisateur_id)
+
+  if (error) {
+    console.error(
+      'Erreur suppression définitive idée:',
+      error
+    )
+    return false
+  }
+
+  return true
+}
+
+// Alias conservé temporairement pour compatibilité avec
+// les éventuels anciens imports.
+// À retirer lorsque tous les appels auront migré.
 export async function supprimerIdee(id) {
-  const { error } = await supabase.from('idees').delete().eq('id', id)
-  if (error) console.error('Erreur suppression idée:', error)
+  const { error } =
+    await supabase
+      .from('idees')
+      .delete()
+      .eq('id', id)
+
+  if (error) {
+    console.error(
+      'Erreur suppression idée:',
+      error
+    )
+  }
 }
 
 export async function verifierDechargeAujourdhui(utilisateur_id) {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = dateLocaleKey()
   const { data, error } = await supabase
     .from('idees')
     .select('id')
@@ -779,11 +1355,7 @@ export async function getProfil() {
 // `clotures_journalieres` mémorise la fermeture consciente de la journée.
 
 function dateClotureLocale(date = new Date()) {
-  const annee = date.getFullYear()
-  const mois = String(date.getMonth() + 1).padStart(2, '0')
-  const jour = String(date.getDate()).padStart(2, '0')
-
-  return `${annee}-${mois}-${jour}`
+  return dateLocaleKey(date)
 }
 
 
@@ -817,11 +1389,22 @@ export async function getDerniereCloture(
 ) {
   if (!utilisateur_id) return null
 
+  /*
+   * Le relais cognitif doit toujours provenir
+   * d'une journée ANTÉRIEURE à aujourd'hui.
+   *
+   * Une clôture effectuée aujourd'hui ne doit jamais
+   * devenir le relais du briefing du même jour.
+   */
+  const aujourdHui =
+    dateClotureLocale()
+
   const { data, error } = await supabase
     .from('clotures_journalieres')
     .select('*')
     .eq('utilisateur_id', utilisateur_id)
     .eq('statut', 'cloturee')
+    .lt('date', aujourdHui)
     .order('date', { ascending: false })
     .limit(1)
     .maybeSingle()
@@ -849,13 +1432,14 @@ export async function sauvegarderClotureJour(
    * On ne permet pas à cette fonction générique
    * de modifier l'identité de la clôture.
    */
-  const {
-    id: _id,
-    utilisateur_id: _utilisateurId,
-    date: _date,
-    created_at: _createdAt,
-    ...donnees
-  } = modifications || {}
+  const donnees = {
+    ...(modifications || {}),
+  }
+
+  delete donnees.id
+  delete donnees.utilisateur_id
+  delete donnees.date
+  delete donnees.created_at
 
   const maintenant =
     new Date().toISOString()
@@ -977,9 +1561,52 @@ export async function mettreAJourProjet(id, modifications) {
   return data
 }
 
-export async function supprimerProjet(id) {
-  const { error } = await supabase.from('projets').delete().eq('id', id)
-  if (error) console.error('Erreur suppression projet:', error)
+export async function supprimerProjet(
+  utilisateur_id,
+  projet_id
+) {
+  if (!utilisateur_id || projet_id == null) {
+    return false
+  }
+
+  /*
+   * Suppression physique du projet.
+   *
+   * Les dépendances strictement attachées au projet
+   * sont désormais gérées par les FK PostgreSQL :
+   *
+   * - idees_projets      -> CASCADE
+   * - notes_projet       -> CASCADE
+   * - documents_projet   -> CASCADE
+   *
+   * Les idées centrales restent dans `idees`.
+   */
+  const { data, error } =
+    await supabase
+      .from('projets')
+      .delete()
+      .eq('id', projet_id)
+      .eq('utilisateur_id', utilisateur_id)
+      .select('id')
+      .maybeSingle()
+
+  if (error) {
+    console.error(
+      'Erreur suppression projet:',
+      error
+    )
+    return false
+  }
+
+  if (!data?.id) {
+    console.error(
+      '[HB+] Projet introuvable ou non autorisé:',
+      projet_id
+    )
+    return false
+  }
+
+  return true
 }
 
 // Nombre d'idées liées à chaque projet (table de liaison idees_projets),
@@ -1133,31 +1760,127 @@ export async function getElementsProjet(projet_id) {
   }))
 }
 
+export async function delierElementDeProjet(
+  idee_id,
+  utilisateur_id
+) {
+  if (!idee_id || !utilisateur_id) return false
+
+  /*
+   * Une idée reste dans la Banque.
+   * On supprime uniquement son rattachement au projet.
+   *
+   * Sécurité :
+   * on vérifie d'abord que l'idée appartient bien
+   * à l'utilisatrice connectée.
+   */
+  const { data: idee, error: ideeError } =
+    await supabase
+      .from('idees')
+      .select('id')
+      .eq('id', idee_id)
+      .eq('utilisateur_id', utilisateur_id)
+      .maybeSingle()
+
+  if (ideeError || !idee) {
+    if (ideeError) {
+      console.error(
+        'Erreur vérification idée avant déliaison:',
+        ideeError
+      )
+    }
+
+    return false
+  }
+
+  const { error } =
+    await supabase
+      .from('idees_projets')
+      .delete()
+      .eq('idee_id', idee_id)
+
+  if (error) {
+    console.error(
+      'Erreur suppression rattachement élément/projet:',
+      error
+    )
+    return false
+  }
+
+  return true
+}
+
+
 export async function lierElementAProjet(idee_id, projet_id) {
   if (!idee_id || !projet_id) return null
 
+  /*
+   * Une idée/tâche centrale ne peut appartenir
+   * qu'à un seul projet à la fois.
+   *
+   * Si elle est déjà liée au bon projet :
+   * on ne fait rien.
+   *
+   * Si elle est liée à un autre projet :
+   * on déplace la liaison.
+   */
   const { data: existant, error: rechercheError } = await supabase
     .from('idees_projets')
     .select('*')
     .eq('idee_id', idee_id)
-    .eq('projet_id', projet_id)
     .maybeSingle()
 
   if (rechercheError) {
-    console.error('Erreur recherche rattachement élément/projet:', rechercheError)
+    console.error(
+      'Erreur recherche rattachement élément/projet:',
+      rechercheError
+    )
     return null
   }
 
-  if (existant) return existant
+  if (
+    existant &&
+    String(existant.projet_id) === String(projet_id)
+  ) {
+    return existant
+  }
+
+  if (existant) {
+    const { data, error } = await supabase
+      .from('idees_projets')
+      .update({
+        projet_id,
+        created_at: new Date().toISOString(),
+      })
+      .eq('id', existant.id)
+      .select()
+      .single()
+
+    if (error) {
+      console.error(
+        'Erreur déplacement élément vers nouveau projet:',
+        error
+      )
+      return null
+    }
+
+    return data
+  }
 
   const { data, error } = await supabase
     .from('idees_projets')
-    .insert({ idee_id, projet_id })
+    .insert({
+      idee_id,
+      projet_id,
+    })
     .select()
     .single()
 
   if (error) {
-    console.error('Erreur rattachement élément/projet:', error)
+    console.error(
+      'Erreur rattachement élément/projet:',
+      error
+    )
     return null
   }
 
@@ -1217,7 +1940,16 @@ export async function mettreAJourEvenement(id, modifications) {
     .update(modifications)
     .eq('id', id)
     .select()
-  if (error) console.error('Erreur mise à jour événement:', error)
+    .single()
+
+  if (error) {
+    console.error(
+      'Erreur mise à jour événement:',
+      error
+    )
+    return null
+  }
+
   return data
 }
 
@@ -1263,7 +1995,7 @@ export async function supprimerContact(id) {
 
 export async function getOrUpdateStreak(utilisateur_id) {
   const now = new Date()
-  const today = now.toISOString().slice(0, 10)
+  const today = dateLocaleKey(now)
   const nowIso = now.toISOString()
 
   const { data: existing } = await supabase
@@ -1295,12 +2027,34 @@ export async function getOrUpdateStreak(utilisateur_id) {
     return existing.current_streak
   }
 
-  const derniere = existing.last_connexion_at
-    ? new Date(existing.last_connexion_at)
-    : new Date(existing.last_active_date + 'T09:00:00')
-  const heuresEcoulees = (now - derniere) / (1000 * 60 * 60)
-  const nouveauStreak = heuresEcoulees <= 25 ? existing.current_streak + 1 : 1
-  const nouveauRecord = Math.max(nouveauStreak, existing.record_streak || 0)
+  /*
+   * Le streak HB+ mesure les JOURS DE CONNEXION consécutifs.
+   *
+   * On raisonne donc en jours calendaires LOCAUX,
+   * jamais en nombre d'heures écoulées.
+   *
+   * Exemple :
+   * - connexion lundi 23h55
+   * - connexion mardi 00h05
+   * => deux jours consécutifs, même si seulement 10 minutes
+   *    se sont écoulées.
+   */
+
+  const hierDate = new Date(now)
+  hierDate.setDate(hierDate.getDate() - 1)
+
+  const hier = dateLocaleKey(hierDate)
+
+  const nouveauStreak =
+    existing.last_active_date === hier
+      ? Number(existing.current_streak || 0) + 1
+      : 1
+
+  const nouveauRecord =
+    Math.max(
+      nouveauStreak,
+      Number(existing.record_streak || 0)
+    )
 
   const { data } = await supabase
     .from('streaks')
@@ -1470,10 +2224,7 @@ export async function setObjectifsProjet(projet_id, objectifs) {
 // Échelles : 1 = très faible/lourd, 5 = très élevé/léger selon la dimension.
 
 function dateLocaleISO(date = new Date()) {
-  const annee = date.getFullYear()
-  const mois = String(date.getMonth() + 1).padStart(2, '0')
-  const jour = String(date.getDate()).padStart(2, '0')
-  return `${annee}-${mois}-${jour}`
+  return dateLocaleKey(date)
 }
 
 export async function getEtatQuotidien(
@@ -1684,3 +2435,215 @@ export async function supprimerObjectifEntreprise(id) {
   return true
 }
 
+
+
+// ─── CHEMIN DU PROJET ────────────────────────────────────────────────────────
+
+export async function getEtapesProjet(projet_id) {
+  if (!projet_id) return []
+
+  const { data, error } = await supabase
+    .from('etapes_projet')
+    .select('*')
+    .eq('projet_id', projet_id)
+    .order('ordre', { ascending: true })
+
+  if (error) {
+    console.error(
+      'Erreur récupération étapes projet :',
+      error
+    )
+    return []
+  }
+
+  return data || []
+}
+
+
+export async function creerEtapeProjet({
+  utilisateur_id,
+  projet_id,
+  titre,
+  ordre = 0,
+  statut = 'a_faire',
+  source = 'utilisatrice',
+}) {
+  if (!utilisateur_id || !projet_id || !titre?.trim()) {
+    return null
+  }
+
+  const { data, error } = await supabase
+    .from('etapes_projet')
+    .insert({
+      utilisateur_id,
+      projet_id,
+      titre: titre.trim(),
+      ordre,
+      statut,
+      source,
+    })
+    .select()
+    .single()
+
+  if (error) {
+    console.error(
+      'Erreur création étape projet :',
+      error
+    )
+    return null
+  }
+
+  return data
+}
+
+
+export async function mettreAJourEtapeProjet(
+  id,
+  modifications = {}
+) {
+  if (!id) return null
+
+  const { data, error } = await supabase
+    .from('etapes_projet')
+    .update({
+      ...modifications,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error) {
+    console.error(
+      'Erreur mise à jour étape projet :',
+      error
+    )
+    return null
+  }
+
+  return data
+}
+
+
+export async function supprimerEtapeProjet(id) {
+  if (!id) return false
+
+  const { error } = await supabase
+    .from('etapes_projet')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    console.error(
+      'Erreur suppression étape projet :',
+      error
+    )
+    return false
+  }
+
+  return true
+}
+
+
+export async function remplacerEtapesProjet({
+  utilisateur_id,
+  projet_id,
+  etapes = [],
+}) {
+  if (!utilisateur_id || !projet_id) return []
+
+  const { error: deleteError } = await supabase
+    .from('etapes_projet')
+    .delete()
+    .eq('projet_id', projet_id)
+
+  if (deleteError) {
+    console.error(
+      'Erreur suppression ancien chemin projet :',
+      deleteError
+    )
+    return []
+  }
+
+  if (!Array.isArray(etapes) || etapes.length === 0) {
+    return []
+  }
+
+  const payload = etapes
+    .filter((etape) => etape?.titre?.trim())
+    .map((etape, index) => ({
+      utilisateur_id,
+      projet_id,
+      titre: etape.titre.trim(),
+      ordre: index,
+      statut: etape.statut || 'a_faire',
+      source: etape.source || 'utilisatrice',
+    }))
+
+  if (!payload.length) return []
+
+  const { data, error } = await supabase
+    .from('etapes_projet')
+    .insert(payload)
+    .select()
+
+  if (error) {
+    console.error(
+      'Erreur création nouveau chemin projet :',
+      error
+    )
+    return []
+  }
+
+  return data || []
+}
+
+
+
+// ─── ENRICHISSEMENT IDEES AVEC LEUR PROJET ──────────────────────────────────
+// Source de vérité de la relation idée ↔ projet : `idees_projets`.
+//
+// `projet_id` est ajouté uniquement à l'objet retourné au front.
+// On ne recrée PAS une deuxième source de vérité dans `idees`.
+export async function enrichirIdeesAvecProjet(idees = []) {
+  if (!Array.isArray(idees) || idees.length === 0) return []
+
+  const ideeIds = [
+    ...new Set(
+      idees
+        .map((idee) => idee?.id)
+        .filter(Boolean)
+    ),
+  ]
+
+  if (ideeIds.length === 0) return idees
+
+  const { data: liens, error } = await supabase
+    .from('idees_projets')
+    .select('idee_id, projet_id')
+    .in('idee_id', ideeIds)
+
+  if (error) {
+    console.error(
+      'Erreur enrichissement idées avec projet:',
+      error
+    )
+
+    return idees
+  }
+
+  const projetParIdee = new Map(
+    (liens || []).map((lien) => [
+      String(lien.idee_id),
+      lien.projet_id,
+    ])
+  )
+
+  return idees.map((idee) => ({
+    ...idee,
+
+    // Valeur dérivée pour l'interface uniquement.
+    projet_id:
+      projetParIdee.get(String(idee.id)) ?? null,
+  }))
+}

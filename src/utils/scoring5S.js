@@ -1,6 +1,8 @@
+import { joursRestantsLocal } from './dateLocal.js'
+
 // ============================================
-// HB+ — MOTEUR DE SCORING 5S
-// V3.6 — scoring sphère-aware (pro / perso)
+// HB+ · MOTEUR DE SCORING 5S
+// V3.6 · scoring sphère-aware (pro / perso)
 // Sortir · Séparer · Sélectionner · Stocker · Scorer
 // ============================================
 //
@@ -31,7 +33,7 @@ function contientUnDe(texte, liste) {
 //  PROFIL PRO
 // ═══════════════════════════════════════════════════════════════════════════
 
-// ─── S1 — IMPACT / VALIDATION MARCHÉ (×1.5) ─────────────────────────────────
+// ─── S1 · IMPACT / VALIDATION MARCHÉ (×1.5) ─────────────────────────────────
 
 const IMPACT_FORT = [
   'client', 'clients', 'vente', 'ventes', 'contrat', 'contrats', 'argent', 'revenus',
@@ -56,7 +58,7 @@ export function detecterImpact(texte) {
   return 1
 }
 
-// ─── S2 — URGENCE (×2.0) ─────────────────────────────────────────────────────
+// ─── S2 · URGENCE (×2.0) ─────────────────────────────────────────────────────
 
 const URGENCE_FORTE = [
   'urgent', 'urgente', 'asap', "aujourd", 'auj', 'ajd', 'ce soir',
@@ -82,9 +84,11 @@ export function detecterUrgence(texte) {
 
 export function detecterUrgenceParDeadline(deadline) {
   if (!deadline) return null
-  const aujourd = new Date(); aujourd.setHours(0, 0, 0, 0)
-  const dateDeadline = new Date(deadline); dateDeadline.setHours(0, 0, 0, 0)
-  const joursRestants = Math.ceil((dateDeadline - aujourd) / (1000 * 60 * 60 * 24))
+
+  const joursRestants =
+    joursRestantsLocal(deadline)
+
+  if (joursRestants === null) return null
   if (joursRestants <= 1) return 3
   if (joursRestants <= 7) return 2
   if (joursRestants <= 30) return 1
@@ -97,7 +101,7 @@ export function detecterUrgenceCombinee(texte, deadline) {
   return detecterUrgence(texte)
 }
 
-// ─── S3 — EFFORT INVERSE / RESSOURCES (×1.0) ─────────────────────────────────
+// ─── S3 · EFFORT INVERSE / RESSOURCES (×1.0) ─────────────────────────────────
 
 const EFFORT_FAIBLE = [
   'appeler', 'rappeler', 'envoyer', 'mailer', 'texter', 'sms', 'publier', 'poster',
@@ -126,7 +130,7 @@ export function detecterEffort(texte) {
   return 1
 }
 
-// ─── S4 — TYPE DÉTECTÉ ───────────────────────────────────────────────────────
+// ─── S4 · TYPE DÉTECTÉ ───────────────────────────────────────────────────────
 
 const MOTS_TACHE = [
   'faire', 'finir', 'terminer', 'completer', 'realiser', 'executer', 'accomplir',
@@ -188,12 +192,12 @@ export function detecterType(texte) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-//  PROFIL PERSO — vie familiale / domestique
+//  PROFIL PERSO · vie familiale / domestique
 //  Réutilise urgence + effort (largement universels) et REMPLACE l'impact
 //  marché par la CONSÉQUENCE SI OUBLIÉ.
 // ═══════════════════════════════════════════════════════════════════════════
 
-// ─── PERSO — CONSÉQUENCE SI OUBLIÉ (remplace l'impact marché, ×2.0) ──────────
+// ─── PERSO · CONSÉQUENCE SI OUBLIÉ (remplace l'impact marché, ×2.0) ──────────
 // Fort = daté ET irréversible : si Julie loupe, ça ne se rattrape pas.
 
 const CONSEQUENCE_FORTE = [
@@ -226,7 +230,7 @@ export function detecterConsequence(texte) {
   return 1
 }
 
-// ─── PERSO — URGENCE (marqueurs temporels domestiques en plus) ───────────────
+// ─── PERSO · URGENCE (marqueurs temporels domestiques en plus) ───────────────
 
 const URGENCE_PERSO_FORTE = [
   "avant l'ecole", 'avant l ecole', 'ce matin avant', 'pour demain matin', "pour l'ecole",
@@ -241,7 +245,7 @@ export function detecterUrgencePerso(texte) {
   return 1
 }
 
-// ─── PERSO — EFFORT (micro-actions domestiques en plus) ──────────────────────
+// ─── PERSO · EFFORT (micro-actions domestiques en plus) ──────────────────────
 
 const EFFORT_PERSO_FAIBLE = [
   'signer', 'coller', 'passer prendre', 'recuperer', 'deposer', 'acheter le pain',
@@ -258,8 +262,8 @@ export function detecterEffortPerso(texte) {
   return 1
 }
 
-// ─── S5 — CLARTÉ (commun aux deux profils) ───────────────────────────────────
-// Retourne 0, 1 ou 2 (entiers — compatibilité Supabase smallint)
+// ─── S5 · CLARTÉ (commun aux deux profils) ───────────────────────────────────
+// Retourne 0, 1 ou 2 (entiers · compatibilité Supabase smallint)
 
 export function detecterClarte(texte) {
   const nbMots = texte.trim().split(/\s+/).filter(Boolean).length
@@ -270,7 +274,7 @@ export function detecterClarte(texte) {
 
 // ─── ANALYSE COMPLÈTE (sphère-aware) ──────────────────────────────────────────
 // Même shape de retour dans les deux profils. En perso, `validation_marche`
-// porte la CONSÉQUENCE (pas l'impact marché) — même colonne, sens différent.
+// porte la CONSÉQUENCE (pas l'impact marché) · même colonne, sens différent.
 
 export function analyserPro(texte) {
   return {

@@ -87,7 +87,7 @@ export default function DecisionFlow({
     return () => {
       actif = false
     }
-  }, [user?.id, decision?.id])
+  }, [user?.id, decision])
 
   function toggle(index) {
     setSuggestions((items) =>
@@ -192,7 +192,7 @@ export default function DecisionFlow({
 
         <span className="hb-decision-kicker">Décision</span>
 
-        <h2>{decision.question}</h2>
+        <h2 className="hb-type-t3">{decision.question}</h2>
 
         <p className="hb-decision-intro">
           Maintenant que cette décision est posée, qu’est-ce qu’elle implique concrètement ?

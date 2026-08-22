@@ -1,5 +1,9 @@
 import { supabase } from './supabase/client.js'
-import { creerEvenement } from '../db.js'
+import {
+  creerEvenement,
+  sauvegarderIdee,
+  lierElementAProjet,
+} from '../db.js'
 
 export async function creerDecision({
   utilisateurId,
@@ -86,25 +90,41 @@ export async function cloreDecision({
     }))
 
   if (idees.length) {
-    const { data: creees, error: ideesError } = await supabase
-      .from('idees')
-      .insert(idees)
-      .select('id')
+    const creees = []
 
-    if (ideesError) {
-      console.error('[HB+] Erreur création actions décision :', ideesError)
-    } else if (finalProjetId && creees?.length) {
-      const liens = creees.map(({ id }) => ({
-        idee_id: id,
-        projet_id: finalProjetId,
-      }))
+    for (const idee of idees) {
+      const resultat =
+        await sauvegarderIdee(idee)
 
-      const { error: liensError } = await supabase
-        .from('idees_projets')
-        .insert(liens)
+      const creee =
+        Array.isArray(resultat)
+          ? resultat[0]
+          : resultat
 
-      if (liensError) {
-        console.error('[HB+] Erreur rattachement actions/projet :', liensError)
+      if (!creee?.id) {
+        console.error(
+          '[HB+] Erreur création action décision.'
+        )
+        continue
+      }
+
+      creees.push(creee)
+    }
+
+    if (finalProjetId && creees.length) {
+      for (const creee of creees) {
+        const lien =
+          await lierElementAProjet(
+            creee.id,
+            finalProjetId
+          )
+
+        if (!lien) {
+          console.error(
+            '[HB+] Erreur rattachement action/projet :',
+            creee.id
+          )
+        }
       }
     }
   }

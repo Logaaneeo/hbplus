@@ -8,12 +8,12 @@
 // (settings et premium restent accessibles à tout le monde.)
 export const PAGES_GRATUITES = ['decharge', 'idees', 'premium', 'settings']
 
-// Réservé aux abonnés — n'ouvre QU'À PARTIR de la date de lancement.
+// Réservé aux abonnés · n'ouvre QU'À PARTIR de la date de lancement.
 export const PAGES_PREMIUM = ['dashboard', 'projets', 'projet', 'planning', 'reseau', 'parcours']
 
 // ──────────────────────────────────────────────────────────────
-// 🔓 INTERRUPTEUR DEV — tout débloquer d'un seul coup.
-//   true  = toutes les pages premium ouvertes + plafond des 30 idées levé,
+// 🔓 INTERRUPTEUR DEV · tout débloquer d'un seul coup.
+//   true  = toutes les pages premium ouvertes,
 //           en ignorant la date de lancement ET le statut abonné.
 //   false = comportement normal (paywall + date de lancement du 7 sept).
 //
@@ -26,7 +26,7 @@ export const PAGES_PREMIUM = ['dashboard', 'projets', 'projet', 'planning', 'res
 export const TOUT_DEBLOQUE = true
 
 // ── Date d'ouverture publique des modules premium. ──
-// Avant cette date, RIEN n'est ouvert — même pour un abonné.
+// Avant cette date, RIEN n'est ouvert · même pour un abonné.
 // (Mois en base 0 : 8 = septembre.)
 export const DATE_OUVERTURE = new Date(2026, 8, 7, 0, 0, 0)
 
@@ -43,7 +43,8 @@ export function estPremium(user) {
   return user?.user_metadata?.estPremium === true
 }
 
-// Inverse pratique pour les plafonds de l'offre gratuite (30 idées, etc.).
+// Indique si l'utilisateur relève de l'offre gratuite.
+// Conservé pour le futur découpage commercial.
 export function estGratuit(user) {
   return !estPremium(user)
 }

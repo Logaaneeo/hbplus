@@ -1,5 +1,5 @@
 // ============================================================
-// HB+ — SÉLECTEUR « ÉTAT DU JOUR » (Phase 0)
+// HB+ · SÉLECTEUR « ÉTAT DU JOUR » (Phase 0)
 // ------------------------------------------------------------
 // Compose, à partir de ce qui existe déjà (blocs de contexte,
 // événements, priorités), UN seul objet lisible et SÉRIALISABLE.
@@ -9,6 +9,7 @@
 // ============================================================
 
 import { maintenant, contexteActif, prochaineBascule, blocsDuJour } from './contexteEngine.js'
+import { dateLocaleKey } from './dateLocal.js'
 
 // Seuils calibrables (le « ton de la journée »).
 const CHARGE_MOMENTS = 3        // >= n moments clés → journée chargée
@@ -27,13 +28,13 @@ const nonTraite = (i) => !i?.traite
 const REASSURANCE = {
   chargee: "C'est dense, mais tout est là. Tu n'as pas à le porter dans ta tête.",
   calme: 'Une journée posée. Le peu qui compte est déjà noté.',
-  vide: 'Journée libre. Rien de prévu — savoure, HB+ garde le reste.',
+  vide: 'Journée libre. Rien de prévu · savoure, HB+ garde le reste.',
 }
 
 export function etatDuJour(
   { contextes = [], evenements = [], top3 = [], prenom = 'toi' } = {},
   now = maintenant(),
-  dateISO = new Date().toISOString().slice(0, 10),
+  dateISO = dateLocaleKey(),
 ) {
   const { min, jour } = now || {}
 
@@ -84,7 +85,7 @@ export function etatDuJour(
   })
   const resumeJournee = etapes.sort((a, b) => a.min - b.min)
 
-  // Ton de la journée — réassurance honnête.
+  // Ton de la journée · réassurance honnête.
   let tonJournee
   if (momentsCles.length === 0 && priosNonTraitees.length === 0) {
     tonJournee = 'vide'

@@ -1,3 +1,4 @@
+import { joursRestantsLocal } from '../../utils/dateLocal.js'
 import { useEffect, useMemo, useState } from 'react'
 import '../../styles/components/waiting-decision.css'
 import { getDecisionsOuvertes } from '../../services/hbplusIntelligence.js'
@@ -31,17 +32,7 @@ function joursDepuis(item) {
 }
 
 function joursAvant(deadline) {
-  if (!deadline) return null
-
-  const now = new Date()
-  now.setHours(0, 0, 0, 0)
-
-  const d = new Date(deadline)
-  d.setHours(0, 0, 0, 0)
-
-  if (Number.isNaN(d.getTime())) return null
-
-  return Math.ceil((d - now) / 86400000)
+  return joursRestantsLocal(deadline)
 }
 
 function analyseLocale({
@@ -224,6 +215,7 @@ export default function WaitingDecisionCarousel({
   idees = [],
   evenements = [],
   onNavigate,
+  onRefresh,
 }) {
   const [index, setIndex] = useState(0)
   const [ouverte, setOuverte] = useState(false)
@@ -248,7 +240,16 @@ export default function WaitingDecisionCarousel({
   }
 
   useEffect(() => {
-    chargerDecisions()
+    const timer = window.setTimeout(() => {
+      chargerDecisions()
+    }, 0)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+
+    // Chargement volontaire uniquement au changement d'utilisateur.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id])
 
   // Les décisions deviennent des éléments du même carrousel,
@@ -285,13 +286,19 @@ export default function WaitingDecisionCarousel({
   const total = elements.length
 
   useEffect(() => {
-    if (!total) {
-      setIndex(0)
-      return
-    }
+    const timer = window.setTimeout(() => {
+      if (!total) {
+        setIndex(0)
+        return
+      }
 
-    if (index >= total) {
-      setIndex(total - 1)
+      if (index >= total) {
+        setIndex(total - 1)
+      }
+    }, 0)
+
+    return () => {
+      window.clearTimeout(timer)
     }
   }, [total, index])
 
@@ -381,6 +388,7 @@ export default function WaitingDecisionCarousel({
       {
         statut: 'Active',
         traite: false,
+        est_top3: false,
       }
     )
 
@@ -392,6 +400,8 @@ export default function WaitingDecisionCarousel({
     }
 
     setOuverte(false)
+
+    await onRefresh?.()
   }
 
   if (!total) {
@@ -400,7 +410,7 @@ export default function WaitingDecisionCarousel({
         <div className="hb-wait-decision-head">
           <div>
             <p>En attente</p>
-            <h3>
+            <h3 className="hb-type-t4">
               Ce qui dépend encore de quelqu’un,
               de quelque chose ou d’une décision.
             </h3>
@@ -428,7 +438,7 @@ export default function WaitingDecisionCarousel({
         <div className="hb-wait-decision-head">
           <div>
             <p>En attente</p>
-            <h3>Une chose à la fois.</h3>
+            <h3 className="hb-type-t4">Une chose à la fois.</h3>
           </div>
 
           <span>{total}</span>
@@ -586,7 +596,7 @@ export default function WaitingDecisionCarousel({
               <div className="hb-brain-modal-header">
                 <p>Décision assistée</p>
 
-                <h2>{label(attente)}</h2>
+                <h2 className="hb-type-t3">{label(attente)}</h2>
 
                 <div className="hb-brain-impact-line">
                   <span>

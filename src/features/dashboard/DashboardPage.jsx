@@ -1,19 +1,20 @@
+import {
+  dateLocaleKey,
+} from '../../utils/dateLocal.js'
 import { useState, useEffect, useRef } from 'react'
 import {
   getTop3,
   sauvegarderIdee,
-  setTop3 as sauvegarderTop3,
+  modifierTop3AvecHistorique,
   getProjets,
   getEvenements,
   getIdees,
+  enrichirIdeesAvecProjet,
   getOrUpdateStreak,
   verifierDechargeAujourdhui,
   mettreAJourIdee,
+  terminerIdeeAvecSynchronisationTop3,
   initialiserHistoriqueTop3Jour,
-  marquerTop3Termine,
-  rouvrirTop3Termine,
-  enregistrerEntreeTop3,
-  enregistrerSortieTop3,
   getContextesDeVie,
   getClotureJour,
 } from '../../db.js'
@@ -21,142 +22,34 @@ import {
 import { useContexteActuel } from '../../utils/useContexteActuel.js'
 import { useTempsReel } from '../../hooks/useTempsReel.js'
 import WaitingDecisionCarousel from './WaitingDecisionCarousel.jsx'
-import DashboardLiveStrip from './DashboardLiveStrip.jsx'
 import HelpAssistantBubble from './HelpAssistantBubble.jsx'
 import ImprevuModal from './ImprevuModal.jsx'
 import { analyserSuitePriorite } from '../../services/brain/continuiteService.js'
 import { construireContexteBrain } from '../../services/brain/brainContextService.js'
+import {
+  classerParAttentionStrategique,
+  attentionStrategiqueAChange,
+  candidatsTop3Strategiques,
+} from '../../services/brain/strategicAttentionService.js'
 
-// Blocs de test (journée type de Julie), répétés sur les 7 jours le temps que
-// l'onboarding les remplisse pour de vrai. À supprimer quand les vrais blocs arrivent.
-const PATRON_TEST = [
-  { debut_min: 390,  fin_min: 540,  sphere: 'perso', label: 'Famille' },    // 06:30–09:00
-  { debut_min: 540,  fin_min: 1005, sphere: 'pro',   label: 'Entreprise' }, // 09:00–16:45
-  { debut_min: 1005, fin_min: 1320, sphere: 'perso', label: 'Famille' },    // 16:45–22:00
-]
-const BLOCS_TEST = [1, 2, 3, 4, 5, 6, 7].flatMap((jour) => PATRON_TEST.map((b) => ({ ...b, jour })))
 const ACC_ENT = [139, 123, 240] // violet · Entreprise
 const ACC_FAM = [226, 109, 143] // rose · Famille
 
-const MOIS_COURT = ['Janv', 'Févr', 'Mars', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc']
 
-function joursRestants(deadline) {
-  if (!deadline) return null
-  const today = new Date(); today.setHours(0, 0, 0, 0)
-  const d = new Date(deadline); d.setHours(0, 0, 0, 0)
-  return Math.ceil((d - today) / (1000 * 60 * 60 * 24))
-}
 
 // Formate l'échéance la plus proche pour la stat du bandeau.
-function labelEcheance(j) {
-  if (j < 0) return 'En retard'
-  if (j === 0) return 'Aujourd’hui'
-  if (j === 1) return 'Demain'
-  if (j <= 7) return `${j} jours`
-  return `${j} jours`
-}
 
 // Cherche, parmi les priorités du TOP 3 et les projets actifs, l'échéance
 // la plus proche (non dépassée depuis longtemps). Priorité au TOP 3.
-function prochaineEcheance(top3, projets) {
-  const candidats = []
-
-  top3.forEach((idee) => {
-    const j = joursRestants(idee.deadline)
-    if (j !== null && j >= -3) {
-      candidats.push({ j, titre: idee.texte || idee.titre, type: 'Priorité' })
-    }
-  })
-
-  projets.forEach((p) => {
-    if (p.statut === 'Terminé' || p.archive) return
-    const j = joursRestants(p.deadline || p.echeance)
-    if (j !== null && j >= -3) {
-      candidats.push({ j, titre: p.nom || p.title, type: 'Projet' })
-    }
-  })
-
-  if (candidats.length === 0) return null
-  candidats.sort((a, b) => a.j - b.j)
-  return candidats[0]
-}
 
 // ── Le fil à reprendre ──
 // UNE seule action, la plus utile à l'instant T. Le dashboard n'informe pas :
 // il remet en mouvement. Ordre de priorité pensé pour "reprendre le fil".
-function filAReprendre({ echeance, aFaitDecharge, ideesMures, projetActif, top3, completees, onNavigate, scrollTop3 }) {
-  // 1. Une échéance imminente : c'est ce qui remet le plus vite en action.
-  if (echeance && echeance.j <= 2) {
-    return {
-      texte: `« ${echeance.titre} » — ${labelEcheance(echeance.j).toLowerCase()}`,
-      cta: 'Reprendre',
-      urgence: echeance.j <= 1 ? 'urgent' : 'soon',
-      action: scrollTop3,
-    }
-  }
-
-  // 2. Esprit à vider : la porte d'entrée du rituel.
-  if (!aFaitDecharge) {
-    return {
-      texte: 'Ton esprit s’est rempli depuis hier',
-      cta: 'Je vide mon cerveau',
-      urgence: 'none',
-      action: () => onNavigate('decharge'),
-    }
-  }
-
-  // 3. Des idées mûres attendent de devenir des projets.
-  if (ideesMures > 0) {
-    return {
-      texte: `${ideesMures} idée${ideesMures > 1 ? 's' : ''} mûre${ideesMures > 1 ? 's' : ''} attend${ideesMures > 1 ? 'ent' : ''} de devenir un projet`,
-      cta: 'Les transformer',
-      urgence: 'none',
-      action: () => onNavigate('idees'),
-    }
-  }
-
-  // 4. Il reste des priorités à traiter aujourd'hui.
-  if (top3.length > 0 && completees < 3) {
-    const reste = 3 - completees
-    return {
-      texte: `Il te reste ${reste} priorité${reste > 1 ? 's' : ''} à traiter aujourd’hui`,
-      cta: 'Reprendre',
-      urgence: 'none',
-      action: scrollTop3,
-    }
-  }
-
-  // 5. Un projet en cours t'attend.
-  if (projetActif) {
-    return {
-      texte: `Ton projet « ${projetActif.nom || projetActif.title} » t’attend`,
-      cta: 'Rouvrir le cockpit',
-      urgence: 'none',
-      action: () => onNavigate('projets'),
-    }
-  }
-
-  // 6. Tout est fait.
-  return {
-    texte: 'Tout est traité. Tu peux fermer l’ordinateur l’esprit léger.',
-    cta: null,
-    urgence: 'done',
-    action: null,
-  }
-}
 
 function titreEvenement(ev) {
   return ev?.titre || ev?.nom || ev?.title || 'Rendez-vous'
 }
 
-function piedPhrase(completees) {
-  return [
-    'Un seul pas à la fois. Tu es exactement où il faut.',
-    'Un pas de fait. Tu avances déjà.',
-    'Deux sur trois. La journée est presque gagnée.',
-    'Tout est fait. Ferme l’ordinateur la tête légère.',
-  ][Math.min(completees, 3)]
-}
 
 
 function minutesDepuisMinuit(value) {
@@ -185,29 +78,19 @@ function estTermine(item) {
   return Boolean(item?.traite || item?.completee || statut === 'terminée' || statut === 'terminé')
 }
 
-export default function DashboardPage({ user, onNavigate }) {
-  const [horloge, setHorloge] = useState(() => new Date())
 
-  function formatDeadlineTop3(deadline) {
-  if (!deadline) return null
-
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-
-  const d = new Date(deadline)
-  d.setHours(0, 0, 0, 0)
-
-  const diff = Math.ceil((d - today) / 86400000)
-
-  if (diff < 0) return 'En retard'
-  if (diff === 0) return "Aujourd’hui"
-  if (diff === 1) return 'Demain'
-
-  return d.toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-  })
+function hbDashboardDateKey(date) {
+  return dateLocaleKey(date)
 }
+
+export default function DashboardPage({ user, onNavigate }) {
+
+const [selectedPlanningDay, setSelectedPlanningDay] = useState(
+    () => hbDashboardDateKey(new Date())
+  )
+
+
+  const [horloge, setHorloge] = useState(() => new Date())
 
   useEffect(() => {
     const synchroniser = () => setHorloge(new Date())
@@ -239,7 +122,6 @@ export default function DashboardPage({ user, onNavigate }) {
     familleness: fam,
     prochaineBascule,
     journeeTerminee,
-    finJournee,
   } = useContexteActuel(contextes)
   const accent = ACC_ENT.map((v, i) => Math.round(v + (ACC_FAM[i] - v) * fam)).join(',')
 
@@ -288,7 +170,83 @@ export default function DashboardPage({ user, onNavigate }) {
           t3 || []
         )
       }
-      setIdees(id || [])
+      /*
+       * ========================================================
+       * ATTENTION STRATÉGIQUE BRAIN
+       * ========================================================
+       *
+       * Les idées/tâches restent la source métier.
+       * Brain recalcule uniquement :
+       * - statut_attention
+       * - score_strategique
+       * - raison_strategique
+       *
+       * Il ne modifie PAS automatiquement le TOP 3 ici.
+       */
+      // `idees_projets` est la source de vérité du rattachement projet.
+      // On enrichit les objets uniquement en mémoire avant de les donner à Brain.
+      const ideesAvecProjet =
+        await enrichirIdeesAvecProjet(
+          id || []
+        )
+
+
+      const ideesAnalysees =
+        classerParAttentionStrategique(
+          ideesAvecProjet
+        )
+
+      /*
+       * Persister uniquement les éléments dont
+       * l'état stratégique a réellement changé.
+       */
+      const misesAJourAttention =
+        ideesAnalysees
+          .map((analyse) => {
+            const original =
+              (id || []).find(
+                (item) =>
+                  String(item.id) ===
+                  String(analyse.id)
+              )
+
+            if (
+              !original ||
+              !attentionStrategiqueAChange(
+                original,
+                analyse
+              )
+            ) {
+              return null
+            }
+
+            return mettreAJourIdee(
+              analyse.id,
+              {
+                statut_attention:
+                  analyse.statut_attention,
+
+                score_strategique:
+                  analyse.score_strategique,
+
+                raison_strategique:
+                  analyse.raison_strategique,
+
+                analyse_strategique_at:
+                  new Date().toISOString(),
+              }
+            )
+          })
+          .filter(Boolean)
+
+      if (misesAJourAttention.length > 0) {
+        await Promise.all(
+          misesAJourAttention
+        )
+      }
+
+      setIdees(ideesAnalysees)
+
       setStreak(sc || 0)
       setAFaitDecharge(Boolean(decharge))
       setContextes(cx || [])
@@ -302,6 +260,8 @@ export default function DashboardPage({ user, onNavigate }) {
 
   useEffect(() => {
     if (user?.id) {
+      // Chargement initial volontaire lors du changement d'utilisateur.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       chargerDashboard({ initial: true })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -309,8 +269,7 @@ export default function DashboardPage({ user, onNavigate }) {
 
   useTempsReel(
     user?.id,
-    (table) => {
-
+    () => {
       chargerDashboard()
     },
     [
@@ -331,22 +290,17 @@ export default function DashboardPage({ user, onNavigate }) {
       _act: (idee.sphere ?? 'pro') === 'perso' ? fam : 1 - fam,
     }))
     .sort((a, b) => (Number(estTermine(a)) - Number(estTermine(b))) || (b._act - a._act))
-  const today = new Date().toISOString().slice(0, 10)
-  const prochainEvenement = evenements.find((e) => e.date >= today)
-  const maintenantHM = (() => {
-    const d = new Date()
-    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-  })()
+  const today = dateLocaleKey()
   const evenementsAujourdhui = evenements
     .filter((e) => e.date === today)
     .sort((a, b) => (a.heure || '').localeCompare(b.heure || ''))
 
 
   // ── Timeline du header ──
-  // On préfère les vrais contextes configurés à l'onboarding. Le patron de test
-  // n'est utilisé qu'en secours si aucune plage n'existe encore.
+  // Source unique : les contextes réellement configurés par l'utilisatrice.
+  // Aucun planning fictif n'est injecté si aucune plage n'existe.
   const jourJS = new Date().getDay() || 7
-  const contextesDuJour = (contextes.length ? contextes : BLOCS_TEST)
+  const contextesDuJour = contextes
     .filter((c) => Number(c.jour) === jourJS)
     .map((c) => {
       const debut = c.debut_min ?? minutesDepuisMinuit(c.heure_debut || c.debut)
@@ -361,7 +315,28 @@ export default function DashboardPage({ user, onNavigate }) {
   const timelineAmplitude = Math.max(60, timelineFin - timelineDebut)
   const minuteActuelle = horloge.getHours() * 60 + horloge.getMinutes()
   const positionTimeline = (minute) => Math.max(0, Math.min(100, ((minute - timelineDebut) / timelineAmplitude) * 100))
-  const heureActuelleTimeline = `${String(horloge.getHours()).padStart(2, '0')}:${String(horloge.getMinutes()).padStart(2, '0')}`
+
+  /*
+   * Début réel du temps de travail.
+   * On prend le premier contexte PRO configuré pour aujourd'hui.
+   * Aucun pourcentage codé en dur.
+   */
+  const premierContextePro = contextesDuJour.find(
+    (contexte) =>
+      String(contexte.sphere || '').toLowerCase() === 'pro'
+  )
+
+  const debutTravailMinute =
+    premierContextePro?.debut ?? null
+
+  const positionDebutTravail =
+    Number.isFinite(debutTravailMinute)
+      ? positionTimeline(debutTravailMinute)
+      : null
+
+  // ── Repères dynamiques de la timeline ─────────────────────
+  // La timeline montre uniquement ce qui structure réellement
+  // la journée : rendez-vous + échéances projet du jour.
 
   const rdvTimeline = evenementsAujourdhui
     .map((ev) => ({
@@ -369,6 +344,45 @@ export default function DashboardPage({ user, onNavigate }) {
       minute: minutesDepuisMinuit(ev.heure),
     }))
     .filter((ev) => Number.isFinite(ev.minute))
+
+  const deadlinesTimeline = projets
+    .filter((projet) => {
+      if (projet.archive) return false
+
+      const statut = String(projet.statut || '').toLowerCase()
+
+      if (
+        statut.includes('terminé') ||
+        statut.includes('termine')
+      ) {
+        return false
+      }
+
+      const deadline =
+        projet.deadline ||
+        projet.date_echeance ||
+        projet.echeance ||
+        null
+
+      if (!deadline) return false
+
+      return String(deadline).slice(0, 10) === today
+    })
+    .map((projet) => ({
+      ...projet,
+
+      /*
+       * Une deadline projet n'a pas nécessairement d'heure.
+       * On ne fabrique donc PAS une fausse heure.
+       *
+       * Elle est simplement ancrée visuellement peu avant
+       * la fin de la journée de travail.
+       */
+      minute: Math.max(
+        timelineDebut,
+        timelineFin - 30
+      ),
+    }))
 
   // ── En attente ──
   const enAttente = idees
@@ -381,66 +395,7 @@ export default function DashboardPage({ user, onNavigate }) {
     .slice(0, 5)
 
   const enAttenteTest = enAttente
-  // ── Reprendre le fil ──
-  // Le dernier élément significatif vient de la même table centrale que le TOP 3.
-  // Priorité : un TOP 3 encore ouvert ; sinon le dernier élément récemment terminé.
-  const dernierTop3Ouvert = [...top3]
-    .filter((item) => !estTermine(item))
-    .sort((a, b) => valeurActivite(b) - valeurActivite(a))[0]
 
-  const dernierTermine = [...idees]
-    .filter((item) => estTermine(item))
-    .sort((a, b) => valeurActivite(b) - valeurActivite(a))[0]
-
-  const reprise = dernierTop3Ouvert
-    ? {
-        item: dernierTop3Ouvert,
-        eyebrow: 'Là où tu t’es arrêtée',
-        titre: dernierTop3Ouvert.texte || dernierTop3Ouvert.titre || 'Ta priorité',
-        detail: 'Cette priorité est toujours dans ton TOP 3.',
-        cta: 'Reprendre',
-        action: scrollTop3,
-        terminee: false,
-      }
-    : dernierTermine
-      ? {
-          item: dernierTermine,
-          eyebrow: 'Dernière avancée',
-          titre: dernierTermine.texte || dernierTermine.titre || 'Une action terminée',
-          detail: 'C’est terminé. HB+ te propose de poursuivre avec la prochaine priorité.',
-          cta: top3.find((item) => !estTermine(item)) ? 'Continuer' : 'Voir mes projets',
-          action: top3.find((item) => !estTermine(item)) ? scrollTop3 : () => onNavigate('projets'),
-          terminee: true,
-        }
-      : null
-
-  // ── Clôture avant bascule ──
-  const SEUIL_CLOTURE = 1000 // minutes avant la bascule où la clôture apparaît
-  const bascule = prochaineBascule
-  const clotureActive = Boolean(bascule) && bascule.mins > 0 && bascule.mins <= SEUIL_CLOTURE
-  const clotureKey = clotureActive ? `hb-cloture-${user.id}-${today}-${bascule.at}` : null
-  const [clotureFermee, setClotureFermee] = useState(false)
-  useEffect(() => {
-    if (!clotureKey) return
-    try { setClotureFermee(localStorage.getItem(clotureKey) === '1') } catch { setClotureFermee(false) }
-  }, [clotureKey])
-  function fermerCloture() {
-    if (clotureKey) { try { localStorage.setItem(clotureKey, '1') } catch { /* mode privé */ } }
-    setClotureFermee(true)
-  }
-  const itemCloture = clotureActive && !clotureFermee
-    ? top3.find((i) => (i.sphere ?? 'pro') === bascule.from && !estTermine(i))
-    : null
-  const clotureVers = clotureActive ? (bascule.to === 'perso' ? 'en famille' : 'au travail') : ''
-  const clotureDe = clotureActive ? (bascule.from === 'perso' ? 'à la maison' : 'côté travail') : ''
-
-  const projetActif = projets.find((p) => p.statut !== 'Terminé' && !p.archive)
-  const echeance = prochaineEcheance(top3, projets)
-
-  // Idées mûres : fort score, pas encore traitées, pas encore rattachées à un projet.
-  const ideesMures = idees.filter(
-    (i) => !estTermine(i) && !i.archive && !i.projet_id && Number(i.score || 0) >= 3.5
-  ).length
 
   function normaliserTitreImprevu(value) {
     return String(value || '')
@@ -457,6 +412,7 @@ export default function DashboardPage({ user, onNavigate }) {
     {
       estTop3 = false,
       statut = 'Active',
+      dureeMin = null,
     } = {}
   ) {
     const saved = await sauvegarderIdee({
@@ -487,12 +443,18 @@ export default function DashboardPage({ user, onNavigate }) {
 
       statut,
 
+      /*
+       * Durée estimée de l'imprévu.
+       * Utile pour les arbitrages Brain et la planification.
+       */
+      ...(Number.isFinite(Number(dureeMin))
+        ? { duree_min: Number(dureeMin) }
+        : {}),
+
       archive: false,
 
       date_creation:
-        new Date()
-          .toISOString()
-          .slice(0, 10),
+        dateLocaleKey(),
     })
 
     const row =
@@ -529,6 +491,7 @@ export default function DashboardPage({ user, onNavigate }) {
       {
         estTop3: false,
         statut: 'Active',
+        dureeMin,
       }
     )
 
@@ -549,7 +512,7 @@ export default function DashboardPage({ user, onNavigate }) {
     }
 
     /*
-     * ÉTAPE 1 — Calculer la future composition
+     * ÉTAPE 1 · Calculer la future composition
      * AVANT toute écriture en base.
      */
 
@@ -595,7 +558,7 @@ export default function DashboardPage({ user, onNavigate }) {
     }
 
     /*
-     * ÉTAPE 2 — La décision est maintenant cohérente.
+     * ÉTAPE 2 · La décision est maintenant cohérente.
      * On peut créer l'imprévu.
      */
 
@@ -605,6 +568,7 @@ export default function DashboardPage({ user, onNavigate }) {
         {
           estTop3: false,
           statut: 'Active',
+          dureeMin,
         }
       )
 
@@ -621,7 +585,7 @@ export default function DashboardPage({ user, onNavigate }) {
     }
 
     /*
-     * ÉTAPE 3 — Appliquer exactement
+     * ÉTAPE 3 · Appliquer exactement
      * la composition validée.
      */
 
@@ -632,13 +596,23 @@ export default function DashboardPage({ user, onNavigate }) {
       nouvelImprevu.id,
     ]
 
-    const ok =
-      await sauvegarderTop3(
+    const nouveauTop3 =
+      await modifierTop3AvecHistorique(
         user.id,
-        nouveauxIds
+        nouveauxIds,
+        {
+          origine:
+            'imprevu',
+
+          raison_entree:
+            'Imprévu ajouté au TOP 3 après validation de l’utilisatrice.',
+
+          raison_sortie:
+            'Priorité remplacée par un imprévu après validation de l’utilisatrice.',
+        }
       )
 
-    if (!ok) {
+    if (!nouveauTop3) {
       console.error(
         '[HB+] Réorganisation du TOP 3 impossible.'
       )
@@ -650,81 +624,6 @@ export default function DashboardPage({ user, onNavigate }) {
       }
     }
 
-    /*
-     * Le TOP 3 métier vient d'être validé.
-     * On historise maintenant la transition.
-     *
-     * idees.est_top3 = source de vérité actuelle.
-     * top3_journalier = mémoire de ce qui s'est passé.
-     */
-    const idsNouveaux =
-      new Set(
-        nouveauxIds.map(
-          (id) => String(id)
-        )
-      )
-
-    const sorties =
-      top3.filter(
-        (item) =>
-          !idsNouveaux.has(
-            String(item.id)
-          )
-      )
-
-    for (const item of sorties) {
-      await enregistrerSortieTop3(
-        user.id,
-        item.id,
-        {
-          raison_sortie:
-            'Priorité remplacée par un imprévu après validation de l’utilisatrice.',
-        }
-      )
-    }
-
-    /*
-     * enregistrerEntreeTop3 est idempotente :
-     * si une priorité était déjà présente,
-     * son ordre est simplement actualisé.
-     *
-     * L'imprévu obtient quant à lui sa vraie
-     * entrée dans l'historique quotidien.
-     */
-    for (
-      let index = 0;
-      index < nouveauxIds.length;
-      index += 1
-    ) {
-      const ideeId =
-        nouveauxIds[index]
-
-      const estNouvelImprevu =
-        String(ideeId) ===
-        String(nouvelImprevu.id)
-
-      await enregistrerEntreeTop3({
-        utilisateur_id:
-          user.id,
-
-        idee_id:
-          ideeId,
-
-        ordre:
-          index + 1,
-
-        origine:
-          estNouvelImprevu
-            ? 'imprevu'
-            : 'utilisatrice',
-
-        raison_entree:
-          estNouvelImprevu
-            ? 'Imprévu ajouté au TOP 3 après validation de l’utilisatrice.'
-            : null,
-      })
-    }
-
     await rechargerApresImprevu()
 
     return {
@@ -732,14 +631,6 @@ export default function DashboardPage({ user, onNavigate }) {
       nouveauxIds,
     }
   }
-
-  function scrollTop3() {
-    document.querySelector('.hb-dash-focus')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  const fil = filAReprendre({
-    echeance, aFaitDecharge, ideesMures, projetActif, top3, completees, onNavigate, scrollTop3,
-  })
 
   const dateDuJour = new Date().toLocaleDateString('fr-FR', {
     weekday: 'long',
@@ -763,11 +654,13 @@ export default function DashboardPage({ user, onNavigate }) {
     }
 
     /*
-     * Brain propose.
-     * L'utilisatrice vient ici de valider explicitement.
+     * On relit toujours le TOP 3 réel depuis Supabase.
      *
-     * On retrouve donc l'état RÉEL du TOP 3 avant
-     * d'appliquer quoi que ce soit.
+     * Avec l'architecture actuelle :
+     * est_top3 = uniquement les places ACTIVES.
+     *
+     * Une priorité terminée a donc déjà quitté
+     * le TOP 3 avant cette fonction.
      */
     const top3Actuel =
       await getTop3(user.id)
@@ -790,6 +683,10 @@ export default function DashboardPage({ user, onNavigate }) {
       return
     }
 
+    /*
+     * Le candidat a peut-être déjà rejoint le TOP 3
+     * entre la recommandation et le clic.
+     */
     if (
       top3Actuel.some(
         (idee) =>
@@ -797,29 +694,19 @@ export default function DashboardPage({ user, onNavigate }) {
           String(candidat.id)
       )
     ) {
-      /*
-       * Entre la recommandation et le clic,
-       * le candidat a déjà rejoint le TOP 3.
-       * On ne fait rien de plus.
-       */
       setContinuiteBrain(null)
       await chargerDashboard()
       return
     }
 
     /*
-     * Une remontée Brain n'est autorisée que lorsqu'une
-     * priorité du TOP 3 courant est déjà terminée.
+     * Brain ne remplace plus une priorité terminée.
+     *
+     * Il remplit uniquement une place réellement libre.
      */
-    const prioriteTerminee =
-      top3Actuel.find(
-        (idee) =>
-          estTermine(idee)
-      )
-
-    if (!prioriteTerminee) {
+    if (top3Actuel.length >= 3) {
       console.error(
-        '[HB+] Aucun emplacement libéré dans le TOP 3.'
+        '[HB+] Aucun emplacement libre dans le TOP 3.'
       )
 
       setContinuiteBrain(null)
@@ -827,104 +714,70 @@ export default function DashboardPage({ user, onNavigate }) {
       return
     }
 
-    const conserves =
-      top3Actuel.filter(
-        (idee) =>
-          String(idee.id) !==
-          String(prioriteTerminee.id)
+    /*
+     * Sécurité métier :
+     * on ne fait jamais remonter un élément
+     * supprimé ou déjà terminé.
+     */
+    if (
+      candidatExiste.archive ||
+      estTermine(candidatExiste)
+    ) {
+      console.error(
+        '[HB+] Le candidat Brain n’est plus éligible au TOP 3.',
+        candidatExiste
       )
 
+      setContinuiteBrain(null)
+      await chargerDashboard()
+      return
+    }
+
     const nouveauxIds = [
-      ...conserves.map(
+      ...top3Actuel.map(
         (idee) => idee.id
       ),
       candidatExiste.id,
     ].slice(0, 3)
 
     /*
-     * 1. On modifie d'abord la source de vérité :
-     *    idees.est_top3.
+     * Modification métier centralisée :
+     * - TOP 3 actif
+     * - ordre
+     * - historique d'entrée
      *
-     * Si cela échoue, l'historique n'est pas touché.
+     * La priorité terminée précédente est déjà sortie
+     * via terminerIdeeAvecSynchronisationTop3().
      */
-    const ok =
-      await sauvegarderTop3(
+    const nouveauTop3 =
+      await modifierTop3AvecHistorique(
         user.id,
-        nouveauxIds
+        nouveauxIds,
+        {
+          origine:
+            'brain',
+
+          raison_entree:
+            candidat.raison ||
+            continuiteBrain?.message ||
+            'Nouvelle priorité proposée par Brain et validée par l’utilisatrice.',
+
+          raison_sortie:
+            'Réorganisation du TOP 3 après validation d’une proposition Brain.',
+        }
       )
 
-    if (!ok) {
+    if (!nouveauTop3) {
       console.error(
         '[HB+] Échec de la remontée Brain : TOP 3 inchangé.'
       )
       return
     }
 
-    /*
-     * 2. Le TOP 3 courant est maintenant validé.
-     *    On peut mémoriser la transition.
-     */
-    const sortie =
-      await enregistrerSortieTop3(
-        user.id,
-        prioriteTerminee.id,
-        {
-          raison_sortie:
-            'Priorité terminée remplacée après validation d’une recommandation Brain.',
-        }
-      )
-
-    const entree =
-      await enregistrerEntreeTop3({
-        utilisateur_id:
-          user.id,
-
-        idee_id:
-          candidatExiste.id,
-
-        ordre:
-          nouveauxIds.findIndex(
-            (id) =>
-              String(id) ===
-              String(candidatExiste.id)
-          ) + 1,
-
-        origine:
-          'brain',
-
-        raison_entree:
-          candidat.raison ||
-          continuiteBrain?.message ||
-          'Remontée proposée par Brain et validée par l’utilisatrice.',
-      })
-
-    if (!sortie || !entree) {
-      /*
-       * Le TOP 3 métier est déjà correct.
-       * On ne le détruit pas pour une erreur
-       * d'historisation.
-       *
-       * On journalise fortement l'anomalie pour
-       * pouvoir la corriger sans inventer d'état.
-       */
-      console.error(
-        '[HB+] TOP 3 modifié mais historique incomplet.',
-        {
-          sortie,
-          entree,
-          prioriteTerminee:
-            prioriteTerminee.id,
-          candidat:
-            candidatExiste.id,
-        }
-      )
-    }
-
     setContinuiteBrain(null)
 
     await chargerDashboard()
   }
-
 
   const prioritesEnCours = useRef(new Set())
 
@@ -962,47 +815,71 @@ export default function DashboardPage({ user, onNavigate }) {
         nouvelEtat
           ? 'Terminée'
           : 'Active',
+
+      /*
+       * est_top3 représente uniquement
+       * une place ACTIVE dans le focus courant.
+       */
+      ...(nouvelEtat
+        ? { est_top3: false }
+        : {}),
     }
 
+    /*
+     * UI optimiste :
+     * dès qu'elle est terminée, la priorité
+     * libère immédiatement sa place.
+     */
     setTop3((prev) =>
-      prev.map((i) =>
-        i.id === idee.id
-          ? {
-              ...i,
-              ...modifications,
-            }
-          : i
-      )
-    )
-
-    await mettreAJourIdee(
-      idee.id,
-      modifications
+      nouvelEtat
+        ? prev.filter(
+            (i) =>
+              String(i.id) !==
+              String(idee.id)
+          )
+        : prev.map((i) =>
+            i.id === idee.id
+              ? {
+                  ...i,
+                  ...modifications,
+                }
+              : i
+          )
     )
 
     /*
-     * Synchroniser la mémoire quotidienne du TOP 3.
+     * Persistance métier centralisée.
      *
-     * L'objet `idees` reste la source de vérité métier.
-     * `top3_journalier` mémorise l'événement de la journée.
+     * TERMINER :
+     * - idée centrale terminée
+     * - est_top3 = false
+     * - historique quotidien marqué terminé
+     * - sortie TOP 3 enregistrée
+     *
+     * ROUVRIR :
+     * cas défensif uniquement.
+     * Une priorité sortie du TOP 3 ne revient jamais
+     * automatiquement dans le focus courant.
      */
     if (nouvelEtat) {
-      await marquerTop3Termine(
+      await terminerIdeeAvecSynchronisationTop3(
         user.id,
-        idee.id
+        idee.id,
+        {
+          raison_sortie:
+            'Priorité terminée depuis le Dashboard — place libérée dans le TOP 3 actif.',
+        }
       )
     } else {
-      await rouvrirTop3Termine(
-        user.id,
-        idee.id
+      await mettreAJourIdee(
+        idee.id,
+        {
+          traite: false,
+          statut: 'Active',
+          est_top3: false,
+        }
       )
-    }
 
-    /*
-     * Si l'utilisatrice ROUVRE une priorité,
-     * aucune analyse Brain n'est nécessaire.
-     */
-    if (!nouvelEtat) {
       setContinuiteBrain(null)
       return
     }
@@ -1091,32 +968,54 @@ export default function DashboardPage({ user, onNavigate }) {
        *
        * On limite volontairement le volume envoyé à Brain.
        */
+      /*
+       * Candidats stratégiquement pertinents.
+       *
+       * Brain ne regarde plus simplement les meilleurs scores
+       * historiques : il regarde ce qui mérite réellement
+       * l'attention maintenant.
+       */
       const candidats =
-        idees
-          .filter(
+        candidatsTop3Strategiques(
+          idees.filter(
             (item) =>
               !item.archive &&
               !estTermine(item) &&
               !item.est_top3
           )
-          .sort(
-            (a, b) =>
-              Number(b.score || 0) -
-              Number(a.score || 0)
-          )
+        )
           .slice(0, 10)
           .map((item) => ({
             id: item.id,
+
             titre:
               item.texte ||
               item.titre ||
               'Élément',
+
             type:
               item.type || null,
+
             score:
               Number(item.score || 0),
+
+            score_strategique:
+              Number(
+                item.score_strategique || 0
+              ),
+
+            statut_attention:
+              item.statut_attention || null,
+
+            raison_strategique:
+              item.raison_strategique || null,
+
             deadline:
               item.deadline || null,
+
+            attention_at:
+              item.attention_at || null,
+
             sphere:
               item.sphere || null,
           }))
@@ -1214,14 +1113,29 @@ const resultat =
    * Le Dashboard ne décide pas de l'heure.
    * Il décide seulement s'il doit proposer la clôture.
    */
+
+  const evenementsJourSelectionne = [...(evenements || [])]
+    .filter((event) => {
+      const eventDate =
+        event.date ||
+        event.date_evenement ||
+        event.start_date ||
+        event.date_debut
+
+      if (!eventDate) return false
+
+      return hbDashboardDateKey(eventDate) === selectedPlanningDay
+    })
+    .sort((a, b) =>
+      String(a.heure || a.start_time || '').localeCompare(
+        String(b.heure || b.start_time || '')
+      )
+    )
+
   const doitProposerCloture =
-    journeeTerminee === true &&
-    clotureJour?.statut !== 'cloturee'
-
-
-
-
-  return (
+  journeeTerminee === true &&
+  clotureJour?.statut !== 'cloturee'
+return (
     <main className="hb-dash">
       <div
         aria-hidden="true"
@@ -1234,6 +1148,170 @@ const resultat =
       />
       <div className="hb-dash-shell">
 
+
+
+
+
+
+
+        {/* ── Le fil ── */}
+
+
+
+
+        {/* ==================================================
+            LE FIL — intégré directement au Dashboard
+            ================================================== */}
+        <section className="hb-dashboard-fil">
+
+          <div className="hb-dashboard-fil-brand">
+            <span className="hb-dashboard-fil-live-dot" />
+
+            <div>
+              <strong>LE FIL</strong>
+              <small>EN DIRECT</small>
+            </div>
+          </div>
+
+
+          <div className="hb-dashboard-fil-window">
+
+            <div className="hb-dashboard-fil-track">
+
+              {[0, 1].map((copy) => (
+
+                <div
+                  key={copy}
+                  className="hb-dashboard-fil-group"
+                  aria-hidden={copy === 1 ? 'true' : undefined}
+                >
+
+                  {/* TOP 3 */}
+                  <button
+                    type="button"
+                    className="hb-dashboard-fil-item"
+                    onClick={() =>
+                      document
+                        .querySelector('.hb-dash-top3-card')
+                        ?.scrollIntoView({
+                          behavior: 'smooth',
+                          block: 'center',
+                        })
+                    }
+                  >
+                    <i />
+                    <b>TOP 3</b>
+                    <span>
+                      {completees}/{top3.length || 3} priorité
+                      {completees > 1 ? 's' : ''} terminée
+                      {completees > 1 ? 's' : ''}
+                    </span>
+                  </button>
+
+
+                  {/* ATTENTES */}
+                  <button
+                    type="button"
+                    className="hb-dashboard-fil-item"
+                    onClick={() =>
+                      document
+                        .querySelector('.hb-wait-decision')
+                        ?.scrollIntoView({
+                          behavior: 'smooth',
+                          block: 'center',
+                        })
+                    }
+                  >
+                    <i />
+                    <b>EN ATTENTE</b>
+                    <span>
+                      {enAttente.length} élément
+                      {enAttente.length > 1 ? 's' : ''} à surveiller
+                    </span>
+                  </button>
+
+
+                  {/* PROJETS */}
+                  <button
+                    type="button"
+                    className="hb-dashboard-fil-item"
+                    onClick={() => onNavigate('projets')}
+                  >
+                    <i />
+                    <b>PROJETS</b>
+                    <span>
+                      {projets.filter(
+                        (projet) =>
+                          !projet.archive &&
+                          String(projet.statut || '').toLowerCase() !== 'terminé'
+                      ).length} projet
+                      {projets.filter(
+                        (projet) =>
+                          !projet.archive &&
+                          String(projet.statut || '').toLowerCase() !== 'terminé'
+                      ).length > 1 ? 's' : ''} actif
+                      {projets.filter(
+                        (projet) =>
+                          !projet.archive &&
+                          String(projet.statut || '').toLowerCase() !== 'terminé'
+                      ).length > 1 ? 's' : ''}
+                    </span>
+                  </button>
+
+
+                  {/* AGENDA */}
+                  <button
+                    type="button"
+                    className="hb-dashboard-fil-item"
+                    onClick={() => onNavigate('planning')}
+                  >
+                    <i />
+                    <b>AGENDA</b>
+                    <span>
+                      {evenements.length} événement
+                      {evenements.length > 1 ? 's' : ''} enregistré
+                      {evenements.length > 1 ? 's' : ''}
+                    </span>
+                  </button>
+
+
+                  {/* RYTHME */}
+                  {prochaineBascule && (
+                    <div className="hb-dashboard-fil-item is-static">
+                      <i />
+                      <b>RYTHME</b>
+                      <span>
+                        Prochaine transition dans{' '}
+                        {Math.max(
+                          1,
+                          Math.round(Number(prochaineBascule.mins || 0))
+                        )} min
+                      </span>
+                    </div>
+                  )}
+
+
+                  {/* MESSAGE HB+ */}
+                  <div className="hb-dashboard-fil-item is-static">
+                    <i />
+                    <b>HB+</b>
+                    <span>
+                      Tu n’as pas besoin de tout garder en tête.
+                      HB+ tient le fil.
+                    </span>
+                  </div>
+
+                </div>
+
+              ))}
+
+            </div>
+
+          </div>
+
+        </section>
+
+
         {/* ── Hero du jour + timeline intégrée ── */}
         <header className="hb-dash-hero">
           <div className="hb-dash-hero-glow hb-dash-hero-glow--a" aria-hidden="true" />
@@ -1244,7 +1322,7 @@ const resultat =
               <span className="hb-dash-hero-kicker">
                 {fam >= 0.5 ? 'Temps personnel' : 'Temps entreprise'}
               </span>
-              <h1>Bonjour {prenom}.</h1>
+              <h1 className="hb-type-t1">Bonjour {prenom}.</h1>
               <p className="hb-dash-hero-date">{dateDuJour}</p>
               <p className="hb-dash-hero-message">
                 {fam >= 0.5
@@ -1267,171 +1345,167 @@ const resultat =
           </div>
         </header>
 
-       
+        {/* Timeline du jour */}
+                <div className="hb-dayband-row">
+
+<section className="hb-dayband">
+          <div className="hb-dayband-head">
+            <span>Le fil de ta journée</span>
+
+            <small>
+              {heureDepuisMinutes(timelineDebut)}
+              {' '}à{' '}
+              {heureDepuisMinutes(timelineFin)}
+            </small>
+          </div>
+
+          <div className="hb-dayband-track">
+
+            <div className="hb-dayband-line" />
+
+            {/* Début de journée */}
+            <div
+              className="hb-dayband-anchor is-start"
+              style={{ left: '0%' }}
+            >
+              <span className="hb-dayband-main-dot" />
+
+              <div className="hb-dayband-label">
+                <strong>
+                  {heureDepuisMinutes(timelineDebut)}
+                </strong>
+                <small>Début de journée</small>
+              </div>
+            </div>
+
+
+            {/* Début travail réel */}
+            {positionDebutTravail !== null && (
+              <div
+                className="hb-dayband-anchor is-work"
+                style={{
+                  left: `${positionDebutTravail}%`,
+                }}
+              >
+                <span className="hb-dayband-main-dot" />
+
+                <div className="hb-dayband-label">
+                  <strong>
+                    {heureDepuisMinutes(
+                      debutTravailMinute
+                    )}
+                  </strong>
+                  <small>Début travail</small>
+                </div>
+              </div>
+            )}
+
+
+            {/* Rendez-vous */}
+            {rdvTimeline.map((ev, index) => (
+              <button
+                key={`timeline-rdv-${ev.id || index}`}
+                type="button"
+                className={`hb-dayband-event ${
+                  ev.sphere === 'perso'
+                    ? 'is-perso'
+                    : 'is-pro'
+                }`}
+                style={{
+                  left: `${positionTimeline(ev.minute)}%`,
+                }}
+                title={`${ev.heure || ''} ${titreEvenement(ev)}`}
+                aria-label={`Rendez-vous ${ev.heure || ''} ${titreEvenement(ev)}`}
+                onClick={() => onNavigate('planning')}
+              />
+            ))}
+
+
+            {/* Deadlines */}
+            {deadlinesTimeline.map((projet, index) => (
+              <button
+                key={`timeline-deadline-${projet.id || index}`}
+                type="button"
+                className="hb-dayband-event is-deadline"
+                style={{
+                  left: `${positionTimeline(projet.minute)}%`,
+                }}
+                title={`Échéance aujourd’hui ${
+                  projet.nom ||
+                  projet.titre ||
+                  'Projet'
+                }`}
+                aria-label={`Échéance aujourd’hui ${
+                  projet.nom ||
+                  projet.titre ||
+                  'Projet'
+                }`}
+                onClick={() => onNavigate('projets')}
+              />
+            ))}
+
+
+            {/* Position actuelle : POINT UNIQUEMENT */}
+            <div
+              className="hb-dayband-now"
+              style={{
+                left: `${Math.max(
+                  0,
+                  Math.min(
+                    100,
+                    ((minuteActuelle - timelineDebut) /
+                      Math.max(1, timelineFin - timelineDebut)) *
+                      100
+                  )
+                )}%`,
+              }}
+            >
+              <span className="hb-dayband-now-dot" />
+              <small>Tu es ici</small>
+            </div>
+
+
+            {/* Fin travail */}
+            <div
+              className="hb-dayband-anchor is-end"
+              style={{ left: '100%' }}
+            >
+              <span className="hb-dayband-main-dot" />
+
+              <div className="hb-dayband-label">
+                <strong>
+                  {heureDepuisMinutes(timelineFin)}
+                </strong>
+                <small>Fin travail</small>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+          <button
+            type="button"
+            className="hb-dayband-imprevu"
+            onClick={() => setImprevuOpen(true)}
+          >
+            Un imprévu ?
+          </button>
+
+        </div>
+
+
+
+
 
           {/* Colonne gauche : les priorités */}
-          <section className="hb-dash-focus">
-            <div className="hb-dash-focus-glow" aria-hidden="true" />
-
-            <div className="hb-dash-eyebrow">
-              <span className="hb-dash-pulse" aria-hidden="true" />
-              <span>Ce qui mérite ton attention</span>
-            </div>
-
-            {chargement ? (
-              <p className="hb-dash-loading">Chargement…</p>
-            ) : top3.length === 0 ? (
-              <>
-                <h2 className="hb-dash-focus-title">Ton esprit est encore plein.</h2>
-                <p className="hb-dash-focus-hint">
-                  Commence par une décharge mentale. HB+ fera émerger les trois choses qui comptent vraiment aujourd’hui.
-                </p>
-                <div className="hb-dash-focus-cta-row">
-                  <button type="button" className="hb-dash-btn-primary" onClick={() => onNavigate('decharge')}>
-                    Je vide mon cerveau · 2 min
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <h2 className="hb-dash-focus-title">Tes trois priorités du jour.</h2>
-                <p className="hb-dash-focus-hint">HB+ garde ici les trois sujets qui méritent vraiment ton attention.</p>
-
-                <div className="hb-top3-band-title">
-                  <strong>Mes priorités</strong>
-                </div>
-                <div className="hb-dash-prios">
-                  {top3Ordonne.map((idee, index) => (
-                    <button
-                      key={idee.id}
-                      type="button"
-                      className={`hb-dash-prio ${estTermine(idee) ? 'is-done' : ''}`}
-                      onClick={() => basculerPriorite(idee)}
-                      style={{
-                        opacity: estTermine(idee) ? 0.45 : (0.4 + 0.6 * idee._act).toFixed(2),
-                        transition: 'opacity .5s ease',
-                      }}
-                    >
-                      <span className="hb-dash-prio-dot">{estTermine(idee) ? '✓' : index + 1}</span>
-                      <span className="hb-dash-prio-body">
-                        <strong>{idee.texte || idee.titre || idee.title}</strong>
-                        <small>
-                          {idee.projet_nom || idee.type || 'Idée'} ·{' '}
-                          <span style={{ color: (idee.sphere ?? 'pro') === 'perso' ? '#e26d8f' : '#8a90b0', fontWeight: 600 }}>
-                            {(idee.sphere ?? 'pro') === 'perso' ? 'Perso' : 'Pro'}
-                          </span>
-                        </small>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-
-                {(continuiteChargement || continuiteBrain) && (
-                  <div className="hb-continuite-brain">
-                    {continuiteChargement ? (
-                      <p>
-                        Brain regarde ce qu’il reste de ta journée…
-                      </p>
-                    ) : (
-                      <>
-                        <span>
-                          Après cette avancée
-                        </span>
-
-                        <strong>
-                          {continuiteBrain?.decision ===
-                          'proposer_remontee'
-                            ? 'Tu peux continuer si tu en as envie.'
-                            : 'Tu peux garder cet espace.'}
-                        </strong>
-
-                        {continuiteBrain?.message && (
-                          <p>
-                            {continuiteBrain.message}
-                          </p>
-                        )}
-
-                        {continuiteBrain?.decision ===
-                          'proposer_remontee' &&
-                          continuiteBrain?.candidat && (
-                            <div className="hb-continuite-candidat">
-                              <small>
-                                Brain suggère
-                              </small>
-
-                              <strong>
-                                {continuiteBrain.candidat.titre}
-                              </strong>
-
-                              {continuiteBrain.candidat.raison && (
-                                <p>
-                                  {continuiteBrain.candidat.raison}
-                                </p>
-                              )}
-                            </div>
-                          )}
-
-                        <div className="hb-continuite-actions">
-                          <button
-                            type="button"
-                            className="hb-dash-btn-ghost"
-                            onClick={() =>
-                              setContinuiteBrain(null)
-                            }
-                          >
-                            Garder mon espace
-                          </button>
-
-                          {continuiteBrain?.decision ===
-                            'proposer_remontee' &&
-                            continuiteBrain?.candidat && (
-                              <button
-                                type="button"
-                                className="hb-dash-btn-primary"
-                                onClick={appliquerRemonteeBrain}
-                              >
-                                Faire remonter cette priorité
-                              </button>
-                            )}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                <div className="hb-dash-focus-foot">
-                  <div className="hb-dash-progress">
-                    <div className="hb-dash-progress-fill" style={{ width: `${(completees / 3) * 100}%` }} />
-                  </div>
-                  <span>{completees}/3 traité{completees > 1 ? 's' : ''}</span>
-                </div>
-              </>
-            )}
-          </section>
 
 
-        {/* ── Passage de relais : uniquement lorsqu’une transition approche ── */}
-        {clotureActive && !clotureFermee && (
-          <div className="hb-dash-reprise hb-dash-reprise--transition">
-            <div>
-              <span className="hb-dash-reprise-eyebrow">Passage de relais</span>
-              <strong>{itemCloture ? `« ${itemCloture.texte || itemCloture.titre} »` : `Tout est en ordre ${clotureDe}.`}</strong>
-              <p>{itemCloture ? `Un dernier geste avant de passer ${clotureVers}.` : `Tu peux passer ${clotureVers} l’esprit libre.`}</p>
-            </div>
-            <div className="hb-dash-reprise-actions">
-              {itemCloture && (
-                <button type="button" className="hb-dash-btn-primary" onClick={() => { basculerPriorite(itemCloture); fermerCloture() }}>
-                  C’est réglé
-                </button>
-              )}
-              <button type="button" className="hb-dash-btn-ghost" onClick={fermerCloture}>
-                {itemCloture ? 'Ça attendra' : 'Continuer'}
-              </button>
-            </div>
-          </div>
-        )}
 
-        {/* ── Clôture réelle de la journée ── */}
+
+
+
+
+                {/* ── Clôture réelle de la journée ── */}
         {doitProposerCloture && (
           <section className="hb-dash-reprise hb-dash-reprise--end-day">
             <div>
@@ -1461,154 +1535,389 @@ const resultat =
           </section>
         )}
 
-        {/* ── Briefing : deux colonnes ── */}
-        <div className="hb-dash-grid">
+        {/* ── Cockpit principal : 3 cartes ── */}
+        <div className="hb-dash-cockpit">
 
-{/* ── Ma journée ── */}
-          <section className="hb-day-agenda-card">
-            <div className="hb-day-agenda-head">
-              <div>
-                <h2>Ma journée</h2>
-              </div>
-
-              <span>
-                {evenementsAujourdhui.length} événement
-                {evenementsAujourdhui.length > 1 ? 's' : ''}
-              </span>
-            </div>
-
-            <div className="hb-day-agenda-list">
-              {evenementsAujourdhui.length === 0 ? (
-                <div className="hb-day-agenda-empty">
-                  <strong>Rien de prévu pour l’instant.</strong>
-                  <span>Tes rendez-vous apparaîtront ici.</span>
-                </div>
-              ) : (
-                evenementsAujourdhui.map((ev, index) => {
-                  const heure = ev.heure || ''
-                  const minuteEvenement = minutesDepuisMinuit(heure)
-
-                  const estPasse =
-                    Number.isFinite(minuteEvenement) &&
-                    minuteEvenement < minuteActuelle
-
-                  return (
-                    <div
-                      key={ev.id || `${heure}-${index}`}
-                      className={`hb-day-agenda-row ${estPasse ? 'is-past' : ''}`}
-                    >
-                      <time className="hb-day-agenda-time">
-                        {heure || '—'}
-                      </time>
-
-                      <div className="hb-day-agenda-axis">
-                        <span className={`hb-day-agenda-dot color-${index % 5}`} />
-
-                        {index < evenementsAujourdhui.length - 1 && (
-                          <span className="hb-day-agenda-line" />
-                        )}
-                      </div>
-
-                      <div className="hb-day-agenda-content">
-                        <strong>{titreEvenement(ev)}</strong>
-                        <small>
-                          {ev.tag || (ev.sphere === 'perso' ? 'Perso' : 'HB+')}
-                        </small>
-                      </div>
-                    </div>
-                  )
-                })
-              )}
-            </div>
-
-            <div className="hb-day-agenda-end">
-              <span>↓</span>
-              Fin de journée · {heureDepuisMinutes(timelineFin)}
-            </div>
-
-            <button
-              type="button"
-              className="hb-day-agenda-add"
-              onClick={() => onNavigate('planning')}
-            >
-              + Ajouter un événement
-            </button>
-          </section>
-
-
-          {/* Colonne droite : ce qui ne doit pas se perdre */}
-          <div className="hb-dash-side">
+          {/* ── Choses en attente ── */}
+          <div className="hb-dash-cockpit-cell hb-dash-cockpit-cell--waiting">
             <WaitingDecisionCarousel
-                            user={user}
-enAttente={enAttenteTest}
+              user={user}
+              enAttente={enAttenteTest}
               projets={projets}
               top3={top3}
               idees={idees}
               evenements={evenements}
               onNavigate={onNavigate}
-              />
+              onRefresh={() => chargerDashboard()}
+            />
+          </div>
 
-            <section className="hb-dash-card hb-dash-resume-card">
-              <div className="hb-dash-resume-head">
-                <p className="hb-dash-kicker">Là où tu t’es arrêtée</p>
-                {reprise?.item?.est_top3 && <span className="hb-dash-resume-badge">TOP 3</span>}
+
+          {/* ── TOP 3 ── */}
+          <section className="hb-dash-top3-card">
+
+            <div className="hb-dash-top3-card-head">
+              <div>
+                <p className="hb-dash-top3-kicker">Aujourd’hui</p>
+                <h2>TOP 3</h2>
               </div>
 
-              {reprise ? (
-                <>
-                  <strong className="hb-dash-resume-title">{reprise.titre}</strong>
-                  <p className="hb-dash-resume-detail">{reprise.detail}</p>
-
-                  <button
-                    type="button"
-                    className="hb-dash-resume-action"
-                    onClick={reprise.action}
-                  >
-                    {reprise.terminee ? 'Continuer' : 'Reprendre'} →
-                  </button>
-                </>
-              ) : (
-                <>
-                  <strong className="hb-dash-resume-title">Rien à reprendre pour l’instant.</strong>
-                  <p className="hb-dash-resume-detail">
-                    Dès que tu avanceras sur un sujet, HB+ gardera ton point d’arrêt ici.
-                  </p>
-                </>
+              {top3.length > 0 && (
+                <span className="hb-dash-top3-count">
+                  {completees}/3
+                </span>
               )}
-            </section>
+            </div>
+
+
+            {chargement ? (
+
+              <p className="hb-dash-top3-loading">
+                Chargement…
+              </p>
+
+            ) : top3.length === 0 ? (
+
+              <div className="hb-dash-top3-empty">
+                <strong>Ton TOP 3 est encore vide.</strong>
+
+                <p>
+                  Fais une décharge pour laisser HB+ faire émerger
+                  ce qui mérite vraiment ton attention.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('decharge')}
+                >
+                  Faire une décharge
+                </button>
+              </div>
+
+            ) : (
+
+              <>
+                <div className="hb-dash-top3-list">
+
+                  {top3Ordonne.map((idee, index) => {
+
+                    const done = estTermine(idee)
+
+                    return (
+                      <button
+                        key={idee.id}
+                        type="button"
+                        className={`hb-dash-top3-item ${done ? 'is-done' : ''}`}
+                        onClick={() => basculerPriorite(idee)}
+                      >
+
+                        <span className="hb-dash-top3-number">
+                          {done ? '✓' : index + 1}
+                        </span>
+
+                        <span className="hb-dash-top3-content">
+
+                          <strong>
+                            {idee.texte || idee.titre || idee.title}
+                          </strong>
+
+                          <span className="hb-dash-top3-meta">
+
+                            <span>
+                              {idee.projet_nom || idee.type || 'Idée'}
+                            </span>
+
+                            <span
+                              className={
+                                (idee.sphere ?? 'pro') === 'perso'
+                                  ? 'is-perso'
+                                  : 'is-pro'
+                              }
+                            >
+                              {(idee.sphere ?? 'pro') === 'perso'
+                                ? 'Perso'
+                                : 'Pro'}
+                            </span>
+
+                          </span>
+
+                        </span>
+
+                        <span className="hb-dash-top3-check">
+                          {done ? '✓' : ''}
+                        </span>
+
+                      </button>
+                    )
+                  })}
+
+                </div>
+
+                {continuiteChargement && (
+                  <div className="hb-dash-continuite">
+                    <p>Brain regarde la suite…</p>
+                  </div>
+                )}
+
+                {!continuiteChargement &&
+                  continuiteBrain?.decision === 'proposer_remontee' &&
+                  continuiteBrain?.candidat && (
+                    <div className="hb-dash-continuite">
+                      <p className="hb-dash-continuite-kicker">
+                        Une place vient de se libérer
+                      </p>
+
+                      <strong>
+                        {continuiteBrain.message ||
+                          "Brain pense qu'une autre priorité mérite ton attention."}
+                      </strong>
+
+                      <div className="hb-dash-continuite-candidat">
+                        {continuiteBrain.candidat.titre ||
+                          continuiteBrain.candidat.texte ||
+                          'Nouvelle priorité'}
+                      </div>
+
+                      {continuiteBrain.raison && (
+                        <p>
+                          {continuiteBrain.raison}
+                        </p>
+                      )}
+
+                      <div className="hb-dash-continuite-actions">
+                        <button
+                          type="button"
+                          onClick={appliquerRemonteeBrain}
+                        >
+                          Ajouter au TOP 3
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setContinuiteBrain(null)}
+                        >
+                          Garder l’espace libre
+                        </button>
+                      </div>
                     </div>
+                  )}
 
-  
+                {!continuiteChargement &&
+                  continuiteBrain?.decision === 'garder_espace' && (
+                    <div className="hb-dash-continuite">
+                      <p>
+                        {continuiteBrain.message ||
+                          "Tu as avancé. Cet espace peut rester libre pour l’instant."}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => setContinuiteBrain(null)}
+                      >
+                        OK
+                      </button>
+                    </div>
+                  )}
+
+
+                <div className="hb-dash-top3-footer">
+
+                  <div className="hb-dash-top3-progress">
+                    <span
+                      style={{
+                        width: `${Math.min(100, (completees / 3) * 100)}%`
+                      }}
+                    />
+                  </div>
+
+                  <small>
+                    {completees}/3 traité{completees > 1 ? 's' : ''}
+                  </small>
+
+                </div>
+              </>
+            )}
+
+          </section>
+
+
+
+          {/* ── Agenda Dashboard ── */}
+          <section className="hb-dash-agenda-card">
+
+            <div className="hb-dash-agenda-head">
+              <div>
+                <p className="hb-dash-agenda-kicker">
+                  Agenda
+                </p>
+
+                <h2>Cette semaine</h2>
+              </div>
+
+              <button
+                type="button"
+                className="hb-dash-agenda-open"
+                onClick={() => onNavigate('planning')}
+              >
+                Voir le planning →
+              </button>
+            </div>
+
+
+            <div className="hb-dash-agenda-days">
+
+              {Array.from({ length: 7 }, (_, index) => {
+
+                const date = new Date()
+
+                const currentDay = date.getDay()
+
+                const mondayOffset =
+                  currentDay === 0
+                    ? -6
+                    : 1 - currentDay
+
+                date.setHours(12, 0, 0, 0)
+
+                date.setDate(
+                  date.getDate() +
+                  mondayOffset +
+                  index
+                )
+
+                const dateKey =
+                  hbDashboardDateKey(date)
+
+                const isToday =
+                  dateKey ===
+                  hbDashboardDateKey(new Date())
+
+                const isSelected =
+                  dateKey ===
+                  selectedPlanningDay
+
+                return (
+                  <button
+                    key={dateKey}
+                    type="button"
+                    className={`hb-dash-agenda-day ${
+                      isToday ? 'is-today' : ''
+                    } ${
+                      isSelected ? 'is-selected' : ''
+                    }`}
+                    onClick={() =>
+                      setSelectedPlanningDay(dateKey)
+                    }
+                    aria-pressed={isSelected}
+                  >
+                    <span>
+                      {date
+                        .toLocaleDateString(
+                          'fr-FR',
+                          { weekday: 'short' }
+                        )
+                        .replace('.', '')}
+                    </span>
+
+                    <strong>
+                      {date.getDate()}
+                    </strong>
+                  </button>
+                )
+              })}
+
+            </div>
+
+
+            <div className="hb-dash-agenda-content">
+
+              <div className="hb-dash-agenda-selected-date">
+                {new Date(
+                  `${selectedPlanningDay}T12:00:00`
+                ).toLocaleDateString(
+                  'fr-FR',
+                  {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                  }
+                )}
+              </div>
+
+
+              {evenementsJourSelectionne.length > 0 ? (
+
+                <div className="hb-dash-agenda-events">
+
+                  {evenementsJourSelectionne
+                    .slice(0, 4)
+                    .map((event, index) => (
+
+                      <div
+                        key={event.id || index}
+                        className="hb-dash-agenda-event"
+                      >
+
+                        <span
+                          className={`hb-dash-agenda-event-dot ${
+                            event.sphere === 'perso'
+                              ? 'is-perso'
+                              : 'is-pro'
+                          }`}
+                        />
+
+                        <div className="hb-dash-agenda-event-copy">
+
+                          <strong>
+                            {event.titre ||
+                              event.nom ||
+                              event.title ||
+                              'Événement'}
+                          </strong>
+
+                          <small>
+                            {event.heure ||
+                              event.start_time ||
+                              'Heure non précisée'}
+                          </small>
+
+                        </div>
+
+                      </div>
+
+                    ))}
+
+                </div>
+
+              ) : (
+
+                <div className="hb-dash-agenda-empty">
+                  <strong>
+                    Rien de prévu.
+                  </strong>
+
+                  <span>
+                    Cette journée est libre pour le moment.
+                  </span>
+                </div>
+
+              )}
+
+            </div>
+
+
+            <button
+              type="button"
+              className="hb-dash-agenda-add"
+              onClick={() => onNavigate('planning')}
+            >
+              + Ajouter un événement
+            </button>
+
+          </section>
 
         </div>
 
-        <div className="hb-imprevu-trigger-wrap">
-          <button
-            type="button"
-            className="hb-imprevu-trigger"
-            onClick={() => setImprevuOpen(true)}
-          >
-            <span>+</span>
-            Un imprévu ?
-          </button>
-        </div>
-
-        <DashboardLiveStrip
-          top3={top3}
-          enAttente={enAttente}
-          projets={projets}
-          prochaineBascule={prochaineBascule}
-          onNavigate={onNavigate}
-        />
-
-        {/* ── Pied ── */}
-      <footer className="hb-dash-foot">
-        <span className="hb-dash-foot-phrase">
-          {piedPhrase(completees)}
-        </span>
-
-        <span className="hb-dash-foot-line" />
-      </footer>
 
       <ImprevuModal
         open={imprevuOpen}

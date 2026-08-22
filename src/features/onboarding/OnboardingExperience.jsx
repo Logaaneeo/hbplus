@@ -169,7 +169,7 @@ export default function OnboardingExperience({ user, onDone }) {
             <>
               <div className="hb-onb-illustration"><BrainSketch /></div>
               <p className="hb-onb-eyebrow">Bienvenue dans HB+</p>
-              <h1 id="hb-onb-title">Ici, tu ne vas pas apprendre à faire plus.</h1>
+              <h1 className="hb-type-t1" id="hb-onb-title">Ici, tu ne vas pas apprendre à faire plus.</h1>
               <p className="hb-onb-copy">
                 HB+ est là pour t’aider à garder le cap entre ton entreprise et ta vraie vie. Il retient, trie et remet au bon moment ce qui mérite ton attention.
               </p>
@@ -183,7 +183,7 @@ export default function OnboardingExperience({ user, onDone }) {
             <>
               <div className="hb-onb-illustration"><GridSketch /></div>
               <p className="hb-onb-eyebrow">Ton copilote se configure</p>
-              <h1 id="hb-onb-title">Pas le même métier. Pas le même rythme. Pas le même HB+.</h1>
+              <h1 className="hb-type-t1" id="hb-onb-title">Pas le même métier. Pas le même rythme. Pas le même HB+.</h1>
               <p className="hb-onb-copy">
                 Une community manager, une thérapeute ou une créatrice de boutique n’ont ni les mêmes priorités, ni les mêmes journées. Je vais donc commencer par comprendre la tienne.
               </p>
@@ -196,7 +196,7 @@ export default function OnboardingExperience({ user, onDone }) {
           {step === 2 && (
             <>
               <p className="hb-onb-eyebrow">Faisons connaissance</p>
-              <h1 id="hb-onb-title">Comment tu t’appelles ?</h1>
+              <h1 className="hb-type-t1" id="hb-onb-title">Comment tu t’appelles ?</h1>
               <p className="hb-onb-copy">Je vais utiliser ton prénom dans les briefings et les moments où HB+ te remet sur le cap.</p>
               <label className="hb-onb-field">
                 <span>Ton prénom</span>
@@ -217,7 +217,7 @@ export default function OnboardingExperience({ user, onDone }) {
             <>
               <div className="hb-onb-illustration hb-onb-illustration-small"><BulbSketch /></div>
               <p className="hb-onb-eyebrow">Ton entreprise</p>
-              <h1 id="hb-onb-title">Qu’est-ce que tu fais dans la vie ?</h1>
+              <h1 className="hb-type-t1" id="hb-onb-title">Qu’est-ce que tu fais dans la vie ?</h1>
               <p className="hb-onb-copy">
                 Écris-le naturellement. Ce n’est pas une catégorie administrative : c’est une information que l’IA utilisera demain pour comprendre tes projets, ton vocabulaire et tes priorités.
               </p>
@@ -241,7 +241,7 @@ export default function OnboardingExperience({ user, onDone }) {
           {step === 4 && (
             <>
               <p className="hb-onb-eyebrow">Ton rythme de travail</p>
-              <h1 id="hb-onb-title">À quels moments ton entreprise a vraiment ta place ?</h1>
+              <h1 className="hb-type-t1" id="hb-onb-title">À quels moments ton entreprise a vraiment ta place ?</h1>
               <p className="hb-onb-copy">Je m’en servirai pour éviter de te pousser du travail au mauvais moment et pour adapter tes briefings à ta semaine réelle.</p>
 
               <div className="hb-onb-segmented" role="group" aria-label="Type d'horaires">
@@ -308,7 +308,7 @@ export default function OnboardingExperience({ user, onDone }) {
             <>
               <div className="hb-onb-illustration"><BrainSketch /></div>
               <p className="hb-onb-eyebrow">HB+ commence à te connaître</p>
-              <h1 id="hb-onb-title">Parfait, {prenom.trim() || 'on y est'}.</h1>
+              <h1 className="hb-type-t1" id="hb-onb-title">Parfait, {prenom.trim() || 'on y est'}.</h1>
               <p className="hb-onb-copy">
                 Tu es <strong>{metier.trim()}</strong>. Ton espace va partir de ce contexte pour organiser tes journées sans traiter ton entreprise comme si elle ressemblait à celle de tout le monde.
               </p>

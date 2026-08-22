@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { analyserImprevu } from '../../services/brain/imprevuService.js'
 import '../../styles/components/imprevu-modal.css'
 
@@ -19,23 +19,24 @@ export default function ImprevuModal({
   const [validation, setValidation] = useState(false)
   const [erreurValidation, setErreurValidation] = useState('')
 
-  const dernierTop = useMemo(
-    () => top3.filter((item) => !item.traite).at(-1) || null,
-    [top3]
-  )
-
   useEffect(() => {
     if (!open) return
 
-    setStep(1)
-    setQuoi('')
-    setDuree(null)
-    setPrioritaire(null)
-    setAnalyse(false)
-    setReorganisation(null)
-    setReporterChoisis([])
-    setValidation(false)
-    setErreurValidation('')
+    const timer = window.setTimeout(() => {
+      setStep(1)
+      setQuoi('')
+      setDuree(null)
+      setPrioritaire(null)
+      setAnalyse(false)
+      setReorganisation(null)
+      setReporterChoisis([])
+      setValidation(false)
+      setErreurValidation('')
+    }, 0)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
   }, [open])
 
   useEffect(() => {
@@ -43,32 +44,38 @@ export default function ImprevuModal({
 
     let actif = true
 
-    setAnalyse(true)
-
-    analyserImprevu({
-      imprevu: quoi,
-      dureeMin: duree || 30,
-      prioritaire,
-      priorites: top3.map((item) => ({
-        titre: item.texte || item.titre || 'Priorité',
-        minutes: item.minutes || null,
-      })),
-    }).then((resultat) => {
+    const timer = window.setTimeout(() => {
       if (!actif) return
-      setReorganisation(resultat)
 
-      const proposes = Array.isArray(resultat?.reporter)
-        ? resultat.reporter.filter(Boolean)
-        : []
+      setAnalyse(true)
 
-      setReporterChoisis(proposes)
-      setAnalyse(false)
-    })
+      analyserImprevu({
+        imprevu: quoi,
+        dureeMin: duree || 30,
+        prioritaire,
+        priorites: top3.map((item) => ({
+          titre: item.texte || item.titre || 'Priorité',
+          minutes: item.minutes || null,
+        })),
+      }).then((resultat) => {
+        if (!actif) return
+
+        setReorganisation(resultat)
+
+        const proposes = Array.isArray(resultat?.reporter)
+          ? resultat.reporter.filter(Boolean)
+          : []
+
+        setReporterChoisis(proposes)
+        setAnalyse(false)
+      })
+    }, 0)
 
     return () => {
       actif = false
+      window.clearTimeout(timer)
     }
-  }, [step])
+  }, [step, quoi, duree, prioritaire, top3])
 
   if (!open) return null
 
@@ -91,7 +98,7 @@ export default function ImprevuModal({
         {step === 1 && (
           <>
             <span className="hb-imprevu-kicker">Un imprévu</span>
-            <h2>Que se passe-t-il ?</h2>
+            <h2 className="hb-type-t3">Que se passe-t-il ?</h2>
 
             <input
               autoFocus
@@ -120,7 +127,7 @@ export default function ImprevuModal({
         {step === 2 && (
           <>
             <span className="hb-imprevu-kicker">Durée</span>
-            <h2>Combien de temps ça va prendre ?</h2>
+            <h2 className="hb-type-t3">Combien de temps ça va prendre ?</h2>
 
             <div className="hb-imprevu-chips">
               {[15, 30, 60, 120].map((value) => (
@@ -159,7 +166,7 @@ export default function ImprevuModal({
         {step === 3 && (
           <>
             <span className="hb-imprevu-kicker">Priorité</span>
-            <h2>Est-ce que ça passe avant ce que tu avais prévu ?</h2>
+            <h2 className="hb-type-t3">Est-ce que ça passe avant ce que tu avais prévu ?</h2>
 
             <div className="hb-imprevu-chips vertical">
               <button
@@ -202,7 +209,7 @@ export default function ImprevuModal({
 
             {analyse ? (
               <>
-                <h2>Je regarde ta journée.</h2>
+                <h2 className="hb-type-t3">Je regarde ta journée.</h2>
                 <p className="hb-imprevu-copy">
                   HB+ vérifie ce qui peut bouger sans casser ton cap.
                 </p>
@@ -213,7 +220,7 @@ export default function ImprevuModal({
                   Impact sur ta journée
                 </span>
 
-                <h2>
+                <h2 className="hb-type-t3">
                   {reorganisation?.message ||
                     "Cet imprévu mérite une place aujourd’hui."}
                 </h2>
@@ -405,7 +412,7 @@ export default function ImprevuModal({
               </>
             ) : (
               <>
-                <h2>Alors on ne bouscule rien.</h2>
+                <h2 className="hb-type-t3">Alors on ne bouscule rien.</h2>
 
                 <p className="hb-imprevu-copy">
                   {reorganisation?.message ||

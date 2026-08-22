@@ -4,6 +4,7 @@ import { Card, EmptyState, PageHeader } from '../../components/ui/index.js'
 import BrainSketch from '../../components/sketches/Brain.jsx'
 import { supabase } from '../../services/supabase/client.js'
 import { useTempsReel } from '../../hooks/useTempsReel.js'
+import { dateLocaleKey } from '../../utils/dateLocal.js'
 
 const BADGES = [
   {
@@ -69,7 +70,7 @@ const BADGES = [
 ]
 
 function dateKey(date) {
-  return date.toISOString().slice(0, 10)
+  return dateLocaleKey(date)
 }
 
 function addDays(date, days) {
@@ -117,12 +118,13 @@ export default function MonParcoursPage({ user }) {
   const [streak, setStreak] = useState(null)
   const [history, setHistory] = useState([])
   const [idees, setIdees] = useState([])
-  const [taches, setTaches] = useState([])
   const [evenements, setEvenements] = useState([])
   const [projets, setProjets] = useState([])
 
   useEffect(() => {
     loadData()
+    // Le chargement doit être relancé uniquement lorsque l'utilisateur change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id])
 
   async function loadData() {
@@ -134,7 +136,6 @@ export default function MonParcoursPage({ user }) {
       streakResponse,
       historyResponse,
       ideasResponse,
-      tasksResponse,
       eventsResponse,
       projectsResponse,
     ] = await Promise.all([
@@ -157,11 +158,6 @@ export default function MonParcoursPage({ user }) {
         .eq('utilisateur_id', user.id),
 
       supabase
-        .from('idees')
-        .select('*')
-        .eq('utilisateur_id', user.id),
-
-      supabase
         .from('evenements')
         .select('*')
         .eq('utilisateur_id', user.id),
@@ -175,14 +171,12 @@ export default function MonParcoursPage({ user }) {
     if (streakResponse.error) console.warn('Erreur streak :', streakResponse.error.message)
     if (historyResponse.error) console.warn('Erreur historique :', historyResponse.error.message)
     if (ideasResponse.error) console.warn('Erreur idées :', ideasResponse.error.message)
-    if (tasksResponse.error) console.warn('Erreur tâches :', tasksResponse.error.message)
     if (eventsResponse.error) console.warn('Erreur événements :', eventsResponse.error.message)
     if (projectsResponse.error) console.warn('Erreur projets :', projectsResponse.error.message)
 
     setStreak(streakResponse.data || null)
     setHistory(historyResponse.data || [])
     setIdees(ideasResponse.data || [])
-    setTaches(tasksResponse.data || [])
     setEvenements(eventsResponse.data || [])
     setProjets(projectsResponse.data || [])
     setLoading(false)
@@ -200,8 +194,7 @@ export default function MonParcoursPage({ user }) {
 
   useTempsReel(
     user?.id,
-    (table) => {
-
+    () => {
       loadData()
     },
     [
@@ -209,6 +202,16 @@ export default function MonParcoursPage({ user }) {
       'projets',
       'evenements',
     ]
+  )
+
+  const taches = useMemo(
+    () =>
+      idees.filter(
+        (idee) =>
+          String(idee?.type || '').trim().toLowerCase() === 'tâche' ||
+          String(idee?.type || '').trim().toLowerCase() === 'tache'
+      ),
+    [idees]
   )
 
   const stats = useMemo(() => {
@@ -325,7 +328,7 @@ export default function MonParcoursPage({ user }) {
 
               <p>
                 Ton record personnel est de <strong>{stats.record}</strong> jour{stats.record > 1 ? 's' : ''}.
-                La fenêtre de streak reste souple sur 25h pour respecter les vraies journées d’entrepreneur.
+                Chaque jour où tu reviens dans HB+ fait grandir ta série.
               </p>
             </Card>
 
@@ -361,7 +364,7 @@ export default function MonParcoursPage({ user }) {
               <div className="hb-panel-head">
                 <div>
                   <p className="hb-panel-label">30 derniers jours</p>
-                  <h2>Régularité</h2>
+                  <h2 className="hb-type-t3">Régularité</h2>
                 </div>
               </div>
 
@@ -386,7 +389,7 @@ export default function MonParcoursPage({ user }) {
 
             <Card className="hb-weekly-card">
               <p className="hb-panel-label">Cette semaine</p>
-              <h2>Progression</h2>
+              <h2 className="hb-type-t3">Progression</h2>
 
               <div className="hb-weekly-progress">
                 {weeklyProgress.map((item) => {
@@ -413,7 +416,7 @@ export default function MonParcoursPage({ user }) {
             <div className="hb-section-head">
               <div>
                 <p className="hb-panel-label">Badges</p>
-                <h2>Accomplissements</h2>
+                <h2 className="hb-type-t3">Accomplissements</h2>
               </div>
 
               <span>{badgeStates.filter((badge) => badge.isUnlocked).length}/{badgeStates.length}</span>
@@ -440,7 +443,7 @@ export default function MonParcoursPage({ user }) {
             <div className="hb-section-head">
               <div>
                 <p className="hb-panel-label">Journal</p>
-                <h2>Activité récente</h2>
+                <h2 className="hb-type-t3">Activité récente</h2>
               </div>
             </div>
 
@@ -454,7 +457,7 @@ export default function MonParcoursPage({ user }) {
               <div className="hb-activity-log">
                 {Object.entries(groupedHistory).map(([date, items]) => (
                   <div key={date} className="hb-activity-group">
-                    <h3>{formatActivityDate(date)}</h3>
+                    <h3 className="hb-type-t4">{formatActivityDate(date)}</h3>
 
                     <div>
                       {items.map((item) => (

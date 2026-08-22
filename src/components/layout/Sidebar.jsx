@@ -1,13 +1,11 @@
 import { useState } from 'react'
-import BrainSketch from '../sketches/Brain.jsx'
 import BulbSketch from '../sketches/Bulb.jsx'
 import GridSketch from '../sketches/Grid.jsx'
 import FolderSketch from '../sketches/Folder.jsx'
 import CalendarSketch from '../sketches/Calendar.jsx'
 import NetworkSketch from '../sketches/Network.jsx'
-import SettingsSketch from '../sketches/Settings.jsx'
 import LogoutSketch from '../sketches/Logout.jsx'
-import { pageAutorisee, estPremium, lancementOuvert } from '../../lib/access.js'
+import { pageAutorisee, lancementOuvert } from '../../lib/access.js'
 
 const CLE_COLLAPSED = 'hb-sidebar-collapsed'
 
@@ -33,11 +31,10 @@ function ChevronSketch({ className }) {
 // un clic verrouillé renvoie vers le paywall.
 const NAV_ITEMS = [
   { id: 'dashboard', label: "Aujourd'hui", icon: GridSketch, premium: true },
-  { id: 'decharge', label: 'Décharge', icon: BrainSketch, premium: false },
+
   { id: 'idees', label: "Banque d'idées", icon: BulbSketch, premium: false },
-  { id: 'projets', label: 'Projets', icon: FolderSketch, premium: true },
-  // Planning : masqué de la sidebar en V1 — reste accessible depuis le dashboard.
-  // { id: 'planning', label: 'Planning', icon: CalendarSketch, premium: true },
+  { id: 'projets', label: 'Mon entreprise', icon: FolderSketch, premium: true },
+  { id: 'planning', label: 'Planning', icon: CalendarSketch, premium: true },
   { id: 'reseau', label: 'Réseau', icon: NetworkSketch, premium: true },
   // Mon Parcours : masqué pour la V1.
   // { id: 'parcours', label: 'Mon Parcours', icon: null, premium: true },
@@ -56,10 +53,9 @@ function LockGlyph() {
 
 export default function Sidebar({ currentPage, onNavigate, user, onDeconnexion }) {
   const [collapsed, setCollapsed] = useState(lireEtatReduit)
-  const prenom = user?.user_metadata?.prenom || user?.email?.split('@')[0] || 'HB+'
   const acces = pageAutorisee('projets', user) // vrai seulement si lancement + abonné
   const messageVerrou = lancementOuvert()
-    ? 'Réservé aux abonnés — clique pour débloquer'
+    ? 'Réservé aux abonnés · clique pour débloquer'
     : 'Ouverture le 7 septembre'
 
   function toggleCollapsed() {

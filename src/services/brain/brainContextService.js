@@ -5,6 +5,7 @@ import {
   getElementsProjets,
   getObjectifsEntreprise,
 } from '../../db.js'
+import { timestampDeadlineLocale } from '../../utils/dateLocal.js'
 
 function estTermine(item) {
   const statut = String(item?.statut || '').toLowerCase()
@@ -131,14 +132,14 @@ function nettoyerProjet(
         }
 
         const aDeadline =
-          a.deadline
-            ? new Date(a.deadline).getTime()
-            : Number.POSITIVE_INFINITY
+          timestampDeadlineLocale(
+            a.deadline
+          )
 
         const bDeadline =
-          b.deadline
-            ? new Date(b.deadline).getTime()
-            : Number.POSITIVE_INFINITY
+          timestampDeadlineLocale(
+            b.deadline
+          )
 
         if (aDeadline !== bDeadline) {
           return aDeadline - bDeadline

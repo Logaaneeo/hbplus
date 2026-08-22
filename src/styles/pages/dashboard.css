@@ -2872,3 +2872,5715 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
     min-height: 320px !important;
   }
 }
+/* =========================================================
+   HB+ V4 · MINI PLANNING DASHBOARD
+   ========================================================= */
+
+.hb-dash-planning-card {
+  width: 100% !important;
+  max-width: none !important;
+  height: 370px !important;
+  min-height: 370px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+
+  border-radius: 24px !important;
+  background: rgba(255,255,255,.88);
+  border: 1px solid rgba(35,29,51,.06);
+  box-shadow: 0 8px 24px rgba(35,29,51,.035);
+  overflow: hidden;
+}
+
+.hb-dash-planning-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hb-dash-planning-title {
+  display: block;
+  margin-top: 6px;
+  color: #231d33;
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+
+.hb-dash-planning-open {
+  border: 0;
+  background: transparent;
+  color: #8f43c8;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px 0;
+  white-space: nowrap;
+}
+
+.hb-dash-planning-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 18px;
+}
+
+.hb-dash-planning-day {
+  min-width: 0;
+  padding: 7px 2px;
+  border-radius: 12px;
+  text-align: center;
+  background: rgba(246,244,248,.72);
+}
+
+.hb-dash-planning-day span {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: rgba(35,29,51,.38);
+}
+
+.hb-dash-planning-day strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: #332b43;
+}
+
+.hb-dash-planning-day.is-today {
+  background: rgba(168,85,247,.12);
+}
+
+.hb-dash-planning-day.is-today span,
+.hb-dash-planning-day.is-today strong {
+  color: #8f43c8;
+}
+
+.hb-dash-planning-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 14px;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.hb-dash-planning-event {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(247,246,249,.72);
+  text-align: left;
+  cursor: pointer;
+}
+
+.hb-dash-planning-event-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 999px;
+  background: #8f43c8;
+}
+
+.hb-dash-planning-event-dot.is-perso {
+  background: #d77aa5;
+}
+
+.hb-dash-planning-event div {
+  min-width: 0;
+}
+
+.hb-dash-planning-event strong {
+  display: block;
+  color: #2c2638;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hb-dash-planning-event small {
+  display: block;
+  margin-top: 2px;
+  color: rgba(35,29,51,.44);
+  font-size: 10px;
+}
+
+.hb-dash-planning-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  padding: 14px;
+  border: 1px dashed rgba(143,67,200,.18);
+  border-radius: 14px;
+  background: rgba(252,249,255,.72);
+  text-align: left;
+  cursor: pointer;
+}
+
+.hb-dash-planning-empty span {
+  color: rgba(35,29,51,.48);
+  font-size: 12px;
+}
+
+.hb-dash-planning-empty strong {
+  color: #8f43c8;
+  font-size: 12px;
+}
+
+.hb-dash-planning-add {
+  margin-top: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(168,85,247,.10);
+  color: #8f43c8;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hb-dash-planning-add:hover {
+  background: rgba(168,85,247,.16);
+}
+
+@media (max-width: 760px) {
+  .hb-dash-planning-card {
+    height: auto !important;
+    min-height: 320px !important;
+  }
+
+  .hb-dash-planning-days {
+    gap: 4px;
+  }
+}
+
+
+/* ============================================================
+   HB+ V4 — Dashboard final
+   Timeline = grand bandeau horizontal
+   TOP 3 = carte compacte
+   ============================================================ */
+
+/* ── TIMELINE : bandeau principal sous le hero ── */
+
+.hb-dash-dayline {
+  position: relative;
+  width: 100%;
+  margin: 18px 0 22px;
+  padding: 0;
+}
+
+.hb-dash-dayline-track {
+  position: relative;
+  min-height: 104px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+
+  padding: 20px 28px;
+
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--hb-accent, #A855F7) 7%, #fff),
+      rgba(255,255,255,.94) 45%,
+      #fff
+    );
+
+  border: 1px solid rgba(28, 27, 26, 0.07);
+  border-radius: 26px;
+
+  box-shadow:
+    0 1px 2px rgba(28, 27, 26, 0.03),
+    0 12px 34px rgba(28, 27, 26, 0.045);
+
+  overflow: hidden;
+}
+
+.hb-dash-dayline-track::before {
+  content: "";
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  top: 50%;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--hb-accent, #A855F7) 18%, transparent) 10%,
+    rgba(28,27,26,.08) 50%,
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+/* Maintenant */
+
+.hb-dash-dayline-context {
+  position: relative;
+  z-index: 2;
+
+  flex: 0 0 auto;
+
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  column-gap: 9px;
+
+  align-items: center;
+
+  padding: 12px 16px;
+
+  background: rgba(255,255,255,.9);
+  border: 1px solid rgba(28,27,26,.07);
+  border-radius: 17px;
+
+  box-shadow: 0 5px 18px rgba(28,27,26,.045);
+}
+
+.hb-dash-dayline-context-dot {
+  grid-row: 1 / 3;
+
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+
+  background: var(--hb-accent, #A855F7);
+
+  box-shadow:
+    0 0 0 5px
+    color-mix(in srgb, var(--hb-accent, #A855F7) 10%, transparent);
+}
+
+.hb-dash-dayline-context strong {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.hb-dash-dayline-context small {
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(28,27,26,.42);
+}
+
+/* Événements */
+
+.hb-dash-dayline-events {
+  position: relative;
+  z-index: 2;
+
+  flex: 1;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-width: 0;
+}
+
+.hb-dash-dayline-event {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  min-width: 0;
+
+  padding: 11px 14px;
+
+  background: rgba(255,255,255,.88);
+  border: 1px solid rgba(28,27,26,.065);
+  border-radius: 16px;
+
+  cursor: pointer;
+
+  text-align: left;
+
+  box-shadow: 0 3px 12px rgba(28,27,26,.025);
+
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    opacity .18s ease;
+}
+
+.hb-dash-dayline-event:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(28,27,26,.06);
+}
+
+.hb-dash-dayline-event.is-past {
+  opacity: .46;
+}
+
+.hb-dash-dayline-event-dot {
+  flex: none;
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+}
+
+.hb-dash-dayline-event-dot.is-pro {
+  background: var(--hb-accent, #A855F7);
+}
+
+.hb-dash-dayline-event-dot.is-perso {
+  background: #e26d8f;
+}
+
+.hb-dash-dayline-event > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hb-dash-dayline-event strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hb-dash-dayline-event small {
+  max-width: 145px;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  font-size: 11px;
+  color: rgba(28,27,26,.48);
+}
+
+.hb-dash-dayline-empty {
+  position: relative;
+  z-index: 2;
+
+  font-size: 13px;
+  color: rgba(28,27,26,.4);
+}
+
+.hb-dash-dayline-open {
+  position: relative;
+  z-index: 2;
+
+  flex: none;
+
+  border: 0;
+  background: transparent;
+
+  padding: 10px 4px;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  color: var(--hb-accent, #A855F7);
+
+  cursor: pointer;
+}
+
+
+/* ============================================================
+   ZONE PRINCIPALE
+   TOP 3 n'est PLUS le grand panneau dominant
+   ============================================================ */
+
+.hb-dash-grid {
+  grid-template-columns:
+    minmax(340px, .92fr)
+    minmax(390px, 1.08fr);
+
+  gap: 20px;
+  align-items: start;
+}
+
+
+/* ── TOP 3 : CARTE ── */
+
+.hb-dash-focus {
+  position: relative;
+
+  min-height: 0;
+  height: auto;
+
+  padding: 26px;
+
+  border-radius: 26px;
+
+  background: var(--hb-surface, #fff);
+
+  border: 1px solid rgba(28,27,26,.065);
+
+  box-shadow:
+    0 1px 2px rgba(28,27,26,.025),
+    0 10px 30px rgba(28,27,26,.04);
+
+  overflow: hidden;
+}
+
+.hb-dash-focus-glow {
+  width: 230px;
+  height: 230px;
+
+  top: -125px;
+  left: -90px;
+
+  opacity: .7;
+}
+
+.hb-dash-focus-title {
+  margin-top: 15px;
+
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.hb-dash-focus-hint {
+  margin-top: 7px;
+
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.hb-top3-band-title {
+  margin-top: 20px;
+}
+
+.hb-top3-band-title strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(28,27,26,.48);
+}
+
+
+/* Priorités compactes */
+
+.hb-dash-prios {
+  margin-top: 10px;
+  gap: 8px;
+}
+
+.hb-dash-prio {
+  min-height: 58px;
+
+  gap: 11px;
+
+  padding: 11px 13px;
+
+  border-radius: 15px;
+
+  background: rgba(248,247,244,.62);
+}
+
+.hb-dash-prio-dot {
+  width: 25px;
+  height: 25px;
+
+  font-size: 11px;
+}
+
+.hb-dash-prio-body strong {
+  font-size: 13.5px;
+  line-height: 1.28;
+}
+
+.hb-dash-prio-body small {
+  margin-top: 2px;
+  font-size: 10.5px;
+}
+
+
+/* Progression compacte */
+
+.hb-dash-focus-foot {
+  margin-top: 16px;
+  padding-top: 13px;
+
+  gap: 10px;
+}
+
+.hb-dash-progress {
+  height: 4px;
+}
+
+.hb-dash-focus-foot span {
+  font-size: 10.5px;
+}
+
+
+/* Brain / continuité ne doit pas faire exploser la carte */
+
+.hb-continuite-brain {
+  margin-top: 12px;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 1050px) {
+
+  .hb-dash-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hb-dash-focus {
+    width: 100%;
+  }
+
+  .hb-dash-dayline-track {
+    gap: 16px;
+  }
+
+  .hb-dash-dayline-events {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .hb-dash-dayline-events::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hb-dash-dayline-event {
+    flex: 0 0 auto;
+  }
+}
+
+
+@media (max-width: 700px) {
+
+  .hb-dash-dayline {
+    margin: 12px 0 16px;
+  }
+
+  .hb-dash-dayline-track {
+    min-height: 0;
+
+    padding: 14px;
+
+    border-radius: 20px;
+
+    gap: 12px;
+
+    flex-wrap: wrap;
+  }
+
+  .hb-dash-dayline-track::before {
+    display: none;
+  }
+
+  .hb-dash-dayline-context {
+    padding: 9px 12px;
+  }
+
+  .hb-dash-dayline-events {
+    order: 3;
+
+    flex-basis: 100%;
+  }
+
+  .hb-dash-dayline-open {
+    margin-left: auto;
+  }
+
+  .hb-dash-focus {
+    padding: 20px;
+
+    border-radius: 22px;
+  }
+
+  .hb-dash-focus-title {
+    font-size: 19px;
+  }
+}
+
+/* =========================================================
+   HB+ — TIMELINE SIMPLE
+   ========================================================= */
+
+.hb-dash-dayline {
+  width: 100%;
+  margin: 18px 0 28px;
+}
+
+.hb-dash-timeline {
+  position: relative;
+  height: 118px;
+  padding: 0 34px;
+}
+
+.hb-dash-timeline-line {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  top: 54px;
+  height: 2px;
+  background: rgba(35,29,51,.12);
+}
+
+.hb-dash-timeline-anchor {
+  position: absolute;
+  top: 42px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 100px;
+  text-align: center;
+}
+
+.hb-dash-timeline-anchor:first-of-type {
+  transform: translateX(0);
+  align-items: flex-start;
+  text-align: left;
+}
+
+.hb-dash-timeline-anchor.is-end {
+  transform: translateX(-100%);
+  align-items: flex-end;
+  text-align: right;
+}
+
+.hb-dash-timeline-anchor-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 5px solid rgba(35,29,51,.32);
+  box-shadow: 0 0 0 5px rgba(35,29,51,.05);
+  z-index: 3;
+}
+
+.hb-dash-timeline-anchor-dot.is-pro {
+  border-color: var(--hb-accent, #A855F7);
+}
+
+.hb-dash-timeline-anchor-dot.is-end {
+  border-color: #e26d8f;
+}
+
+.hb-dash-timeline-anchor strong {
+  margin-top: 9px;
+  font-size: 12px;
+  color: #231d33;
+}
+
+.hb-dash-timeline-anchor small {
+  margin-top: 2px;
+  font-size: 10px;
+  color: rgba(35,29,51,.45);
+}
+
+/* Événements */
+
+.hb-dash-timeline-event-dot {
+  position: absolute;
+  top: 49px;
+  transform: translate(-50%, -50%);
+
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+
+  padding: 0;
+  cursor: pointer;
+
+  box-shadow: 0 0 0 2px rgba(35,29,51,.08);
+  z-index: 4;
+}
+
+.hb-dash-timeline-event-dot.is-pro {
+  background: #8f43c8;
+}
+
+.hb-dash-timeline-event-dot.is-perso {
+  background: #e26d8f;
+}
+
+/* Maintenant */
+
+.hb-dash-timeline-now {
+  position: absolute;
+  top: 17px;
+  transform: translateX(-50%);
+  z-index: 6;
+}
+
+.hb-dash-timeline-now span {
+  display: block;
+  width: 2px;
+  height: 44px;
+  background: #332b43;
+  margin: auto;
+}
+
+.hb-dash-timeline-now span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #332b43;
+}
+
+.hb-dash-timeline-now small {
+  display: block;
+  margin-top: 7px;
+  padding: 4px 7px;
+  border-radius: 8px;
+
+  background: #332b43;
+  color: #fff;
+
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+
+  .hb-dash-timeline {
+    height: 105px;
+    padding: 0 18px;
+  }
+
+  .hb-dash-timeline-line {
+    left: 18px;
+    right: 18px;
+  }
+
+  .hb-dash-timeline-anchor {
+    min-width: 72px;
+  }
+
+  .hb-dash-timeline-anchor strong {
+    font-size: 10px;
+  }
+
+  .hb-dash-timeline-anchor small {
+    font-size: 9px;
+  }
+}
+
+/* =========================================================
+   HB+ — TIMELINE EN BANDEAU À CHEVAL SUR LE HEADER
+   ========================================================= */
+
+/* Le hero doit laisser dépasser le bandeau */
+.hb-dash-hero {
+  position: relative !important;
+  overflow: visible !important;
+  margin-bottom: 0 !important;
+}
+
+/* Le bandeau vient chevaucher le bas du header */
+.hb-dash-dayline {
+  position: relative !important;
+  z-index: 30 !important;
+
+  width: calc(100% - 180px) !important;
+  max-width: 980px !important;
+
+  margin:
+    -54px auto
+    34px !important;
+
+  padding: 0 !important;
+}
+
+/* Carte principale */
+.hb-dash-timeline {
+  position: relative;
+
+  width: 100%;
+  height: 126px;
+
+  padding:
+    16px
+    34px
+    0;
+
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.96),
+      rgba(250,247,253,.92)
+    );
+
+  border:
+    1px solid
+    rgba(118,88,145,.10);
+
+  border-radius: 28px;
+
+  box-shadow:
+    0 2px 3px rgba(35,29,51,.025),
+    0 16px 44px rgba(66,47,83,.08);
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  overflow: visible;
+}
+
+/* Ligne centrale */
+.hb-dash-timeline-line {
+  left: 38px;
+  right: 38px;
+
+  top: 53px;
+
+  height: 2px;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(35,29,51,.10),
+      color-mix(
+        in srgb,
+        var(--hb-accent, #A855F7)
+        28%,
+        rgba(35,29,51,.10)
+      ),
+      rgba(35,29,51,.10)
+    );
+}
+
+/* Les 3 points structurants */
+.hb-dash-timeline-anchor {
+  top: 42px;
+}
+
+.hb-dash-timeline-anchor-dot {
+  width: 22px;
+  height: 22px;
+
+  border-width: 5px;
+
+  background: #fff;
+
+  box-shadow:
+    0 0 0 5px
+    rgba(255,255,255,.82),
+    0 4px 12px
+    rgba(35,29,51,.08);
+}
+
+/* Événements = petits points */
+.hb-dash-timeline-event-dot {
+  top: 54px;
+
+  width: 10px;
+  height: 10px;
+
+  border: 2px solid #fff;
+
+  box-shadow:
+    0 0 0 2px
+    rgba(35,29,51,.07);
+}
+
+/* Curseur maintenant */
+.hb-dash-timeline-now {
+  top: 9px;
+}
+
+/* Un peu d'air après le bandeau avant les 3 cartes */
+.hb-dash-grid {
+  margin-top: 0 !important;
+}
+
+
+/* TABLETTE */
+
+@media (max-width: 1050px) {
+
+  .hb-dash-dayline {
+    width: calc(100% - 70px) !important;
+    max-width: none !important;
+
+    margin:
+      -44px auto
+      28px !important;
+  }
+}
+
+
+/* MOBILE */
+
+@media (max-width: 760px) {
+
+  .hb-dash-dayline {
+    width: calc(100% - 24px) !important;
+
+    margin:
+      -30px auto
+      22px !important;
+  }
+
+  .hb-dash-timeline {
+    height: 112px;
+
+    padding:
+      14px
+      18px
+      0;
+
+    border-radius: 22px;
+  }
+
+  .hb-dash-timeline-line {
+    left: 22px;
+    right: 22px;
+  }
+}
+
+
+/* =========================================================
+   HB+ — TIMELINE AJUSTÉE À LA LARGEUR DU BANDEAU
+   ========================================================= */
+
+/* Bandeau large */
+.hb-dash-dayline {
+  width: calc(100% - 80px) !important;
+  max-width: 1180px !important;
+}
+
+/* La timeline utilise toute la largeur disponible */
+.hb-dash-timeline {
+  width: 100% !important;
+  padding-left: 38px !important;
+  padding-right: 38px !important;
+}
+
+/* La ligne respecte exactement les marges du bandeau */
+.hb-dash-timeline-line {
+  left: 38px !important;
+  right: 38px !important;
+}
+
+/* Début de journée aligné sur le début réel de la ligne */
+.hb-dash-timeline-anchor[style*="left: 0%"] {
+  left: 38px !important;
+}
+
+/* Fin de journée alignée sur la fin réelle de la ligne */
+.hb-dash-timeline-anchor.is-end {
+  left: calc(100% - 38px) !important;
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+  .hb-dash-dayline {
+    width: calc(100% - 20px) !important;
+  }
+
+  .hb-dash-timeline {
+    padding-left: 22px !important;
+    padding-right: 22px !important;
+  }
+
+  .hb-dash-timeline-line {
+    left: 22px !important;
+    right: 22px !important;
+  }
+
+  .hb-dash-timeline-anchor[style*="left: 0%"] {
+    left: 22px !important;
+  }
+
+  .hb-dash-timeline-anchor.is-end {
+    left: calc(100% - 22px) !important;
+  }
+}
+
+
+/* =========================================================
+   HB+ — TIMELINE CONTENUE DANS LE BANDEAU
+   ========================================================= */
+
+/*
+ * Le bandeau garde sa largeur actuelle.
+ * La timeline intérieure occupe 88 % de cette largeur.
+ */
+.hb-dash-timeline {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Ligne principale : marge proportionnelle de 6 % de chaque côté */
+.hb-dash-timeline-line {
+  left: 6% !important;
+  right: 6% !important;
+  width: auto !important;
+}
+
+/*
+ * Les éléments positionnés en % doivent eux aussi rester
+ * dans cette zone utile de 88 %.
+ */
+.hb-dash-timeline-anchor,
+.hb-dash-timeline-event-dot,
+.hb-dash-timeline-now {
+  --timeline-start: 6%;
+  --timeline-width: 88%;
+}
+
+/* Sécurité : rien de la timeline ne déborde du bandeau */
+.hb-dash-dayline {
+  box-sizing: border-box !important;
+}
+
+.hb-dash-timeline {
+  overflow: hidden !important;
+}
+
+
+/* MOBILE — un peu plus de largeur utile */
+
+@media (max-width: 760px) {
+  .hb-dash-timeline-line {
+    left: 5% !important;
+    right: 5% !important;
+  }
+}
+
+
+/* =========================================================
+   HB+ — TIMELINE BANDEAU · VERSION PROPRE
+   ========================================================= */
+
+.hb-dash-dayline {
+  position: relative !important;
+  z-index: 30 !important;
+
+  width: calc(100% - 150px) !important;
+  max-width: 1040px !important;
+
+  margin: -54px auto 36px !important;
+  padding: 0 !important;
+}
+
+.hb-dash-timeline {
+  position: relative !important;
+
+  width: 100% !important;
+  height: 142px !important;
+
+  padding: 0 !important;
+
+  border-radius: 28px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.97),
+      rgba(250,247,253,.94)
+    ) !important;
+
+  border: 1px solid rgba(88,70,105,.08) !important;
+
+  box-shadow:
+    0 18px 48px rgba(48,36,60,.075),
+    0 2px 4px rgba(48,36,60,.025) !important;
+
+  overflow: visible !important;
+}
+
+
+/* La vraie zone temporelle.
+   C'EST ELLE qui fait 84 % du bandeau. */
+
+.hb-dash-timeline-inner {
+  position: absolute;
+
+  left: 8%;
+  right: 8%;
+
+  top: 0;
+  bottom: 0;
+}
+
+
+/* Ligne */
+
+.hb-dash-timeline-line {
+  position: absolute !important;
+
+  left: 0 !important;
+  right: 0 !important;
+
+  top: 78px !important;
+
+  width: auto !important;
+  height: 2px !important;
+
+  border-radius: 999px;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(126,91,210,.24),
+      rgba(126,91,210,.42),
+      rgba(226,109,143,.30)
+    ) !important;
+}
+
+
+/* =========================================================
+   3 REPÈRES MAJEURS
+   ========================================================= */
+
+.hb-dash-timeline-anchor {
+  position: absolute !important;
+
+  top: 0 !important;
+
+  height: 100%;
+
+  transform: translateX(-50%) !important;
+
+  display: block !important;
+
+  min-width: 0 !important;
+  text-align: center !important;
+}
+
+.hb-dash-timeline-anchor.is-start {
+  transform: translateX(0) !important;
+}
+
+.hb-dash-timeline-anchor.is-end {
+  transform: translateX(-100%) !important;
+}
+
+
+/* Texte AU-DESSUS de la ligne */
+
+.hb-dash-timeline-label {
+  position: absolute;
+
+  top: 24px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  min-width: 110px;
+
+  white-space: nowrap;
+}
+
+.hb-dash-timeline-anchor.is-start .hb-dash-timeline-label {
+  left: 0;
+  transform: none;
+  align-items: flex-start;
+}
+
+.hb-dash-timeline-anchor.is-end .hb-dash-timeline-label {
+  left: auto;
+  right: 0;
+
+  transform: none;
+
+  align-items: flex-end;
+}
+
+
+.hb-dash-timeline-label small {
+  margin: 0 0 3px;
+
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .02em;
+
+  color: rgba(35,29,51,.42);
+}
+
+.hb-dash-timeline-label strong {
+  margin: 0;
+
+  font-size: 12px;
+  font-weight: 750;
+
+  color: #2d2737;
+}
+
+
+/* Gros points */
+
+.hb-dash-timeline-anchor-dot {
+  position: absolute;
+
+  top: 69px;
+  left: 50%;
+
+  width: 18px !important;
+  height: 18px !important;
+
+  transform: translateX(-50%);
+
+  box-sizing: border-box;
+
+  border: 5px solid #9b8ba8 !important;
+  border-radius: 50%;
+
+  background: #fff !important;
+
+  box-shadow:
+    0 0 0 5px rgba(255,255,255,.85),
+    0 3px 8px rgba(35,29,51,.08) !important;
+}
+
+.hb-dash-timeline-anchor.is-start .hb-dash-timeline-anchor-dot {
+  left: 0;
+  transform: none;
+}
+
+.hb-dash-timeline-anchor.is-end .hb-dash-timeline-anchor-dot {
+  left: auto;
+  right: 0;
+
+  transform: none;
+}
+
+.hb-dash-timeline-anchor-dot.is-pro {
+  border-color: #8f69bf !important;
+}
+
+.hb-dash-timeline-anchor-dot.is-end {
+  border-color: #d98ca8 !important;
+}
+
+
+/* =========================================================
+   ÉVÉNEMENTS = PONCTUATIONS
+   ========================================================= */
+
+.hb-dash-timeline-event-dot {
+  position: absolute !important;
+
+  top: 79px !important;
+
+  width: 9px !important;
+  height: 9px !important;
+
+  padding: 0 !important;
+
+  transform: translate(-50%, -50%) !important;
+
+  border: 2px solid #fff !important;
+  border-radius: 50% !important;
+
+  box-shadow:
+    0 0 0 2px rgba(35,29,51,.07) !important;
+
+  cursor: pointer;
+
+  z-index: 4;
+}
+
+.hb-dash-timeline-event-dot.is-pro {
+  background: #9167bd !important;
+}
+
+.hb-dash-timeline-event-dot.is-perso {
+  background: #dd789c !important;
+}
+
+
+/* =========================================================
+   TU ES ICI
+   ========================================================= */
+
+.hb-dash-timeline-now {
+  position: absolute !important;
+
+  top: 73px !important;
+
+  transform: translateX(-50%) !important;
+
+  z-index: 8;
+}
+
+.hb-dash-timeline-now > span {
+  display: block;
+
+  width: 2px !important;
+  height: 19px !important;
+
+  margin: 0 auto;
+
+  border-radius: 999px;
+
+  background: #30283b !important;
+}
+
+.hb-dash-timeline-now > span::after {
+  content: "";
+
+  position: absolute;
+
+  top: 2px;
+  left: 50%;
+
+  width: 8px;
+  height: 8px;
+
+  transform: translate(-50%, -50%);
+
+  border-radius: 50%;
+
+  background: #30283b;
+}
+
+.hb-dash-timeline-now small {
+  position: absolute;
+
+  top: 25px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  padding: 4px 7px;
+
+  border-radius: 7px;
+
+  background: #30283b !important;
+  color: #fff !important;
+
+  font-size: 9px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 760px) {
+
+  .hb-dash-dayline {
+    width: calc(100% - 22px) !important;
+
+    margin:
+      -30px auto
+      24px !important;
+  }
+
+  .hb-dash-timeline {
+    height: 132px !important;
+
+    border-radius: 22px !important;
+  }
+
+  .hb-dash-timeline-inner {
+    left: 7%;
+    right: 7%;
+  }
+
+  .hb-dash-timeline-label {
+    min-width: 80px;
+  }
+
+  .hb-dash-timeline-label small {
+    font-size: 8px;
+  }
+
+  .hb-dash-timeline-label strong {
+    font-size: 10px;
+  }
+}
+
+
+/* =========================================================
+   HB+ — TIMELINE · AJUSTEMENT VISUEL FINAL
+   ========================================================= */
+
+/* Bandeau */
+.hb-dash-dayline {
+  width: calc(100% - 260px) !important;
+  max-width: 930px !important;
+
+  margin: -31px auto 34px !important;
+}
+
+
+/* Carte plus fine */
+.hb-dash-timeline {
+  height: 104px !important;
+
+  border-radius: 22px !important;
+
+  box-shadow:
+    0 14px 36px rgba(48,36,60,.07),
+    0 2px 5px rgba(48,36,60,.025) !important;
+}
+
+
+/* VRAIE zone utile de la timeline */
+.hb-dash-timeline-inner {
+  left: 72px !important;
+  right: 72px !important;
+  top: 0 !important;
+  bottom: 0 !important;
+}
+
+
+/* Ligne */
+.hb-dash-timeline-line {
+  top: 63px !important;
+  left: 0 !important;
+  right: 0 !important;
+
+  height: 2px !important;
+}
+
+
+/* =========================================================
+   REPÈRES
+   ========================================================= */
+
+.hb-dash-timeline-anchor {
+  top: 0 !important;
+}
+
+
+/* Labels */
+.hb-dash-timeline-label {
+  top: 18px !important;
+
+  min-width: 100px !important;
+
+  gap: 2px;
+}
+
+.hb-dash-timeline-label small {
+  order: 2;
+
+  margin: 0 !important;
+
+  font-size: 9px !important;
+  font-weight: 500 !important;
+
+  color: rgba(35,29,51,.40) !important;
+}
+
+.hb-dash-timeline-label strong {
+  order: 1;
+
+  font-size: 11px !important;
+  line-height: 1.15;
+
+  color: #312a3b !important;
+}
+
+
+/* Premier label */
+.hb-dash-timeline-anchor.is-start
+.hb-dash-timeline-label {
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+
+/* Dernier label */
+.hb-dash-timeline-anchor.is-end
+.hb-dash-timeline-label {
+  align-items: flex-end !important;
+  text-align: right !important;
+}
+
+
+/* Gros points */
+.hb-dash-timeline-anchor-dot {
+  top: 55px !important;
+
+  width: 17px !important;
+  height: 17px !important;
+
+  border-width: 4px !important;
+
+  box-shadow:
+    0 0 0 4px rgba(255,255,255,.9),
+    0 2px 7px rgba(35,29,51,.07) !important;
+}
+
+
+/* =========================================================
+   ÉVÉNEMENTS
+   ========================================================= */
+
+.hb-dash-timeline-event-dot {
+  top: 64px !important;
+
+  width: 8px !important;
+  height: 8px !important;
+}
+
+
+/* =========================================================
+   TU ES ICI
+   ========================================================= */
+
+.hb-dash-timeline-now {
+  top: 58px !important;
+}
+
+.hb-dash-timeline-now > span {
+  height: 15px !important;
+}
+
+.hb-dash-timeline-now small {
+  top: 21px !important;
+
+  padding: 3px 6px !important;
+
+  font-size: 8px !important;
+}
+
+
+/* =========================================================
+   TABLETTE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+  .hb-dash-dayline {
+    width: calc(100% - 100px) !important;
+  }
+
+  .hb-dash-timeline-inner {
+    left: 52px !important;
+    right: 52px !important;
+  }
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 760px) {
+
+  .hb-dash-dayline {
+    width: calc(100% - 24px) !important;
+
+    margin: -24px auto 24px !important;
+  }
+
+  .hb-dash-timeline {
+    height: 100px !important;
+  }
+
+  .hb-dash-timeline-inner {
+    left: 28px !important;
+    right: 28px !important;
+  }
+
+  .hb-dash-timeline-label {
+    min-width: 70px !important;
+  }
+
+}
+
+
+/* =========================================================
+   HB+ — FIL DE TA JOURNÉE
+   Référence Workmom
+   ========================================================= */
+
+.hb-dash-dayline {
+  position: relative !important;
+  z-index: 30 !important;
+
+  width: calc(100% - 520px) !important;
+  max-width: none !important;
+
+  margin: -42px auto 38px !important;
+  padding: 0 !important;
+}
+
+.hb-dash-timeline {
+  position: relative !important;
+
+  width: 100% !important;
+  height: 146px !important;
+
+  padding: 0 !important;
+
+  border: 1px solid rgba(61, 52, 73, .06) !important;
+  border-radius: 0 0 28px 28px !important;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,.96) 0%,
+      rgba(255,255,255,.92) 100%
+    ) !important;
+
+  box-shadow:
+    0 16px 38px rgba(47, 38, 58, .055) !important;
+
+  overflow: visible !important;
+}
+
+
+/* Zone utile */
+
+.hb-dash-timeline-inner {
+  position: absolute !important;
+
+  left: 40px !important;
+  right: 40px !important;
+  top: 0 !important;
+  bottom: 0 !important;
+}
+
+
+/* Ligne */
+
+.hb-dash-timeline-line {
+  position: absolute !important;
+
+  left: 0 !important;
+  right: 0 !important;
+  top: 66px !important;
+
+  width: auto !important;
+  height: 2px !important;
+
+  border-radius: 999px !important;
+
+  background: rgba(72, 61, 88, .10) !important;
+}
+
+
+/* =========================================================
+   REPÈRES
+   ========================================================= */
+
+.hb-dash-timeline-anchor {
+  position: absolute !important;
+
+  top: 0 !important;
+  height: 100% !important;
+
+  transform: translateX(-50%) !important;
+
+  text-align: left !important;
+}
+
+.hb-dash-timeline-anchor.is-start {
+  transform: none !important;
+}
+
+.hb-dash-timeline-anchor.is-end {
+  transform: translateX(-100%) !important;
+}
+
+
+/* POINTS PRINCIPAUX */
+
+.hb-dash-timeline-anchor-dot {
+  position: absolute !important;
+
+  top: 49px !important;
+  left: 50% !important;
+
+  width: 34px !important;
+  height: 34px !important;
+
+  box-sizing: border-box !important;
+
+  transform: translateX(-50%) !important;
+
+  border: 2px solid rgba(82, 72, 96, .16) !important;
+  border-radius: 50% !important;
+
+  background: #fff !important;
+
+  box-shadow: none !important;
+}
+
+
+/* petit centre */
+
+.hb-dash-timeline-anchor-dot::after {
+  content: "" !important;
+
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+
+  width: 12px !important;
+  height: 12px !important;
+
+  transform: translate(-50%, -50%) !important;
+
+  border-radius: 50% !important;
+
+  background: rgba(82, 72, 96, .13) !important;
+}
+
+
+/* début journée = actif */
+
+.hb-dash-timeline-anchor.is-start
+.hb-dash-timeline-anchor-dot {
+  left: 0 !important;
+  transform: none !important;
+
+  border-color: rgba(132, 101, 255, .38) !important;
+
+  background: rgba(132, 101, 255, .08) !important;
+
+  box-shadow:
+    0 0 0 6px rgba(132, 101, 255, .07) !important;
+}
+
+.hb-dash-timeline-anchor.is-start
+.hb-dash-timeline-anchor-dot::after {
+  background: #896dff !important;
+}
+
+
+/* entreprise */
+
+.hb-dash-timeline-anchor-dot.is-pro::after {
+  background: rgba(112, 91, 145, .20) !important;
+}
+
+
+/* fin */
+
+.hb-dash-timeline-anchor.is-end
+.hb-dash-timeline-anchor-dot {
+  left: auto !important;
+  right: 0 !important;
+
+  transform: none !important;
+}
+
+
+/* =========================================================
+   LABELS
+   ========================================================= */
+
+.hb-dash-timeline-label {
+  position: absolute !important;
+
+  top: 91px !important;
+  left: 50% !important;
+
+  transform: translateX(-50%) !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+
+  min-width: 130px !important;
+
+  gap: 3px !important;
+
+  white-space: nowrap !important;
+}
+
+
+/* heure */
+
+.hb-dash-timeline-label strong {
+  order: 1 !important;
+
+  margin: 0 !important;
+
+  font-size: 14px !important;
+  line-height: 1 !important;
+  font-weight: 750 !important;
+
+  color: #332d3d !important;
+}
+
+
+/* contexte */
+
+.hb-dash-timeline-label small {
+  order: 2 !important;
+
+  margin: 0 !important;
+
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  font-weight: 500 !important;
+
+  color: rgba(51, 45, 61, .34) !important;
+}
+
+
+/* début */
+
+.hb-dash-timeline-anchor.is-start
+.hb-dash-timeline-label {
+  left: 0 !important;
+
+  transform: none !important;
+
+  align-items: flex-start !important;
+}
+
+
+/* contexte actuel violet */
+
+.hb-dash-timeline-anchor.is-start
+.hb-dash-timeline-label small {
+  color: #7555df !important;
+  font-weight: 700 !important;
+}
+
+
+/* fin */
+
+.hb-dash-timeline-anchor.is-end
+.hb-dash-timeline-label {
+  left: auto !important;
+  right: 0 !important;
+
+  transform: none !important;
+
+  align-items: flex-end !important;
+  text-align: right !important;
+}
+
+
+/* =========================================================
+   ÉVÉNEMENTS
+   ========================================================= */
+
+.hb-dash-timeline-event-dot {
+  position: absolute !important;
+
+  top: 67px !important;
+
+  width: 8px !important;
+  height: 8px !important;
+
+  padding: 0 !important;
+
+  transform: translate(-50%, -50%) !important;
+
+  border: 2px solid #fff !important;
+  border-radius: 50% !important;
+
+  box-shadow:
+    0 0 0 2px rgba(82,72,96,.08) !important;
+
+  z-index: 5 !important;
+}
+
+.hb-dash-timeline-event-dot.is-pro {
+  background: #8a6bc2 !important;
+}
+
+.hb-dash-timeline-event-dot.is-perso {
+  background: #dd789c !important;
+}
+
+
+/* =========================================================
+   TU ES ICI
+   On le rend beaucoup plus discret
+   ========================================================= */
+
+.hb-dash-timeline-now {
+  position: absolute !important;
+
+  top: 60px !important;
+
+  transform: translateX(-50%) !important;
+
+  z-index: 8 !important;
+}
+
+.hb-dash-timeline-now > span {
+  display: block !important;
+
+  width: 2px !important;
+  height: 14px !important;
+
+  margin: 0 auto !important;
+
+  border-radius: 999px !important;
+
+  background: #6f55d9 !important;
+}
+
+.hb-dash-timeline-now > span::after {
+  width: 7px !important;
+  height: 7px !important;
+
+  background: #6f55d9 !important;
+}
+
+.hb-dash-timeline-now small {
+  top: 19px !important;
+
+  padding: 0 !important;
+
+  background: transparent !important;
+
+  color: #7555df !important;
+
+  font-size: 9px !important;
+  font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 760px) {
+
+  .hb-dash-dayline {
+    width: calc(100% - 20px) !important;
+    margin: -26px auto 26px !important;
+  }
+
+  .hb-dash-timeline {
+    height: 132px !important;
+    border-radius: 0 0 22px 22px !important;
+  }
+
+  .hb-dash-timeline-inner {
+    left: 22px !important;
+    right: 22px !important;
+  }
+
+  .hb-dash-timeline-anchor-dot {
+    width: 28px !important;
+    height: 28px !important;
+
+    top: 52px !important;
+  }
+
+  .hb-dash-timeline-anchor-dot::after {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  .hb-dash-timeline-label {
+    top: 88px !important;
+    min-width: 90px !important;
+  }
+
+  .hb-dash-timeline-label strong {
+    font-size: 12px !important;
+  }
+
+  .hb-dash-timeline-label small {
+    font-size: 10px !important;
+  }
+}
+
+
+/* =========================================================
+   HB+ — Frise plus courte dans le bandeau
+   ========================================================= */
+
+.hb-dash-timeline-inner {
+  left: 72px !important;
+  right: 72px !important;
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+  .hb-dash-timeline-inner {
+    left: 30px !important;
+    right: 30px !important;
+  }
+}
+
+
+/* ============================================================
+   HB+ — TIMELINE
+   GABARIT EXACT DE L'ANCIEN TOP 3
+   ============================================================ */
+
+.hb-dash-dayline--workmom {
+  position: relative !important;
+  z-index: 30 !important;
+
+  /* EXACTEMENT l'ancienne largeur du TOP 3 */
+  width: calc(100% - 180px) !important;
+  max-width: 980px !important;
+
+  /* EXACTEMENT son chevauchement */
+  margin: -62px auto 34px !important;
+
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+
+/* Le bandeau remplit exactement ce gabarit */
+.hb-dash-dayline--workmom .hb-wm-timeline {
+  width: 100% !important;
+  max-width: none !important;
+
+  height: 140px !important;
+
+  box-sizing: border-box !important;
+
+  padding:
+    20px
+    32px
+    18px !important;
+
+  margin: 0 !important;
+}
+
+
+/* La frise reste CONTENUE dans le bandeau */
+.hb-dash-dayline--workmom .hb-wm-timeline-track {
+  position: relative !important;
+
+  width: 100% !important;
+  height: 76px !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* La ligne ne touche jamais les bords */
+.hb-dash-dayline--workmom .hb-wm-timeline-line {
+  left: 15px !important;
+  right: 15px !important;
+
+  width: auto !important;
+}
+
+
+/* Les deux points extérieurs restent dans la carte */
+.hb-dash-dayline--workmom
+.hb-wm-timeline-anchor.is-start {
+  left: 15px !important;
+}
+
+.hb-dash-dayline--workmom
+.hb-wm-timeline-anchor.is-end {
+  left: calc(100% - 15px) !important;
+}
+
+
+/* TABLETTE */
+@media (max-width: 900px) {
+
+  .hb-dash-dayline--workmom {
+    width: calc(100% - 20px) !important;
+    max-width: none !important;
+
+    margin-top: -20px !important;
+  }
+
+}
+
+
+/* MOBILE */
+@media (max-width: 760px) {
+
+  .hb-dash-dayline--workmom {
+    width: calc(100% - 20px) !important;
+
+    margin:
+      -20px auto
+      24px !important;
+  }
+
+  .hb-dash-dayline--workmom .hb-wm-timeline {
+    padding:
+      17px
+      20px
+      14px !important;
+  }
+
+}
+
+
+/* ============================================================
+   HB+ — TIMELINE
+   Ligne plus courte dans le bandeau
+   ============================================================ */
+
+.hb-dash-dayline--workmom .hb-wm-timeline-line {
+  left: 55px !important;
+  right: 55px !important;
+}
+
+/* On recale aussi les 2 points extrêmes sur cette même largeur */
+.hb-dash-dayline--workmom
+.hb-wm-timeline-anchor.is-start {
+  left: 55px !important;
+}
+
+.hb-dash-dayline--workmom
+.hb-wm-timeline-anchor.is-end {
+  left: calc(100% - 55px) !important;
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+  .hb-dash-dayline--workmom .hb-wm-timeline-line {
+    left: 28px !important;
+    right: 28px !important;
+  }
+
+  .hb-dash-dayline--workmom
+  .hb-wm-timeline-anchor.is-start {
+    left: 28px !important;
+  }
+
+  .hb-dash-dayline--workmom
+  .hb-wm-timeline-anchor.is-end {
+    left: calc(100% - 28px) !important;
+  }
+}
+
+
+/* HB+ — Timeline encore plus courte */
+.hb-dash-dayline--workmom .hb-wm-timeline-line {
+  left: 110px !important;
+  right: 110px !important;
+}
+
+.hb-dash-dayline--workmom .hb-wm-timeline-anchor.is-start {
+  left: 110px !important;
+}
+
+.hb-dash-dayline--workmom .hb-wm-timeline-anchor.is-end {
+  left: calc(100% - 110px) !important;
+}
+
+/* Mobile : conserver davantage de largeur utile */
+@media (max-width: 760px) {
+  .hb-dash-dayline--workmom .hb-wm-timeline-line {
+    left: 42px !important;
+    right: 42px !important;
+  }
+
+  .hb-dash-dayline--workmom .hb-wm-timeline-anchor.is-start {
+    left: 42px !important;
+  }
+
+  .hb-dash-dayline--workmom .hb-wm-timeline-anchor.is-end {
+    left: calc(100% - 42px) !important;
+  }
+}
+
+
+/* ============================================================
+   HB+ — TIMELINE 520PX — RÉGLAGE CONTENU INTERNE
+   ============================================================ */
+
+/* Conteneur intérieur */
+.hb-dash-dayline--workmom .hb-wm-timeline {
+  height: 132px !important;
+  padding: 18px 24px 16px !important;
+}
+
+/* En-tête */
+.hb-dash-dayline--workmom .hb-wm-timeline-head {
+  margin-bottom: 18px !important;
+}
+
+.hb-dash-dayline--workmom .hb-wm-timeline-head-left {
+  gap: 10px !important;
+}
+
+.hb-dash-dayline--workmom .hb-wm-timeline-head-left > span {
+  font-size: 9px !important;
+}
+
+.hb-dash-dayline--workmom .hb-wm-timeline-head-left > strong {
+  font-size: 11px !important;
+}
+
+.hb-dash-dayline--workmom .hb-wm-timeline-count {
+  font-size: 9px !important;
+}
+
+
+/* ── FRISE ── */
+
+.hb-dash-dayline--workmom .hb-wm-timeline-track {
+  position: relative !important;
+  width: 82% !important;
+  height: 70px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+}
+
+/* Ligne horizontale */
+.hb-dash-dayline--workmom .hb-wm-timeline-line {
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  top: 13px !important;
+  height: 2px !important;
+}
+
+
+/* ── 3 REPÈRES PRINCIPAUX ── */
+
+/* Début de journée */
+.hb-dash-dayline--workmom .hb-wm-timeline-anchor.is-start {
+  left: 0 !important;
+}
+
+/* Fin de journée */
+.hb-dash-dayline--workmom .hb-wm-timeline-anchor.is-end {
+  left: 100% !important;
+}
+
+/* Taille des gros points */
+.hb-dash-dayline--workmom .hb-wm-timeline-main-dot {
+  width: 26px !important;
+  height: 26px !important;
+}
+
+.hb-dash-dayline--workmom .hb-wm-timeline-main-dot > i {
+  width: 8px !important;
+  height: 8px !important;
+}
+
+
+/* ── TEXTES DES REPÈRES ── */
+
+.hb-dash-dayline--workmom .hb-wm-timeline-anchor-text {
+  top: 34px !important;
+  min-width: 90px !important;
+  gap: 2px !important;
+}
+
+.hb-dash-dayline--workmom .hb-wm-timeline-anchor-text strong {
+  font-size: 11px !important;
+}
+
+.hb-dash-dayline--workmom .hb-wm-timeline-anchor-text small {
+  font-size: 9px !important;
+}
+
+
+/* ── ÉVÉNEMENTS = PETITS POINTS ── */
+
+.hb-dash-dayline--workmom .hb-wm-timeline-event {
+  top: 14px !important;
+  width: 6px !important;
+  height: 6px !important;
+}
+
+
+
+/* ============================================================
+   HB+ — TIMELINE V1
+   Repères importants
+   ============================================================ */
+
+/* Rendez-vous : petit point lisible mais discret */
+.hb-dash-timeline-event-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+}
+
+/* Deadline projet :
+   anneau distinct pour ne pas la confondre avec un rendez-vous */
+.hb-dash-timeline-event-dot.is-deadline {
+  width: 13px;
+  height: 13px;
+
+  background: var(--hb-bg, #fff);
+  border: 3px solid var(--hb-accent, #7b69e8);
+
+  box-shadow:
+    0 0 0 3px rgba(123, 105, 232, 0.12);
+
+  z-index: 6;
+}
+
+.hb-dash-timeline-event-dot.is-deadline:hover {
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
+
+
+
+/* ============================================================
+   HB+ — DAYBAND
+   NOUVELLE TIMELINE DASHBOARD
+   SOURCE UNIQUE
+   ============================================================ */
+
+.hb-dayband {
+  position: relative;
+  z-index: 40;
+
+  width: calc(100% - 180px);
+  max-width: 980px;
+
+  margin: -90px auto 34px;
+
+  padding: 17px 24px 19px;
+
+  box-sizing: border-box;
+
+  border: 1px solid rgba(255,255,255,.58);
+  border-radius: 22px;
+
+  background: rgba(255,255,255,.78);
+
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+
+  box-shadow:
+    0 18px 46px rgba(32,24,44,.11),
+    inset 0 1px 0 rgba(255,255,255,.82);
+}
+
+
+/* ============================================================
+   HEADER BANDEAU
+   ============================================================ */
+
+.hb-dayband-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-bottom: 20px;
+}
+
+.hb-dayband-head > span {
+  color: var(--hb-text-strong);
+
+  font-size: 10px;
+  font-weight: 750;
+
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.hb-dayband-head > small {
+  color: var(--hb-text-muted);
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   TRACK
+   Important : moins large que le bandeau
+   ============================================================ */
+
+.hb-dayband-track {
+  position: relative;
+
+  width: 76%;
+
+  height: 58px;
+
+  margin: 0 auto;
+}
+
+
+/* Ligne */
+.hb-dayband-line {
+  position: absolute;
+
+  left: 0;
+  right: 0;
+
+  top: 12px;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(122,104,218,.34),
+      rgba(150,91,229,.68),
+      rgba(222,97,154,.34)
+    );
+}
+
+
+/* ============================================================
+   3 REPÈRES PRINCIPAUX
+   ============================================================ */
+
+.hb-dayband-anchor {
+  position: absolute;
+
+  top: 12px;
+
+  transform: translate(-50%, -50%);
+
+  z-index: 5;
+}
+
+.hb-dayband-anchor.is-start {
+  transform: translate(0, -50%);
+}
+
+.hb-dayband-anchor.is-end {
+  transform: translate(-100%, -50%);
+}
+
+
+.hb-dayband-main-dot {
+  display: block;
+
+  width: 16px;
+  height: 16px;
+
+  box-sizing: border-box;
+
+  border: 4px solid rgba(255,255,255,.96);
+  border-radius: 50%;
+
+  background: #b697f1;
+
+  box-shadow:
+    0 0 0 1px rgba(111,79,172,.14),
+    0 4px 12px rgba(111,79,172,.16);
+}
+
+
+.hb-dayband-anchor.is-work .hb-dayband-main-dot {
+  background: var(--hb-accent);
+}
+
+
+.hb-dayband-anchor.is-end .hb-dayband-main-dot {
+  background: #dc6a9c;
+}
+
+
+/* ============================================================
+   LABELS PRINCIPAUX
+   ============================================================ */
+
+.hb-dayband-label {
+  position: absolute;
+
+  top: 23px;
+  left: 50%;
+
+  min-width: 105px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+
+  transform: translateX(-50%);
+
+  text-align: center;
+
+  white-space: nowrap;
+}
+
+
+.hb-dayband-anchor.is-start .hb-dayband-label {
+  left: 0;
+
+  transform: none;
+
+  text-align: left;
+}
+
+
+.hb-dayband-anchor.is-end .hb-dayband-label {
+  left: auto;
+  right: 0;
+
+  transform: none;
+
+  text-align: right;
+}
+
+
+.hb-dayband-label strong {
+  color: var(--hb-text-strong);
+
+  font-size: 10px;
+  font-weight: 700;
+
+  line-height: 1.1;
+}
+
+
+.hb-dayband-label small {
+  color: var(--hb-text-muted);
+
+  font-size: 8px;
+  font-weight: 500;
+
+  line-height: 1.1;
+}
+
+
+/* ============================================================
+   RENDEZ-VOUS / DEADLINES
+   ============================================================ */
+
+.hb-dayband-event {
+  position: absolute;
+
+  top: 12px;
+
+  width: 7px;
+  height: 7px;
+
+  padding: 0;
+
+  transform: translate(-50%, -50%);
+
+  border: 1.5px solid rgba(255,255,255,.95);
+  border-radius: 50%;
+
+  background: var(--hb-accent);
+
+  box-shadow:
+    0 2px 7px rgba(55,42,85,.16);
+
+  cursor: pointer;
+
+  z-index: 7;
+}
+
+
+.hb-dayband-event.is-perso {
+  background: #dc6a9c;
+}
+
+
+.hb-dayband-event.is-deadline {
+  background: #d5a01d;
+}
+
+
+/* ============================================================
+   TU ES ICI
+   POINT UNIQUEMENT
+   AUCUNE LIGNE VERTICALE
+   ============================================================ */
+
+.hb-dayband-now {
+  position: absolute;
+
+  top: 12px;
+
+  transform: translate(-50%, -50%);
+
+  z-index: 12;
+}
+
+
+.hb-dayband-now-dot {
+  display: block;
+
+  width: 9px;
+  height: 9px;
+
+  border: 2px solid rgba(255,255,255,.96);
+  border-radius: 50%;
+
+  background: var(--hb-accent);
+
+  box-shadow:
+    0 0 0 3px
+    color-mix(
+      in srgb,
+      var(--hb-accent) 14%,
+      transparent
+    );
+}
+
+
+/* Texte uniquement sous le point */
+.hb-dayband-now small {
+  position: absolute;
+
+  top: 19px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  color: var(--hb-accent);
+
+  font-size: 8px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+  .hb-dayband {
+    width: calc(100% - 30px);
+
+    margin-top: -30px;
+  }
+
+  .hb-dayband-track {
+    width: 84%;
+  }
+
+}
+
+
+@media (max-width: 760px) {
+
+  .hb-dayband {
+    width: calc(100% - 20px);
+
+    margin:
+      -22px
+      auto
+      24px;
+
+    padding:
+      15px
+      18px
+      18px;
+  }
+
+  .hb-dayband-track {
+    width: 92%;
+  }
+
+  .hb-dayband-label {
+    min-width: 80px;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — COCKPIT 3 CARTES
+   ============================================================ */
+
+.hb-dash-cockpit {
+  width: 100%;
+
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(320px, 1fr)
+    minmax(0, 1fr);
+
+  gap: 22px;
+
+  align-items: stretch;
+
+  margin-top: 26px;
+}
+
+
+/* Chaque cellule */
+.hb-dash-cockpit-cell {
+  min-width: 0;
+}
+
+
+/* ============================================================
+   TOP 3 — CARTE PRINCIPALE
+   ============================================================ */
+
+.hb-dash-top3-card {
+  position: relative;
+
+  width: 100%;
+  aspect-ratio: 1 / 1;
+
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 26px;
+
+  overflow: hidden;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, .58);
+
+  border-radius: 30px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(132, 94, 210, .27),
+      rgba(150, 111, 221, .15)
+    );
+
+  backdrop-filter:
+    blur(24px)
+    saturate(135%);
+
+  -webkit-backdrop-filter:
+    blur(24px)
+    saturate(135%);
+
+  box-shadow:
+    0 22px 55px rgba(84, 55, 137, .14),
+    inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+
+/* Glow interne très léger */
+.hb-dash-top3-card::before {
+  content: '';
+
+  position: absolute;
+
+  width: 180px;
+  height: 180px;
+
+  top: -90px;
+  right: -60px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(173, 135, 239, .24);
+
+  filter: blur(32px);
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.hb-dash-top3-card-head {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  margin-bottom: 22px;
+}
+
+
+.hb-dash-top3-kicker {
+  margin: 0 0 4px;
+
+  color: rgba(76, 55, 111, .64);
+
+  font-size: 9px;
+  font-weight: 750;
+
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+
+.hb-dash-top3-card-head h2 {
+  margin: 0;
+
+  color: var(--hb-text-strong);
+
+  font-size: 27px;
+  font-weight: 760;
+
+  letter-spacing: -.04em;
+}
+
+
+.hb-dash-top3-count {
+  min-width: 40px;
+  height: 30px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 10px;
+
+  border:
+    1px solid
+    rgba(255,255,255,.55);
+
+  border-radius: 999px;
+
+  background:
+    rgba(255,255,255,.28);
+
+  color: var(--hb-accent);
+
+  font-size: 11px;
+  font-weight: 750;
+}
+
+
+/* ============================================================
+   LISTE
+   ============================================================ */
+
+.hb-dash-top3-list {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 9px;
+
+  flex: 1;
+}
+
+
+/* Une priorité */
+.hb-dash-top3-item {
+  appearance: none;
+
+  width: 100%;
+  min-width: 0;
+
+  display: grid;
+
+  grid-template-columns:
+    31px
+    minmax(0, 1fr)
+    24px;
+
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 12px 12px;
+
+  text-align: left;
+
+  border:
+    1px solid
+    rgba(255,255,255,.44);
+
+  border-radius: 17px;
+
+  background:
+    rgba(255,255,255,.30);
+
+  color: inherit;
+
+  cursor: pointer;
+
+  transition:
+    transform 170ms ease,
+    background 170ms ease,
+    border-color 170ms ease,
+    opacity 170ms ease;
+}
+
+
+.hb-dash-top3-item:hover {
+  transform: translateY(-2px);
+
+  background:
+    rgba(255,255,255,.46);
+
+  border-color:
+    rgba(255,255,255,.72);
+}
+
+
+/* Numéro */
+.hb-dash-top3-number {
+  width: 29px;
+  height: 29px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 10px;
+
+  background:
+    rgba(120, 82, 193, .13);
+
+  color: var(--hb-accent);
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+/* Contenu */
+.hb-dash-top3-content {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+
+.hb-dash-top3-content > strong {
+  overflow: hidden;
+
+  color: var(--hb-text-strong);
+
+  font-size: 12px;
+  font-weight: 680;
+
+  line-height: 1.3;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.hb-dash-top3-meta {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  min-width: 0;
+
+  color: var(--hb-text-muted);
+
+  font-size: 9px;
+  font-weight: 550;
+}
+
+
+.hb-dash-top3-meta > span:first-child {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.hb-dash-top3-meta .is-pro {
+  color: #7770ad;
+}
+
+
+.hb-dash-top3-meta .is-perso {
+  color: #d96791;
+}
+
+
+/* Checkbox */
+.hb-dash-top3-check {
+  width: 19px;
+  height: 19px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  border:
+    1.5px solid
+    rgba(101, 73, 154, .27);
+
+  border-radius: 50%;
+
+  color: white;
+
+  font-size: 9px;
+  font-weight: 800;
+}
+
+
+/* Terminé */
+.hb-dash-top3-item.is-done {
+  opacity: .54;
+}
+
+
+.hb-dash-top3-item.is-done
+.hb-dash-top3-check {
+  border-color: var(--hb-accent);
+  background: var(--hb-accent);
+}
+
+
+.hb-dash-top3-item.is-done
+.hb-dash-top3-content > strong {
+  text-decoration: line-through;
+}
+
+
+/* ============================================================
+   PROGRESSION
+   ============================================================ */
+
+.hb-dash-top3-footer {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-top: 16px;
+}
+
+
+.hb-dash-top3-progress {
+  flex: 1;
+
+  height: 4px;
+
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background:
+    rgba(102, 74, 153, .12);
+}
+
+
+.hb-dash-top3-progress > span {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background: var(--hb-accent);
+
+  transition: width 300ms ease;
+}
+
+
+.hb-dash-top3-footer small {
+  color: rgba(73, 57, 99, .63);
+
+  font-size: 9px;
+  font-weight: 650;
+
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   TOP 3 VIDE
+   ============================================================ */
+
+.hb-dash-top3-empty {
+  position: relative;
+  z-index: 2;
+
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 10px;
+}
+
+
+.hb-dash-top3-empty strong {
+  font-size: 16px;
+}
+
+
+.hb-dash-top3-empty p {
+  margin: 0;
+
+  color: var(--hb-text-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+.hb-dash-top3-empty button {
+  align-self: flex-start;
+
+  margin-top: 6px;
+
+  padding: 9px 13px;
+
+  border: 0;
+  border-radius: 12px;
+
+  background: var(--hb-accent);
+
+  color: white;
+
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+
+/* ============================================================
+   AGENDA DANS LE COCKPIT
+   ============================================================ */
+
+.hb-dash-cockpit-agenda {
+  min-width: 0;
+  height: 100%;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 1100px) {
+
+  .hb-dash-cockpit {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .hb-dash-top3-card {
+    order: -1;
+  }
+
+}
+
+
+@media (max-width: 760px) {
+
+  .hb-dash-cockpit {
+    grid-template-columns: 1fr;
+  }
+
+  .hb-dash-top3-card {
+    aspect-ratio: auto;
+    min-height: 390px;
+  }
+
+}
+
+/* ============================================================
+   HB+ — AGENDA DASHBOARD
+   JOURS INTERACTIFS
+   ============================================================ */
+
+.hb-dash-planning-day {
+  appearance: none;
+  font: inherit;
+  cursor: pointer;
+
+  transition:
+    transform 160ms ease,
+    background 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.hb-dash-planning-day:hover {
+  transform: translateY(-2px);
+}
+
+.hb-dash-planning-day.is-selected {
+  background: var(--hb-accent-soft);
+  color: var(--hb-accent);
+  box-shadow: inset 0 0 0 1px var(--hb-accent-border);
+}
+
+.hb-dash-planning-day.is-selected span,
+.hb-dash-planning-day.is-selected strong {
+  color: var(--hb-accent);
+}
+
+/* ============================================================
+   HB+ — AGENDA DASHBOARD
+   CARTE CARRÉE
+   ============================================================ */
+
+.hb-dash-agenda-card {
+  position: relative;
+
+  width: 100%;
+  aspect-ratio: 1 / 1;
+
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 24px;
+
+  overflow: hidden;
+
+  border:
+    1px solid rgba(255,255,255,.72);
+
+  border-radius: 30px;
+
+  background:
+    rgba(255,255,255,.68);
+
+  backdrop-filter:
+    blur(24px)
+    saturate(130%);
+
+  -webkit-backdrop-filter:
+    blur(24px)
+    saturate(130%);
+
+  box-shadow:
+    0 20px 50px rgba(36,29,49,.08),
+    inset 0 1px 0 rgba(255,255,255,.88);
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.hb-dash-agenda-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  margin-bottom: 18px;
+}
+
+
+.hb-dash-agenda-kicker {
+  margin: 0 0 4px;
+
+  color: var(--hb-text-muted);
+
+  font-size: 9px;
+  font-weight: 750;
+
+  letter-spacing: .12em;
+
+  text-transform: uppercase;
+}
+
+
+.hb-dash-agenda-head h2 {
+  margin: 0;
+
+  color: var(--hb-text-strong);
+
+  font-size: 22px;
+  font-weight: 720;
+
+  letter-spacing: -.035em;
+}
+
+
+.hb-dash-agenda-open {
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: var(--hb-accent);
+
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+
+/* ============================================================
+   7 JOURS
+   ============================================================ */
+
+.hb-dash-agenda-days {
+  display: grid;
+
+  grid-template-columns:
+    repeat(7, minmax(0, 1fr));
+
+  gap: 5px;
+
+  margin-bottom: 18px;
+}
+
+
+.hb-dash-agenda-day {
+  appearance: none;
+
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+
+  padding: 8px 2px;
+
+  border:
+    1px solid transparent;
+
+  border-radius: 12px;
+
+  background: transparent;
+
+  color: var(--hb-text-muted);
+
+  font: inherit;
+
+  cursor: pointer;
+
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+
+.hb-dash-agenda-day:hover {
+  transform: translateY(-2px);
+
+  background:
+    rgba(143,102,213,.07);
+}
+
+
+.hb-dash-agenda-day span {
+  font-size: 8px;
+  font-weight: 650;
+
+  text-transform: uppercase;
+}
+
+
+.hb-dash-agenda-day strong {
+  color: var(--hb-text-strong);
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+
+/* Aujourd'hui */
+.hb-dash-agenda-day.is-today:not(.is-selected) {
+  border-color:
+    rgba(140,99,211,.16);
+}
+
+
+/* Jour sélectionné */
+.hb-dash-agenda-day.is-selected {
+  border-color:
+    var(--hb-accent-border);
+
+  background:
+    var(--hb-accent-soft);
+
+  color:
+    var(--hb-accent);
+}
+
+
+.hb-dash-agenda-day.is-selected strong {
+  color:
+    var(--hb-accent);
+}
+
+
+/* ============================================================
+   CONTENU DU JOUR
+   ============================================================ */
+
+.hb-dash-agenda-content {
+  flex: 1;
+
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+
+.hb-dash-agenda-selected-date {
+  margin-bottom: 10px;
+
+  color: var(--hb-text-muted);
+
+  font-size: 9px;
+  font-weight: 650;
+
+  text-transform: capitalize;
+}
+
+
+/* Liste événements */
+.hb-dash-agenda-events {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+}
+
+
+.hb-dash-agenda-event {
+  display: grid;
+
+  grid-template-columns:
+    8px
+    minmax(0, 1fr);
+
+  align-items: center;
+
+  gap: 9px;
+
+  padding: 9px 10px;
+
+  border-radius: 13px;
+
+  background:
+    rgba(255,255,255,.48);
+}
+
+
+.hb-dash-agenda-event-dot {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background:
+    var(--hb-accent);
+}
+
+
+.hb-dash-agenda-event-dot.is-perso {
+  background:
+    #dc6a9c;
+}
+
+
+.hb-dash-agenda-event-copy {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+
+.hb-dash-agenda-event-copy strong {
+  overflow: hidden;
+
+  color: var(--hb-text-strong);
+
+  font-size: 10px;
+  font-weight: 650;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.hb-dash-agenda-event-copy small {
+  color: var(--hb-text-muted);
+
+  font-size: 8px;
+}
+
+
+/* ============================================================
+   JOUR VIDE
+   ============================================================ */
+
+.hb-dash-agenda-empty {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  justify-content: center;
+  align-items: center;
+
+  gap: 5px;
+
+  text-align: center;
+}
+
+
+.hb-dash-agenda-empty strong {
+  color: var(--hb-text-strong);
+
+  font-size: 12px;
+}
+
+
+.hb-dash-agenda-empty span {
+  color: var(--hb-text-muted);
+
+  font-size: 9px;
+}
+
+
+/* ============================================================
+   AJOUT
+   ============================================================ */
+
+.hb-dash-agenda-add {
+  width: 100%;
+
+  margin-top: 12px;
+
+  padding: 9px 12px;
+
+  border:
+    1px solid
+    var(--hb-accent-border);
+
+  border-radius: 12px;
+
+  background:
+    var(--hb-accent-soft);
+
+  color:
+    var(--hb-accent);
+
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+
+/* ============================================================
+   COCKPIT
+   TOP3 + ATTENTE + AGENDA
+   ============================================================ */
+
+.hb-dash-cockpit {
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(320px, 1fr)
+    minmax(0, 1fr) !important;
+}
+
+
+@media (max-width: 1100px) {
+
+  .hb-dash-agenda-card {
+    aspect-ratio: auto;
+
+    min-height: 390px;
+  }
+
+}
+
+/* ============================================================
+   HB+ — ALIGNEMENT CARTE "CHOSES EN ATTENTE"
+   Même gabarit que TOP 3 + Agenda
+   ============================================================ */
+
+.hb-dash-cockpit-cell--waiting {
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  display: flex;
+}
+
+/* Le composant interne remplit entièrement la cellule */
+.hb-dash-cockpit-cell--waiting > * {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Si WaitingDecisionCarousel contient une carte racine */
+.hb-dash-cockpit-cell--waiting .hb-dash-card,
+.hb-dash-cockpit-cell--waiting .hb-waiting-card,
+.hb-dash-cockpit-cell--waiting .hb-waiting-carousel {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+
+  box-sizing: border-box !important;
+
+  border-radius: 30px !important;
+}
+
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .hb-dash-cockpit-cell--waiting {
+    aspect-ratio: auto;
+    min-height: 390px;
+  }
+}
+/* ============================================================
+   HB+ — ALIGNEMENT "CHOSES EN ATTENTE"
+   Même gabarit que TOP 3 + Agenda
+   ============================================================ */
+
+.hb-dash-cockpit-cell--waiting {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+
+  min-width: 0;
+  min-height: 0;
+
+  display: flex;
+}
+
+
+/* La carte racine du composant */
+.hb-dash-cockpit-cell--waiting .hb-wait-decision {
+  width: 100% !important;
+  height: 100% !important;
+
+  min-width: 0 !important;
+  min-height: 0 !important;
+
+  box-sizing: border-box !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+
+  padding: 24px !important;
+
+  border-radius: 30px !important;
+
+  overflow: hidden;
+}
+
+
+/* Le carrousel occupe l'espace disponible */
+.hb-dash-cockpit-cell--waiting .hb-wait-carousel {
+  flex: 1;
+
+  min-height: 0;
+
+  display: flex;
+  align-items: center;
+}
+
+
+/* La carte de l'attente reste contenue */
+.hb-dash-cockpit-cell--waiting .hb-wait-card {
+  min-height: 0 !important;
+
+  max-height: 100%;
+
+  box-sizing: border-box;
+}
+
+
+/* La pagination reste en bas */
+.hb-dash-cockpit-cell--waiting .hb-wait-pagination {
+  flex: 0 0 auto;
+}
+
+
+/* État vide : même hauteur */
+.hb-dash-cockpit-cell--waiting .hb-wait-decision-empty {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .hb-dash-cockpit-cell--waiting {
+    aspect-ratio: auto;
+    min-height: 390px;
+  }
+}
+/* ============================================================
+   HB+ — NOUVELLE HIERARCHIE DASHBOARD
+   Fil > Hero > Timeline > Cockpit
+   ============================================================ */
+
+.hb-dash-shell > .hb-dash-hero {
+  margin-top: 18px !important;
+}
+
+
+/* La timeline reste liée au Hero.
+   On ne change pas sa structure interne. */
+
+.hb-dash-shell > .hb-dayband {
+  position: relative;
+  z-index: 30;
+}
+
+
+/* Plus d'espace avant les 3 cartes */
+
+.hb-dash-cockpit {
+  margin-top: 34px !important;
+}
+
+/* ============================================================
+   HB+ — LE FIL > HEADER > TIMELINE
+   ============================================================ */
+
+.hb-dash-shell > .hb-dash-hero {
+  margin-top: 18px !important;
+}
+
+
+/*
+ * Le bandeau Timeline conserve son chevauchement
+ * mais l'ensemble Fil + Hero respire davantage.
+ */
+.hb-dash-shell > .hb-dayband {
+  position: relative;
+  z-index: 30;
+}
+
+
+/* Mobile */
+
+@media (max-width: 760px) {
+
+  .hb-dash-shell > .hb-dash-hero {
+    margin-top: 12px !important;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — LE FIL
+   VERSION DIRECTEMENT INTEGREE AU DASHBOARD
+   ============================================================ */
+
+.hb-dashboard-fil {
+  position: relative !important;
+  z-index: 999 !important;
+
+  width: 100% !important;
+  height: 56px !important;
+
+  display: flex !important;
+  align-items: stretch !important;
+
+  margin: 0 0 34px !important;
+
+  overflow: hidden !important;
+
+  box-sizing: border-box !important;
+
+  border: 1px solid rgba(255,255,255,.34) !important;
+  border-radius: 20px !important;
+
+  background:
+    linear-gradient(
+      110deg,
+      rgba(105, 72, 175, .96),
+      rgba(139, 101, 211, .91),
+      rgba(103, 69, 170, .96)
+    ) !important;
+
+  box-shadow:
+    0 18px 42px rgba(77,51,132,.18),
+    inset 0 1px 0 rgba(255,255,255,.28) !important;
+
+  backdrop-filter: blur(24px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
+
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+
+/* Partie fixe */
+
+.hb-dashboard-fil-brand {
+  position: relative;
+  z-index: 4;
+
+  flex: 0 0 auto;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 0 20px;
+
+  background: rgba(64, 39, 117, .34);
+
+  border-right:
+    1px solid rgba(255,255,255,.17);
+}
+
+
+.hb-dashboard-fil-brand > div {
+  display: flex;
+  flex-direction: column;
+}
+
+
+.hb-dashboard-fil-brand strong {
+  color: #fff;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: .12em;
+}
+
+
+.hb-dashboard-fil-brand small {
+  margin-top: 1px;
+
+  color: rgba(255,255,255,.56);
+
+  font-size: 6px;
+  font-weight: 700;
+
+  letter-spacing: .16em;
+}
+
+
+.hb-dashboard-fil-live-dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: #fff;
+
+  box-shadow:
+    0 0 0 4px rgba(255,255,255,.10);
+
+  animation:
+    hbDashboardFilPulse
+    2s
+    ease-in-out
+    infinite;
+}
+
+
+@keyframes hbDashboardFilPulse {
+  0%, 100% {
+    opacity: .55;
+    transform: scale(.82);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+/* Fenêtre */
+
+.hb-dashboard-fil-window {
+  position: relative;
+
+  flex: 1;
+  min-width: 0;
+
+  overflow: hidden;
+}
+
+
+/* Track */
+
+.hb-dashboard-fil-track {
+  width: max-content;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+
+  animation:
+    hbDashboardFilScroll
+    52s
+    linear
+    infinite;
+
+  will-change: transform;
+}
+
+
+.hb-dashboard-fil-window:hover
+.hb-dashboard-fil-track {
+  animation-play-state: paused;
+}
+
+
+@keyframes hbDashboardFilScroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+
+/* Groupe */
+
+.hb-dashboard-fil-group {
+  height: 100%;
+
+  flex: 0 0 auto;
+
+  display: flex;
+  align-items: center;
+}
+
+
+/* Information */
+
+.hb-dashboard-fil-item {
+  appearance: none;
+
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+
+  flex: 0 0 auto;
+
+  gap: 8px;
+
+  padding: 0 24px;
+
+  border: 0;
+
+  background: transparent;
+
+  color: rgba(255,255,255,.78);
+
+  font: inherit;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 160ms ease;
+}
+
+
+.hb-dashboard-fil-item:hover {
+  background:
+    rgba(255,255,255,.07);
+}
+
+
+.hb-dashboard-fil-item.is-static {
+  cursor: default;
+}
+
+
+.hb-dashboard-fil-item::after {
+  content: '';
+
+  width: 1px;
+  height: 16px;
+
+  margin-left: 16px;
+
+  background:
+    rgba(255,255,255,.18);
+}
+
+
+.hb-dashboard-fil-item > i {
+  width: 5px;
+  height: 5px;
+
+  flex: 0 0 auto;
+
+  border-radius: 50%;
+
+  background:
+    rgba(255,255,255,.67);
+}
+
+
+.hb-dashboard-fil-item > b {
+  color: #fff;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: .035em;
+}
+
+
+.hb-dashboard-fil-item > span {
+  color:
+    rgba(255,255,255,.78);
+
+  font-size: 9px;
+  font-weight: 500;
+}
+
+
+/* ============================================================
+   ON DESCEND LE HEADER
+   ============================================================ */
+
+.hb-dashboard-fil + .hb-dash-hero {
+  margin-top: 12px !important;
+}
+
+
+/* Mobile */
+
+@media (max-width: 760px) {
+
+  .hb-dashboard-fil {
+    height: 48px !important;
+
+    margin-bottom: 24px !important;
+
+    border-radius: 16px !important;
+  }
+
+  .hb-dashboard-fil-brand {
+    padding: 0 13px;
+  }
+
+  .hb-dashboard-fil-brand small {
+    display: none;
+  }
+
+  .hb-dashboard-fil-item {
+    padding: 0 17px;
+  }
+}
+
+
+
+/* ============================================================
+   HB+ — POSITION DEFINITIVE DU FIL
+   ============================================================ */
+
+/*
+ * Le shell devient le repère du Fil.
+ */
+.hb-dash-shell {
+  position: relative !important;
+
+  /* espace réservé au Fil en haut */
+  padding-top: 112px !important;
+}
+
+
+/*
+ * LE FIL est placé physiquement en haut du Dashboard.
+ */
+.hb-dash-shell > .hb-dashboard-fil {
+  position: absolute !important;
+
+  top: 34px !important;
+
+  left: clamp(28px, 4vw, 56px) !important;
+  right: clamp(28px, 4vw, 56px) !important;
+
+  width: auto !important;
+  height: 56px !important;
+
+  margin: 0 !important;
+
+  display: flex !important;
+
+  z-index: 1000 !important;
+
+  opacity: 1 !important;
+  visibility: visible !important;
+
+  transform: none !important;
+}
+
+
+/*
+ * Le Hero n'a plus besoin du margin artificiel
+ * ajouté pendant nos essais précédents.
+ */
+.hb-dash-shell > .hb-dash-hero {
+  margin-top: 0 !important;
+}
+
+
+/* Mobile */
+@media (max-width: 760px) {
+
+  .hb-dash-shell {
+    padding-top: 92px !important;
+  }
+
+  .hb-dash-shell > .hb-dashboard-fil {
+    top: 24px !important;
+    left: 20px !important;
+    right: 20px !important;
+
+    height: 48px !important;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — LE FIL V2
+   Même univers visuel que le TOP 3
+   ============================================================ */
+
+.hb-dash-shell > .hb-dashboard-fil {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(139, 123, 240, .24),
+      rgba(170, 126, 235, .18),
+      rgba(255, 255, 255, .24)
+    ) !important;
+
+  border:
+    1px solid
+    rgba(255,255,255,.62) !important;
+
+  box-shadow:
+    0 18px 44px
+    rgba(104,79,161,.13),
+    inset 0 1px 0
+    rgba(255,255,255,.72) !important;
+
+  backdrop-filter:
+    blur(24px)
+    saturate(140%) !important;
+
+  -webkit-backdrop-filter:
+    blur(24px)
+    saturate(140%) !important;
+}
+
+
+/* ── LE FIL ── */
+
+.hb-dashboard-fil-brand {
+  flex: 0 0 auto !important;
+
+  display: flex !important;
+  align-items: center !important;
+
+  gap: 8px !important;
+
+  padding:
+    0 20px !important;
+
+  border-right:
+    1px solid
+    rgba(106,79,154,.12) !important;
+
+  background:
+    rgba(255,255,255,.12) !important;
+}
+
+
+.hb-dashboard-fil-brand strong {
+  color:
+    var(--hb-text-strong) !important;
+
+  font-size: 9px !important;
+  font-weight: 800 !important;
+
+  letter-spacing:
+    .11em !important;
+
+  white-space: nowrap;
+}
+
+
+.hb-dashboard-fil-live-dot {
+  width: 6px !important;
+  height: 6px !important;
+
+  border-radius:
+    999px !important;
+
+  background:
+    var(--hb-accent) !important;
+
+  box-shadow:
+    0 0 0 4px
+    rgba(139,123,240,.11) !important;
+}
+
+
+/* ── INFO UNIQUE ── */
+
+.hb-dashboard-fil-current {
+  appearance: none;
+
+  flex: 1;
+  min-width: 0;
+
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  padding:
+    0 22px;
+
+  overflow: hidden;
+
+  border: 0;
+
+  background:
+    transparent;
+
+  color: inherit;
+
+  font: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  animation:
+    hbFilInfoIn
+    320ms
+    ease-out;
+}
+
+
+.hb-dashboard-fil-current:disabled {
+  cursor: default;
+}
+
+
+@keyframes hbFilInfoIn {
+
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0);
+  }
+
+}
+
+
+.hb-dashboard-fil-kicker {
+  flex: 0 0 auto;
+
+  color:
+    var(--hb-accent);
+
+  font-size: 8px;
+  font-weight: 800;
+
+  letter-spacing:
+    .08em;
+
+  white-space: nowrap;
+}
+
+
+.hb-dashboard-fil-text {
+  min-width: 0;
+
+  overflow: hidden;
+
+  color:
+    var(--hb-text-strong);
+
+  font-size: 10px;
+  font-weight: 600;
+
+  text-overflow:
+    ellipsis;
+
+  white-space: nowrap;
+}
+
+
+.hb-dashboard-fil-arrow {
+  flex: 0 0 auto;
+
+  color:
+    var(--hb-accent);
+
+  font-size: 14px;
+}
+
+
+/* ── INDICATEURS ── */
+
+.hb-dashboard-fil-pagination {
+  flex: 0 0 auto;
+
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  padding:
+    0 18px;
+}
+
+
+.hb-dashboard-fil-pagination button {
+  appearance: none;
+
+  width: 5px;
+  height: 5px;
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 999px;
+
+  background:
+    rgba(91,65,133,.20);
+
+  cursor: pointer;
+
+  transition:
+    width 180ms ease,
+    background 180ms ease,
+    opacity 180ms ease;
+}
+
+
+.hb-dashboard-fil-pagination button:hover {
+  opacity: .65;
+}
+
+
+.hb-dashboard-fil-pagination button.is-active {
+  width: 18px;
+
+  background:
+    var(--hb-accent);
+}
+
+
+/* ── MOBILE ── */
+
+@media (max-width: 760px) {
+
+  .hb-dashboard-fil-brand {
+    padding:
+      0 13px !important;
+  }
+
+  .hb-dashboard-fil-current {
+    gap: 8px;
+
+    padding:
+      0 12px;
+  }
+
+  .hb-dashboard-fil-kicker {
+    display: none;
+  }
+
+  .hb-dashboard-fil-pagination {
+    padding:
+      0 12px;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — LE FIL
+   Correction lisibilité texte
+   ============================================================ */
+
+.hb-dashboard-fil-brand strong,
+.hb-dashboard-fil-kicker,
+.hb-dashboard-fil-text,
+.hb-dashboard-fil-arrow {
+  color: #18151d !important;
+}
+
+
+/* Label secondaire légèrement plus doux */
+.hb-dashboard-fil-kicker {
+  color: rgba(24, 21, 29, .68) !important;
+}
+
+
+/* Information principale bien lisible */
+.hb-dashboard-fil-text {
+  color: #18151d !important;
+  font-weight: 650 !important;
+}
+
+
+/* Flèche noire également */
+.hb-dashboard-fil-arrow {
+  color: #18151d !important;
+}
+
+
+/* Le point reste violet HB+ */
+.hb-dashboard-fil-live-dot {
+  background: var(--hb-accent) !important;
+}
+
+
+/* Pagination inactive */
+.hb-dashboard-fil-pagination button {
+  background: rgba(24, 21, 29, .22) !important;
+}
+
+
+/* Pagination active = violet HB+ */
+.hb-dashboard-fil-pagination button.is-active {
+  background: var(--hb-accent) !important;
+}
+
+
+
+/* ============================================================
+   HB+ — LE FIL : TOUS LES TEXTES EN NOIR
+   ============================================================ */
+
+.hb-dashboard-fil,
+.hb-dashboard-fil *,
+.hb-dashboard-fil button,
+.hb-dashboard-fil span,
+.hb-dashboard-fil strong,
+.hb-dashboard-fil small,
+.hb-dashboard-fil b {
+  color: #18151d !important;
+}
+
+
+/* Les points ne sont évidemment pas concernés par la couleur texte */
+.hb-dashboard-fil-live-dot {
+  background: var(--hb-accent) !important;
+}
+
+.hb-dashboard-fil-pagination button {
+  background: rgba(24, 21, 29, .22) !important;
+}
+
+.hb-dashboard-fil-pagination button.is-active {
+  background: var(--hb-accent) !important;
+}
+
+
+
+/* ============================================================
+   HB+ — DASHBOARD
+   Remonter les 3 cartes sous la timeline
+   ============================================================ */
+
+/* Bloc contenant En attente + TOP 3 + Agenda */
+.hb-dash-cockpit {
+  margin-top: -48px !important;
+}
+
+
+/* Mobile : on garde de l'air */
+@media (max-width: 760px) {
+
+  .hb-dash-cockpit {
+    margin-top: -18px !important;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — DASHBOARD
+   COMPACTAGE FINAL DU PREMIER ECRAN
+   ============================================================ */
+
+
+/* 1. LE FIL — légèrement plus haut */
+.hb-dash-shell > .hb-dashboard-fil {
+  top: 20px !important;
+}
+
+
+/* 2. On réduit l'espace réservé en haut */
+.hb-dash-shell {
+  padding-top: 88px !important;
+}
+
+
+/* 3. HEADER — moins haut */
+.hb-dash-shell > .hb-dash-hero {
+  min-height: 230px !important;
+  height: 230px !important;
+
+  padding-top: 34px !important;
+  padding-bottom: 54px !important;
+
+  margin-top: 0 !important;
+}
+
+
+/* 4. TIMELINE — remonte avec le header */
+.hb-dash-dayline--workmom {
+  margin-top: -72px !important;
+  margin-bottom: 22px !important;
+}
+
+
+/* 5. LES 3 CARTES
+   On annule le -48px trop agressif.
+   Elles restent remontées mais redescendent légèrement.
+*/
+.hb-dash-cockpit {
+  margin-top: -18px !important;
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 760px) {
+
+  .hb-dash-shell {
+    padding-top: 78px !important;
+  }
+
+  .hb-dash-shell > .hb-dashboard-fil {
+    top: 16px !important;
+  }
+
+  .hb-dash-shell > .hb-dash-hero {
+    min-height: 215px !important;
+    height: 215px !important;
+
+    padding-top: 28px !important;
+    padding-bottom: 48px !important;
+  }
+
+  .hb-dash-dayline--workmom {
+    margin-top: -60px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .hb-dash-cockpit {
+    margin-top: 0 !important;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — TIMELINE COMPACTE + IMPREVU
+   ============================================================ */
+
+
+/* Timeline + texte imprévu sur la même ligne */
+.hb-dayband-row {
+  position: relative;
+
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 16px;
+
+  margin-bottom: 12px;
+}
+
+
+/* ============================================================
+   TIMELINE PLUS COMPACTE
+   ============================================================ */
+
+.hb-dayband-row > .hb-dayband {
+  flex: 1;
+
+  width: auto !important;
+  max-width: 980px !important;
+
+  min-height: 0 !important;
+
+  padding:
+    11px
+    24px
+    12px !important;
+
+  margin:
+    -62px
+    0
+    0 !important;
+
+  box-sizing: border-box;
+}
+
+
+/* Header interne plus serré */
+.hb-dayband-row .hb-dayband-head {
+  margin-bottom: 8px !important;
+}
+
+
+/* Frise interne plus basse */
+.hb-dayband-row .hb-dayband-track {
+  height: 46px !important;
+}
+
+
+/* ============================================================
+   "UN IMPREVU ?" = TEXTE CLIQUABLE
+   ============================================================ */
+
+.hb-dayband-imprevu {
+  appearance: none;
+
+  flex: 0 0 auto;
+
+  margin-top: -62px;
+
+  padding: 0;
+
+  border: 0 !important;
+  border-radius: 0 !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+
+  color:
+    var(--hb-text-muted) !important;
+
+  font: inherit;
+
+  font-size: 10px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+
+.hb-dayband-imprevu:hover {
+  color:
+    var(--hb-accent) !important;
+}
+
+
+/* Petit indicateur discret */
+.hb-dayband-imprevu::before {
+  content: '+';
+
+  margin-right: 5px;
+
+  color:
+    var(--hb-accent);
+
+  font-weight: 800;
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 760px) {
+
+  .hb-dayband-row {
+    display: block;
+  }
+
+
+  .hb-dayband-row > .hb-dayband {
+    width: 100% !important;
+
+    margin-top:
+      -48px !important;
+  }
+
+
+  .hb-dayband-imprevu {
+    display: block;
+
+    margin:
+      8px
+      0
+      0
+      auto;
+
+    text-align: right;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — AJUSTEMENT DASHBOARD
+   Timeline + imprévu + cockpit
+   ============================================================ */
+
+
+/* ============================================================
+   TIMELINE : légèrement plus grande
+   ============================================================ */
+
+.hb-dayband-row {
+  position: relative !important;
+
+  width: 100% !important;
+
+  display: flex !important;
+  justify-content: center !important;
+
+  margin-bottom: 18px !important;
+}
+
+
+/* Bandeau */
+.hb-dayband-row > .hb-dayband {
+  position: relative !important;
+
+  width: calc(100% - 180px) !important;
+  max-width: 980px !important;
+
+  flex: none !important;
+
+  min-height: 112px !important;
+
+  padding:
+    15px
+    30px
+    17px !important;
+
+  margin:
+    -64px
+    auto
+    0 !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* Header interne */
+.hb-dayband-row .hb-dayband-head {
+  min-height: 20px !important;
+
+  margin-bottom: 12px !important;
+
+  padding-right: 105px !important;
+}
+
+
+/* Track un peu plus respirant */
+.hb-dayband-row .hb-dayband-track {
+  height: 55px !important;
+}
+
+
+/* ============================================================
+   IMPREVU
+   intégré visuellement DANS le bandeau
+   ============================================================ */
+
+.hb-dayband-imprevu {
+  position: absolute !important;
+
+  top: -49px !important;
+  right: calc((100% - min(980px, calc(100% - 180px))) / 2 + 30px) !important;
+
+  z-index: 40 !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  border: 0 !important;
+  border-radius: 0 !important;
+
+  background: transparent !important;
+
+  box-shadow: none !important;
+
+  color: var(--hb-text-muted) !important;
+
+  font: inherit !important;
+  font-size: 9px !important;
+  font-weight: 650 !important;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+
+.hb-dayband-imprevu::before {
+  content: '+' !important;
+
+  margin-right: 5px;
+
+  color: var(--hb-accent) !important;
+
+  font-weight: 800;
+}
+
+
+.hb-dayband-imprevu:hover {
+  color: var(--hb-accent) !important;
+}
+
+
+/* ============================================================
+   LES 3 CARTES
+   on les redescend légèrement
+   ============================================================ */
+
+.hb-dash-cockpit {
+  margin-top: 10px !important;
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 760px) {
+
+  .hb-dayband-row > .hb-dayband {
+    width: 100% !important;
+
+    min-height: 108px !important;
+
+    margin-top: -50px !important;
+
+    padding:
+      14px
+      18px
+      16px !important;
+  }
+
+
+  .hb-dayband-row .hb-dayband-head {
+    padding-right: 95px !important;
+  }
+
+
+  .hb-dayband-imprevu {
+    top: -37px !important;
+    right: 20px !important;
+
+    font-size: 8px !important;
+  }
+
+
+  .hb-dash-cockpit {
+    margin-top: 16px !important;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — TIMELINE
+   Ligne plus large dans le bandeau
+   ============================================================ */
+
+.hb-dayband-row .hb-dayband-track {
+  width: 96% !important;
+  max-width: none !important;
+
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+
+/* La ligne utilise toute la largeur du track */
+.hb-dayband-row .hb-dayband-line {
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+}
+
+
+/* Début et fin alignés sur les extrémités */
+.hb-dayband-row .hb-dayband-anchor.is-start {
+  left: 0 !important;
+}
+
+.hb-dayband-row .hb-dayband-anchor.is-end {
+  left: 100% !important;
+}
+
+
+@media (max-width: 760px) {
+
+  .hb-dayband-row .hb-dayband-track {
+    width: 94% !important;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — TIMELINE
+   Textes des repères AU-DESSUS de la ligne
+   ============================================================ */
+
+/* Textes début / fin */
+.hb-dayband-row .hb-dayband-anchor-text {
+  top: auto !important;
+  bottom: 43px !important;
+}
+
+
+/* Texte du repère "Tu es ici" */
+.hb-dayband-row .hb-dayband-now-label,
+.hb-dayband-row .hb-dayband-current-label {
+  top: auto !important;
+  bottom: 43px !important;
+}
+
+
+/* On laisse assez de place au-dessus de la ligne */
+.hb-dayband-row .hb-dayband-track {
+  padding-top: 20px !important;
+  box-sizing: border-box !important;
+}
+
+
+@media (max-width: 760px) {
+
+  .hb-dayband-row .hb-dayband-anchor-text,
+  .hb-dayband-row .hb-dayband-now-label,
+  .hb-dayband-row .hb-dayband-current-label {
+    bottom: 40px !important;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — TIMELINE
+   "Tu es ici" AU-DESSUS du point
+   ============================================================ */
+
+.hb-dayband-row .hb-dayband-now small {
+  top: auto !important;
+  bottom: 18px !important;
+
+  left: 50% !important;
+
+  transform: translateX(-50%) !important;
+
+  color: var(--hb-accent) !important;
+
+  white-space: nowrap !important;
+}
+
+
+/* Si les labels début / fin doivent aussi rester au-dessus */
+.hb-dayband-row .hb-dayband-label {
+  top: auto !important;
+  bottom: 18px !important;
+}
+
+
+
+/* ============================================================
+   HB+ — TIMELINE
+   UNIQUEMENT "TU ES ICI" AU-DESSUS DU POINT
+   ============================================================ */
+
+/* On ne touche qu'au texte lié au curseur actuel */
+.hb-dayband-row .hb-dayband-now small {
+  position: absolute !important;
+
+  top: auto !important;
+  bottom: 18px !important;
+
+  left: 50% !important;
+
+  transform: translateX(-50%) !important;
+
+  white-space: nowrap !important;
+}
+
+
+/* Les autres labels reprennent leur position normale EN BAS */
+.hb-dayband-row .hb-dayband-label {
+  top: 19px !important;
+  bottom: auto !important;
+}
+
+
+/* =========================================================
+   HB+ — POP-UP PASSAGE DE RELAIS
+   ========================================================= */
+
+.hb-relay-popup {
+  width: min(720px, calc(100% - 48px));
+  margin: 20px auto 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+
+  padding: 20px 24px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(170, 59, 255, 0.22),
+      rgba(255, 255, 255, 0.72)
+    );
+
+  border: 1px solid rgba(170, 59, 255, 0.28);
+  border-radius: 22px;
+
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  box-shadow:
+    0 18px 45px rgba(170, 59, 255, 0.12);
+
+  position: relative;
+  z-index: 20;
+}
+
+.hb-relay-popup-content {
+  min-width: 0;
+}
+
+.hb-relay-popup-label {
+  display: block;
+
+  margin-bottom: 5px;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  color: #8d35d4;
+}
+
+.hb-relay-popup-content strong {
+  display: block;
+
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 600;
+
+  color: #17121d;
+}
+
+.hb-relay-popup-content p {
+  margin: 5px 0 0;
+
+  font-size: 13px;
+  line-height: 1.4;
+
+  color: #17121d;
+  opacity: 0.68;
+}
+
+.hb-relay-popup-button {
+  flex: 0 0 auto;
+
+  border: 1px solid rgba(170, 59, 255, 0.25);
+  border-radius: 12px;
+
+  padding: 10px 16px;
+
+  background: rgba(255, 255, 255, 0.58);
+
+  color: #17121d;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 160ms ease,
+    transform 160ms ease,
+    border-color 160ms ease;
+}
+
+.hb-relay-popup-button:hover {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(170, 59, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 700px) {
+  .hb-relay-popup {
+    width: calc(100% - 28px);
+
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 14px;
+
+    padding: 18px;
+  }
+
+  .hb-relay-popup-button {
+    width: 100%;
+  }
+}
+
+
+
+/* ============================================================
+   HB+ — PASSAGE DE RELAIS DASHBOARD
+   Pop-up flottant verre violet
+   ============================================================ */
+
+.hb-dashboard-relay-popup {
+  position: fixed;
+
+  top: 92px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  z-index: 1500;
+
+  width:
+    min(
+      620px,
+      calc(100vw - 48px)
+    );
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+
+  padding:
+    18px
+    22px;
+
+  border:
+    1px solid
+    rgba(255,255,255,.58);
+
+  border-radius: 22px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(139,123,240,.30),
+      rgba(180,130,225,.22),
+      rgba(255,255,255,.54)
+    );
+
+  backdrop-filter:
+    blur(24px)
+    saturate(145%);
+
+  -webkit-backdrop-filter:
+    blur(24px)
+    saturate(145%);
+
+  box-shadow:
+    0 22px 60px
+    rgba(83,58,133,.18),
+    inset 0 1px 0
+    rgba(255,255,255,.70);
+
+  animation:
+    hbRelayPopupIn
+    260ms
+    ease-out;
+}
+
+
+@keyframes hbRelayPopupIn {
+
+  from {
+    opacity: 0;
+
+    transform:
+      translate(
+        -50%,
+        -8px
+      );
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translate(
+        -50%,
+        0
+      );
+  }
+
+}
+
+
+/* Texte */
+
+.hb-dashboard-relay-popup-copy {
+  min-width: 0;
+}
+
+
+.hb-dashboard-relay-popup-copy > span {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color:
+    rgba(40,31,52,.52);
+
+  font-size: 8px;
+  font-weight: 850;
+
+  letter-spacing: .13em;
+
+  text-transform: uppercase;
+}
+
+
+.hb-dashboard-relay-popup-copy > strong {
+  display: block;
+
+  color: #18151d;
+
+  font-size: 15px;
+  font-weight: 720;
+
+  line-height: 1.3;
+}
+
+
+.hb-dashboard-relay-popup-copy > p {
+  margin:
+    4px
+    0
+    0;
+
+  color:
+    rgba(24,21,29,.62);
+
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+
+/* Continuer */
+
+.hb-dashboard-relay-popup > button {
+  appearance: none;
+
+  flex: 0 0 auto;
+
+  padding: 0;
+
+  border: 0;
+
+  background:
+    transparent;
+
+  color: #18151d;
+
+  font: inherit;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+
+.hb-dashboard-relay-popup > button:hover {
+  opacity: .65;
+
+  transform:
+    translateX(2px);
+}
+
+
+/* Mobile */
+
+@media (max-width: 700px) {
+
+  .hb-dashboard-relay-popup {
+    top: 70px;
+
+    width:
+      calc(100vw - 28px);
+
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding:
+      17px
+      18px;
+
+    border-radius: 19px;
+  }
+
+}
+
+
+
+/* ============================================================
+   HB+ — PASSAGE DE RELAIS
+   MODAL CENTREE + ARRIERE-PLAN FLOUTE
+   ============================================================ */
+
+.hb-dashboard-relay-backdrop {
+  position: fixed;
+  inset: 0;
+
+  z-index: 2000;
+
+  display: grid;
+  place-items: center;
+
+  padding: 24px;
+
+  background:
+    rgba(29, 22, 38, .18);
+
+  backdrop-filter:
+    blur(10px);
+
+  -webkit-backdrop-filter:
+    blur(10px);
+}
+
+
+/* ============================================================
+   POP-UP
+   ============================================================ */
+
+.hb-dashboard-relay-backdrop
+.hb-dashboard-relay-popup {
+  position: relative !important;
+
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+
+  transform: none !important;
+
+  width:
+    min(
+      520px,
+      calc(100vw - 40px)
+    ) !important;
+
+  margin: 0 !important;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+  justify-content: flex-start;
+
+  gap: 18px;
+
+  padding:
+    26px
+    28px;
+
+  border:
+    1px solid
+    rgba(255,255,255,.62);
+
+  border-radius:
+    24px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(139,123,240,.34),
+      rgba(178,131,224,.24),
+      rgba(255,255,255,.58)
+    );
+
+  backdrop-filter:
+    blur(26px)
+    saturate(150%);
+
+  -webkit-backdrop-filter:
+    blur(26px)
+    saturate(150%);
+
+  box-shadow:
+    0 30px 90px
+    rgba(71,45,115,.28),
+    inset 0 1px 0
+    rgba(255,255,255,.72);
+
+  animation:
+    hbRelayModalIn
+    220ms
+    ease-out;
+}
+
+
+@keyframes hbRelayModalIn {
+
+  from {
+    opacity: 0;
+    transform:
+      translateY(10px)
+      scale(.985);
+  }
+
+  to {
+    opacity: 1;
+    transform:
+      translateY(0)
+      scale(1);
+  }
+
+}
+
+
+/* ============================================================
+   TEXTE
+   ============================================================ */
+
+.hb-dashboard-relay-popup-copy {
+  width: 100%;
+}
+
+
+.hb-dashboard-relay-popup-copy > span {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color:
+    rgba(24,21,29,.55);
+
+  font-size: 9px;
+  font-weight: 850;
+
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+
+.hb-dashboard-relay-popup-copy > strong {
+  display: block;
+
+  color: #18151d;
+
+  font-size: 21px;
+  font-weight: 720;
+
+  line-height: 1.25;
+}
+
+
+.hb-dashboard-relay-popup-copy > p {
+  margin:
+    7px
+    0
+    0;
+
+  color:
+    rgba(24,21,29,.65);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* ============================================================
+   CONTINUER
+   ============================================================ */
+
+.hb-dashboard-relay-popup > button {
+  appearance: none;
+
+  align-self: flex-end;
+
+  padding: 0;
+
+  border: 0;
+
+  background:
+    transparent;
+
+  color:
+    #18151d;
+
+  font: inherit;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+
+.hb-dashboard-relay-popup > button:hover {
+  opacity: .68;
+
+  transform:
+    translateX(2px);
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 700px) {
+
+  .hb-dashboard-relay-backdrop {
+    padding: 16px;
+  }
+
+  .hb-dashboard-relay-backdrop
+  .hb-dashboard-relay-popup {
+    width: 100% !important;
+
+    padding:
+      22px
+      20px;
+
+    border-radius:
+      21px;
+  }
+
+  .hb-dashboard-relay-popup-copy > strong {
+    font-size: 18px;
+  }
+
+}
+

@@ -81,11 +81,11 @@ export default function OnboardingContexte({ user, onDone }) {
         <div style={{ fontSize: 12, letterSpacing: '.16em', textTransform: 'uppercase', color: '#8b7bf0', fontWeight: 700, marginBottom: 12 }}>
           Ton copilote se prépare
         </div>
-        <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 500, fontSize: 27, lineHeight: 1.15, margin: '0 0 8px' }}>
+        <h1 className="hb-type-t1" style={{ fontWeight: 500, fontSize: 27, lineHeight: 1.15, margin: '0 0 8px' }}>
           Bonjour {prenom}. Raconte-moi une de tes journées.
         </h1>
         <p style={{ color: '#6a6480', fontSize: 15, margin: '0 0 26px' }}>
-          Juste quelques repères pour que HB+ suive ton rythme — famille le matin, travail, famille le soir. Tu pourras tout ajuster plus tard.
+          Juste quelques repères pour que HB+ suive ton rythme · famille le matin, travail, famille le soir. Tu pourras tout ajuster plus tard.
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
@@ -120,7 +120,7 @@ export default function OnboardingContexte({ user, onDone }) {
           </div>
         </div>
 
-        {/* Aperçu — voici ta journée */}
+        {/* Aperçu · voici ta journée */}
         <div style={{ marginTop: 26 }}>
           <span style={lbl}>Voici une journée travaillée</span>
           <div style={{ display: 'flex', height: 40, borderRadius: 11, overflow: 'hidden', border: '1px solid #e4e1ef', marginTop: 8 }}>
@@ -140,7 +140,7 @@ export default function OnboardingContexte({ user, onDone }) {
           </div>
           <p style={{ fontSize: 12, color: '#8b849c', margin: '8px 0 0' }}>
             {nbOff === 0
-              ? 'Tu travailles tous les jours — journée identique du lundi au dimanche.'
+              ? 'Tu travailles tous les jours · journée identique du lundi au dimanche.'
               : `Tes ${nbOff} jour${nbOff > 1 ? 's' : ''} sans travail seront une journée famille complète, du lever au coucher.`}
           </p>
         </div>

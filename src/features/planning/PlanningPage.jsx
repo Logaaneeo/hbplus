@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   creerEvenement,
   getEvenements,
@@ -7,17 +7,15 @@ import {
 } from '../../db.js'
 import { Button, Card, EmptyState, PageHeader } from '../../components/ui/index.js'
 import CalendarSketch from '../../components/sketches/Calendar.jsx'
-import BrainTag from '../../components/sketches/BrainTag.jsx'
+import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
+import { dateLocaleKey } from '../../utils/dateLocal.js'
 
 const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
 const WEEK_DAYS = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim']
 const HOURS = ['00:00','01:00','02:00','03:00','04:00','05:00','06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00','23:00']
 
 function toDateKey(d) {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
+  return dateLocaleKey(d)
 }
 function todayKey() { return toDateKey(new Date()) }
 function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r }
@@ -58,31 +56,75 @@ function getFrenchHolidays(year, alsace = false) {
 }
 function sortEvents(evs) { return [...evs].sort((a,b)=>(a.heure||'').localeCompare(b.heure||'')) }
 function normalizeHeure(h) { return h ? h.slice(0, 5) : '' }
-function getTag(tags, cat) { return tags.find(t => t.id === cat) || { color: '#aa3bff', label: cat || 'HB+' } }
+
+function sphereDepuisTag(tag) {
+  return tag === 'Pro'
+    ? 'pro'
+    : 'perso'
+}
+function getTag(tags, cat) {
+  const categorie =
+    ['HB+', 'Entreprise', 'Admin', 'Rendez-vous'].includes(cat)
+      ? 'Pro'
+      : cat
+
+  return (
+    tags.find(
+      (tag) => tag.id === categorie
+    ) ||
+    tags[0]
+  )
+}
 
 const DEFAULT_TAGS = [
-  { id: 'HB+', label: 'HB+', color: '#aa3bff' },
-  { id: 'Perso', label: 'Perso', color: '#0E7C7B' },
-  { id: 'Admin', label: 'Admin', color: '#f59e0b' },
+  {
+    id: 'Pro',
+    label: 'Pro',
+    color: '#AA3BFF',
+  },
+  {
+    id: 'Perso',
+    label: 'Perso',
+    color: '#E26D8F',
+  },
+  {
+    id: 'Famille',
+    label: 'Famille',
+    color: '#D98267',
+  },
 ]
-export default function PlanningPage({ user, onNavigate }) {
+
+export default function PlanningPage({ user }) {
   const [events, setEvents] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [, setLoading] = useState(true)
   const [view, setView] = useState('week')
   const [currentDate, setCurrentDate] = useState(new Date())
-  const [tags, setTags] = useState(DEFAULT_TAGS)
-  const [alsace, setAlsace] = useState(false)
-  const [newTagLabel, setNewTagLabel] = useState('')
-  const [newTagColor, setNewTagColor] = useState('#aa3bff')
+  const [tags] = useState(DEFAULT_TAGS)
+  const [alsace] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingEvent, setEditingEvent] = useState(null)
-  const [tagManagerOpen, setTagManagerOpen] = useState(false)
   const [currentHour, setCurrentHour] = useState(new Date().toTimeString().slice(0, 5))
+
+  // ── Déplacement direct des événements ────────────────────
+  const dragEventRef = useRef(null)
+  const ignoreEventClickRef = useRef(false)
+
+  const [draggingEventId, setDraggingEventId] =
+    useState(null)
+
+  const [dragTarget, setDragTarget] =
+    useState(null)
   const [eventForm, setEventForm] = useState({
-    titre: '', date: todayKey(), heure: '09:00', duree_minutes: 60, tag: 'HB+', recurrence: 'none', notes: '',
+    titre: '', date: todayKey(), heure: '09:00', duree_minutes: 60, tag: 'Pro', recurrence: 'none', notes: '',
   })
 
-  useEffect(() => { loadEvents(); loadSettings() }, [])
+  useEffect(() => {
+    loadEvents()
+    loadSettings()
+
+    // Initialisation volontaire au montage du Planning.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -105,32 +147,44 @@ export default function PlanningPage({ user, onNavigate }) {
     // TODO : rebrancher sur user_settings quand le module Planning sera repensé.
   }
 
-  async function saveSettings(/* nextTags, nextAlsace */) {
-    // Neutralisé : aucun stockage tant que le foyer des réglages n'est pas décidé.
-    // (La sauvegarde ne fonctionnait pas non plus avant — 0 ligne touchée.)
-  }
   async function loadEvents() {
     const data = await getEvenements(user.id)
-    setEvents(data || [])
+    /*
+     * Sécurité :
+     * une seule occurrence par ID dans le Planning.
+     */
+    const uniques = Array.from(
+      new Map(
+        (data || []).map(
+          (event) => [
+            String(event.id),
+            event,
+          ]
+        )
+      ).values()
+    )
+
+    setEvents(uniques)
     setLoading(false)
   }
 
   function openForm(date, hour = '09:00') {
     setEditingEvent(null)
-    setTagManagerOpen(false)
-    setEventForm({ titre: '', date, heure: hour, duree_minutes: 60, tag: 'HB+', recurrence: 'none', notes: '' })
+    setEventForm({ titre: '', date, heure: hour, duree_minutes: 60, tag: 'Pro', recurrence: 'none', notes: '' })
     setModalOpen(true)
   }
 
   function openEdit(event) {
     setEditingEvent(event)
-    setTagManagerOpen(false)
     setEventForm({
       titre: event.titre,
       date: event.date,
       heure: normalizeHeure(event.heure) || '09:00',
       duree_minutes: event.duree_minutes || 60,
-      tag: event.tag || 'HB+',
+      tag:
+        ['HB+', 'Entreprise', 'Admin', 'Rendez-vous'].includes(event.tag)
+          ? 'Pro'
+          : (event.tag || 'Pro'),
       recurrence: 'none',
       notes: event.notes || '',
     })
@@ -146,6 +200,7 @@ export default function PlanningPage({ user, onNavigate }) {
       heure: eventForm.heure,
       duree_minutes: Number(eventForm.duree_minutes) || 60,
       tag: eventForm.tag,
+      sphere: sphereDepuisTag(eventForm.tag),
       notes: eventForm.notes,
       source: 'hbplus',
       groupe_id: eventForm.recurrence !== 'none' ? crypto.randomUUID() : null,
@@ -185,6 +240,18 @@ export default function PlanningPage({ user, onNavigate }) {
         duree_minutes:
           Number(eventForm.duree_minutes) || 60,
         tag: eventForm.tag,
+
+        /*
+         * Le tag visible et la sphère HB+
+         * doivent toujours rester synchronisés.
+         *
+         * Pro     → pro
+         * Perso   → perso
+         * Famille → perso
+         */
+        sphere:
+          sphereDepuisTag(eventForm.tag),
+
         notes: eventForm.notes,
       }
     )
@@ -195,10 +262,348 @@ export default function PlanningPage({ user, onNavigate }) {
       )
       return
     }
+    /*
+     * On remplace directement l'objet existant dans l'état.
+     * Pas de recréation, pas de deuxième ligne visuelle.
+     */
+    /*
+     * RÈGLE PLANNING :
+     * un ID Supabase = un seul événement dans l'état React.
+     *
+     * On remplace la ligne modifiée puis on déduplique
+     * systématiquement la collection par ID.
+     */
+    setEvents((current) => {
+      const evenementMisAJour = {
+        ...editingEvent,
+        ...updated,
+      }
+
+      const sansAncienneVersion =
+        current.filter(
+          (event) =>
+            String(event.id) !==
+            String(editingEvent.id)
+        )
+
+      const nouvelleListe = [
+        ...sansAncienneVersion,
+        evenementMisAJour,
+      ]
+
+      return Array.from(
+        new Map(
+          nouvelleListe.map(
+            (event) => [
+              String(event.id),
+              event,
+            ]
+          )
+        ).values()
+      )
+    })
+
     setModalOpen(false)
     setEditingEvent(null)
-    await loadEvents()
   }
+
+
+  // ==========================================================
+  // DRAG & DROP DU PLANNING
+  // ==========================================================
+
+  function heureDepuisMinutes(totalMinutes) {
+    const total = Math.max(
+      0,
+      Math.min(
+        23 * 60 + 45,
+        totalMinutes
+      )
+    )
+
+    const heure =
+      Math.floor(total / 60)
+
+    const minute =
+      total % 60
+
+    return (
+      String(heure).padStart(2, '0') +
+      ':' +
+      String(minute).padStart(2, '0')
+    )
+  }
+
+
+  function cibleDepuisPointeur(clientX, clientY) {
+    const element =
+      document.elementFromPoint(
+        clientX,
+        clientY
+      )
+
+    const slot =
+      element?.closest?.(
+        '.hb-week-slot'
+      )
+
+    if (!slot) return null
+
+    const date =
+      slot.dataset.date
+
+    const slotHour =
+      slot.dataset.hour
+
+    if (!date || !slotHour) {
+      return null
+    }
+
+    const rect =
+      slot.getBoundingClientRect()
+
+    const ratio =
+      Math.max(
+        0,
+        Math.min(
+          0.999,
+          (clientY - rect.top) /
+          Math.max(rect.height, 1)
+        )
+      )
+
+    /*
+     * Snap par tranches de 15 minutes.
+     */
+    const minuteDansHeure =
+      Math.min(
+        45,
+        Math.floor(
+          (ratio * 60) / 15
+        ) * 15
+      )
+
+    const heureBase =
+      Number(
+        slotHour.slice(0, 2)
+      ) || 0
+
+    const total =
+      heureBase * 60 +
+      minuteDansHeure
+
+    return {
+      date,
+      heure:
+        heureDepuisMinutes(total),
+      slotHour,
+    }
+  }
+
+
+  async function deplacerEvenement(
+    event,
+    cible
+  ) {
+    if (
+      !event ||
+      !cible?.date ||
+      !cible?.heure
+    ) {
+      return
+    }
+
+    const ancienneDate =
+      event.date
+
+    const ancienneHeure =
+      normalizeHeure(event.heure)
+
+    if (
+      ancienneDate === cible.date &&
+      ancienneHeure === cible.heure
+    ) {
+      return
+    }
+
+    /*
+     * Optimistic UI :
+     * l'événement bouge immédiatement.
+     */
+    setEvents((current) =>
+      current.map((item) =>
+        item.id === event.id
+          ? {
+              ...item,
+              date: cible.date,
+              heure: cible.heure,
+            }
+          : item
+      )
+    )
+
+    const updated =
+      await mettreAJourEvenement(
+        event.id,
+        {
+          date: cible.date,
+          heure: cible.heure,
+        }
+      )
+
+    /*
+     * En cas d'échec DB :
+     * retour à la position précédente.
+     */
+    if (!updated) {
+      setEvents((current) =>
+        current.map((item) =>
+          item.id === event.id
+            ? {
+                ...item,
+                date: ancienneDate,
+                heure: ancienneHeure,
+              }
+            : item
+        )
+      )
+
+      return
+    }
+
+    /*
+     * Synchronisation avec la vraie ligne Supabase.
+     */
+    setEvents((current) =>
+      current.map((item) =>
+        item.id === event.id
+          ? {
+              ...item,
+              ...updated,
+            }
+          : item
+      )
+    )
+  }
+
+
+  function commencerDragEvenement(
+    pointerEvent,
+    event
+  ) {
+    if (pointerEvent.button !== 0) {
+      return
+    }
+
+    pointerEvent.stopPropagation()
+
+    dragEventRef.current = {
+      event,
+      startX: pointerEvent.clientX,
+      startY: pointerEvent.clientY,
+      moved: false,
+    }
+
+    const onMove = (moveEvent) => {
+      const drag =
+        dragEventRef.current
+
+      if (!drag) return
+
+      const distance =
+        Math.hypot(
+          moveEvent.clientX -
+            drag.startX,
+          moveEvent.clientY -
+            drag.startY
+        )
+
+      /*
+       * Un petit mouvement involontaire ne déclenche
+       * pas immédiatement le drag.
+       */
+      if (
+        !drag.moved &&
+        distance < 6
+      ) {
+        return
+      }
+
+      drag.moved = true
+
+      setDraggingEventId(
+        drag.event.id
+      )
+
+      const cible =
+        cibleDepuisPointeur(
+          moveEvent.clientX,
+          moveEvent.clientY
+        )
+
+      setDragTarget(cible)
+    }
+
+    const onUp = async (upEvent) => {
+      document.removeEventListener(
+        'pointermove',
+        onMove
+      )
+
+      document.removeEventListener(
+        'pointerup',
+        onUp
+      )
+
+      const drag =
+        dragEventRef.current
+
+      if (!drag) return
+
+      if (drag.moved) {
+        ignoreEventClickRef.current = true
+
+        const cible =
+          cibleDepuisPointeur(
+            upEvent.clientX,
+            upEvent.clientY
+          ) ||
+          dragTarget
+
+        if (cible) {
+          await deplacerEvenement(
+            drag.event,
+            cible
+          )
+        }
+
+        /*
+         * Le click généré après pointerup
+         * ne doit pas ouvrir la modal.
+         */
+        setTimeout(() => {
+          ignoreEventClickRef.current =
+            false
+        }, 0)
+      }
+
+      dragEventRef.current = null
+
+      setDraggingEventId(null)
+      setDragTarget(null)
+    }
+
+    document.addEventListener(
+      'pointermove',
+      onMove
+    )
+
+    document.addEventListener(
+      'pointerup',
+      onUp
+    )
+  }
+
 
   async function deleteEvent() {
     if (!editingEvent) return
@@ -209,26 +614,6 @@ export default function PlanningPage({ user, onNavigate }) {
     await loadEvents()
   }
 
-  async function addTag() {
-    if (!newTagLabel.trim() || tags.length >= 8) return
-    const nextTags = [...tags, { id: newTagLabel.trim(), label: newTagLabel.trim(), color: newTagColor }]
-    setTags(nextTags)
-    setNewTagLabel('')
-    await saveSettings(nextTags, alsace)
-  }
-
-  async function deleteTag(tagId) {
-    const nextTags = tags.filter(t => t.id !== tagId)
-    setTags(nextTags)
-    await saveSettings(nextTags, alsace)
-  }
-
-  async function updateTagColor(tagId, color) {
-    const nextTags = tags.map(t => t.id === tagId ? { ...t, color } : t)
-    setTags(nextTags)
-    await saveSettings(nextTags, alsace)
-  }
-
   const today = todayKey()
   const year = currentDate.getFullYear()
   const holidays = getFrenchHolidays(year, alsace)
@@ -236,10 +621,11 @@ export default function PlanningPage({ user, onNavigate }) {
   const monthDays = getMonthDays(currentDate)
   const weekDays = getWeekDays(currentDate)
   const currentHourRounded = currentHour.slice(0, 2) + ':00'
-  const groupedWeekEvents = useMemo(() => weekDays.map(day => {
-    const key = toDateKey(day)
-    return { key, day, events: sortEvents(events.filter(e => e.date === key)) }
-  }), [events, currentDate])
+
+  // Position réelle dans le créneau courant.
+  // Ex : 16:45 = 75 % de la case 16h-17h.
+  const currentMinute = Number(currentHour.slice(3, 5)) || 0
+  const currentMinuteRatio = currentMinute / 60
   return (
     <main className="hb-feature-page hb-planning-page">
       <PageHeader
@@ -283,13 +669,168 @@ export default function PlanningPage({ user, onNavigate }) {
                     <div className={`hb-week-hour ${hour === currentHourRounded ? 'is-now' : ''}`}>{hour}</div>
                     {weekDays.map(day => {
                       const key = toDateKey(day)
-                      const eventAtHour = events.find(e => e.date === key && normalizeHeure(e.heure) === hour)
-                      const tag = eventAtHour ? getTag(tags, eventAtHour.tag) : null
-                      const isNowSlot = key === today && hour === currentHourRounded
+
+                      /*
+                       * Tous les événements qui COMMENCENT
+                       * pendant cette heure.
+                       *
+                       * 15:00 → ligne 15h
+                       * 15:30 → ligne 15h + décalage 50 %
+                       */
+                      const eventsAtHour = events.filter((event) => {
+                        if (event.date !== key) return false
+
+                        const heure =
+                          normalizeHeure(event.heure)
+
+                        if (!heure) return false
+
+                        return (
+                          heure.slice(0, 2) ===
+                          hour.slice(0, 2)
+                        )
+                      })
+
+                      const isNowSlot =
+                        key === today &&
+                        hour === currentHourRounded
+
                       return (
-                        <button key={`${key}-${hour}`} type="button" className={`hb-week-slot ${eventAtHour ? 'has-event' : ''} ${isNowSlot ? 'is-now' : ''}`} onClick={() => eventAtHour ? openEdit(eventAtHour) : openForm(key, hour)}>
-                          {eventAtHour && <span><BrainTag color={tag.color} size={12} />{eventAtHour.titre}</span>}
-                        </button>
+                        <div
+                          key={`${key}-${hour}`}
+                          data-date={key}
+                          data-hour={hour}
+                          className={`hb-week-slot ${eventsAtHour.length ? 'has-event' : ''} ${isNowSlot ? 'is-now' : ''} ${
+                            dragTarget?.date === key &&
+                            dragTarget?.slotHour === hour
+                              ? 'is-drop-target'
+                              : ''
+                          }`}
+                          style={
+                            isNowSlot
+                              ? {
+                                  '--hb-now-position':
+                                    `${currentMinuteRatio * 100}%`,
+                                }
+                              : undefined
+                          }
+                          role="button"
+                          tabIndex={0}
+                          onClick={() =>
+                            openForm(key, hour)
+                          }
+                          onKeyDown={(event) => {
+                            if (
+                              event.key === 'Enter' ||
+                              event.key === ' '
+                            ) {
+                              event.preventDefault()
+                              openForm(key, hour)
+                            }
+                          }}
+                        >
+                          {eventsAtHour.map((event) => {
+                            const tag =
+                              getTag(tags, event.tag)
+
+                            const heure =
+                              normalizeHeure(event.heure)
+
+                            const minute =
+                              Number(
+                                heure.slice(3, 5)
+                              ) || 0
+
+                            const duree =
+                              Math.max(
+                                15,
+                                Number(
+                                  event.duree_minutes
+                                ) || 60
+                              )
+
+                            const top =
+                              (minute / 60) * 100
+
+                            /*
+                             * Une heure = 32px dans la grille.
+                             * Le bloc peut dépasser visuellement
+                             * sur les lignes suivantes.
+                             */
+                            const height =
+                              Math.max(
+                                24,
+                                (duree / 60) * 32
+                              )
+
+                            return (
+                              <div
+                                key={event.id}
+                                className={`hb-week-event ${
+                                  draggingEventId === event.id
+                                    ? 'is-dragging'
+                                    : ''
+                                }`}
+                                style={{
+                                  '--hb-event-color':
+                                    tag.color,
+                                  '--hb-event-top':
+                                    `${top}%`,
+                                  '--hb-event-height':
+                                    `${height}px`,
+                                }}
+                                role="button"
+                                tabIndex={0}
+                                onPointerDown={(pointerEvent) =>
+                                  commencerDragEvenement(
+                                    pointerEvent,
+                                    event
+                                  )
+                                }
+                                onClick={(clickEvent) => {
+                                  clickEvent.stopPropagation()
+
+                                  if (
+                                    ignoreEventClickRef.current
+                                  ) {
+                                    return
+                                  }
+
+                                  openEdit(event)
+                                }}
+                                onKeyDown={(keyEvent) => {
+                                  if (
+                                    keyEvent.key === 'Enter' ||
+                                    keyEvent.key === ' '
+                                  ) {
+                                    keyEvent.preventDefault()
+                                    keyEvent.stopPropagation()
+                                    openEdit(event)
+                                  }
+                                }}
+                                title={`${heure} · ${event.titre}`}
+                              >
+                                <span className="hb-week-event-accent" />
+
+                                <div className="hb-week-event-copy">
+                                  <small>
+                                    {heure}
+                                  </small>
+
+                                  <strong>
+                                    {event.titre}
+                                  </strong>
+
+                                  {height >= 48 && (
+                                    <span>
+                                      {tag.label}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
                       )
                     })}
                   </div>
@@ -360,7 +901,7 @@ export default function PlanningPage({ user, onNavigate }) {
             <div className="hb-panel-head">
               <div>
                 <p className="hb-panel-label">Aujourd'hui</p>
-                <h2>{formatLongDate(today)}</h2>
+                <h2 className="hb-type-t3">{formatLongDate(today)}</h2>
               </div>
               <CalendarSketch className="hb-panel-sketch" />
             </div>
@@ -378,10 +919,19 @@ export default function PlanningPage({ user, onNavigate }) {
                   const tag = getTag(tags, event.tag)
                   return (
                     <button key={event.id} type="button" className="hb-planning-event-row" onClick={() => openEdit(event)}>
-                      <span className="hb-planning-time">{normalizeHeure(event.heure) || '—'}</span>
+                      <span className="hb-planning-time">{normalizeHeure(event.heure) || ' '}</span>
                       <span className="hb-planning-event-content">
                         <strong>{event.titre}</strong>
-                        <small><BrainTag color={tag.color} size={12} />{event.tag || 'HB+'}{event.source === 'google' ? ' · Google Calendar' : ''}</small>
+                        <small>
+                          <i
+                            className="hb-tag-dot"
+                            style={{ background: tag.color }}
+                          />
+                          {tag.label}
+                          {event.source === 'google'
+                            ? ' · Google Calendar'
+                            : ''}
+                        </small>
                       </span>
                     </button>
                   )
@@ -396,7 +946,7 @@ export default function PlanningPage({ user, onNavigate }) {
         <div className="hb-modal-overlay" onClick={() => setModalOpen(false)}>
           <div className="hb-planning-modal" onClick={e => e.stopPropagation()}>
             <div className="hb-planning-modal-head">
-              <h2>{editingEvent ? "Modifier l'événement" : 'Nouvel événement'}</h2>
+              <h2 className="hb-type-t3">{editingEvent ? "Modifier l'événement" : 'Nouvel événement'}</h2>
               <button type="button" className="hb-modal-close" onClick={() => setModalOpen(false)}>✕</button>
             </div>
             <div className="hb-planning-form">
@@ -435,64 +985,46 @@ export default function PlanningPage({ user, onNavigate }) {
               </div>
 
               <div className="hb-tag-section">
-                <div className="hb-tag-section-head">
-                  <span className="hb-tag-section-label">Catégorie</span>
-                  <button type="button" className="hb-tag-section-toggle" onClick={() => setTagManagerOpen(c => !c)}>
-                    {tagManagerOpen ? 'Fermer' : 'Gérer les tags'}
-                  </button>
-                </div>
+                <span className="hb-tag-section-label">
+                  Catégorie
+                </span>
+
                 <div className="hb-planning-tag-picker">
-                  {tags.map(tag => (
+                  {tags.map((tag) => (
                     <button
                       key={tag.id}
                       type="button"
-                      className={`hb-tag-chip ${eventForm.tag === tag.id ? 'is-active' : ''}`}
-                      style={eventForm.tag === tag.id ? { borderColor: tag.color, background: tag.color + '22' } : {}}
-                      onClick={() => setEventForm(c => ({ ...c, tag: tag.id }))}
+                      className={`hb-tag-chip ${
+                        eventForm.tag === tag.id
+                          ? 'is-active'
+                          : ''
+                      }`}
+                      style={
+                        eventForm.tag === tag.id
+                          ? {
+                              borderColor: tag.color,
+                              background: tag.color + '22',
+                            }
+                          : {}
+                      }
+                      onClick={() =>
+                        setEventForm((current) => ({
+                          ...current,
+                          tag: tag.id,
+                        }))
+                      }
                     >
-                      <BrainTag color={tag.color} size={12} />
+                      <i
+                        className="hb-tag-dot"
+                        style={{
+                          background: tag.color,
+                        }}
+                      />
+
                       {tag.label}
                     </button>
                   ))}
                 </div>
-                {tagManagerOpen && (
-                  <div className="hb-tag-manager">
-                    <div className="hb-tag-manager-list">
-                      {tags.map(tag => (
-                        <div key={tag.id} className="hb-tag-manager-row">
-                          <input
-                            type="color"
-                            value={tag.color}
-                            onChange={e => updateTagColor(tag.id, e.target.value)}
-                            className="hb-tag-color-input"
-                            style={{ background: tag.color }}
-                          />
-                          <span>{tag.label}</span>
-                          <button type="button" className="hb-tag-delete" onClick={() => deleteTag(tag.id)}>✕</button>
-                        </div>
-                      ))}
-                      <div className="hb-tag-manager-row">
-                        <input
-                          type="color"
-                          value={newTagColor}
-                          onChange={e => setNewTagColor(e.target.value)}
-                          className="hb-tag-color-input"
-                          style={{ background: newTagColor }}
-                          disabled={tags.length >= 8}
-                        />
-                        <input
-                          value={newTagLabel}
-                          onChange={e => setNewTagLabel(e.target.value)}
-                          placeholder="Nouveau tag..."
-                          disabled={tags.length >= 8}
-                          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTag() } }}
-                          className="hb-tag-name-input"
-                        />
-                        <button type="button" className="hb-tag-delete" onClick={addTag} disabled={!newTagLabel.trim() || tags.length >= 8}>+</button>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
 
               <label>
@@ -519,6 +1051,11 @@ export default function PlanningPage({ user, onNavigate }) {
           </div>
         </div>
       )}
-    </main>
+          <HelpAssistantBubble
+        user={user}
+        pageActuelle="Planning"
+      />
+
+</main>
   )
 }

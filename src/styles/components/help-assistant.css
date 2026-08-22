@@ -468,3 +468,44 @@
     border-radius: 24px;
   }
 }
+
+
+/* =========================================================
+   HB+ · ASSISTANCE CONNECTEE
+   ========================================================= */
+
+.hb-help-thinking {
+  opacity: .65;
+  font-style: italic;
+}
+
+
+.hb-help-error {
+  margin:
+    0
+    0
+    12px;
+
+  padding:
+    9px
+    11px;
+
+  border-radius: 11px;
+
+  background:
+    rgba(195, 66, 89, .07);
+
+  color:
+    #9f4051;
+
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+
+.hb-help-submit:disabled,
+.hb-help-chat-form button:disabled {
+  opacity: .48;
+  cursor: wait;
+}
+

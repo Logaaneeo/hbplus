@@ -77,7 +77,7 @@ export default function CheckInPage({
             Ton point de départ
           </p>
 
-          <h1>
+          <h1 className="hb-type-t1">
             Bonjour {prenom || 'toi'}.
           </h1>
 
@@ -127,7 +127,7 @@ export default function CheckInPage({
           >
             {saving
               ? 'Enregistrement...'
-              : 'Voir mon briefing →'}
+              : 'Entrer dans HB+ →'}
           </button>
         </div>
       </section>
@@ -145,7 +145,7 @@ function CheckInBloc({
   return (
     <section className="hb-checkin-card">
       <div>
-        <h2>{titre}</h2>
+        <h2 className="hb-type-t3">{titre}</h2>
         <p>{sousTitre}</p>
       </div>
 

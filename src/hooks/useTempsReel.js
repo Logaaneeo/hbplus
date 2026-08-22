@@ -16,11 +16,17 @@ export function useTempsReel(
   tables = TABLES_PAR_DEFAUT
 ) {
   const callbackRef = useRef(surChangement)
-  callbackRef.current = surChangement
+
+  useEffect(() => {
+    callbackRef.current = surChangement
+  }, [surChangement])
+
+  const tablesKey = JSON.stringify(tables)
 
   useEffect(() => {
     if (!utilisateurId || !supabase) return undefined
 
+    const tablesActives = JSON.parse(tablesKey)
     const timers = {}
 
     function regrouper(table) {
@@ -33,7 +39,7 @@ export function useTempsReel(
 
     const canal = supabase.channel(`hbplus-${utilisateurId}-${Date.now()}`)
 
-    tables.forEach((table) => {
+    tablesActives.forEach((table) => {
       // idees_projets ne contient pas forcément utilisateur_id.
       // On l'écoute globalement et on recharge les données utilisateur ensuite.
       const config = {
@@ -66,5 +72,5 @@ export function useTempsReel(
 
       supabase.removeChannel(canal)
     }
-  }, [utilisateurId, JSON.stringify(tables)])
+  }, [utilisateurId, tablesKey])
 }

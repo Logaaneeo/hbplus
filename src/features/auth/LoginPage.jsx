@@ -99,7 +99,7 @@ export default function LoginPage({ onLogin }) {
         <div className="hb-auth-visual">
           <BrainSketch className="hb-auth-brain" />
           <p className="hb-kicker">HB+</p>
-          <h1>Vide ton esprit. Retrouve ta clarté.</h1>
+          <h1 className="hb-type-t1">Vide ton esprit. Retrouve ta clarté.</h1>
           <p>
             Un cockpit mental pour capturer tes pensées, conserver tes idées
             et faire avancer tes projets.
@@ -127,7 +127,7 @@ export default function LoginPage({ onLogin }) {
 
           <div>
             <p className="hb-kicker">{isInscription ? 'Créer un accès' : 'Bon retour'}</p>
-            <h2>{isInscription ? 'Rejoindre HB+' : 'Se connecter'}</h2>
+            <h2 className="hb-type-t3">{isInscription ? 'Rejoindre HB+' : 'Se connecter'}</h2>
           </div>
 
           {isInscription && (

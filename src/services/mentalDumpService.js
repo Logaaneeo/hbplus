@@ -7,7 +7,7 @@ import { saveThoughts } from './supabase/thoughtService.js'
  * Applique le scoring 5S sur chaque pensée, trie par score décroissant,
  * puis persiste via thoughtService (Supabase quand branché).
  *
- * @param {string[]} thoughts — tableau de textes bruts
+ * @param {string[]} thoughts · tableau de textes bruts
  * @returns {Promise<import('../models/Thought').Thought[]>}
  */
 export async function analyseMentalDump(thoughts) {

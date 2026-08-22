@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { getTop3, sauvegarderIdee, setTop3 } from '../../db.js'
+import {
+  sauvegarderIdee,
+  sauvegarderMemoireBrain,
+} from '../../db.js'
 import { analyserTexte, scoreSur10 } from '../../utils/scoring5S.js'
 import BrainSketch from '../../components/sketches/Brain.jsx'
 import { BrainLoader, Button } from '../../components/ui/index.js'
@@ -15,57 +18,8 @@ const STORAGE_KEY = 'hbplus_decharge_session'
 const TYPES = [
 { id: 'Idée', label: 'Idées', color: '#1f9e86', bg: 'rgba(31,158,134,.12)', line: 'rgba(31,158,134,.42)' },
   { id: 'Tâche', label: 'Tâches', color: '#a855f7', bg: 'rgba(168,85,247,.12)', line: 'rgba(168,85,247,.42)' },
-  { id: 'Préoccupation', label: 'Préoccupations', color: '#e26d8f', bg: 'rgba(226,109,143,.12)', line: 'rgba(226,109,143,.42)' },
 ]
 
-const POURQUOI_TEMPLATES = {
-  'Idée': [
-    "Cette action ouvre une nouvelle opportunité de croissance.",
-    "Concrétiser cette idée t'aidera à avancer vers ton objectif principal.",
-    "C'est le premier pas vers quelque chose qui compte vraiment.",
-  ],
-  'Tâche': [
-    "Compléter cela libère ton énergie pour ce qui compte vraiment.",
-    "C'est un blocage actif — le résoudre débloque la suite.",
-    "Cette action a un impact direct et mesurable aujourd'hui.",
-  ],
-  'Préoccupation': [
-    "Adresser ce point réduit ta charge mentale de façon significative.",
-    "Cette préoccupation consomme de l'énergie. La traiter te libère.",
-    "La clarté sur ce point t'aidera à avancer sereinement.",
-  ],
-}
-
-function getPourquoi(idea) {
-  const templates = POURQUOI_TEMPLATES[idea.type] || POURQUOI_TEMPLATES['Idée']
-  return templates[idea.id % templates.length]
-}
-
-function getObjectif(idea) {
-  const score = idea.score
-  if (score >= 8) return "Priorité haute — impact immédiat"
-  if (score >= 6) return "Avancement significatif sur ton cap"
-  return "Clarification utile pour ta semaine"
-}
-
-function getMotivation(idea) {
-  const estPerso = idea.sphere === 'perso'
-  const drivers = [
-    { poids: (idea.urgence ?? 0) * 2.0, msg: "L'échéance approche, t'en libérer maintenant t'enlève un vrai poids." },
-    {
-      poids: (idea.validation_marche ?? 0) * (estPerso ? 2.0 : 1.5),
-      msg: estPerso
-        ? "Si tu l'oublies, ça ne se rattrape pas — le sortir de ta tête maintenant, c'est la tranquillité."
-        : "Fort levier sur ton activité, c'est ici que ça fait vraiment avancer.",
-    },
-    { poids: (idea.ressources ?? 0) * 1.0, msg: "Vite réglé, un petit geste pour un grand soulagement." },
-  ]
-  return drivers.sort((a, b) => b.poids - a.poids)[0].msg
-}
-
-function getType(type) {
-  return TYPES.find((item) => item.id === type) || TYPES[0]
-}
 
 function countThoughts(text) {
   return text.split('\n').filter((line) => line.trim()).length
@@ -85,14 +39,15 @@ function createIdeasFromText(text) {
 
 function useDicteeVocale({ onTexte, onErreur }) {
   const [active, setActive] = useState(false)
-  const [supporte, setSupporte] = useState(false)
+  const [supporte] = useState(
+    () =>
+      Boolean(
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition
+      )
+  )
   const recognitionRef = useRef(null)
   const activeRef = useRef(false)
-
-  useEffect(() => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (SR) setSupporte(true)
-  }, [])
 
   function demarrer() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -130,7 +85,7 @@ function useDicteeVocale({ onTexte, onErreur }) {
       const recognition = recognitionRef.current
       recognitionRef.current = null
       recognition.onend = null
-      try { recognition.stop() } catch {}
+      try { recognition.stop() } catch { /* arrêt déjà effectué */ }
     }
     setActive(false)
   }
@@ -162,66 +117,8 @@ function sepCountLabel(n) {
 }
 
 // ── Carte TOP ────────────────────────────────────────────────────
-function TopCard({ idea, rank, animDelay = 0 }) {
-  const type = getType(idea.type)
-  const [flipped, setFlipped] = useState(false)
-  const analyse = analyserTexte(idea.texte, idea.sphere)
-
-  const criteres = [
-    { cle: 'Urgence', niveau: analyse.urgence, aide: "À quel point c'est pressé : deadline proche, « urgent », « aujourd'hui »… Ça pèse double dans le score." },
-    idea.sphere === 'perso'
-      ? { cle: 'Conséquence si oublié', niveau: analyse.validation_marche, aide: "Ce que ça coûte si tu zappes : RDV médical, inscription, anniversaire… souvent daté et irrattrapable. Ça pèse double en perso." }
-      : { cle: 'Impact marché', niveau: analyse.validation_marche, aide: "L'effet sur ton activité : client, vente, contrat, lancement. Ce qui fait vraiment avancer." },
-    { cle: 'Facilité', niveau: analyse.ressources, aide: "L'effort à fournir : plus c'est rapide (appeler, envoyer, relancer), plus le score grimpe." },
-  ]
-  
-  return (
-    <div
-      className={`hb-top-card is-flip hb-top-card-${rank} ${flipped ? 'is-flipped' : ''}`}
-      style={{ animationDelay: `${animDelay}ms` }}
-      onClick={() => setFlipped((v) => !v)}
-    >
-      <div className="hb-top-card-inner">
-        <article className="hb-top-card-face hb-top-card-front">
-          <header className="hb-top-card-header">
-            <span className="hb-top-card-rank">TOP {rank}</span>
-            <span className="hb-top-card-type" style={{ color: type.color, background: type.bg }}>
-              {idea.type}
-            </span>
-          </header>
-          <h3 className="hb-top-card-action">{idea.texte}</h3>
-          <p className="hb-top-card-motiv" style={{ borderLeftColor: type.color }}>{getMotivation(idea)}</p>
-          <span className="hb-top-card-hint">Survole ou tape pour le score</span>
-        </article>
-
-        <article className="hb-top-card-face hb-top-card-back">
-          <span className="hb-top-card-score-big">{idea.score}<small>/10</small></span>
-          <div className="hb-score-breakdown">
-            {criteres.map((c) => (
-              <div className="hb-bd-row" key={c.cle}>
-                <span className="hb-bd-lab">
-                  {c.cle}
-                  <button type="button" className="hb-bd-q" onClick={(e) => e.stopPropagation()} aria-label={`C'est quoi : ${c.cle}`}>
-                    ?
-                    <span className="hb-bd-tip">{c.aide}</span>
-                  </button>
-                </span>
-                <span className="hb-bd-dots">
-                  {[1, 2, 3].map((n) => (
-                    <i key={n} className={n <= c.niveau ? 'on' : ''} />
-                  ))}
-                </span>
-              </div>
-            ))}
-          </div>
-        </article>
-      </div>
-    </div>
-  )
-}
-
 // ── Page principale ──────────────────────────────────────────────
-export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequired }) {
+export default function DechargePage({ user, onFinish, onNavigate }) {
   const prenom = user?.user_metadata?.prenom || user?.email?.split('@')[0] || 'toi'
 
   const [etape, setEtape] = useState(1)
@@ -229,15 +126,28 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
   const [texte, setTexte] = useState('')
   const [texteInterim, setTexteInterim] = useState('')
   const [idees, setIdees] = useState([])
-  const [selectedIds, setSelectedIds] = useState([])
   const [saving, setSaving] = useState(false)
-  const [showReprise, setShowReprise] = useState(false)
-  const [sessionSauvee, setSessionSauvee] = useState(null)
-  const [showAvertissement, setShowAvertissement] = useState(false)
-  const [ancienTop3, setAncienTop3] = useState([])
-  const [garderTop3Actuel, setGarderTop3Actuel] = useState(false)
+  const [sessionSauvee, setSessionSauvee] = useState(() => {
+    const rawSession = localStorage.getItem(STORAGE_KEY)
+
+    if (!rawSession) return null
+
+    try {
+      const session = JSON.parse(rawSession)
+
+      return session?.texte?.trim()
+        ? session
+        : null
+    } catch {
+      localStorage.removeItem(STORAGE_KEY)
+      return null
+    }
+  })
+
+  const [showReprise, setShowReprise] = useState(
+    () => Boolean(sessionSauvee)
+  )
   const [erreurMicro, setErreurMicro] = useState(null)
-  const [modeModification, setModeModification] = useState(false)
 
   // ── Intelligence HB+ : décisions ───────────────────────────
   const [decisionActive, setDecisionActive] = useState(null)
@@ -247,13 +157,58 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
   const [eventActive, setEventActive] = useState(null)
   const [eventQueue, setEventQueue] = useState([])
 
+  /*
+   * Décisions détectées dès l'entrée de la Décharge.
+   *
+   * Elles restent hors de l'écran
+   * Idées / Tâches / Préoccupations,
+   * mais doivent être conservées jusqu'au stockage.
+   *
+   * useRef permet à stocker() de les lire immédiatement
+   * sans attendre un nouveau rendu React.
+   */
+  const decisionsDetecteesAvantTunnelRef = useRef([])
+
+  /*
+   * Préoccupations détectées dès l'entrée de la Décharge.
+   *
+   * Pour l'instant elles sont mises en sommeil :
+   * - hors écran Séparer
+   * - hors Banque visible
+   * - hors TOP 3
+   *
+   * Elles restent néanmoins conservées en base
+   * pour le futur module Préoccupations.
+   */
+  const preoccupationsDetecteesAvantTunnelRef = useRef([])
+
+  /*
+   * Informations détectées dès l'entrée.
+   *
+   * Elles ne sont ni des idées ni des tâches :
+   * elles alimentent la mémoire générique de Brain.
+   */
+  const informationsDetecteesAvantTunnelRef = useRef([])
+
+  /*
+   * Événements détectés dès l'entrée de la Décharge.
+   *
+   * Ils sont volontairement hors :
+   * - Tâches
+   * - Idées
+   * - Préoccupations
+   * - TOP 3
+   */
+  const [
+    evenementsDetectesAvantTunnel,
+    setEvenementsDetectesAvantTunnel,
+  ] = useState([])
+
   // ── Séquence de soulagement avant le CTA (étape Sélectionner) ──
   // settling : les cartes finissent leur montée, silence
   // relief   : les cartes s'écartent légèrement, l'espace mental s'ouvre
   // brain    : Brain apparaît doucement et parle
   // ready    : le CTA arrive comme une récompense
-  const [top3Phase, setTop3Phase] = useState('settling')
-  const top3Timers = useRef([])
 
   // ── Étape Séparer : état des manifestations discrètes ──
   const [dragOverCol, setDragOverCol] = useState(null)
@@ -294,15 +249,6 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
       setTimeout(() => setErreurMicro(null), 4200)
     },
   })
-
-  useEffect(() => {
-    const rawSession = localStorage.getItem(STORAGE_KEY)
-    if (!rawSession) return
-    try {
-      const session = JSON.parse(rawSession)
-      if (session?.texte?.trim()) { setSessionSauvee(session); setShowReprise(true) }
-    } catch { localStorage.removeItem(STORAGE_KEY) }
-  }, [])
 
   useEffect(() => {
     if (etape !== 1 && microActif) arreterMicro()
@@ -381,27 +327,16 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
     })
   }, [idees, etape])
 
-  // ── Séquence de soulagement (étape 3 — Sélectionner) ──
-  useEffect(() => {
-    if (etape !== 3 || modeModification) return
-    top3Timers.current.forEach(clearTimeout)
-    top3Timers.current = []
-    setTop3Phase('settling')
-    // les cartes terminent leur entrée, puis silence (l'écran respire)
-    top3Timers.current.push(setTimeout(() => setTop3Phase('relief'), 900))
-    // léger écartement des cartes — l'espace mental s'ouvre — puis Brain apparaît
-    top3Timers.current.push(setTimeout(() => setTop3Phase('brain'), 2100))
-    // le CTA arrive comme une récompense, après la 2e phrase de Brain
-    top3Timers.current.push(setTimeout(() => setTop3Phase('ready'), 3500))
-    return () => top3Timers.current.forEach(clearTimeout)
-  }, [etape, modeModification])
+  // ── Séquence de soulagement (étape 3 · Sélectionner) ──
+
 
   useEffect(() => {
+    const noteTimers = sepNoteTimers.current
+
     return () => {
       cancelAnimationFrame(sepRaf.current)
       clearTimeout(sepBreatheTimer.current)
-      Object.values(sepNoteTimers.current).forEach(clearTimeout)
-      top3Timers.current.forEach(clearTimeout)
+      Object.values(noteTimers).forEach(clearTimeout)
     }
   }, [])
 
@@ -428,12 +363,449 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
     setTexte(''); setSessionSauvee(null); setShowReprise(false)
   }
 
-  function analyserEtape1() {
-    const nextIdeas = createIdeasFromText(texte)
-    setIdees(nextIdeas)
-    sepEmptySeen.current = new Set()
-    saveSession({ etape: 2, texte, idees: nextIdeas })
-    scrollToEtape(2)
+  async function analyserEtape1() {
+    if (!texte.trim()) return
+
+    setSaving(true)
+
+    try {
+      /*
+       * Base locale :
+       * sert uniquement de filet de sécurité.
+       */
+      const baseIdeas =
+        createIdeasFromText(texte)
+
+      let analysesBrain = null
+
+      try {
+        analysesBrain =
+          await analyserDechargeAvecBrain({
+            texte,
+
+            sphereActive:
+              baseIdeas[0]?.sphere ||
+              'pro',
+          })
+      } catch (error) {
+        console.warn(
+          '[HB+] Brain indisponible à l’entrée de la Décharge :',
+          error
+        )
+      }
+
+      /*
+       * Si Brain est indisponible :
+       * on conserve le comportement historique.
+       */
+      if (!analysesBrain) {
+        setIdees(baseIdeas)
+
+        sepEmptySeen.current =
+          new Set()
+
+        saveSession({
+          etape: 2,
+          texte,
+          idees: baseIdeas,
+        })
+
+        scrollToEtape(2)
+        return
+      }
+
+      const ideesPourTunnel = []
+      const evenementsTrouves = []
+      const decisionsTrouvees = []
+      const preoccupationsTrouvees = []
+      const informationsTrouvees = []
+
+      baseIdeas.forEach(
+        (idea, index) => {
+          const brain =
+            trouverAnalyseBrain(
+              idea,
+              analysesBrain,
+              index
+            )
+
+          if (!brain) {
+            ideesPourTunnel.push(idea)
+            return
+          }
+
+          const typeBrain =
+            String(brain.type || '')
+              .toLowerCase()
+              .trim()
+
+          /*
+           * ==================================================
+           * INFORMATION — MÉMOIRE BRAIN
+           * ==================================================
+           *
+           * Une information est utile à retenir,
+           * mais n'est ni une idée ni une tâche.
+           */
+          if (typeBrain === 'information') {
+            const sphere =
+              sphereHBDepuisBrain(
+                brain.sphere
+              )
+
+            informationsTrouvees.push({
+              texte:
+                brain.title ||
+                idea.texte,
+
+              texte_original:
+                idea.texte,
+
+              sphere,
+
+              brain,
+            })
+
+            return
+          }
+
+          /*
+           * ==================================================
+           * PRÉOCCUPATION — SOMMEIL
+           * ==================================================
+           *
+           * Les préoccupations auront leur propre module.
+           *
+           * Pour l'instant :
+           * - elles ne passent pas dans l'écran Séparer ;
+           * - elles ne remontent jamais dans le TOP 3 ;
+           * - elles sont conservées silencieusement en base.
+           */
+          if (
+            typeBrain === 'preoccupation' ||
+            typeBrain === 'préoccupation'
+          ) {
+            const sphere =
+              sphereHBDepuisBrain(
+                brain.sphere
+              )
+
+            preoccupationsTrouvees.push({
+              idea: {
+                ...idea,
+
+                type:
+                  'Préoccupation',
+
+                sphere,
+
+                _destinationBrain:
+                  'preoccupation_sommeil',
+
+                _brainType:
+                  'preoccupation',
+
+                _brain:
+                  brain,
+
+                _brainDate:
+                  brain.date ||
+                  null,
+
+                _brainHeure:
+                  brain.heure ||
+                  null,
+
+                _brainDeadline:
+                  brain.deadline ||
+                  null,
+
+                _brainConfidence:
+                  Number(
+                    brain.confidence ||
+                    0
+                  ),
+              },
+
+              classification: {
+                destination:
+                  'preoccupation_sommeil',
+
+                source:
+                  'brain',
+
+                brain,
+              },
+            })
+
+            return
+          }
+
+          /*
+           * ==================================================
+           * DÉCISION
+           * ==================================================
+           *
+           * Une décision possède son propre circuit métier.
+           * Elle ne doit jamais apparaître temporairement
+           * comme Idée / Tâche / Préoccupation.
+           */
+          if (typeBrain === 'decision') {
+            const sphere =
+              sphereHBDepuisBrain(
+                brain.sphere
+              )
+
+            const ideeDecision = {
+              ...idea,
+
+              sphere,
+
+              _destinationBrain:
+                'decision',
+
+              _brainType:
+                'decision',
+
+              _brain:
+                brain,
+
+              _brainDate:
+                brain.date ||
+                null,
+
+              _brainHeure:
+                brain.heure ||
+                null,
+
+              _brainDeadline:
+                brain.deadline ||
+                null,
+
+              _brainConfidence:
+                Number(
+                  brain.confidence ||
+                  0
+                ),
+            }
+
+            decisionsTrouvees.push({
+              idea:
+                ideeDecision,
+
+              classification: {
+                destination:
+                  'decision',
+
+                source:
+                  'brain',
+
+                brain,
+
+                decision: {
+                  score:
+                    Math.max(
+                      3,
+                      Math.round(
+                        Number(
+                          brain.confidence ||
+                          0.7
+                        ) * 10
+                      )
+                    ),
+
+                  options:
+                    brain.options ||
+                    [],
+                },
+              },
+            })
+
+            return
+          }
+
+          /*
+           * ==================================================
+           * ÉVÉNEMENT
+           * ==================================================
+           *
+           * Il sort immédiatement du tunnel cognitif.
+           */
+          if (
+            typeBrain === 'evenement' ||
+            typeBrain === 'événement'
+          ) {
+            const sphere =
+              sphereHBDepuisBrain(
+                brain.sphere
+              )
+
+            evenementsTrouves.push({
+              titre:
+                brain.title ||
+                idea.texte,
+
+              date:
+                brain.date ||
+                brain.deadline ||
+                null,
+
+              heure:
+                brain.heure ||
+                '',
+
+              sphere,
+
+              _idea: {
+                ...idea,
+
+                sphere,
+
+                _destinationBrain:
+                  'evenement',
+
+                _brainType:
+                  'evenement',
+
+                _brainDate:
+                  brain.date ||
+                  null,
+
+                _brainHeure:
+                  brain.heure ||
+                  null,
+
+                _brainDeadline:
+                  brain.deadline ||
+                  null,
+
+                _brain:
+                  brain,
+              },
+            })
+
+            return
+          }
+
+          /*
+           * Pensées normales :
+           * elles continuent dans Séparer → TOP 3.
+           */
+          const typeHB =
+            typeHBDepuisBrain(
+              brain.type
+            )
+
+          ideesPourTunnel.push({
+            ...idea,
+
+            ...(typeHB
+              ? { type: typeHB }
+              : {}),
+
+            sphere:
+              sphereHBDepuisBrain(
+                brain.sphere
+              ),
+
+            _brain: brain,
+
+            _brainType:
+              typeBrain,
+
+            _brainDate:
+              brain.date ||
+              null,
+
+            _brainHeure:
+              brain.heure ||
+              null,
+
+            _brainDeadline:
+              brain.deadline ||
+              null,
+          })
+        }
+      )
+
+      /*
+       * Ces décisions sont volontairement hors
+       * de l'écran Séparer mais restent disponibles
+       * pour stocker().
+       */
+      decisionsDetecteesAvantTunnelRef.current =
+        decisionsTrouvees
+
+      preoccupationsDetecteesAvantTunnelRef.current =
+        preoccupationsTrouvees
+
+      informationsDetecteesAvantTunnelRef.current =
+        informationsTrouvees
+
+      setEvenementsDetectesAvantTunnel(
+        evenementsTrouves
+      )
+
+      setIdees(
+        ideesPourTunnel
+      )
+
+      sepEmptySeen.current =
+        new Set()
+
+      saveSession({
+        etape: 2,
+        texte,
+        idees: ideesPourTunnel,
+      })
+
+      /*
+       * S'il n'y a QUE des événements,
+       * on saute l'étape "Séparer" devenue inutile.
+       *
+       * On lance directement leur circuit dédié.
+       */
+      if (
+        ideesPourTunnel.length === 0 &&
+        evenementsTrouves.length > 0
+      ) {
+        const [premier, ...reste] =
+          evenementsTrouves
+
+        setEventActive(premier)
+        setEventQueue(reste)
+        setFinDechargeEnAttente(true)
+
+        return
+      }
+
+      /*
+       * Si les seules pensées détectées sont des objets
+       * possédant leur propre circuit métier
+       * (décisions / événements),
+       * on n'affiche pas l'écran Séparer vide.
+       *
+       * Les décisions passent par stocker().
+       * Le circuit événements seul reste géré séparément
+       * par la logique déjà présente.
+       */
+      if (
+        ideesPourTunnel.length === 0 &&
+        (
+          decisionsTrouvees.length > 0 ||
+          preoccupationsTrouvees.length > 0 ||
+          informationsTrouvees.length > 0
+        )
+      ) {
+        await stocker([])
+        return
+      }
+
+      scrollToEtape(2)
+
+    } finally {
+      setSaving(false)
+    }
   }
 
   // ── Changement de type : conserve la logique, ajoute la respiration silencieuse ──
@@ -465,57 +837,131 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
     saveSession({ etape: 2, texte, idees: nextIdeas })
   }
 
-  // Calcule les scores et le TOP 3 associé — réutilisé au passage à l'étape 3
+  // Calcule les scores et le TOP 3 associé · réutilisé au passage à l'étape 3
   // et par le bouton « Laisser HB+ recalculer mes priorités » en modification.
-  function calculerTop3(liste) {
-    const scorees = liste.map((idea) => ({ ...idea, score: scoreSur10(idea), keep: true })).sort((a, b) => b.score - a.score)
-    return { scorees, topIds: scorees.slice(0, 3).map((idea) => idea.id) }
-  }
+  async function scorerEtape2() {
+    /*
+     * ========================================================
+     * RÉUTILISATION DE L'ANALYSE BRAIN
+     * ========================================================
+     *
+     * Brain a déjà analysé chaque pensée à l'entrée
+     * de la Décharge dans analyserEtape1().
+     *
+     * On réutilise donc strictement idea._brain :
+     * aucun nouvel appel IA ici.
+     */
+    const ideesEnrichies =
+      idees.map((idea) => {
+        const brain =
+          idea?._brain
 
-  function scorerEtape2() {
-    const { scorees, topIds } = calculerTop3(idees)
-    setIdees(scorees)
-    setSelectedIds(topIds)
-    setModeModification(false)
-    setTop3Phase('settling')
-    saveSession({ etape: 3, texte, idees: scorees })
-    scrollToEtape(3)
-  }
+        if (!brain) {
+          return idea
+        }
 
-  function recalculerPriorites() {
-    const { scorees, topIds } = calculerTop3(idees)
-    setIdees(scorees)
-    setSelectedIds(topIds)
-    saveSession({ etape: 3, texte, idees: scorees })
-  }
+        const typeHB =
+          typeHBDepuisBrain(brain.type)
 
-  function toggleSelection(id) {
-    setSelectedIds((current) => {
-      if (current.includes(id)) return current.filter((item) => item !== id)
-      if (current.length >= 3) return current
-      return [...current, id]
+        return {
+          ...idea,
+
+          ...(typeHB
+            ? { type: typeHB }
+            : {}),
+
+          sphere:
+            sphereHBDepuisBrain(
+              brain.sphere
+            ),
+
+          /*
+           * Analyse Brain conservée immédiatement
+           * dans l'objet utilisé pour le TOP 3.
+           */
+          _brain: brain,
+
+          _brainType:
+            String(brain.type || '')
+              .toLowerCase()
+              .trim(),
+
+          _brainDate:
+            brain.date || null,
+
+          _brainHeure:
+            brain.heure || null,
+
+          _brainDeadline:
+            brain.deadline || null,
+
+          _brainConfidence:
+            Number(
+              brain.confidence || 0
+            ),
+
+          /*
+           * Mémoire stratégique disponible
+           * AVANT la sélection du TOP 3.
+           */
+          temporalite_detectee:
+            brain.temporalite_detectee === true,
+
+          evenement_temporel:
+            brain.evenement_temporel ||
+            null,
+
+          date_evenement:
+            brain.date_evenement ||
+            null,
+
+          attention_at:
+            brain.attention_at ||
+            null,
+
+          temporalite_source:
+            brain.temporalite_source ||
+            null,
+
+          confiance_temporelle:
+            Number(
+              brain.confiance_temporelle ||
+              0
+            ),
+
+          statut_attention:
+            brain.statut_attention ||
+            'maintenant',
+
+          raison_strategique:
+            brain.raison_strategique ||
+            null,
+        }
+      })
+
+    /*
+     * ========================================================
+     * FIN D'ANALYSE — PAS DE REPRIORISATION
+     * ========================================================
+     *
+     * La Décharge comprend et enrichit les pensées.
+     * Elle ne génère plus de TOP 3.
+     *
+     * Le focus courant appartient au moteur de cycle.
+     */
+    setIdees(ideesEnrichies)
+
+    saveSession({
+      etape: 2,
+      texte,
+      idees: ideesEnrichies,
     })
-  }
 
-  function toggleKeep(id) {
-    setIdees((current) => current.map((idea) => (idea.id === id ? { ...idea, keep: !idea.keep } : idea)))
-  }
-
-  // ── Validation : vérifie top3 existant puis stocke ──
-  async function validerTop3() {
-    if (saving) return
-    try {
-      const topExistant = await getTop3(user.id)
-      const nonTraites = (topExistant || []).filter((i) => !i.traite)
-      if (nonTraites.length > 0) {
-        setAncienTop3(topExistant)
-        setShowAvertissement(true)
-        return
-      }
-    } catch (e) {
-      console.error('[validerTop3] erreur:', e)
-    }
-    await stocker([])
+    /*
+     * On transmet directement les pensées enrichies
+     * au stockage.
+     */
+    await stocker(ideesEnrichies)
   }
 
   function terminerDecharge() {
@@ -585,49 +1031,12 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
       setFinDechargeEnAttente(false)
 
       setTimeout(() => {
-        terminerDecharge()
+        setEtape(4)
+        scrollToEtape(4)
       }, 0)
     }
   }
 
-  async function garderEvenementCommeNote(suggestion) {
-    if (!suggestion) return
-
-    const idea = suggestion._idea
-
-    if (!idea) return
-
-    await sauvegarderIdee({
-      utilisateur_id: user.id,
-      texte: idea.texte,
-
-      type: 'Tâche',
-      sphere: idea.sphere ?? 'pro',
-
-      clarte: idea.clarte,
-      validation_marche: idea.validation_marche,
-      ressources: idea.ressources,
-      plan_action: idea.plan_action,
-      urgence: idea.urgence,
-      score: idea.score,
-
-      est_top3: false,
-
-      deadline:
-        suggestion.date ||
-        idea._brainDeadline ||
-        idea._brainDate ||
-        null,
-
-      statut: 'Active',
-      traite: false,
-      archive: false,
-
-      date_creation: new Date()
-        .toISOString()
-        .slice(0, 10),
-    })
-  }
 
   function typeHBDepuisBrain(type) {
     switch (
@@ -660,7 +1069,12 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
        */
       case 'evenement':
       case 'événement':
-        return 'Tâche'
+        /*
+         * Un événement possède son propre circuit.
+         * Il ne doit jamais devenir un type visuel
+         * Idée / Tâche / Préoccupation.
+         */
+        return null
 
       case 'blocage':
         return 'Préoccupation'
@@ -743,55 +1157,34 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
     )
   }
 
-  async function stocker() {
-    const ideasToStore = idees.filter((idea) => idea.keep)
+  async function stocker(ideesSource = null) {
+    const source =
+      Array.isArray(ideesSource)
+        ? ideesSource
+        : idees
 
-    const isFree =
-      user?.user_metadata?.estPremium === false ||
-      user?.estPremium === false
-
-    if (isFree && ideasToStore.length > 30) {
-      onUpgradeRequired?.('ideas_limit')
-      return
-    }
+    const ideasToStore =
+      source.filter((idea) => idea.keep !== false)
 
     setSaving(true)
 
     try {
-      // ── Brain / Claude : analyse globale de la Décharge ───
-      //
-      // Une SEULE requête Claude pour toutes les pensées.
-      // Le moteur local reste le fallback si Brain ne répond pas.
-      const texteLot = ideasToStore
-        .map((idea) => idea.texte)
-        .join('\n')
-
-      const sphereActive =
-        ideasToStore[0]?.sphere ??
-        'pro'
-
-      const analysesBrain =
-        await analyserDechargeAvecBrain({
-          texte: texteLot,
-          sphereActive,
-        })
-
-      if (analysesBrain) {
-      } else {
-        console.warn(
-          '[HB+] Brain indisponible → fallback local'
-        )
-      }
-
+      /*
+       * ========================================================
+       * STOCKAGE — RÉUTILISATION DE L'ANALYSE BRAIN
+       * ========================================================
+       *
+       * Chaque pensée a déjà été analysée une seule fois
+       * dans analyserEtape1().
+       *
+       * On réutilise strictement idea._brain ici :
+       * aucun nouvel appel IA pendant le stockage.
+       */
       const analyses =
         ideasToStore.map(
-          (idea, index) => {
+          (idea) => {
             const brain =
-              trouverAnalyseBrain(
-                idea,
-                analysesBrain,
-                index
-              )
+              idea?._brain || null
 
             /*
              * Brain est la source principale.
@@ -927,12 +1320,35 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
           }
         )
 
-      const decisionsDetectees =
-        analyses.filter(
+      /*
+       * Décisions :
+       * - détectées directement à l'entrée de la Décharge ;
+       * - ou détectées par le filet de sécurité de stockage.
+       *
+       * Une décision sortie du tunnel ne doit jamais être perdue.
+       */
+      const decisionsDetectees = [
+        ...decisionsDetecteesAvantTunnelRef.current,
+
+        ...analyses.filter(
           ({ classification }) =>
             classification.destination ===
             'decision'
-        )
+        ),
+      ].filter(
+        (item, index, liste) =>
+          liste.findIndex(
+            (candidate) =>
+              String(
+                candidate?.idea?.texte ||
+                ''
+              ) ===
+              String(
+                item?.idea?.texte ||
+                ''
+              )
+          ) === index
+      )
 
       /*
        * Pour l'instant les événements restent dans
@@ -942,7 +1358,7 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
        * "Ajouter à mon agenda ?" avant de les stocker
        * comme tâche.
        */
-      const evenementsDetectes =
+      const evenementsDetectesStockage =
         analyses
           .filter(
             ({ classification }) =>
@@ -988,58 +1404,131 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
             }
           })
 
-      const ideesNormales =
-        analyses
-          .filter(
-            ({ classification }) =>
-              classification.destination !==
-                'decision' &&
-              classification.destination !==
-                'evenement'
-          )
-          .map(({ idea, classification }) => ({
-            ...idea,
+      /*
+       * Les événements détectés dès l'entrée
+       * sont fusionnés avec le filet de sécurité
+       * de l'analyse finale.
+       *
+       * Déduplication sur titre/date/heure.
+       */
+      const evenementsDetectes = [
+        ...evenementsDetectesAvantTunnel,
+        ...evenementsDetectesStockage,
+      ].filter(
+        (event, index, liste) =>
+          liste.findIndex(
+            (candidate) =>
+              String(candidate.titre || '') ===
+                String(event.titre || '') &&
+              String(candidate.date || '') ===
+                String(event.date || '') &&
+              String(candidate.heure || '') ===
+                String(event.heure || '')
+          ) === index
+      )
 
-            _destinationBrain:
-              classification?.destination || null,
-
-            _brain:
-              classification?.brain || null,
-          }))
-
-      // Si une décision faisait partie du TOP 3,
-      // on complète avec la meilleure idée normale disponible.
-      const top3Locaux = ideesNormales
+      const ideesNormales = [
+        ...analyses,
+        ...preoccupationsDetecteesAvantTunnelRef.current,
+      ]
         .filter(
-          (idea) =>
-            selectedIds.includes(idea.id) &&
-            idea._destinationBrain !== 'blocage'
+          ({ classification }) =>
+            classification.destination !==
+              'decision' &&
+            classification.destination !==
+              'evenement'
         )
-        .map((idea) => idea.id)
+        .map(({ idea, classification }) => ({
+          ...idea,
 
-      if (!garderTop3Actuel && top3Locaux.length < 3) {
-        const complements = [...ideesNormales]
-          .filter(
-            (idea) =>
-              !top3Locaux.includes(idea.id) &&
-              idea._destinationBrain !== 'blocage'
-          )
-          .sort(
-            (a, b) =>
-              Number(b.score || 0) - Number(a.score || 0)
-          )
+          _destinationBrain:
+            classification?.destination || null,
 
-        for (const idea of complements) {
-          if (top3Locaux.length >= 3) break
-          top3Locaux.push(idea.id)
-        }
+          _brain:
+            classification?.brain || null,
+        }))
+
+      /*
+       * ========================================================
+       * FILTRE STRATÉGIQUE TOP 3
+       * ========================================================
+       *
+       * Une pensée peut être importante sans être importante
+       * AUJOURD'HUI.
+       *
+       * Brain peut donc la conserver dans la Banque sans
+       * l'autoriser à entrer immédiatement dans le TOP 3.
+       *
+       * Autorisés à concourir :
+       * - fenetre_approche
+       * - maintenant
+       * - urgent
+       *
+       * Exclus :
+       * - plus_tard
+       * - a_surveiller
+       */
+
+      // ── Mémoire Brain : informations ─────────────────────────
+      for (
+        const information
+        of informationsDetecteesAvantTunnelRef.current
+      ) {
+        const brain =
+          information.brain ||
+          {}
+
+        await sauvegarderMemoireBrain({
+          utilisateur_id:
+            user.id,
+
+          texte:
+            information.texte_original ||
+            information.texte,
+
+          type_source:
+            'information',
+
+          source:
+            'decharge',
+
+          sphere:
+            information.sphere ||
+            'pro',
+
+          contexte: {
+            titre:
+              information.texte ||
+              null,
+
+            raison:
+              brain.reason ||
+              null,
+
+            confidence:
+              Number(
+                brain.confidence ||
+                0
+              ),
+          },
+
+          date_evenement:
+            brain.date_evenement ||
+            brain.date ||
+            null,
+
+          attention_at:
+            brain.attention_at ||
+            null,
+
+          archive:
+            false,
+        })
       }
-
-      const nouveauxTop3Ids = []
 
       // ── Flux HB+ classique ─────────────────────────────────
       for (const idea of ideesNormales) {
-        const saved = await sauvegarderIdee({
+        await sauvegarderIdee({
           utilisateur_id: user.id,
           texte: idea.texte,
           type: idea.type,
@@ -1067,6 +1556,54 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
             idea.deadline ||
             null,
 
+          /*
+           * ====================================================
+           * MÉMOIRE STRATÉGIQUE BRAIN
+           * ====================================================
+           *
+           * Brain peut comprendre qu'un sujet n'est pas
+           * important aujourd'hui mais qu'il devra revenir
+           * dans le champ d'attention plus tard.
+           */
+
+          temporalite_detectee:
+            idea._brain?.temporalite_detectee === true,
+
+          evenement_temporel:
+            idea._brain?.evenement_temporel ||
+            null,
+
+          date_evenement:
+            idea._brain?.date_evenement ||
+            null,
+
+          attention_at:
+            idea._brain?.attention_at ||
+            null,
+
+          temporalite_source:
+            idea._brain?.temporalite_source ||
+            null,
+
+          confiance_temporelle:
+            Number(
+              idea._brain?.confiance_temporelle ||
+              0
+            ),
+
+          statut_attention:
+            idea._brain?.statut_attention ||
+            'maintenant',
+
+          raison_strategique:
+            idea._brain?.raison_strategique ||
+            null,
+
+          analyse_strategique_at:
+            idea._brain
+              ? new Date().toISOString()
+              : null,
+
           // Un blocage détecté par Brain devient
           // immédiatement un élément "En attente".
           statut:
@@ -1080,25 +1617,19 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
            */
           traite: false,
 
-          archive: false,
+          /*
+           * Les préoccupations sont conservées silencieusement
+           * jusqu'au développement de leur module dédié.
+           */
+          archive:
+            idea._destinationBrain ===
+            'preoccupation_sommeil',
 
           date_creation: new Date()
             .toISOString()
             .slice(0, 10),
         })
 
-        if (
-          !garderTop3Actuel &&
-          top3Locaux.includes(idea.id)
-        ) {
-          const row = Array.isArray(saved)
-            ? saved[0]
-            : saved
-
-          if (row?.id) {
-            nouveauxTop3Ids.push(row.id)
-          }
-        }
       }
 
       // ── Décisions ──────────────────────────────────────────
@@ -1121,16 +1652,28 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
         }
       }
 
-      // ── Nouveau TOP 3 ──────────────────────────────────────
-      if (
-        !garderTop3Actuel &&
-        nouveauxTop3Ids.length > 0
-      ) {
-        await setTop3(
-          user.id,
-          nouveauxTop3Ids.slice(0, 3)
-        )
-      }
+      /*
+       * Les décisions ont été transformées en objets métier.
+       * La mémoire temporaire de Décharge peut être vidée.
+       */
+      decisionsDetecteesAvantTunnelRef.current = []
+      preoccupationsDetecteesAvantTunnelRef.current = []
+      informationsDetecteesAvantTunnelRef.current = []
+
+            /*
+       * ========================================================
+       * TOP 3 — CYCLE DE FOCUS
+       * ========================================================
+       *
+       * La Décharge n'est plus propriétaire du TOP 3.
+       *
+       * Elle enrichit la mémoire HB+ et fournit de nouveaux
+       * candidats au moteur d'attention, mais elle ne remplace
+       * jamais directement le focus actif.
+       *
+       * Le TOP 3 évolue désormais uniquement via le moteur
+       * de cycle / continuité.
+       */
 
       localStorage.removeItem(STORAGE_KEY)
 
@@ -1167,7 +1710,16 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
         return
       }
 
-      terminerDecharge()
+      /*
+       * ========================================================
+       * FIN DE DÉCHARGE — ÉCRAN DE CLÔTURE
+       * ========================================================
+       *
+       * Après stockage complet, on affiche l'étape 4.
+       * Le TOP 3 n'est pas recalculé ici.
+       */
+      setEtape(4)
+      scrollToEtape(4)
 
     } catch (e) {
       console.error(
@@ -1179,42 +1731,8 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
     }
   }
 
-
-  async function garderAncienTop3() {
-    setGarderTop3Actuel(true)
-    setShowAvertissement(false)
-    await stocker([])
-  }
-
-  function reset() {
-    localStorage.removeItem(STORAGE_KEY)
-
-    setEtape(1)
-    setTexte('')
-    setTexteInterim('')
-
-    setIdees([])
-    setSelectedIds([])
-    setAncienTop3([])
-
-    setGarderTop3Actuel(false)
-    setModeModification(false)
-
-    setDecisionActive(null)
-    setDecisionQueue([])
-    setFinDechargeEnAttente(false)
-  }
-
   const nbPensees = countThoughts(texte)
   const ideesGardees = idees.filter((idea) => idea.keep)
-  const top3 = idees.filter((idea) => selectedIds.includes(idea.id)).slice(0, 3)
-  const autoTop3Ids = [...idees].sort((a, b) => b.score - a.score).slice(0, 3).map((i) => i.id)
-  const top3Modifie = [...selectedIds].sort().join(',') !== [...autoTop3Ids].sort().join(',')
-  
-  function revenirTop3HB() {
-    setSelectedIds([...idees].sort((a, b) => b.score - a.score).slice(0, 3).map((i) => i.id))
-  }
-  
   return (
     <>
       {saving && <BrainLoader />}
@@ -1224,7 +1742,7 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
           <div className="hb-decharge-popup">
             <BrainSketch className="hb-decharge-popup-sketch" />
             <p className="hb-kicker">Session en cours</p>
-            <h2>{prenom}, tu avais commencé une décharge.</h2>
+            <h2 className="hb-type-t3">{prenom}, tu avais commencé une décharge.</h2>
             <p>Tu peux reprendre là où tu t'es arrêté·e ou repartir de zéro.</p>
             <div className="hb-decharge-popup-actions">
               <Button variant="primary" onClick={reprendreSession}>Reprendre</Button>
@@ -1234,24 +1752,7 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
         </div>
       )}
 
-      {showAvertissement && (
-        <div className="hb-overlay">
-          <div className="hb-decharge-popup">
-            <p className="hb-kicker">TOP 3 existant</p>
-            <h2>
-              {ancienTop3.filter((i) => !i.traite).length} priorité
-              {ancienTop3.filter((i) => !i.traite).length > 1 ? 's' : ''} non traitée
-              {ancienTop3.filter((i) => !i.traite).length > 1 ? 's' : ''}.
-            </h2>
-            <p>Tu peux garder ton TOP 3 actuel ou le remplacer par celui de cette décharge.</p>
-            <div className="hb-decharge-popup-actions">
-              <Button variant="ghost" onClick={() => setShowAvertissement(false)}>Annuler</Button>
-              <Button variant="secondary" onClick={garderAncienTop3}>Garder l'actuel</Button>
-              <Button variant="primary" onClick={() => { setShowAvertissement(false); stocker() }}>Remplacer</Button>
-            </div>
-          </div>
-        </div>
-      )}
+
 
       <div className="hb-decharge-tunnel-wrap">
         <NeuralBackground etape={etape} />
@@ -1265,8 +1766,8 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
                 <BrainSketch className="hb-decharge-brain" />
                 <div>
                   <p className="hb-kicker">Décharge mentale</p>
-                  <h1>Vide ton esprit, {prenom}.</h1>
-                  <p>Dépose tout ce qui t'occupe. N'organise rien — HB+ s'en charge.</p>
+                  <h1 className="hb-type-t1">Vide ton esprit, {prenom}.</h1>
+                  <p>Dépose tout ce qui t'occupe. N'organise rien · HB+ s'en charge.</p>
                 </div>
               </div>
               <div className="hb-decharge-paper">
@@ -1300,6 +1801,20 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
                   </Button>
                 )}
               </footer>
+
+              <div className="hb-decharge-progress">
+              {[1, 2, 3, 4].map((i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Aller à l'étape ${i}`}
+                  className={`hb-decharge-progress-dot ${
+                    etape >= i ? 'is-active' : ''
+                  }`}
+                  onClick={() => scrollToEtape(i)}
+                />
+              ))}
+            </div>
             </div>
           </section>
 
@@ -1308,7 +1823,7 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
             <div className="hb-decharge-slide-inner hb-sep-inner">
               <div className="hb-decharge-slide-header hb-sep-header">
                 <p className="hb-kicker">Séparer</p>
-                <h2>Votre esprit retrouve sa place.</h2>
+                <h2 className="hb-type-t3">Votre esprit retrouve sa place.</h2>
                 <p>Chaque pensée a trouvé où se poser. Déplacez celle qui respirerait mieux ailleurs.</p>
               </div>
 
@@ -1412,95 +1927,6 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
             </div>
           </section>
 
-          {/* ── ÉTAPE 3 : TOP 3 (Sélectionner + Succès fusionnés) ── */}
-          <section className={`hb-decharge-slide hb-decharge-slide-success ${etape === 3 ? 'is-active' : ''} ${leavingEtape === 3 ? 'is-leaving' : ''}`}>
-            <div className={`hb-decharge-slide-inner hb-decharge-slide-inner-center ${modeModification ? 'is-modifying' : ''}`}>
-
-              <div className="hb-success-brain-wrap">
-                <BrainSketch className="hb-decharge-success-brain" />
-              </div>
-              <p className="hb-kicker">Clarté obtenue</p>
-              <h1>{prenom}, ton esprit est libéré.</h1>
-              <p className="hb-success-sub">
-                {ideesGardees.length} pensée{ideesGardees.length > 1 ? 's' : ''} stockée{ideesGardees.length > 1 ? 's' : ''} · HB+ a identifié les 3 choses qui méritent vraiment ton attention.
-              </p>
-
-              {!modeModification && top3.length > 0 && (
-                <div className="hb-success-podium">
-                  {top3[1] && <div className="hb-success-slot-2"><TopCard idea={top3[1]} rank={2} animDelay={0} /></div>}
-                  {top3[0] && <TopCard idea={top3[0]} rank={1} animDelay={0} />}
-                  {top3[2] && <div className="hb-success-slot-3"><TopCard idea={top3[2]} rank={3} animDelay={0} /></div>}
-                </div>
-              )}
-
-              {modeModification && (
-                <div className="hb-top3-modifier-wrap">
-                  <p className="hb-top3-modifier-hint">Sélectionne jusqu'à 3 priorités <span>· {selectedIds.length}/3</span></p>
-                  <div className="hb-modif-list">
-                    {idees.map((idea) => {
-                      const type = getType(idea.type)
-                      const selected = selectedIds.includes(idea.id)
-                      const analyse = analyserTexte(idea.texte, idea.sphere)
-                      const estPerso = idea.sphere === 'perso'
-                      return (
-                        <article
-                          key={idea.id}
-                          className={`hb-modif-row ${selected ? 'is-selected' : ''}`}
-                          onClick={() => toggleSelection(idea.id)}
-                        >
-                          <span className="hb-modif-check">
-                            {selected && (
-                              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13 l4 4 l10 -11" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                            )}
-                          </span>
-                          <div className="hb-modif-txt">
-                            <p>{idea.texte}</p>
-                            <small style={{ color: type.color }}>{idea.type}</small>
-                          </div>
-                          <div className="hb-modif-score">
-                            <strong>{idea.score}</strong>
-                            <button type="button" className="hb-bd-q" onClick={(e) => e.stopPropagation()} aria-label="Explication du score">
-                              ?
-                              <span className="hb-bd-tip hb-bd-tip-score">
-                                <span className="hb-bd-tip-title">Pourquoi {idea.score} ?</span>
-                                <span className="hb-bd-tip-row"><span>Urgence</span><span className="hb-bd-dots hb-bd-dots-sm">{[1, 2, 3].map((n) => <i key={n} className={n <= idea.urgence ? 'on' : ''} />)}</span></span>
-                                <span className="hb-bd-tip-row"><span>Impact marché</span><span className="hb-bd-dots hb-bd-dots-sm">{[1, 2, 3].map((n) => <i key={n} className={n <= idea.validation_marche ? 'on' : ''} />)}</span></span>
-                                <span className="hb-bd-tip-row"><span>Facilité</span><span className="hb-bd-dots hb-bd-dots-sm">{[1, 2, 3].map((n) => <i key={n} className={n <= idea.ressources ? 'on' : ''} />)}</span></span>
-                              </span>
-                            </button>
-                          </div>
-                        </article>
-                      )
-                    })}
-                  </div>
-                  <div className="hb-modif-actions">
-                    <button type="button" className="hb-modif-recalcul" onClick={recalculerPriorites}>
-                      ✨ Laisser HB+ recalculer mes priorités
-                    </button>
-                    {top3Modifie && (
-                      <button type="button" className="hb-modif-reset" onClick={revenirTop3HB}>
-                        ↺ Revenir au TOP 3 de HB+
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="hb-success-actions">
-                <Button variant="primary" onClick={validerTop3} disabled={saving || selectedIds.length === 0}>
-                  {saving ? 'Enregistrement...' : 'Accéder au cockpit →'}
-                </Button>
-                <button type="button" className="hb-top3-modifier-btn" onClick={() => setModeModification((v) => !v)}>
-                  {modeModification ? 'Voir mon TOP 3' : 'Modifier mon TOP 3'}
-                </button>
-                <button type="button" className="hb-success-reset" onClick={reset}>
-                  Faire une nouvelle décharge
-                </button>
-              </div>
-
-            </div>
-          </section>
-
           {/* ── ÉTAPE 4 : Succès ── */}
           <section className={`hb-decharge-slide hb-decharge-slide-success ${etape === 4 ? 'is-active' : ''} ${leavingEtape === 4 ? 'is-leaving' : ''}`}>
             <div className="hb-decharge-slide-inner hb-decharge-slide-inner-center">
@@ -1508,18 +1934,10 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
                 <BrainSketch className="hb-decharge-success-brain" />
               </div>
               <p className="hb-kicker">Clarté obtenue</p>
-              <h1>{prenom}, ton esprit est libéré.</h1>
+              <h1 className="hb-type-t1">{prenom}, ton esprit est libéré.</h1>
               <p className="hb-success-sub">
                 {ideesGardees.length} pensée{ideesGardees.length > 1 ? 's' : ''} stockée{ideesGardees.length > 1 ? 's' : ''} · Tu sais maintenant où concentrer ton énergie.
               </p>
-
-              {false && top3.length > 0 && (
-                <div className="hb-success-podium">
-                  {top3[1] && <div className="hb-success-slot-2"><TopCard idea={top3[1]} rank={2} animDelay={220} /></div>}
-                  {top3[0] && <TopCard idea={top3[0]} rank={1} animDelay={100} />}
-                  {top3[2] && <div className="hb-success-slot-3"><TopCard idea={top3[2]} rank={3} animDelay={340} /></div>}
-                </div>
-              )}
 
               <div className="hb-success-actions">
                 <Button variant="primary" onClick={() => { if (onFinish) { onFinish() } else if (onNavigate) { onNavigate('dashboard') } }}>
@@ -1529,12 +1947,6 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
             </div>
           </section>
 
-        </div>
-
-        <div className="hb-decharge-progress">
-          {[1, 2, 3, 4].map(i => (
-            <button key={i} type="button" className={`hb-decharge-progress-dot ${etape >= i ? 'is-active' : ''}`} onClick={() => scrollToEtape(i)} />
-          ))}
         </div>
       
       {decisionActive && (
@@ -1558,8 +1970,6 @@ export default function DechargePage({ user, onFinish, onNavigate, onUpgradeRequ
              * onClose fera avancer la file.
              */
           }}
-
-          onKeepNote={garderEvenementCommeNote}
 
           onClose={passerEvenementSuivant}
         />

@@ -13,7 +13,6 @@ export const THEMES = [
 ]
 
 const STORAGE_KEY = 'hb-theme-accent'
-const DEFAUT = 'violet'
 
 export function getThemeActif() {
   try {
