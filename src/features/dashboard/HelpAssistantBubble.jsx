@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useMemo,
   useState,
 } from 'react'
@@ -73,6 +74,54 @@ export default function HelpAssistantBubble({
 
   const [conversation, setConversation] =
     useState([])
+
+  useEffect(() => {
+    if (!user?.id) return undefined
+
+    let actif = true
+
+    async function chargerConversationBrain() {
+      const { data, error } =
+        await supabase
+          .from('brain_messages')
+          .select('role, texte, created_at')
+          .eq('utilisateur_id', user.id)
+          .order('created_at', {
+            ascending: false,
+          })
+          .limit(40)
+
+      if (!actif) return
+
+      if (error) {
+        console.error(
+          '[HB+] Chargement historique Brain :',
+          error
+        )
+        return
+      }
+
+      const historique =
+        [...(data || [])]
+          .reverse()
+          .map((item) => ({
+            role:
+              item.role === 'brain'
+                ? 'brain'
+                : 'user',
+            texte: item.texte || '',
+          }))
+
+      setConversation(historique)
+    }
+
+    chargerConversationBrain()
+
+    return () => {
+      actif = false
+    }
+  }, [user?.id])
+
 
   const [brainLoading, setBrainLoading] =
     useState(false)
@@ -168,6 +217,24 @@ export default function HelpAssistantBubble({
 
     try {
 
+      if (user?.id) {
+        const { error: sauvegardeUserError } =
+          await supabase
+            .from('brain_messages')
+            .insert({
+              utilisateur_id: user.id,
+              role: 'user',
+              texte,
+            })
+
+        if (sauvegardeUserError) {
+          console.error(
+            '[HB+] Sauvegarde message utilisateur Brain :',
+            sauvegardeUserError
+          )
+        }
+      }
+
       const reponse =
         await demanderAssistantBrain({
           question: texte,
@@ -204,6 +271,24 @@ export default function HelpAssistantBubble({
           },
         ]
       )
+
+      if (user?.id && reponse) {
+        const { error: sauvegardeBrainError } =
+          await supabase
+            .from('brain_messages')
+            .insert({
+              utilisateur_id: user.id,
+              role: 'brain',
+              texte: reponse,
+            })
+
+        if (sauvegardeBrainError) {
+          console.error(
+            '[HB+] Sauvegarde réponse Brain :',
+            sauvegardeBrainError
+          )
+        }
+      }
 
     } catch (error) {
 
