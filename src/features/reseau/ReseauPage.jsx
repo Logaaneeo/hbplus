@@ -28,7 +28,7 @@ function nowLabel() {
   return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 }
 
-function ContactFormSheet({ open, onClose, onCreate, projets, nouveauContact, setNouveauContact, creation }) {
+function ContactFormSheet({ open, onClose, onCreate, nouveauContact, setNouveauContact, creation }) {
   if (!open) return null
   return (
     <div className="hb-network-overlay">
@@ -69,13 +69,6 @@ function ContactFormSheet({ open, onClose, onCreate, projets, nouveauContact, se
               <input value={nouveauContact.telephone} onChange={(e) => setNouveauContact((c) => ({ ...c, telephone: e.target.value }))} placeholder="06..." />
             </label>
           </div>
-          <label>
-            Projet lié
-            <select value={nouveauContact.projet_lie || ''} onChange={(e) => setNouveauContact((c) => ({ ...c, projet_lie: e.target.value || null }))}>
-              <option value="">Aucun projet</option>
-              {projets.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
-            </select>
-          </label>
           <label>
             Notes
             <textarea value={nouveauContact.notes} onChange={(e) => setNouveauContact((c) => ({ ...c, notes: e.target.value }))} placeholder="Contexte, relation, prochaine relance..." rows={4} />
@@ -123,7 +116,6 @@ function FicheContact({ contactInitial, projets, onRetour, onUpdated, onDeleted,
       email: nextContact.email,
       telephone: nextContact.telephone,
       notes: nextContact.notes,
-      projet_lie: nextContact.projet_lie || null,
       derniere_prise_contact: nextContact.derniere_prise_contact || null,
     }).eq('id', nextContact.id)
     if (error) { console.error('Erreur sauvegarde contact :', error) }
@@ -533,7 +525,7 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
   const [sheetOpen, setSheetOpen] = useState(false)
   const [creation, setCreation] = useState(false)
   const [nouveauContact, setNouveauContact] = useState({
-    prenom: '', nom: '', categorie: 'Professionnel', email: '', telephone: '', notes: '', projet_lie: null,
+    prenom: '', nom: '', categorie: 'Professionnel', email: '', telephone: '', notes: '',
   })
 
   async function loadAll() {
@@ -574,11 +566,10 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
       email: nouveauContact.email.trim(),
       telephone: nouveauContact.telephone.trim(),
       notes: nouveauContact.notes.trim(),
-      projet_lie: nouveauContact.projet_lie || null,
     }).select().single()
     if (error) { console.error('Erreur création contact :', error); setCreation(false); return }
     setContacts((current) => [...current, data])
-    setNouveauContact({ prenom: '', nom: '', categorie: 'Professionnel', email: '', telephone: '', notes: '', projet_lie: null })
+    setNouveauContact({ prenom: '', nom: '', categorie: 'Professionnel', email: '', telephone: '', notes: '' })
     setSheetOpen(false)
     setCreation(false)
   }
@@ -757,7 +748,6 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
                     <span className="hb-contact-avatar" style={{ color: category.color, background: category.bg }}>
                       {getInitials(contact)}
                     </span>
-                    {contact.projet_lie && <span className="hb-contact-project-dot" title="Projet lié" />}
                   </div>
                   <span className="hb-contact-card-content">
                     <strong>{contact.prenom} {contact.nom}</strong>
@@ -893,7 +883,6 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
         onCreate={createContact}
-        projets={projets}
         nouveauContact={nouveauContact}
         setNouveauContact={setNouveauContact}
         creation={creation}
