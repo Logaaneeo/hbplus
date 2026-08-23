@@ -2198,12 +2198,24 @@ export async function getContactsProjet(projet, utilisateur_id) {
 
 export async function setContactsProjet(projet_id, ids) {
   const valeur = ids.join(',')
+
   const { data, error } = await supabase
     .from('projets')
     .update({ contacts_lies: valeur })
     .eq('id', projet_id)
     .select()
-  if (error) { console.error('Erreur liaison contacts:', error); return null }
+
+  if (error) {
+    console.error('Erreur Supabase liaison contacts :', {
+      message: error.message,
+      code: error.code,
+      details: error.details,
+      hint: error.hint,
+      error,
+    })
+    return null
+  }
+
   return data?.[0] || null
 }
 

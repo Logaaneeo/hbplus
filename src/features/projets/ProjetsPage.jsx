@@ -25,6 +25,7 @@ import {
   ajouterNoteProjet,
   supprimerNoteProjet,
   getContactsProjet,
+  setContactsProjet as sauvegarderContactsProjet,
   setObjectifsProjet,
   getIdeesLieesProjets,
   getObjectifsEntreprise,
@@ -580,7 +581,12 @@ function ProjetDetail({
       contact.id,
     ]
 
-    await setContactsProjet(projet.id, ids)
+    const projetMisAJour = await sauvegarderContactsProjet(projet.id, ids)
+
+    if (!projetMisAJour) {
+      console.error('Impossible de sauvegarder la liaison contact/projet.')
+      return
+    }
 
     setContactsProjet((current) => {
       const liste =
@@ -618,7 +624,12 @@ function ProjetDetail({
         )
         .map((c) => c.id)
 
-    await setContactsProjet(projet.id, ids)
+    const projetMisAJour = await sauvegarderContactsProjet(projet.id, ids)
+
+    if (!projetMisAJour) {
+      console.error('Impossible de sauvegarder la suppression de liaison contact/projet.')
+      return
+    }
 
     setContactsProjet((current) => {
       const liste =
