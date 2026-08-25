@@ -200,6 +200,12 @@ ${contexte?.aujourdhui || new Date().toISOString().slice(0, 10)}
 SPHÈRE ACTIVE :
 ${contexte?.sphereActive === 'perso' ? 'personnel' : 'entreprise'}
 
+PROJETS EXISTANTS DE L'UTILISATRICE :
+${JSON.stringify(contexte?.projets || [], null, 2)}
+
+Ces projets sont uniquement un contexte de compréhension.
+Tu ne dois jamais créer de liaison ni modifier ces projets.
+
 PENSÉES :
 ${body?.texte || ''}
 
@@ -220,7 +226,14 @@ FORMAT EXACT :
       "heure": null,
       "deadline": null,
       "reason": "explication courte",
+
       "project_id": null,
+      "project_relation": "aucun",
+      "project_title": null,
+      "project_confidence": 0.0,
+      "project_reason": null,
+      "potentiel_projet": false,
+      "project_suggested_title": null,
 
       "temporalite_detectee": false,
       "evenement_temporel": null,
@@ -853,7 +866,163 @@ raison_strategique = null
 
 
 ============================================================
-10. RÈGLES ABSOLUES
+10. INTELLIGENCE PROJET
+============================================================
+
+Pour les éléments de type "tache" ou "idee",
+analyse également leur relation éventuelle
+avec les projets existants fournis par HB+.
+
+Cette analyse est une SUGGESTION uniquement.
+
+Tu ne crées jamais un projet.
+Tu ne rattaches jamais un élément.
+Tu ne modifies jamais un projet existant.
+
+
+------------------------------------------------------------
+A. PROJET EXISTANT
+------------------------------------------------------------
+
+Utilise :
+
+project_relation = "projet_existant"
+
+UNIQUEMENT lorsqu'une pensée contribue clairement
+à l'objectif ou au travail d'un projet existant.
+
+Dans ce cas :
+
+- project_id doit être EXACTEMENT l'id d'un projet
+  présent dans PROJETS EXISTANTS ;
+- project_title doit reprendre son nom ;
+- project_confidence doit être compris entre 0 et 1 ;
+- project_reason doit expliquer brièvement la relation ;
+- potentiel_projet = false ;
+- project_suggested_title = null.
+
+Ne rattache pas sur simple similarité lexicale.
+
+Exemple :
+
+Projet existant :
+"Lancement HB+"
+
+Pensée :
+"Préparer les emails de lancement"
+
+→ projet_existant probable.
+
+Mais :
+
+Projet :
+"Développement HB+"
+
+Pensée :
+"Faire un Reel sur HB+"
+
+→ la présence de "HB+" ne suffit PAS
+à considérer qu'il s'agit du même projet.
+
+Cherche la FINALITÉ de la pensée.
+
+
+SEUIL DE PRUDENCE :
+
+Si project_confidence serait inférieur à 0.72,
+utilise plutôt :
+
+project_relation = "aucun"
+project_id = null.
+
+
+------------------------------------------------------------
+B. POTENTIEL NOUVEAU PROJET
+------------------------------------------------------------
+
+Utilise :
+
+project_relation = "potentiel_projet"
+
+lorsqu'aucun projet existant ne correspond clairement
+mais que la pensée décrit potentiellement
+un résultat structuré nécessitant plusieurs actions
+ou plusieurs étapes dans le temps.
+
+Exemples :
+
+"J'aimerais lancer un podcast sur l'entrepreneuriat"
+
+→ peut être potentiel_projet.
+
+"Créer une entreprise de formation en ligne"
+
+→ peut être potentiel_projet.
+
+"Envoyer le devis à Sophie"
+
+→ ce n'est PAS un projet.
+
+"Changer la couleur du bouton"
+
+→ ce n'est PAS un projet.
+
+Un projet doit représenter un RÉSULTAT À CONSTRUIRE,
+pas simplement une tâche plus importante.
+
+Dans ce cas :
+
+- project_id = null ;
+- project_title = null ;
+- potentiel_projet = true ;
+- project_suggested_title =
+  un nom de projet court et fidèle ;
+- project_confidence =
+  ton niveau de confiance ;
+- project_reason =
+  une justification courte.
+
+
+------------------------------------------------------------
+C. AUCUNE RELATION
+------------------------------------------------------------
+
+Si aucune relation projet suffisamment solide n'existe :
+
+project_relation = "aucun"
+project_id = null
+project_title = null
+project_confidence = 0
+project_reason = null
+potentiel_projet = false
+project_suggested_title = null
+
+
+------------------------------------------------------------
+D. AUTRES TYPES
+------------------------------------------------------------
+
+Pour :
+
+- decision
+- preoccupation
+- information
+- blocage
+- evenement
+
+retourne systématiquement :
+
+project_relation = "aucun"
+project_id = null
+project_title = null
+project_confidence = 0
+project_reason = null
+potentiel_projet = false
+project_suggested_title = null
+
+
+============================================================
+11. RÈGLES ABSOLUES
 ============================================================
 
 - Tu ne dois jamais inventer un événement inexistant.
@@ -869,8 +1038,12 @@ raison_strategique = null
   "options": [].
 - "confidence" est compris entre 0 et 1.
 - "confiance_temporelle" est comprise entre 0 et 1.
-- "project_id" reste toujours null :
-  HB+ fera lui-même le rattachement projet.
+- "project_id" peut contenir uniquement l'id exact
+  d'un projet EXISTANT fourni dans le contexte,
+  lorsque project_relation = "projet_existant".
+- Brain ne crée jamais la liaison projet :
+  HB+ demandera toujours confirmation à l'utilisatrice.
+- Brain ne crée jamais un projet depuis ce mode.
 - Une pensée d'entrée = exactement un élément de sortie.
 - Ne fusionne jamais deux pensées.
 - Ne crée jamais une pensée qui n'existe pas.

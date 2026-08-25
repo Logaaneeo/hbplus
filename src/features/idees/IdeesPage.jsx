@@ -15,9 +15,6 @@ import {
 import { useTempsReel } from '../../hooks/useTempsReel.js'
 import DechargePage from '../decharge/DechargePage'
 import FicheIdeeHB from './FicheIdeeHB.jsx'
-import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
-
-
 import {
   supprimerIdeeEtSynchroniserProjet,
   archiverIdeeEtSynchroniserProjet,
@@ -408,7 +405,19 @@ export default function IdeesPage({
   const lastIdeaLabel = latestIdea?.texte || latestIdea?.titre || 'Aucune idée pour l’instant'
   const lastIdeaDate = latestIdea?.date_creation ? formatDate(latestIdea.date_creation) : ' '
   const lastDechargeLabel = idees.length > 0 ? 'Aujourd’hui' : ' '
-  const totalIdeas = idees.filter((idee) => !idee.archive).length
+  /*
+   * Le bandeau "Idées gardées" compte uniquement
+   * les véritables idées.
+   *
+   * La table `idees` est la source centrale de HB+ et contient
+   * également des tâches et des préoccupations.
+   * Elles ne doivent donc pas gonfler ce compteur.
+   */
+  const totalIdeas = idees.filter(
+    (idee) =>
+      !idee.archive &&
+      idee.type === 'Idée'
+  ).length
 
 
   async function terminerDechargeOverlay() {
@@ -798,10 +807,7 @@ export default function IdeesPage({
           )}
         </div>
       </section>
-            <HelpAssistantBubble
-        user={user}
-        pageActuelle="Banque à idées"
-      />
+
 
 </main>
 

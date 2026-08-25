@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import NetworkSketch from '../../components/sketches/Network.jsx'
 import { Button, Card, EmptyState, PageHeader } from '../../components/ui/index.js'
 import { supabase } from '../../services/supabase/client.js'
-import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
-
 const CATEGORIES = [
   { id: 'Tous', label: 'Tous', color: 'var(--hb-text-strong)', bg: 'var(--hb-surface-soft)' },
   { id: 'Professionnel', label: 'Professionnel', color: '#0E7C7B', bg: '#E0F5F4' },
@@ -1063,10 +1061,7 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
         setNouveauContact={setNouveauContact}
         creation={creation}
       />
-          <HelpAssistantBubble
-        user={user}
-        pageActuelle="Mon Réseau"
-      />
+
 
 </main>
   )

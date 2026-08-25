@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   sauvegarderIdee,
   sauvegarderMemoireBrain,
+  getProjets,
 } from '../../db.js'
 import { analyserTexte, scoreSur10 } from '../../utils/scoring5S.js'
 import BrainSketch from '../../components/sketches/Brain.jsx'
@@ -542,6 +543,36 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
       let analysesBrain = null
 
       try {
+        /*
+         * Intelligence projet Brain.
+         *
+         * Brain reçoit uniquement les projets réellement
+         * exploitables de l'utilisatrice.
+         *
+         * Il peut suggérer une relation mais ne crée
+         * et ne rattache jamais rien ici.
+         */
+        const projetsExistants =
+          user?.id
+            ? (
+                await getProjets(user.id)
+              ).filter((projet) => {
+                if (projet?.archive) return false
+
+                const statut =
+                  String(projet?.statut || '')
+                    .trim()
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+
+                return (
+                  statut !== 'termine' &&
+                  statut !== 'terminee'
+                )
+              })
+            : []
+
         analysesBrain =
           await analyserDechargeAvecBrain({
             texte,
@@ -549,6 +580,23 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
             sphereActive:
               baseIdeas[0]?.sphere ||
               'pro',
+
+            projets:
+              projetsExistants.map(
+                (projet) => ({
+                  id: projet.id,
+                  nom:
+                    projet.nom ||
+                    projet.titre ||
+                    'Projet',
+                  description:
+                    projet.description ||
+                    null,
+                  statut:
+                    projet.statut ||
+                    null,
+                })
+              ),
           })
       } catch (error) {
         console.warn(
@@ -2497,9 +2545,47 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
                                       }}
                                     />
 
-                                    <span className="hb-sep-card-text">
-                                      {idea.texte}
-                                    </span>
+                                    <div className="hb-sep-card-content">
+                                      <span className="hb-sep-card-text">
+                                        {idea.texte}
+                                      </span>
+
+                                      {idea?._brain?.project_relation ===
+                                        'projet_existant' &&
+                                        Number(
+                                          idea?._brain?.project_confidence ||
+                                          0
+                                        ) >= 0.72 && (
+                                          <span
+                                            className="hb-sep-project-tag is-existing"
+                                            title={
+                                              idea?._brain?.project_reason ||
+                                              ''
+                                            }
+                                          >
+                                            Projet probable ·{' '}
+                                            {
+                                              idea?._brain?.project_title ||
+                                              'Projet existant'
+                                            }
+                                          </span>
+                                        )}
+
+                                      {idea?._brain?.project_relation ===
+                                        'potentiel_projet' &&
+                                        idea?._brain?.potentiel_projet ===
+                                          true && (
+                                          <span
+                                            className="hb-sep-project-tag is-potential"
+                                            title={
+                                              idea?._brain?.project_reason ||
+                                              ''
+                                            }
+                                          >
+                                            Potentiel projet
+                                          </span>
+                                        )}
+                                    </div>
 
 
                                     <button

@@ -4,6 +4,7 @@ import { dateLocaleKey } from '../../utils/dateLocal.js'
 export async function analyserDechargeAvecBrain({
   texte,
   sphereActive = 'pro',
+  projets = [],
 }) {
   if (!texte?.trim()) return null
 
@@ -26,6 +27,18 @@ export async function analyserDechargeAvecBrain({
                 sphereActive === 'perso'
                   ? 'perso'
                   : 'pro',
+
+              /*
+               * Projets actifs disponibles pour contextualiser
+               * les pensées de la Décharge.
+               *
+               * Brain ne reçoit que les informations nécessaires
+               * à une suggestion de rattachement.
+               */
+              projets:
+                Array.isArray(projets)
+                  ? projets
+                  : [],
             },
           },
         }

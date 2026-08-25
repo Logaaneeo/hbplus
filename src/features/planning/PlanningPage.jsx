@@ -7,7 +7,6 @@ import {
 } from '../../db.js'
 import { Button, Card, EmptyState, PageHeader } from '../../components/ui/index.js'
 import CalendarSketch from '../../components/sketches/Calendar.jsx'
-import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
 import { dateLocaleKey } from '../../utils/dateLocal.js'
 
 const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
@@ -1051,10 +1050,7 @@ export default function PlanningPage({ user }) {
           </div>
         </div>
       )}
-          <HelpAssistantBubble
-        user={user}
-        pageActuelle="Planning"
-      />
+
 
 </main>
   )

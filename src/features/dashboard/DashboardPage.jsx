@@ -22,7 +22,6 @@ import {
 import { useContexteActuel } from '../../utils/useContexteActuel.js'
 import { useTempsReel } from '../../hooks/useTempsReel.js'
 import WaitingDecisionCarousel from './WaitingDecisionCarousel.jsx'
-import HelpAssistantBubble from './HelpAssistantBubble.jsx'
 import ImprevuModal from './ImprevuModal.jsx'
 import {
   classerParAttentionStrategique,
@@ -1373,8 +1372,14 @@ return (
             </div>
 
 
-            {/* Début travail réel */}
-            {positionDebutTravail !== null && (
+            {/* Début travail réel
+                On ne crée pas un second point si le travail
+                commence exactement au début de la journée. */}
+            {positionDebutTravail !== null &&
+              Number.isFinite(debutTravailMinute) &&
+              Math.abs(
+                debutTravailMinute - timelineDebut
+              ) >= 1 && (
               <div
                 className="hb-dayband-anchor is-work"
                 style={{
@@ -1956,9 +1961,19 @@ return (
                           </strong>
 
                           <small>
-                            {event.heure ||
-                              event.start_time ||
-                              'Heure non précisée'}
+                            {Number.isFinite(
+                              minutesDepuisMinuit(
+                                event.heure ||
+                                event.start_time
+                              )
+                            )
+                              ? heureDepuisMinutes(
+                                  minutesDepuisMinuit(
+                                    event.heure ||
+                                    event.start_time
+                                  )
+                                )
+                              : 'Heure non précisée'}
                           </small>
 
                         </div>
@@ -2016,10 +2031,7 @@ return (
         }}
       />
 
-      <HelpAssistantBubble
-        user={user}
-        pageActuelle="Dashboard"
-      />
+
 
       </div>
     </main>

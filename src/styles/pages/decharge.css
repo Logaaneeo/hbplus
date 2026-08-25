@@ -1726,7 +1726,7 @@
 
   grid-template-columns:
     repeat(
-      3,
+      2,
       minmax(0, 1fr)
     );
 
@@ -3043,4 +3043,65 @@
     flex-direction: column;
     gap: 7px;
   }
+}
+
+
+/* =========================================================
+   SÉPARER — INTELLIGENCE PROJET BRAIN
+   ========================================================= */
+
+.hb-sep-card-content {
+  min-width: 0;
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  gap: 6px;
+}
+
+.hb-sep-project-tag {
+  display: inline-flex;
+  align-items: center;
+
+  max-width: 100%;
+
+  padding:
+    4px
+    7px;
+
+  border-radius: 999px;
+
+  font-size: 8px;
+  font-weight: 750;
+
+  line-height: 1.2;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hb-sep-project-tag.is-existing {
+  color: #7441a7;
+
+  border:
+    1px solid
+    rgba(168, 85, 247, .16);
+
+  background:
+    rgba(168, 85, 247, .07);
+}
+
+.hb-sep-project-tag.is-potential {
+  color: #8a6815;
+
+  border:
+    1px solid
+    rgba(213, 160, 29, .18);
+
+  background:
+    rgba(213, 160, 29, .08);
 }

@@ -48,7 +48,6 @@ import {
 import { Button } from '../../components/ui/index.js'
 import MonEntreprisePage from '../entreprise/MonEntreprisePage.jsx'
 import FicheIdeeHB from '../idees/FicheIdeeHB.jsx'
-import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
 import ProjectWorkspaceV2 from './components/ProjectWorkspaceV2.jsx'
 import {
   scorePrioriteProjet,
@@ -3835,10 +3834,7 @@ function ProjetDetail({
       `}</style>
 
 
-      <HelpAssistantBubble
-        user={user}
-        pageActuelle="Fiche projet"
-      />
+
 
 {/* ── Popup : fiche contact ── */}
       {contactPopup && (() => {

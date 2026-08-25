@@ -14,9 +14,6 @@ import { supabase } from '../../services/supabase/client.js'
 import { dateLocaleKey } from '../../utils/dateLocal.js'
 import { useTempsReel } from '../../hooks/useTempsReel.js'
 import DecisionFlow from '../decisions/DecisionFlow.jsx'
-import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
-
-
 const clamp = (n, min = 0, max = 100) => Math.max(min, Math.min(max, Number(n) || 0))
 const labelProjet = (p) => p?.nom || p?.titre || p?.title || 'Projet'
 
@@ -1352,10 +1349,7 @@ export default function MonEntreprisePage({
         </section>
 
       </div>
-          <HelpAssistantBubble
-        user={user}
-        pageActuelle="Mon Entreprise"
-      />
+
 
 </main>
   )
