@@ -117,6 +117,167 @@ function sepCountLabel(n) {
 }
 
 // ── Carte TOP ────────────────────────────────────────────────────
+
+/* ============================================================
+   CARTE TOP 3
+   ============================================================ */
+
+function TopCard({
+  idea,
+  rank,
+  animDelay = 0,
+}) {
+  const type =
+    TYPES.find(
+      (item) =>
+        item.id === idea.type
+    ) || TYPES[0]
+
+  const [flipped, setFlipped] =
+    useState(false)
+
+  const analyse =
+    analyserTexte(
+      idea.texte,
+      idea.sphere
+    )
+
+  const criteres = [
+    {
+      cle: 'Urgence',
+      niveau:
+        analyse.urgence,
+    },
+    {
+      cle:
+        idea.sphere === 'perso'
+          ? 'Conséquence'
+          : 'Impact',
+      niveau:
+        analyse.validation_marche,
+    },
+    {
+      cle: 'Facilité',
+      niveau:
+        analyse.ressources,
+    },
+  ]
+
+  return (
+    <div
+      className={`hb-top-card is-flip hb-top-card-${rank} ${
+        flipped
+          ? 'is-flipped'
+          : ''
+      }`}
+      style={{
+        animationDelay:
+          `${animDelay}ms`,
+      }}
+      onClick={() =>
+        setFlipped(
+          (value) => !value
+        )
+      }
+    >
+      <div className="hb-top-card-inner">
+
+        <article className="hb-top-card-face hb-top-card-front">
+
+          <header className="hb-top-card-header">
+
+            <span className="hb-top-card-rank">
+              TOP {rank}
+            </span>
+
+            <span
+              className="hb-top-card-type"
+              style={{
+                color:
+                  type.color,
+                background:
+                  type.bg,
+              }}
+            >
+              {idea.type}
+            </span>
+
+          </header>
+
+          <h3 className="hb-top-card-action">
+            {idea.texte}
+          </h3>
+
+          {idea.raison_strategique && (
+            <p
+              className="hb-top-card-motiv"
+              style={{
+                borderLeftColor:
+                  type.color,
+              }}
+            >
+              {idea.raison_strategique}
+            </p>
+          )}
+
+          <span className="hb-top-card-hint">
+            Clique pour comprendre le score
+          </span>
+
+        </article>
+
+
+        <article className="hb-top-card-face hb-top-card-back">
+
+          <span className="hb-top-card-score-big">
+            {idea.score}
+            <small>/10</small>
+          </span>
+
+          <div className="hb-score-breakdown">
+
+            {criteres.map(
+              (critere) => (
+                <div
+                  className="hb-bd-row"
+                  key={critere.cle}
+                >
+                  <span className="hb-bd-lab">
+                    {critere.cle}
+                  </span>
+
+                  <span className="hb-bd-dots">
+
+                    {[1, 2, 3].map(
+                      (niveau) => (
+                        <i
+                          key={niveau}
+                          className={
+                            niveau <=
+                            critere.niveau
+                              ? 'on'
+                              : ''
+                          }
+                        />
+                      )
+                    )}
+
+                  </span>
+
+                </div>
+              )
+            )}
+
+          </div>
+
+        </article>
+
+      </div>
+    </div>
+  )
+}
+
+
 // ── Page principale ──────────────────────────────────────────────
 export default function DechargePage({ user, onFinish, onNavigate }) {
   const prenom = user?.user_metadata?.prenom || user?.email?.split('@')[0] || 'toi'
@@ -126,6 +287,8 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
   const [texte, setTexte] = useState('')
   const [texteInterim, setTexteInterim] = useState('')
   const [idees, setIdees] = useState([])
+  const [selectedIds, setSelectedIds] = useState([])
+  const [modeModification, setModeModification] = useState(false)
   const [saving, setSaving] = useState(false)
   const [sessionSauvee, setSessionSauvee] = useState(() => {
     const rawSession = localStorage.getItem(STORAGE_KEY)
@@ -839,73 +1002,169 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
   // Calcule les scores et le TOP 3 associé · réutilisé au passage à l'étape 3
   // et par le bouton « Laisser HB+ recalculer mes priorités » en modification.
-  async function scorerEtape2() {
+  /*
+   * ==========================================================
+   * TOP 3 — SCORING DE LA DÉCHARGE
+   * ==========================================================
+   *
+   * Brain comprend.
+   * Le moteur 5S score.
+   * L'utilisatrice décide.
+   *
+   * Seules les Tâches et les Idées présentes dans le tunnel
+   * peuvent concourir ici.
+   */
+
+  function calculerTop3(liste) {
+
+    const statutsEligibles =
+      new Set([
+        'urgent',
+        'maintenant',
+        'fenetre_approche',
+      ])
+
+    const scorees =
+      liste
+        .filter(
+          (idea) =>
+            idea.type === 'Tâche' ||
+            idea.type === 'Idée'
+        )
+        .map((idea) => {
+
+          const score =
+            scoreSur10(idea)
+
+          const statutAttention =
+            String(
+              idea.statut_attention ||
+              idea._brain?.statut_attention ||
+              'maintenant'
+            )
+              .toLowerCase()
+              .trim()
+
+          /*
+           * Une pensée future reste importante,
+           * mais ne doit pas forcément monopoliser
+           * l'attention aujourd'hui.
+           */
+          const eligibleTop3 =
+            !idea._brain ||
+            statutsEligibles.has(
+              statutAttention
+            )
+
+          return {
+            ...idea,
+            score,
+            keep: true,
+            _eligibleTop3:
+              eligibleTop3,
+          }
+        })
+        .sort(
+          (a, b) =>
+            Number(b.score || 0) -
+            Number(a.score || 0)
+        )
+
+
+    const candidats =
+      scorees.filter(
+        (idea) =>
+          idea._eligibleTop3
+      )
+
+
     /*
-     * ========================================================
-     * RÉUTILISATION DE L'ANALYSE BRAIN
-     * ========================================================
-     *
-     * Brain a déjà analysé chaque pensée à l'entrée
-     * de la Décharge dans analyserEtape1().
-     *
-     * On réutilise donc strictement idea._brain :
-     * aucun nouvel appel IA ici.
+     * Filet de sécurité :
+     * si Brain considère tout comme futur,
+     * HB+ affiche quand même les meilleurs scores
+     * plutôt qu'un podium vide.
      */
+    const baseTop3 =
+      candidats.length
+        ? candidats
+        : scorees
+
+
+    return {
+      scorees,
+
+      topIds:
+        baseTop3
+          .slice(0, 3)
+          .map(
+            (idea) =>
+              idea.id
+          ),
+    }
+  }
+
+
+  async function scorerEtape2() {
+
     const ideesEnrichies =
       idees.map((idea) => {
+
         const brain =
           idea?._brain
 
         if (!brain) {
-          return idea
+          return {
+            ...idea,
+            score:
+              scoreSur10(idea),
+          }
         }
 
-        const typeHB =
-          typeHBDepuisBrain(brain.type)
 
+        /*
+         * IMPORTANT :
+         * le type décidé manuellement dans Séparer
+         * reste souverain.
+         *
+         * Brain ne le réécrit plus ici.
+         */
         return {
           ...idea,
 
-          ...(typeHB
-            ? { type: typeHB }
-            : {}),
+          score:
+            scoreSur10(idea),
 
-          sphere:
-            sphereHBDepuisBrain(
-              brain.sphere
-            ),
-
-          /*
-           * Analyse Brain conservée immédiatement
-           * dans l'objet utilisé pour le TOP 3.
-           */
-          _brain: brain,
+          _brain:
+            brain,
 
           _brainType:
-            String(brain.type || '')
+            String(
+              brain.type || ''
+            )
               .toLowerCase()
               .trim(),
 
           _brainDate:
-            brain.date || null,
+            brain.date ||
+            null,
 
           _brainHeure:
-            brain.heure || null,
+            brain.heure ||
+            null,
 
           _brainDeadline:
-            brain.deadline || null,
+            brain.deadline ||
+            null,
 
           _brainConfidence:
             Number(
-              brain.confidence || 0
+              brain.confidence ||
+              0
             ),
 
-          /*
-           * Mémoire stratégique disponible
-           * AVANT la sélection du TOP 3.
-           */
           temporalite_detectee:
-            brain.temporalite_detectee === true,
+            brain.temporalite_detectee ===
+            true,
 
           evenement_temporel:
             brain.evenement_temporel ||
@@ -939,30 +1198,119 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
         }
       })
 
-    /*
-     * ========================================================
-     * FIN D'ANALYSE — PAS DE REPRIORISATION
-     * ========================================================
-     *
-     * La Décharge comprend et enrichit les pensées.
-     * Elle ne génère plus de TOP 3.
-     *
-     * Le focus courant appartient au moteur de cycle.
-     */
-    setIdees(ideesEnrichies)
+
+    const {
+      scorees,
+      topIds,
+    } =
+      calculerTop3(
+        ideesEnrichies
+      )
+
+
+    setIdees(scorees)
+
+    setSelectedIds(
+      topIds
+    )
+
+    setModeModification(false)
+
 
     saveSession({
-      etape: 2,
+      etape: 3,
       texte,
-      idees: ideesEnrichies,
+      idees: scorees,
+      selectedIds:
+        topIds,
     })
 
-    /*
-     * On transmet directement les pensées enrichies
-     * au stockage.
-     */
-    await stocker(ideesEnrichies)
+
+    scrollToEtape(3)
   }
+
+
+  function recalculerPriorites() {
+
+    const {
+      scorees,
+      topIds,
+    } =
+      calculerTop3(idees)
+
+    setIdees(scorees)
+
+    setSelectedIds(
+      topIds
+    )
+
+
+    saveSession({
+      etape: 3,
+      texte,
+      idees: scorees,
+      selectedIds:
+        topIds,
+    })
+  }
+
+
+  function toggleSelection(id) {
+
+    setSelectedIds(
+      (current) => {
+
+        if (
+          current.includes(id)
+        ) {
+          return current.filter(
+            (item) =>
+              item !== id
+          )
+        }
+
+        if (
+          current.length >= 3
+        ) {
+          return current
+        }
+
+        return [
+          ...current,
+          id,
+        ]
+      }
+    )
+  }
+
+
+  function revenirTop3HB() {
+
+    const {
+      topIds,
+    } =
+      calculerTop3(idees)
+
+    setSelectedIds(
+      topIds
+    )
+  }
+
+
+  /*
+   * Pour le PATCH 1, la validation stocke les pensées,
+   * mais ne modifie PAS encore le TOP 3 global.
+   *
+   * Le raccord à modifierTop3AvecHistorique()
+   * sera effectué après validation visuelle.
+   */
+  async function validerTop3() {
+
+    if (saving) return
+
+    await stocker(idees)
+  }
+
 
   function terminerDecharge() {
     localStorage.removeItem(STORAGE_KEY)
@@ -1736,6 +2084,33 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
   const nbPensees = countThoughts(texte)
   const ideesGardees = idees.filter((idea) => idea.keep)
+
+  const top3 =
+    idees
+      .filter(
+        (idea) =>
+          selectedIds.includes(
+            idea.id
+          )
+      )
+      .sort(
+        (a, b) =>
+          selectedIds.indexOf(a.id) -
+          selectedIds.indexOf(b.id)
+      )
+      .slice(0, 3)
+
+  const autoTop3Ids =
+    calculerTop3(idees)
+      .topIds
+
+  const top3Modifie =
+    [...selectedIds]
+      .sort()
+      .join(',') !==
+    [...autoTop3Ids]
+      .sort()
+      .join(',')
   return (
     <>
       {saving && <BrainLoader />}
@@ -1821,114 +2196,676 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
             </div>
           </section>
 
-          {/* ── ÉTAPE 2 : Séparer ── */}
-          <section className={`hb-decharge-slide ${etape === 2 ? 'is-active' : ''} ${leavingEtape === 2 ? 'is-leaving' : ''}`}>
+          {/* ── ÉTAPE 2 : Séparer — AVANT / APRÈS ── */}
+          <section
+            className={`hb-decharge-slide ${
+              etape === 2 ? 'is-active' : ''
+            } ${
+              leavingEtape === 2 ? 'is-leaving' : ''
+            }`}
+          >
             <div className="hb-decharge-slide-inner hb-sep-inner">
+
               <div className="hb-decharge-slide-header hb-sep-header">
-                <p className="hb-kicker">Séparer</p>
-                <h2 className="hb-type-t3">Votre esprit retrouve sa place.</h2>
-                <p>Chaque pensée a trouvé où se poser. Déplacez celle qui respirerait mieux ailleurs.</p>
+                <p className="hb-kicker">
+                  Séparer
+                </p>
+
+                <h2 className="hb-type-t3">
+                  HB+ vient de remettre de l’ordre.
+                </h2>
+
+                <p>
+                  Tu avais tout en tête. Maintenant, chaque pensée a sa place.
+                </p>
               </div>
 
-              <div className="hb-sep-grid">
-                {TYPES.map((type) => {
-                  const list = idees.filter((idea) => idea.type === type.id)
-                  const isOver = dragOverCol === type.id
-                  const isBreathing = breathingCol === type.id
-                  const isEmpty = list.length === 0
-                  const emptyNote = emptyNotes[type.id]
 
-                  return (
-                    <div
-                      key={type.id}
-                      ref={(el) => { sepColRefs.current[type.id] = el }}
-                      className={`hb-sep-col ${isOver ? 'is-over' : ''} ${isBreathing ? 'is-breathing' : ''}`}
-                      onDragOver={(e) => { e.preventDefault() }}
-                      onDragEnter={(e) => { e.preventDefault(); setDragOverCol(type.id) }}
-                      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragOverCol(null) }}
-                      onDrop={(e) => {
-                        e.preventDefault()
-                        setDragOverCol(null)
-                        const ideaId = parseInt(e.dataTransfer.getData('ideaId'))
-                        if (!isNaN(ideaId)) changerType(ideaId, type.id)
-                      }}
-                    >
-                      <div className="hb-sep-nebula" />
-                      <div className="hb-sep-ring" />
+              <div className="hb-sep-story">
 
-                      <svg
-                        ref={(el) => { sepSvgRefs.current[type.id] = el }}
-                        className="hb-sep-col-svg"
-                        preserveAspectRatio="none"
-                      >
-                        <polyline fill="none" stroke="rgba(170,59,255,0.30)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" points="" />
-                      </svg>
+                {/* ==============================================
+                    AVANT — représentation de la décharge brute
+                    ============================================== */}
 
-                      <div className="hb-sep-col-header">
-                        <div className="hb-sep-col-label" style={{ color: type.color }}>{type.label}</div>
-                        <div className="hb-sep-col-count">{sepCountLabel(list.length)}</div>
+                <aside
+                  className="hb-sep-before"
+                  aria-label="Avant le classement"
+                >
+                  <div className="hb-sep-story-heading">
+                    <span>AVANT</span>
+                    <small>
+                      Tout était mélangé
+                    </small>
+                  </div>
+
+                  <div className="hb-sep-before-cloud">
+                    <div className="hb-sep-before-thread" />
+
+                    {idees
+                      .slice(0, 7)
+                      .map((idea, index) => (
+                        <div
+                          key={`before-${idea.id}`}
+                          className={`hb-sep-before-card is-${index % 6}`}
+                        >
+                          <span />
+                          <p>
+                            {idea.texte}
+                          </p>
+                        </div>
+                      ))}
+
+                    {!idees.length && (
+                      <div className="hb-sep-before-empty">
+                        Tes pensées étaient encore toutes ensemble.
                       </div>
+                    )}
+                  </div>
 
-                      <div className="hb-sep-col-body">
-                        {list.map((idea, i) => {
-                          const isDragging = draggingId === idea.id
-                          const justMoved = justMovedId === idea.id
-                          return (
+                  <div className="hb-sep-before-caption">
+                    Ta décharge brute
+                  </div>
+                </aside>
+
+
+                {/* ==============================================
+                    TRANSITION
+                    ============================================== */}
+
+                <div
+                  className="hb-sep-transition"
+                  aria-hidden="true"
+                >
+                  <span>
+                    →
+                  </span>
+
+                  <small>
+                    HB+
+                  </small>
+                </div>
+
+
+                {/* ==============================================
+                    APRÈS — vraie zone interactive
+                    ============================================== */}
+
+                <div
+                  className="hb-sep-after"
+                  aria-label="Après le classement par HB+"
+                >
+                  <div className="hb-sep-story-heading">
+                    <span>APRÈS</span>
+                    <small>
+                      Classé par HB+
+                    </small>
+                  </div>
+
+
+                  <div className="hb-sep-grid">
+
+                    {TYPES.map((type) => {
+
+                      const list =
+                        idees.filter(
+                          (idea) =>
+                            idea.type === type.id
+                        )
+
+                      const isOver =
+                        dragOverCol === type.id
+
+                      const isBreathing =
+                        breathingCol === type.id
+
+                      const isEmpty =
+                        list.length === 0
+
+                      const emptyNote =
+                        emptyNotes[type.id]
+
+
+                      return (
+                        <div
+                          key={type.id}
+                          ref={(el) => {
+                            sepColRefs.current[type.id] =
+                              el
+                          }}
+                          className={`hb-sep-col ${
+                            isOver
+                              ? 'is-over'
+                              : ''
+                          } ${
+                            isBreathing
+                              ? 'is-breathing'
+                              : ''
+                          }`}
+                          onDragOver={(e) => {
+                            e.preventDefault()
+                          }}
+                          onDragEnter={(e) => {
+                            e.preventDefault()
+
+                            setDragOverCol(
+                              type.id
+                            )
+                          }}
+                          onDragLeave={(e) => {
+                            if (
+                              !e.currentTarget.contains(
+                                e.relatedTarget
+                              )
+                            ) {
+                              setDragOverCol(null)
+                            }
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault()
+
+                            setDragOverCol(null)
+
+                            const ideaId =
+                              parseInt(
+                                e.dataTransfer.getData(
+                                  'ideaId'
+                                )
+                              )
+
+                            if (!isNaN(ideaId)) {
+                              changerType(
+                                ideaId,
+                                type.id
+                              )
+                            }
+                          }}
+                        >
+
+                          <div
+                            className="hb-sep-nebula"
+                          />
+
+                          <div
+                            className="hb-sep-ring"
+                          />
+
+
+                          <svg
+                            ref={(el) => {
+                              sepSvgRefs.current[type.id] =
+                                el
+                            }}
+                            className="hb-sep-col-svg"
+                            preserveAspectRatio="none"
+                          >
+                            <polyline
+                              fill="none"
+                              stroke="rgba(170,59,255,0.30)"
+                              strokeWidth="1"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              points=""
+                            />
+                          </svg>
+
+
+                          <div className="hb-sep-col-header">
+
                             <div
-                              key={idea.id}
-                              ref={(el) => { sepCardRefs.current[idea.id] = el }}
-                              className={`hb-sep-card ${isDragging ? 'is-dragging' : ''} ${justMoved ? 'is-settling' : ''}`}
-                              draggable
-                              style={{ animationDelay: `${(i % 4) * 0.6}s` }}
-                              onDragStart={(e) => {
-                                e.dataTransfer.setData('ideaId', idea.id)
-                                e.dataTransfer.effectAllowed = 'move'
-                                setDraggingId(idea.id)
+                              className="hb-sep-col-label"
+                              style={{
+                                color:
+                                  type.color,
                               }}
-                              onDragEnd={() => { setDraggingId(null); setDragOverCol(null) }}
                             >
-                              <span className="hb-sep-card-dot" style={{ background: type.color }} />
-                              <span className="hb-sep-card-text">{idea.texte}</span>
-                              <button
-                                type="button"
-                                draggable={false}
-                                onPointerDown={(e) => e.stopPropagation()}
-                                onClick={(e) => { e.stopPropagation(); changerSphere(idea.id) }}
+                              {type.label}
+                            </div>
+
+                            <div className="hb-sep-col-count">
+                              {sepCountLabel(
+                                list.length
+                              )}
+                            </div>
+
+                          </div>
+
+
+                          <div className="hb-sep-col-body">
+
+                            {list.map(
+                              (idea, i) => {
+
+                                const isDragging =
+                                  draggingId ===
+                                  idea.id
+
+                                const justMoved =
+                                  justMovedId ===
+                                  idea.id
+
+
+                                return (
+                                  <div
+                                    key={idea.id}
+                                    ref={(el) => {
+                                      sepCardRefs.current[
+                                        idea.id
+                                      ] = el
+                                    }}
+                                    className={`hb-sep-card ${
+                                      isDragging
+                                        ? 'is-dragging'
+                                        : ''
+                                    } ${
+                                      justMoved
+                                        ? 'is-settling'
+                                        : ''
+                                    }`}
+                                    draggable
+                                    style={{
+                                      animationDelay:
+                                        `${
+                                          (i % 4) *
+                                          0.6
+                                        }s`,
+                                    }}
+                                    onDragStart={(e) => {
+
+                                      e.dataTransfer.setData(
+                                        'ideaId',
+                                        idea.id
+                                      )
+
+                                      e.dataTransfer.effectAllowed =
+                                        'move'
+
+                                      setDraggingId(
+                                        idea.id
+                                      )
+                                    }}
+                                    onDragEnd={() => {
+                                      setDraggingId(null)
+                                      setDragOverCol(null)
+                                    }}
+                                  >
+
+                                    <span
+                                      className="hb-sep-card-dot"
+                                      style={{
+                                        background:
+                                          type.color,
+                                      }}
+                                    />
+
+                                    <span className="hb-sep-card-text">
+                                      {idea.texte}
+                                    </span>
+
+
+                                    <button
+                                      type="button"
+                                      className={`hb-sep-sphere ${
+                                        idea.sphere ===
+                                        'perso'
+                                          ? 'is-perso'
+                                          : 'is-pro'
+                                      }`}
+                                      draggable={false}
+                                      onPointerDown={(e) =>
+                                        e.stopPropagation()
+                                      }
+                                      onClick={(e) => {
+                                        e.stopPropagation()
+
+                                        changerSphere(
+                                          idea.id
+                                        )
+                                      }}
+                                    >
+                                      {idea.sphere ===
+                                      'perso'
+                                        ? 'Perso'
+                                        : 'Pro'}
+                                    </button>
+
+                                  </div>
+                                )
+                              }
+                            )}
+
+
+                            {isEmpty && (
+                              <div className="hb-sep-empty">
+
+                                <div className="hb-sep-empty-ring" />
+
+                                <div className="hb-sep-empty-text">
+                                  {emptyNote?.visible
+                                    ? emptyNote.text
+                                    : 'Rien ne pèse ici.'}
+                                </div>
+
+                              </div>
+                            )}
+
+                          </div>
+                        </div>
+                      )
+                    })}
+
+                  </div>
+                </div>
+
+              </div>
+
+
+              <div className="hb-sep-help">
+                <span>✦</span>
+
+                <p>
+                  Une pensée n’est pas au bon endroit ?
+                  <strong>
+                    {' '}Glisse-la simplement.
+                  </strong>
+                </p>
+              </div>
+
+            </div>
+
+
+            <div className="hb-decharge-bottom-fixed">
+
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  scrollToEtape(1)
+                }
+              >
+                ← Retour
+              </Button>
+
+              <Button
+                variant="primary"
+                onClick={scorerEtape2}
+              >
+                Continuer vers la suite →
+              </Button>
+
+            </div>
+
+          </section>
+
+
+          {/* ── ÉTAPE 3 : PRIORISER ── */}
+
+          <section
+            className={`hb-decharge-slide hb-decharge-slide-success ${
+              etape === 3
+                ? 'is-active'
+                : ''
+            } ${
+              leavingEtape === 3
+                ? 'is-leaving'
+                : ''
+            }`}
+          >
+
+            <div
+              className={`hb-decharge-slide-inner hb-decharge-slide-inner-center ${
+                modeModification
+                  ? 'is-modifying'
+                  : ''
+              }`}
+            >
+
+              <div className="hb-success-brain-wrap">
+                <BrainSketch className="hb-decharge-success-brain" />
+              </div>
+
+
+              <p className="hb-kicker">
+                Prioriser
+              </p>
+
+
+              <h1 className="hb-type-t1">
+                Voilà ce qui mérite ton attention.
+              </h1>
+
+
+              <p className="hb-success-sub">
+                HB+ a croisé l’importance de chaque pensée
+                avec ce qu’il comprend de ton contexte actuel.
+                Tu gardes le dernier mot.
+              </p>
+
+
+              {!modeModification &&
+                top3.length > 0 && (
+
+                  <div className="hb-success-podium">
+
+                    {top3[1] && (
+                      <div className="hb-success-slot-2">
+                        <TopCard
+                          idea={top3[1]}
+                          rank={2}
+                          animDelay={150}
+                        />
+                      </div>
+                    )}
+
+                    {top3[0] && (
+                      <TopCard
+                        idea={top3[0]}
+                        rank={1}
+                        animDelay={50}
+                      />
+                    )}
+
+                    {top3[2] && (
+                      <div className="hb-success-slot-3">
+                        <TopCard
+                          idea={top3[2]}
+                          rank={3}
+                          animDelay={250}
+                        />
+                      </div>
+                    )}
+
+                  </div>
+                )}
+
+
+              {modeModification && (
+
+                <div className="hb-top3-modifier-wrap">
+
+                  <p className="hb-top3-modifier-hint">
+                    Sélectionne jusqu’à 3 priorités
+                    <span>
+                      {' '}· {selectedIds.length}/3
+                    </span>
+                  </p>
+
+
+                  <div className="hb-modif-list">
+
+                    {idees
+                      .filter(
+                        (idea) =>
+                          idea.type === 'Tâche' ||
+                          idea.type === 'Idée'
+                      )
+                      .map((idea) => {
+
+                        const type =
+                          TYPES.find(
+                            (item) =>
+                              item.id ===
+                              idea.type
+                          ) ||
+                          TYPES[0]
+
+                        const selected =
+                          selectedIds.includes(
+                            idea.id
+                          )
+
+                        return (
+
+                          <article
+                            key={idea.id}
+                            className={`hb-modif-row ${
+                              selected
+                                ? 'is-selected'
+                                : ''
+                            }`}
+                            onClick={() =>
+                              toggleSelection(
+                                idea.id
+                              )
+                            }
+                          >
+
+                            <span className="hb-modif-check">
+
+                              {selected && (
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    d="M5 13 l4 4 l10 -11"
+                                    fill="none"
+                                    stroke="#fff"
+                                    strokeWidth="2.6"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              )}
+
+                            </span>
+
+
+                            <div className="hb-modif-txt">
+
+                              <p>
+                                {idea.texte}
+                              </p>
+
+                              <small
                                 style={{
-                                  marginLeft: 'auto', flexShrink: 0, fontSize: '10px',
-                                  fontWeight: 600, lineHeight: 1, padding: '3px 7px',
-                                  borderRadius: '999px', cursor: 'pointer', border: '1px solid',
-                                  borderColor: idea.sphere === 'perso' ? 'rgba(226,109,143,.5)' : 'rgba(148,163,184,.4)',
-                                  color: idea.sphere === 'perso' ? '#e26d8f' : '#94a3b8',
-                                  background: idea.sphere === 'perso' ? 'rgba(226,109,143,.12)' : 'transparent',
+                                  color:
+                                    type.color,
                                 }}
                               >
-                                {idea.sphere === 'perso' ? 'Perso' : 'Pro'}
-                              </button>
-                            </div>
-                          )
-                        })}
+                                {idea.type}
+                              </small>
 
-                        {isEmpty && (
-                          <div className="hb-sep-empty">
-                            <div className="hb-sep-empty-ring" />
-                            <div className="hb-sep-empty-text">
-                              {emptyNote?.visible ? emptyNote.text : 'Rien ne pèse ici.'}
                             </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
+
+
+                            <div className="hb-modif-score">
+
+                              <strong>
+                                {idea.score}
+                              </strong>
+
+                              <small>
+                                /10
+                              </small>
+
+                            </div>
+
+                          </article>
+                        )
+                      })}
+
+                  </div>
+
+
+                  <div className="hb-modif-actions">
+
+                    <button
+                      type="button"
+                      className="hb-modif-recalcul"
+                      onClick={
+                        recalculerPriorites
+                      }
+                    >
+                      Laisser HB+ recalculer mes priorités
+                    </button>
+
+
+                    {top3Modifie && (
+                      <button
+                        type="button"
+                        className="hb-modif-reset"
+                        onClick={
+                          revenirTop3HB
+                        }
+                      >
+                        ↺ Revenir au TOP 3 de HB+
+                      </button>
+                    )}
+
+                  </div>
+
+                </div>
+              )}
+
+
+              <div className="hb-success-actions">
+
+                <Button
+                  variant="primary"
+                  onClick={
+                    validerTop3
+                  }
+                  disabled={
+                    saving ||
+                    selectedIds.length === 0
+                  }
+                >
+                  {saving
+                    ? 'Enregistrement...'
+                    : 'Valider mon TOP 3 →'}
+                </Button>
+
+
+                <button
+                  type="button"
+                  className="hb-top3-modifier-btn"
+                  onClick={() =>
+                    setModeModification(
+                      (value) =>
+                        !value
+                    )
+                  }
+                >
+                  {modeModification
+                    ? 'Voir mon TOP 3'
+                    : 'Modifier mon TOP 3'}
+                </button>
+
+
+                <button
+                  type="button"
+                  className="hb-success-reset"
+                  onClick={() =>
+                    scrollToEtape(2)
+                  }
+                >
+                  ← Revenir à Séparer
+                </button>
+
               </div>
-            </div>
-            {/* Barre fixe en bas */}
-            <div className="hb-decharge-bottom-fixed">
-              <Button variant="secondary" onClick={() => scrollToEtape(1)}>← Retour</Button>
-              <Button variant="primary" onClick={scorerEtape2}>Continuer vers les priorités</Button>
+
             </div>
           </section>
+
 
           {/* ── ÉTAPE 4 : Succès ── */}
           <section className={`hb-decharge-slide hb-decharge-slide-success ${etape === 4 ? 'is-active' : ''} ${leavingEtape === 4 ? 'is-leaving' : ''}`}>

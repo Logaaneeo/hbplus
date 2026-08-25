@@ -14,7 +14,6 @@ import {
   enrichirIdeesAvecProjet,
   getOrUpdateStreak,
   verifierDechargeAujourdhui,
-  getHistoriqueTop3Jour,
   initialiserHistoriqueTop3Jour,
   getContextesDeVie,
   getClotureJour,
@@ -25,8 +24,6 @@ import { useTempsReel } from '../../hooks/useTempsReel.js'
 import WaitingDecisionCarousel from './WaitingDecisionCarousel.jsx'
 import HelpAssistantBubble from './HelpAssistantBubble.jsx'
 import ImprevuModal from './ImprevuModal.jsx'
-import { analyserSuitePriorite } from '../../services/brain/continuiteService.js'
-import { construireContexteBrain } from '../../services/brain/brainContextService.js'
 import {
   classerParAttentionStrategique,
   attentionStrategiqueAChange,
@@ -120,8 +117,7 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
   const [continuiteBrain, setContinuiteBrain] =
     useState(null)
 
-  const [continuiteChargement, setContinuiteChargement] =
-    useState(false)
+  const [, setContinuiteChargement] = useState(false)
 
   const {
     contexte,
@@ -253,89 +249,17 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
 
       /*
        * ========================================================
-       * TOP 3 — AMORÇAGE / COMPLÉTION AUTOMATIQUE
+       * TOP 3 — AUCUNE RECONSTRUCTION AUTOMATIQUE
        * ========================================================
        *
-       * Le TOP 3 actif reste la source de vérité.
+       * Le TOP 3 actif est une décision de cycle.
        *
-       * Brain ne remplace jamais silencieusement
-       * une priorité déjà présente.
+       * Si le TOP 3 devient vide après la fin d'un cycle,
+       * chargerDashboard() doit respecter cet état.
        *
-       * Il remplit uniquement les places réellement libres.
+       * Un nouveau cycle ne peut être créé que par une action
+       * explicite de l'utilisatrice.
        */
-
-      const top3Actuel =
-        Array.isArray(t3)
-          ? t3
-          : []
-
-      if (top3Actuel.length === 0) {
-
-        const idsTop3Actuel =
-          new Set(
-            top3Actuel.map(
-              (idee) =>
-                String(idee.id)
-            )
-          )
-
-        const placesLibres =
-          Math.max(
-            0,
-            3 - top3Actuel.length
-          )
-
-        const candidats =
-          candidatsTop3Strategiques(
-            ideesAnalysees
-          )
-            .filter(
-              (idee) =>
-                idee?.id &&
-                !idsTop3Actuel.has(
-                  String(idee.id)
-                )
-            )
-            .slice(
-              0,
-              placesLibres
-            )
-
-        if (candidats.length > 0) {
-
-          const nouveauxIds = [
-            ...top3Actuel.map(
-              (idee) => idee.id
-            ),
-
-            ...candidats.map(
-              (idee) => idee.id
-            ),
-          ].slice(0, 3)
-
-          const top3Complete =
-            await modifierTop3AvecHistorique(
-              user.id,
-              nouveauxIds,
-              {
-                origine:
-                  'brain',
-
-                raison_entree:
-                  top3Actuel.length === 0
-                    ? 'Priorité sélectionnée automatiquement par Brain pour amorcer le TOP 3.'
-                    : 'Priorité sélectionnée automatiquement par Brain pour compléter une place libre du TOP 3.',
-
-                raison_sortie:
-                  'Réorganisation automatique du TOP 3.',
-              }
-            )
-
-          if (top3Complete) {
-            setTop3(top3Complete)
-          }
-        }
-      }
 
       setIdees(ideesAnalysees)
 
@@ -808,146 +732,183 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
     month: 'long',
   })
 
-  async function appliquerRemonteeBrain() {
-    const candidat =
-      continuiteBrain?.candidat
 
-    if (
-      !user?.id ||
-      !candidat?.id
-    ) {
-      console.error(
-        '[HB+] Remontée impossible : candidat Brain invalide',
-        candidat
-      )
-      return
-    }
+  /*
+   * ==========================================================
+   * NOUVEAU CYCLE — CONTINUER À PRODUIRE
+   * ==========================================================
+   *
+   * V1 :
+   * - respecte le contexte réel de la journée ;
+   * - utilise l'attention stratégique existante ;
+   * - n'invente aucune durée de tâche ;
+   * - limite simplement la taille du nouveau cycle selon
+   *   le temps disponible.
+   *
+   * Lorsque HB+ possédera une durée estimée fiable par tâche,
+   * cette fonction pourra évoluer vers un vrai packing temporel.
+   */
+
+  async function continuerAProduire() {
+    if (!user?.id) return
+
+    const maintenant = new Date()
+
+    const minuteActuelle =
+      maintenant.getHours() * 60 +
+      maintenant.getMinutes()
 
     /*
-     * On relit toujours le TOP 3 réel depuis Supabase.
+     * prochaineBascule vient du moteur de contexte.
      *
-     * Avec l'architecture actuelle :
-     * est_top3 = uniquement les places ACTIVES.
+     * On tente plusieurs représentations car le moteur peut
+     * fournir soit une minute numérique, soit une heure.
+     */
+    let minuteFinDisponible = null
+
+    if (prochaineBascule) {
+      minuteFinDisponible =
+        Number.isFinite(
+          Number(prochaineBascule.minute)
+        )
+          ? Number(prochaineBascule.minute)
+          : Number.isFinite(
+              Number(prochaineBascule.fin_min)
+            )
+            ? Number(prochaineBascule.fin_min)
+            : minutesDepuisMinuit(
+                prochaineBascule.heure ||
+                prochaineBascule.at ||
+                prochaineBascule
+              )
+    }
+
+    /*
+     * Filet de sécurité :
+     * si aucune prochaine bascule n'est disponible,
+     * on prend la fin du dernier contexte professionnel
+     * encore à venir aujourd'hui.
+     */
+    if (!Number.isFinite(minuteFinDisponible)) {
+      const finsPro =
+        contextesDuJour
+          .filter((bloc) => {
+            const sphere =
+              String(bloc.sphere || '')
+                .toLowerCase()
+
+            return (
+              (
+                sphere === 'pro' ||
+                sphere === 'entreprise'
+              ) &&
+              bloc.fin > minuteActuelle
+            )
+          })
+          .map((bloc) => bloc.fin)
+
+      if (finsPro.length > 0) {
+        minuteFinDisponible =
+          Math.min(...finsPro)
+      }
+    }
+
+    /*
+     * Si le contexte ne permet vraiment pas de déterminer
+     * une fin exploitable, on ne fabrique pas de planning.
+     */
+    if (!Number.isFinite(minuteFinDisponible)) {
+      setContinuiteBrain({
+        decision: 'cycle_impossible',
+        message:
+          "Je n’arrive pas à déterminer combien de temps il te reste dans ton contexte de travail.",
+      })
+      return
+    }
+
+    const tempsRestant =
+      Math.max(
+        0,
+        minuteFinDisponible -
+        minuteActuelle
+      )
+
+    /*
+     * On ne crée pas artificiellement trois priorités.
      *
-     * Une priorité terminée a donc déjà quitté
-     * le TOP 3 avant cette fonction.
+     * Sans durée estimée fiable par tâche :
+     * - moins de 30 min  → 1 priorité maximum
+     * - moins de 90 min  → 2 priorités maximum
+     * - 90 min et plus   → 3 priorités maximum
      */
-    const top3Actuel =
-      await getTop3(user.id)
+    const nombreMax =
+      tempsRestant < 30
+        ? 1
+        : tempsRestant < 90
+          ? 2
+          : 3
 
-    const candidatExiste =
-      idees.find(
-        (idee) =>
-          String(idee.id) ===
-          String(candidat.id)
+    const candidats =
+      candidatsTop3Strategiques(
+        idees.filter(
+          (item) =>
+            item?.id &&
+            !item.archive &&
+            !item.est_top3 &&
+            !estTermine(item)
+        ),
+        maintenant
       )
+        .slice(0, nombreMax)
 
-    if (!candidatExiste) {
-      console.error(
-        '[HB+] Le candidat proposé par Brain n’existe plus.',
-        candidat
-      )
-
-      setContinuiteBrain(null)
-      await chargerDashboard()
+    if (candidats.length === 0) {
+      setContinuiteBrain({
+        decision: 'cycle_aucun_candidat',
+        tempsRestant,
+        message:
+          "Tu as encore du temps, mais rien dans tes tâches ne mérite d’être remonté maintenant. Tu peux terminer ta journée sans culpabiliser.",
+      })
       return
     }
 
-    /*
-     * Le candidat a peut-être déjà rejoint le TOP 3
-     * entre la recommandation et le clic.
-     */
-    if (
-      top3Actuel.some(
-        (idee) =>
-          String(idee.id) ===
-          String(candidat.id)
-      )
-    ) {
-      setContinuiteBrain(null)
-      await chargerDashboard()
-      return
-    }
-
-    /*
-     * Brain ne remplace plus une priorité terminée.
-     *
-     * Il remplit uniquement une place réellement libre.
-     */
-    if (top3Actuel.length >= 3) {
-      console.error(
-        '[HB+] Aucun emplacement libre dans le TOP 3.'
-      )
-
-      setContinuiteBrain(null)
-      await chargerDashboard()
-      return
-    }
-
-    /*
-     * Sécurité métier :
-     * on ne fait jamais remonter un élément
-     * supprimé ou déjà terminé.
-     */
-    if (
-      candidatExiste.archive ||
-      estTermine(candidatExiste)
-    ) {
-      console.error(
-        '[HB+] Le candidat Brain n’est plus éligible au TOP 3.',
-        candidatExiste
-      )
-
-      setContinuiteBrain(null)
-      await chargerDashboard()
-      return
-    }
-
-    const nouveauxIds = [
-      ...top3Actuel.map(
-        (idee) => idee.id
-      ),
-      candidatExiste.id,
-    ].slice(0, 3)
-
-    /*
-     * Modification métier centralisée :
-     * - TOP 3 actif
-     * - ordre
-     * - historique d'entrée
-     *
-     * La priorité terminée précédente est déjà sortie
-     * via terminerIdeeEtSynchroniserProjet().
-     */
     const nouveauTop3 =
       await modifierTop3AvecHistorique(
         user.id,
-        nouveauxIds,
+        candidats.map(
+          (item) => item.id
+        ),
         {
           origine:
-            'brain',
+            'brain_cycle',
 
           raison_entree:
-            candidat.raison ||
-            continuiteBrain?.message ||
-            'Nouvelle priorité proposée par Brain et validée par l’utilisatrice.',
+            `Nouveau cycle demandé par l’utilisatrice avec ${tempsRestant} minute(s) disponibles.`,
 
           raison_sortie:
-            'Réorganisation du TOP 3 après validation d’une proposition Brain.',
+            'Passage au cycle suivant.',
         }
       )
 
     if (!nouveauTop3) {
       console.error(
-        '[HB+] Échec de la remontée Brain : TOP 3 inchangé.'
+        '[HB+] Impossible de créer le nouveau cycle.'
       )
+
+      setContinuiteBrain({
+        decision: 'cycle_erreur',
+        message:
+          "Je n’ai pas réussi à préparer ton prochain cycle.",
+      })
+
       return
     }
 
+    setTop3(nouveauTop3)
     setContinuiteBrain(null)
 
     await chargerDashboard()
   }
+
 
   const prioritesEnCours = useRef(new Set())
 
@@ -1055,30 +1016,19 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
     }
 
     /*
-     * Une priorité vient d'être terminée.
-     * Brain observe ce qui reste mais ne modifie rien.
-     */
-    /*
-     * Brain reste silencieux après une simple priorité terminée.
+     * ========================================================
+     * FIN D'UNE PRIORITÉ — MOTEUR DE CYCLE
+     * ========================================================
      *
-     * Il intervient seulement lorsque :
-     * - 2 priorités ont été terminées aujourd'hui ;
-     * - une priorité du TOP 3 initial reste encore ouverte ;
-     * - cette priorité est bloquée / en attente.
+     * Une place libérée n'est jamais remplie automatiquement.
+     *
+     * Tant qu'il reste une priorité du cycle courant :
+     * le cycle continue.
+     *
+     * Lorsque la dernière priorité est terminée :
+     * Brain propose soit de terminer la journée,
+     * soit de commencer un nouveau cycle.
      */
-
-    const historiqueTop3 =
-      await getHistoriqueTop3Jour(
-        user.id
-      )
-
-    const prioritesTermineesAujourdhui =
-      (historiqueTop3 || []).filter(
-        (entree) =>
-          String(entree?.statut || '').toLowerCase() ===
-            'terminee' ||
-          Boolean(entree?.terminee_at)
-      )
 
     const prioritesRestantes =
       top3.filter(
@@ -1088,31 +1038,11 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
           !estTermine(item)
       )
 
-    const prioriteBloquee =
-      prioritesRestantes.find(
-        (item) => {
-          const statut =
-            String(
-              item?.statut ||
-              item?.statut_tache ||
-              ''
-            )
-              .trim()
-              .toLowerCase()
-              .normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-
-          return (
-            statut.includes('attente') ||
-            statut.includes('bloque')
-          )
-        }
-      )
-
-    if (
-      prioritesTermineesAujourdhui.length < 2 ||
-      !prioriteBloquee
-    ) {
+    /*
+     * Il reste au moins une priorité active.
+     * Aucun remplacement automatique.
+     */
+    if (prioritesRestantes.length > 0) {
       setContinuiteBrain(null)
       setContinuiteChargement(false)
 
@@ -1120,215 +1050,47 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
       return
     }
 
-    setContinuiteChargement(true)
-    setContinuiteBrain(null)
+    /*
+     * ========================================================
+     * CYCLE TERMINÉ
+     * ========================================================
+     *
+     * Ce bloc n'est atteint qu'après l'action explicite
+     * de terminer la dernière priorité du TOP 3 courant.
+     *
+     * Un Dashboard simplement chargé avec un TOP 3 vide
+     * ne déclenche donc pas cette décision.
+     */
 
-    try {
-      const maintenant =
-        new Date()
+    setContinuiteChargement(false)
 
-      const heure =
-        `${String(
-          maintenant.getHours()
-        ).padStart(2, '0')}:${String(
-          maintenant.getMinutes()
-        ).padStart(2, '0')}`
+    const maintenant =
+      new Date()
 
-      const prioritesOuvertes =
-        top3
-          .filter(
-            (item) =>
-              item.id !== idee.id &&
-              !estTermine(item)
-          )
-          .map((item) => ({
-            id: item.id,
-            titre:
-              item.texte ||
-              item.titre ||
-              'Priorité',
-            deadline:
-              item.deadline || null,
-            score:
-              Number(item.score || 0),
-            sphere:
-              item.sphere || null,
-          }))
-
-      const maintenantMinutes =
-        maintenant.getHours() * 60 +
+    const heure =
+      `${String(
+        maintenant.getHours()
+      ).padStart(2, '0')}:${String(
         maintenant.getMinutes()
+      ).padStart(2, '0')}`
 
-      const rendezVousRestants =
-        evenementsAujourdhui
-          .filter((event) => {
-            if (!event.heure) return true
+    setContinuiteBrain({
+      decision:
+        journeeTerminee === true
+          ? 'cycle_termine_fin_journee'
+          : 'cycle_termine',
 
-            const [h, m] =
-              String(event.heure)
-                .split(':')
-                .map(Number)
+      heure,
 
-            if (
-              !Number.isFinite(h) ||
-              !Number.isFinite(m)
-            ) {
-              return true
-            }
+      message:
+        journeeTerminee === true
+          ? 'Ton TOP 3 est terminé. Ta journée de travail est arrivée à son terme.'
+          : 'Ton TOP 3 est terminé. Tu as tenu ton cap.',
 
-            return (
-              h * 60 + m >=
-              maintenantMinutes
-            )
-          })
-          .map((event) => ({
-            id: event.id || null,
-            titre:
-              event.titre ||
-              event.nom ||
-              'Rendez-vous',
-            heure:
-              event.heure || null,
-          }))
+      candidat: null,
+    })
 
-      /*
-       * Candidats hors TOP 3.
-       * On exclut :
-       * - éléments terminés
-       * - archivés
-       * - éléments déjà TOP 3
-       *
-       * On limite volontairement le volume envoyé à Brain.
-       */
-      /*
-       * Candidats stratégiquement pertinents.
-       *
-       * Brain ne regarde plus simplement les meilleurs scores
-       * historiques : il regarde ce qui mérite réellement
-       * l'attention maintenant.
-       */
-      const candidats =
-        candidatsTop3Strategiques(
-          idees.filter(
-            (item) =>
-              !item.archive &&
-              !estTermine(item) &&
-              !item.est_top3
-          )
-        )
-          .slice(0, 10)
-          .map((item) => ({
-            id: item.id,
-
-            titre:
-              item.texte ||
-              item.titre ||
-              'Élément',
-
-            type:
-              item.type || null,
-
-            score:
-              Number(item.score || 0),
-
-            score_strategique:
-              Number(
-                item.score_strategique || 0
-              ),
-
-            statut_attention:
-              item.statut_attention || null,
-
-            raison_strategique:
-              item.raison_strategique || null,
-
-            deadline:
-              item.deadline || null,
-
-            attention_at:
-              item.attention_at || null,
-
-            sphere:
-              item.sphere || null,
-          }))
-
-      const contexte =
-        await construireContexteBrain(
-          user.id
-        )
-const resultat =
-        await analyserSuitePriorite({
-          prioriteTerminee: {
-            id: idee.id,
-            titre:
-              idee.texte ||
-              idee.titre ||
-              'Priorité',
-          },
-
-          heure,
-
-          prioritesOuvertes,
-          rendezVousRestants,
-          candidats,
-          contexte,
-        })
-
-      /*
-       * Sécurité :
-       * si Brain propose un candidat,
-       * son ID doit réellement appartenir
-       * à la liste envoyée.
-       */
-      if (
-        resultat?.decision ===
-          'proposer_remontee' &&
-        resultat?.candidat?.id
-      ) {
-        const candidatValide =
-          candidats.find(
-            (item) =>
-              String(item.id) ===
-              String(
-                resultat.candidat.id
-              )
-          )
-
-        if (!candidatValide) {
-          console.warn(
-            '[HB+] Brain a proposé un candidat hors liste. Proposition ignorée.'
-          )
-
-          setContinuiteBrain({
-            decision: 'garder_espace',
-            message:
-              "Tu as avancé. Je te propose de garder cet espace pour l’instant.",
-            raison:
-              "Aucun élément proposé par Brain n’a pu être vérifié dans les données.",
-            candidat: null,
-          })
-
-          return
-        }
-
-        resultat.candidat = {
-          ...resultat.candidat,
-          ...candidatValide,
-        }
-      }
-
-      setContinuiteBrain(
-        resultat || null
-      )
-
-    } catch (error) {
-      console.error(
-        '[HB+] Erreur continuité Brain :',
-        error
-      )
-    } finally {
-      setContinuiteChargement(false)
-    }
+    await chargerDashboard()
 
     } finally {
       prioritesEnCours.current.delete(
@@ -1800,7 +1562,7 @@ return (
                 Chargement…
               </p>
 
-            ) : top3.length === 0 ? (
+            ) : top3.length === 0 && !continuiteBrain ? (
 
               <div className="hb-dash-top3-empty">
                 <strong>Ton TOP 3 est encore vide.</strong>
@@ -1877,114 +1639,166 @@ return (
 
                 </div>
 
-                {continuiteChargement && (
-                  <div className="hb-dash-continuite">
-                    <p>Brain regarde la suite…</p>
+                {continuiteBrain?.decision ===
+                  'cycle_termine_fin_journee' && (
+                  <div
+                    className="hb-brain-top3-overlay"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="hb-cycle-end-title"
+                  >
+                    <div className="hb-brain-top3-modal">
+
+                      <div className="hb-brain-top3-head">
+                        <span className="hb-brain-top3-mark">
+                          ✦
+                        </span>
+
+                        <div>
+                          <span className="hb-brain-top3-kicker">
+                            BRAIN · TON CAP
+                          </span>
+
+                          <h2 id="hb-cycle-end-title">
+                            Ton TOP 3 est terminé.
+                          </h2>
+                        </div>
+                      </div>
+
+                      <p className="hb-brain-top3-message">
+                        Tu as terminé les trois priorités que tu
+                        avais choisies pour aujourd’hui.
+                        Ta journée de travail arrive à son terme.
+                      </p>
+
+                      <div className="hb-brain-top3-actions">
+                        <button
+                          type="button"
+                          className="is-primary"
+                          onClick={() => {
+                            setContinuiteBrain(null)
+                            onNavigate('cloture')
+                          }}
+                        >
+                          Terminer ma journée
+                        </button>
+                      </div>
+
+                    </div>
                   </div>
                 )}
 
-                {!continuiteChargement &&
-                  continuiteBrain?.decision === 'proposer_remontee' &&
-                  continuiteBrain?.candidat && (
-                    <div
-                      className="hb-brain-top3-overlay"
-                      role="dialog"
-                      aria-modal="true"
-                      aria-labelledby="hb-brain-top3-title"
-                    >
-                      <div className="hb-brain-top3-modal">
+                {continuiteBrain?.decision ===
+                  'cycle_termine' && (
+                  <div
+                    className="hb-brain-top3-overlay"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="hb-cycle-title"
+                  >
+                    <div className="hb-brain-top3-modal">
+
+                      <div className="hb-brain-top3-head">
+                        <span className="hb-brain-top3-mark">
+                          ✦
+                        </span>
+
+                        <div>
+                          <span className="hb-brain-top3-kicker">
+                            BRAIN · TON CAP
+                          </span>
+
+                          <h2 id="hb-cycle-title">
+                            Ton TOP 3 est terminé.
+                          </h2>
+                        </div>
+                      </div>
+
+                      <p className="hb-brain-top3-message">
+                        Il est {continuiteBrain.heure}.
+                        Tu as terminé les trois priorités de ton cycle.
+                        Tu peux t’arrêter là ou continuer à avancer.
+                      </p>
+
+                      <div className="hb-brain-top3-actions">
 
                         <button
                           type="button"
-                          className="hb-brain-top3-close"
-                          aria-label="Fermer"
-                          onClick={() => setContinuiteBrain(null)}
+                          className="is-primary"
+                          onClick={() => {
+                            setContinuiteBrain(null)
+                            onNavigate('cloture')
+                          }}
                         >
-                          ×
+                          Terminer ma journée
                         </button>
 
-                        <div className="hb-brain-top3-head">
-                          <span className="hb-brain-top3-mark">
-                            ✦
-                          </span>
-
-                          <div>
-                            <span className="hb-brain-top3-kicker">
-                              BRAIN · COPILOTE
-                            </span>
-
-                            <h2 id="hb-brain-top3-title">
-                              J’ai repéré quelque chose.
-                            </h2>
-                          </div>
-                        </div>
-
-                        <p className="hb-brain-top3-message">
-                          {continuiteBrain.message ||
-                            "Une autre priorité pourrait te permettre de continuer à avancer."}
-                        </p>
-
-                        <div className="hb-brain-top3-suggestion">
-                          <span>
-                            JE TE PROPOSE
-                          </span>
-
-                          <strong>
-                            {continuiteBrain.candidat.titre ||
-                              continuiteBrain.candidat.texte ||
-                              'Nouvelle priorité'}
-                          </strong>
-                        </div>
-
-                        {continuiteBrain.raison && (
-                          <div className="hb-brain-top3-reason">
-                            <span>Pourquoi ?</span>
-
-                            <p>
-                              {continuiteBrain.raison}
-                            </p>
-                          </div>
-                        )}
-
-                        <div className="hb-brain-top3-actions">
-                          <button
-                            type="button"
-                            className="is-primary"
-                            onClick={appliquerRemonteeBrain}
-                          >
-                            Ajouter à mon TOP 3
-                          </button>
-
-                          <button
-                            type="button"
-                            className="is-secondary"
-                            onClick={() => setContinuiteBrain(null)}
-                          >
-                            Pas maintenant
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          className="is-secondary"
+                          onClick={() => {
+                            continuerAProduire()
+                          }}
+                        >
+                          Continuer à produire
+                        </button>
 
                       </div>
-                    </div>
-                  )}
 
-                {!continuiteChargement &&
-                  continuiteBrain?.decision === 'garder_espace' && (
-                    <div className="hb-dash-continuite">
-                      <p>
-                        {continuiteBrain.message ||
-                          "Tu as avancé. Cet espace peut rester libre pour l’instant."}
+                    </div>
+                  </div>
+                )}
+
+                {[
+                  'cycle_impossible',
+                  'cycle_aucun_candidat',
+                  'cycle_erreur',
+                ].includes(
+                  continuiteBrain?.decision
+                ) && (
+                  <div
+                    className="hb-brain-top3-overlay"
+                    role="dialog"
+                    aria-modal="true"
+                  >
+                    <div className="hb-brain-top3-modal">
+
+                      <div className="hb-brain-top3-head">
+                        <span className="hb-brain-top3-mark">
+                          ✦
+                        </span>
+
+                        <div>
+                          <span className="hb-brain-top3-kicker">
+                            BRAIN · TON CAP
+                          </span>
+
+                          <h2>
+                            Tu peux t’arrêter ici.
+                          </h2>
+                        </div>
+                      </div>
+
+                      <p className="hb-brain-top3-message">
+                        {continuiteBrain.message}
                       </p>
 
-                      <button
-                        type="button"
-                        onClick={() => setContinuiteBrain(null)}
-                      >
-                        OK
-                      </button>
-                    </div>
-                  )}
+                      <div className="hb-brain-top3-actions">
+                        <button
+                          type="button"
+                          className="is-primary"
+                          onClick={() => {
+                            setContinuiteBrain(null)
+                            onNavigate('cloture')
+                          }}
+                        >
+                          Terminer ma journée
+                        </button>
+                      </div>
 
+                    </div>
+                  </div>
+                )}
 
                 <div className="hb-dash-top3-footer">
 
