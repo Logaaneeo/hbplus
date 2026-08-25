@@ -1,0 +1,1829 @@
+
+/* ============================================================
+   HB+ — CLOTURE V4
+   Tunnel du soir
+   ============================================================ */
+
+.hb-cloture {
+  position: fixed;
+  inset: 0;
+
+  z-index: 10000;
+
+  display: grid;
+  place-items: center;
+
+  padding: 28px;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(139, 123, 240, .15),
+      transparent 42%
+    ),
+    rgba(244, 242, 247, .92);
+}
+
+
+/* ============================================================
+   BACKDROP
+   ============================================================ */
+
+.hb-cloture-backdrop {
+  position: absolute;
+  inset: 0;
+
+  background:
+    radial-gradient(
+      circle at 18% 16%,
+      rgba(188, 164, 236, .20),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 84% 76%,
+      rgba(231, 169, 201, .16),
+      transparent 30%
+    );
+
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   POPUP
+   ============================================================ */
+
+.hb-cloture-modal {
+  position: relative;
+  z-index: 2;
+
+  width: min(720px, 94vw);
+  height: min(660px, 88vh);
+
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, .76);
+
+  border-radius: 32px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, .78),
+      rgba(250, 247, 255, .65)
+    );
+
+  box-shadow:
+    0 35px 90px rgba(50, 38, 75, .14),
+    inset 0 1px 0 rgba(255, 255, 255, .94);
+
+  backdrop-filter:
+    blur(30px)
+    saturate(135%);
+
+  -webkit-backdrop-filter:
+    blur(30px)
+    saturate(135%);
+}
+
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+
+.hb-cloture-modal-top {
+  position: relative;
+
+  flex: 0 0 auto;
+
+  min-height: 66px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding:
+    0
+    28px;
+
+  border-bottom:
+    1px solid
+    rgba(60, 45, 90, .06);
+}
+
+
+.hb-cloture-close {
+  position: absolute;
+
+  left: 24px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  width: 36px;
+  height: 36px;
+
+  display: grid;
+  place-items: center;
+
+  padding: 0;
+
+  border:
+    1px solid
+    rgba(60, 45, 90, .08);
+
+  border-radius: 50%;
+
+  background:
+    rgba(255, 255, 255, .56);
+
+  color:
+    var(--hb-text-muted);
+
+  font-size: 21px;
+  font-weight: 400;
+
+  cursor: pointer;
+}
+
+
+.hb-cloture-progress {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+}
+
+
+.hb-cloture-progress > span {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 999px;
+
+  background:
+    rgba(94, 72, 126, .13);
+
+  transition:
+    width 220ms ease,
+    background 220ms ease;
+}
+
+
+.hb-cloture-progress > span.is-active {
+  width: 25px;
+
+  background:
+    var(--hb-accent);
+}
+
+
+.hb-cloture-progress > span.is-done {
+  background:
+    rgba(139, 123, 240, .40);
+}
+
+
+.hb-cloture-step-count {
+  position: absolute;
+
+  right: 26px;
+
+  color:
+    var(--hb-text-muted);
+
+  font-size: 10px;
+  font-weight: 650;
+}
+
+
+/* ============================================================
+   ECRAN
+   ============================================================ */
+
+.hb-cloture-screen {
+  min-height: 0;
+
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  animation:
+    hbClotureScreenIn
+    220ms
+    ease-out;
+}
+
+
+@keyframes hbClotureScreenIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.hb-cloture-screen-head {
+  flex: 0 0 auto;
+
+  padding:
+    34px
+    42px
+    21px;
+}
+
+
+.hb-cloture-kicker {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color:
+    var(--hb-accent);
+
+  font-size: 10px;
+  font-weight: 750;
+
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+
+.hb-cloture-screen-head h1 {
+  max-width: 570px;
+
+  margin: 0;
+
+  color:
+    var(--hb-text-strong);
+
+  font-size:
+    clamp(
+      27px,
+      4vw,
+      38px
+    );
+
+  line-height: 1.04;
+
+  letter-spacing: -.04em;
+}
+
+
+.hb-cloture-screen-head p {
+  max-width: 540px;
+
+  margin:
+    12px
+    0
+    0;
+
+  color:
+    var(--hb-text-muted);
+
+  font-size: 13px;
+
+  line-height: 1.55;
+}
+
+
+/* ============================================================
+   BODY
+   ============================================================ */
+
+.hb-cloture-screen-body {
+  min-height: 0;
+
+  flex: 1;
+
+  padding:
+    0
+    42px
+    20px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+
+.hb-cloture-screen-body--center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+
+/* scrollbar discrète */
+.hb-cloture-screen-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.hb-cloture-screen-body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+
+  background:
+    rgba(90, 70, 120, .13);
+}
+
+
+/* ============================================================
+   ETAPE 1
+   ============================================================ */
+
+.hb-cloture-block {
+  padding: 18px;
+
+  border:
+    1px solid
+    rgba(255,255,255,.66);
+
+  border-radius: 21px;
+
+  background:
+    rgba(255,255,255,.42);
+}
+
+
+.hb-cloture-block-head {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 14px;
+
+  color:
+    var(--hb-accent);
+}
+
+
+.hb-cloture-block-head > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+
+.hb-cloture-block-head strong {
+  color:
+    var(--hb-text-strong);
+
+  font-size: 12px;
+}
+
+
+.hb-cloture-block-head small {
+  color:
+    var(--hb-text-muted);
+
+  font-size: 9px;
+}
+
+
+.hb-cloture-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+}
+
+
+.hb-cloture-row {
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  padding: 10px 12px;
+
+  border-radius: 14px;
+
+  background:
+    rgba(255,255,255,.58);
+}
+
+
+.hb-cloture-check {
+  width: 25px;
+  height: 25px;
+
+  flex: 0 0 auto;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+
+  background:
+    rgba(139,123,240,.12);
+
+  color:
+    var(--hb-accent);
+}
+
+
+.hb-cloture-row > div {
+  min-width: 0;
+}
+
+
+.hb-cloture-row strong,
+.hb-cloture-row small {
+  display: block;
+}
+
+
+.hb-cloture-row strong {
+  overflow: hidden;
+
+  color:
+    var(--hb-text-strong);
+
+  font-size: 11px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.hb-cloture-row small {
+  margin-top: 2px;
+
+  color:
+    var(--hb-text-muted);
+
+  font-size: 8px;
+}
+
+
+.hb-cloture-soft-empty {
+  min-height: 86px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 4px;
+
+  padding: 0 12px;
+}
+
+
+.hb-cloture-soft-empty strong {
+  color:
+    var(--hb-text-strong);
+
+  font-size: 12px;
+}
+
+
+.hb-cloture-soft-empty span {
+  color:
+    var(--hb-text-muted);
+
+  font-size: 10px;
+}
+
+
+/* Encore ouvert */
+
+.hb-cloture-open {
+  margin-top: 15px;
+
+  padding:
+    15px
+    18px;
+
+  border-radius: 20px;
+
+  background:
+    rgba(139,123,240,.055);
+}
+
+
+.hb-cloture-open-head {
+  display: flex;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-bottom: 8px;
+}
+
+
+.hb-cloture-open-head > span {
+  color:
+    var(--hb-text-strong);
+
+  font-size: 10px;
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  letter-spacing: .07em;
+}
+
+
+.hb-cloture-open-head small {
+  color:
+    var(--hb-text-muted);
+
+  font-size: 9px;
+}
+
+
+.hb-cloture-open-list {
+  display: flex;
+  flex-direction: column;
+}
+
+
+.hb-cloture-open-row {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  padding: 7px 0;
+}
+
+
+.hb-cloture-open-row > span {
+  width: 6px;
+  height: 6px;
+
+  flex: 0 0 auto;
+
+  border-radius: 50%;
+
+  background:
+    rgba(139,123,240,.48);
+}
+
+
+.hb-cloture-open-row strong {
+  color:
+    var(--hb-text-strong);
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   ETAPE 2
+   ============================================================ */
+
+.hb-cloture-textarea {
+  width: 100%;
+
+  min-height: 190px;
+
+  box-sizing: border-box;
+
+  resize: none;
+
+  padding: 21px;
+
+  border:
+    1px solid
+    rgba(95, 70, 125, .10);
+
+  border-radius: 22px;
+
+  outline: none;
+
+  background:
+    rgba(255,255,255,.58);
+
+  color:
+    var(--hb-text-strong);
+
+  font: inherit;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.74);
+
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+
+.hb-cloture-textarea:focus {
+  border-color:
+    rgba(139,123,240,.38);
+
+  box-shadow:
+    0 0 0 4px
+    rgba(139,123,240,.07);
+}
+
+
+.hb-cloture-textarea::placeholder {
+  color:
+    rgba(80, 70, 95, .42);
+}
+
+
+.hb-cloture-optional {
+  display: block;
+
+  margin-top: 10px;
+
+  color:
+    var(--hb-text-muted);
+
+  font-size: 9px;
+}
+
+
+/* ============================================================
+   ETAPE 3
+   ============================================================ */
+
+.hb-cloture-scales {
+  display: flex;
+  flex-direction: column;
+
+  gap: 24px;
+
+  padding:
+    8px
+    0;
+}
+
+
+.hb-cloture-scale {
+  margin: 0;
+}
+
+
+.hb-cloture-scale-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 10px;
+}
+
+
+.hb-cloture-scale-head strong {
+  color:
+    var(--hb-text-strong);
+
+  font-size: 12px;
+}
+
+
+.hb-cloture-scale-head span {
+  color:
+    var(--hb-accent);
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+
+.hb-cloture-scale-buttons {
+  display: grid;
+
+  grid-template-columns:
+    repeat(5, 1fr);
+
+  gap: 8px;
+}
+
+
+.hb-cloture-scale-buttons button {
+  height: 48px;
+
+  border:
+    1px solid
+    rgba(80,60,110,.09);
+
+  border-radius: 15px;
+
+  background:
+    rgba(255,255,255,.48);
+
+  color:
+    var(--hb-text-strong);
+
+  font: inherit;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform 140ms ease,
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+
+.hb-cloture-scale-buttons button:hover {
+  transform: translateY(-1px);
+}
+
+
+.hb-cloture-scale-buttons button.is-selected {
+  border-color:
+    rgba(139,123,240,.40);
+
+  background:
+    rgba(139,123,240,.13);
+
+  color:
+    var(--hb-accent);
+}
+
+
+.hb-cloture-scale-labels {
+  display: flex;
+  justify-content: space-between;
+
+  margin-top: 7px;
+
+  color:
+    var(--hb-text-muted);
+}
+
+
+.hb-cloture-scale-labels small {
+  font-size: 8px;
+}
+
+
+.hb-cloture-state-note {
+  margin:
+    22px
+    0
+    0;
+
+  color:
+    var(--hb-text-muted);
+
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+
+/* ============================================================
+   ETAPE 4
+   ============================================================ */
+
+.hb-cloture-relay-main {
+  padding: 20px;
+
+  border:
+    1px solid
+    rgba(139,123,240,.15);
+
+  border-radius: 20px;
+
+  background:
+    rgba(139,123,240,.075);
+}
+
+
+.hb-cloture-relay-main small {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color:
+    var(--hb-accent);
+
+  font-size: 9px;
+  font-weight: 750;
+
+  letter-spacing: .08em;
+
+  text-transform: uppercase;
+}
+
+
+.hb-cloture-relay-main strong {
+  color:
+    var(--hb-text-strong);
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+.hb-cloture-proposals {
+  margin-top: 15px;
+
+  padding-top: 0;
+
+  border: 0;
+}
+
+
+.hb-cloture-proposals-head {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+
+  margin-bottom: 9px;
+}
+
+
+.hb-cloture-proposals-head strong {
+  color:
+    var(--hb-text-strong);
+
+  font-size: 11px;
+}
+
+
+.hb-cloture-proposals-head small {
+  color:
+    var(--hb-text-muted);
+
+  font-size: 9px;
+}
+
+
+.hb-cloture-proposal {
+  width: 100%;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 11px;
+
+  margin-top: 7px;
+
+  padding:
+    11px
+    12px;
+
+  border:
+    1px solid
+    rgba(75,55,105,.08);
+
+  border-radius: 15px;
+
+  background:
+    rgba(255,255,255,.45);
+
+  color: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+
+.hb-cloture-proposal.is-selected {
+  border-color:
+    rgba(139,123,240,.32);
+
+  background:
+    rgba(139,123,240,.08);
+}
+
+
+.hb-cloture-proposal-check {
+  width: 22px;
+  height: 22px;
+
+  flex: 0 0 auto;
+
+  display: grid;
+  place-items: center;
+
+  box-sizing: border-box;
+
+  border:
+    1px solid
+    rgba(75,55,105,.15);
+
+  border-radius: 7px;
+
+  color:
+    var(--hb-accent);
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+.hb-cloture-proposal.is-selected
+.hb-cloture-proposal-check {
+  border-color:
+    rgba(139,123,240,.42);
+
+  background:
+    rgba(139,123,240,.12);
+}
+
+
+.hb-cloture-proposal > div {
+  min-width: 0;
+}
+
+
+.hb-cloture-proposal strong {
+  display: block;
+
+  color:
+    var(--hb-text-strong);
+
+  font-size: 10px;
+}
+
+
+.hb-cloture-proposal small {
+  display: block;
+
+  margin-top: 3px;
+
+  color:
+    var(--hb-text-muted);
+
+  font-size: 8px;
+}
+
+
+.hb-cloture-proposal p {
+  margin:
+    6px
+    0
+    0;
+
+  color:
+    var(--hb-text-muted);
+
+  font-size: 9px;
+
+  line-height: 1.4;
+}
+
+
+.hb-cloture-final-message {
+  margin:
+    16px
+    0
+    0;
+
+  padding:
+    14px
+    16px;
+
+  border-radius: 15px;
+
+  background:
+    rgba(255,255,255,.42);
+
+  color:
+    var(--hb-text-muted);
+
+  font-size: 10px;
+
+  line-height: 1.5;
+}
+
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+
+.hb-cloture-actions {
+  flex: 0 0 auto;
+
+  min-height: 76px;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 10px;
+
+  padding:
+    14px
+    42px
+    18px;
+
+  box-sizing: border-box;
+
+  border-top:
+    1px solid
+    rgba(60,45,90,.055);
+
+  background:
+    rgba(255,255,255,.16);
+}
+
+
+.hb-cloture-actions.is-between {
+  justify-content: space-between;
+}
+
+
+.hb-cloture-actions-right {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+}
+
+
+.hb-cloture-primary,
+.hb-cloture-secondary,
+.hb-cloture-ghost {
+  min-height: 40px;
+
+  padding:
+    0
+    17px;
+
+  border-radius: 13px;
+
+  font: inherit;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform 150ms ease,
+    opacity 150ms ease;
+}
+
+
+.hb-cloture-primary {
+  border:
+    1px solid
+    rgba(139,123,240,.28);
+
+  background:
+    var(--hb-accent);
+
+  color:
+    white;
+
+  box-shadow:
+    0 8px 20px
+    rgba(105,76,173,.17);
+}
+
+
+.hb-cloture-primary--final {
+  padding:
+    0
+    22px;
+}
+
+
+.hb-cloture-secondary {
+  border:
+    1px solid
+    rgba(65,50,90,.09);
+
+  background:
+    rgba(255,255,255,.48);
+
+  color:
+    var(--hb-text-muted);
+}
+
+
+.hb-cloture-ghost {
+  border: 0;
+
+  background: transparent;
+
+  color:
+    var(--hb-text-muted);
+}
+
+
+.hb-cloture-primary:hover,
+.hb-cloture-secondary:hover,
+.hb-cloture-ghost:hover {
+  transform: translateY(-1px);
+}
+
+
+.hb-cloture-primary:disabled,
+.hb-cloture-secondary:disabled {
+  opacity: .45;
+
+  cursor: wait;
+
+  transform: none;
+}
+
+
+/* ============================================================
+   ERREUR
+   ============================================================ */
+
+.hb-cloture-error {
+  margin:
+    15px
+    0
+    0;
+
+  padding:
+    10px
+    12px;
+
+  border-radius: 12px;
+
+  background:
+    rgba(210,65,90,.07);
+
+  color:
+    #a64058;
+
+  font-size: 9px;
+}
+
+
+/* ============================================================
+   LOADER
+   ============================================================ */
+
+.hb-cloture-loader {
+  position: relative;
+  z-index: 2;
+
+  min-height: 70vh;
+
+  display: grid;
+  place-items: center;
+}
+
+
+/* ============================================================
+   ECRAN FINAL
+   ============================================================ */
+
+.hb-cloture--done {
+  position: fixed;
+}
+
+
+.hb-cloture-done-shell {
+  position: relative;
+  z-index: 2;
+
+  width:
+    min(
+      650px,
+      92vw
+    );
+
+  min-height: 480px;
+
+  display: grid;
+  place-items: center;
+
+  padding: 42px;
+
+  box-sizing: border-box;
+
+  border:
+    1px solid
+    rgba(255,255,255,.72);
+
+  border-radius: 32px;
+
+  background:
+    rgba(255,255,255,.68);
+
+  backdrop-filter:
+    blur(28px);
+
+  -webkit-backdrop-filter:
+    blur(28px);
+
+  box-shadow:
+    0 30px 80px
+    rgba(45,35,65,.10);
+}
+
+
+.hb-cloture-done {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+}
+
+
+.hb-cloture-done-icon {
+  width: 58px;
+  height: 58px;
+
+  display: grid;
+  place-items: center;
+
+  margin-bottom: 20px;
+
+  border-radius: 20px;
+
+  background:
+    rgba(139,123,240,.12);
+
+  color:
+    var(--hb-accent);
+}
+
+
+.hb-cloture-done > span {
+  color:
+    var(--hb-text-muted);
+
+  font-size: 10px;
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  letter-spacing: .09em;
+}
+
+
+.hb-cloture-done h1 {
+  margin:
+    10px
+    0;
+
+  color:
+    var(--hb-text-strong);
+}
+
+
+.hb-cloture-done p {
+  max-width: 470px;
+
+  margin:
+    0
+    0
+    27px;
+
+  color:
+    var(--hb-text-muted);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 700px) {
+
+  .hb-cloture {
+    padding: 12px;
+  }
+
+
+  .hb-cloture-modal {
+    width: 100%;
+    height: min(720px, 94vh);
+
+    border-radius: 25px;
+  }
+
+
+  .hb-cloture-modal-top {
+    min-height: 58px;
+  }
+
+
+  .hb-cloture-close {
+    left: 16px;
+  }
+
+
+  .hb-cloture-step-count {
+    right: 18px;
+  }
+
+
+  .hb-cloture-screen-head {
+    padding:
+      27px
+      22px
+      18px;
+  }
+
+
+  .hb-cloture-screen-body {
+    padding:
+      0
+      22px
+      18px;
+  }
+
+
+  .hb-cloture-actions {
+    padding:
+      12px
+      22px
+      16px;
+  }
+
+
+  .hb-cloture-actions.is-between {
+    gap: 8px;
+  }
+
+
+  .hb-cloture-actions-right {
+    gap: 5px;
+  }
+
+
+  .hb-cloture-primary,
+  .hb-cloture-secondary,
+  .hb-cloture-ghost {
+    padding:
+      0
+      12px;
+  }
+
+}
+
+
+
+/* ==========================================================
+   HB+ — CLOTURE · DA MIROIR TON POINT DE DEPART
+   ========================================================== */
+
+/*
+ * La clôture reste fonctionnellement indépendante,
+ * mais reprend exactement le langage visuel du check-in.
+ *
+ * Aucune logique métier n'est modifiée.
+ */
+
+
+/* ----------------------------------------------------------
+   FOND
+   Même fond violet uni que Ton point de départ
+   ---------------------------------------------------------- */
+
+.hb-cloture,
+.hb-cloture-backdrop {
+  background: #f3edfa !important;
+}
+
+
+/* ----------------------------------------------------------
+   CENTRAGE
+   ---------------------------------------------------------- */
+
+.hb-cloture {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.hb-cloture-backdrop {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+
+/* ----------------------------------------------------------
+   POPUP PRINCIPALE
+   Même famille glass que Ton point de départ
+   ---------------------------------------------------------- */
+
+.hb-cloture-modal {
+  margin: auto !important;
+
+  border-radius: 28px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, .84),
+      rgba(255, 255, 255, .62)
+    ) !important;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, .72) !important;
+
+  backdrop-filter:
+    blur(28px) saturate(135%);
+
+  -webkit-backdrop-filter:
+    blur(28px) saturate(135%);
+
+  box-shadow:
+    0 30px 90px
+      rgba(90, 45, 130, .13),
+    inset 0 1px 0
+      rgba(255, 255, 255, .84);
+}
+
+
+/* ----------------------------------------------------------
+   KICKER / IDENTITÉ HB+
+   ---------------------------------------------------------- */
+
+.hb-cloture-kicker {
+  color:
+    var(--hb-accent, #AA3BFF) !important;
+}
+
+
+/* ----------------------------------------------------------
+   CARTES / BLOCS INTERNES
+   Glass léger, comme les métriques du matin
+   ---------------------------------------------------------- */
+
+.hb-cloture-scale,
+.hb-cloture-block,
+.hb-cloture-open,
+.hb-cloture-relay-main,
+.hb-cloture-proposals,
+.hb-cloture-state-note {
+  border-radius: 20px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, .58),
+      rgba(255, 255, 255, .30)
+    ) !important;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, .66) !important;
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .64),
+    0 8px 28px
+      rgba(87, 61, 112, .045);
+}
+
+
+/* ----------------------------------------------------------
+   ÉNERGIE / CHARGE MENTALE
+   ---------------------------------------------------------- */
+
+.hb-cloture-scale-head strong {
+  color:
+    var(--hb-accent, #AA3BFF) !important;
+}
+
+
+/* ----------------------------------------------------------
+   CHOIX 1 → 5
+   Repos = verre
+   Sélection = violet HB+
+   ---------------------------------------------------------- */
+
+.hb-cloture-scale-buttons button {
+  border:
+    1px solid
+    rgba(93, 71, 110, .10) !important;
+
+  background:
+    rgba(255, 255, 255, .42) !important;
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .58);
+
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    background .18s ease;
+}
+
+.hb-cloture-scale-buttons button:hover {
+  transform: translateY(-1px);
+}
+
+.hb-cloture-scale-buttons button.is-selected {
+  border-color: transparent !important;
+
+  background:
+    linear-gradient(
+      135deg,
+      #AA3BFF 0%,
+      #8649FF 55%,
+      #704CFF 100%
+    ) !important;
+
+  color: #fff !important;
+
+  box-shadow:
+    0 8px 22px
+      rgba(137, 67, 255, .24) !important;
+}
+
+
+/* ----------------------------------------------------------
+   PROGRESSION
+   ---------------------------------------------------------- */
+
+.hb-cloture-progress > span.is-active,
+.hb-cloture-progress > span.is-done {
+  background:
+    var(--hb-accent, #AA3BFF) !important;
+}
+
+
+/* ----------------------------------------------------------
+   CTA PRINCIPAL
+   ---------------------------------------------------------- */
+
+.hb-cloture-primary {
+  border: 0 !important;
+
+  border-radius:
+    999px !important;
+
+  background:
+    linear-gradient(
+      135deg,
+      #AA3BFF 0%,
+      #8649FF 55%,
+      #704CFF 100%
+    ) !important;
+
+  color: #fff !important;
+
+  box-shadow:
+    0 11px 28px
+      rgba(137, 67, 255, .27) !important;
+}
+
+.hb-cloture-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 14px 32px
+      rgba(137, 67, 255, .31) !important;
+}
+
+.hb-cloture-primary:disabled {
+  opacity: .45;
+  box-shadow: none !important;
+}
+
+
+/* ----------------------------------------------------------
+   BOUTONS SECONDAIRES
+   ---------------------------------------------------------- */
+
+.hb-cloture-secondary,
+.hb-cloture-ghost {
+  border:
+    1px solid
+    rgba(93, 71, 110, .10) !important;
+
+  background:
+    rgba(255, 255, 255, .42) !important;
+
+  border-radius:
+    999px !important;
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .58);
+}
+
+
+/* ----------------------------------------------------------
+   TEXTAREA
+   ---------------------------------------------------------- */
+
+.hb-cloture-textarea {
+  border-radius: 18px !important;
+
+  background:
+    rgba(255, 255, 255, .46) !important;
+
+  border:
+    1px solid
+    rgba(93, 71, 110, .10) !important;
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .58);
+}
+
+.hb-cloture-textarea:focus {
+  border-color:
+    rgba(170, 59, 255, .40) !important;
+
+  box-shadow:
+    0 0 0 3px
+      rgba(170, 59, 255, .08) !important;
+}
+
+
+/* ----------------------------------------------------------
+   PROPOSITIONS BRAIN
+   ---------------------------------------------------------- */
+
+.hb-cloture-proposal {
+  border-radius: 18px !important;
+
+  background:
+    rgba(255, 255, 255, .40) !important;
+
+  border:
+    1px solid
+    rgba(93, 71, 110, .09) !important;
+}
+
+.hb-cloture-proposal.is-selected {
+  border-color:
+    rgba(170, 59, 255, .28) !important;
+
+  background:
+    rgba(170, 59, 255, .075) !important;
+}
+
+.hb-cloture-proposal.is-selected
+.hb-cloture-proposal-check {
+  background:
+    var(--hb-accent, #AA3BFF) !important;
+
+  border-color:
+    var(--hb-accent, #AA3BFF) !important;
+
+  color: #fff !important;
+}
+
+
+/* ----------------------------------------------------------
+   RESPONSIVE
+   ---------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .hb-cloture-modal {
+    border-radius:
+      24px !important;
+  }
+
+  .hb-cloture-scale,
+  .hb-cloture-block,
+  .hb-cloture-open,
+  .hb-cloture-relay-main,
+  .hb-cloture-proposals {
+    border-radius:
+      18px !important;
+  }
+}
+
+
+/* ----------------------------------------------------------
+   ACCESSIBILITÉ
+   ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-cloture button {
+    transition:
+      none !important;
+  }
+}
+
+
+/* ==========================================================
+   HB+ — ANNEAUX CLOTURE
+   Même logique visuelle que Ton point de départ
+   ========================================================== */
+
+.hb-cloture-gauge {
+  display: grid;
+  place-items: center;
+
+  min-height: 112px;
+
+  margin:
+    4px
+    0
+    14px;
+}
+
+
+.hb-cloture-gauge-ring {
+  width: 86px;
+  height: 86px;
+
+  padding: 7px;
+
+  box-sizing:
+    border-box;
+
+  border-radius: 50%;
+
+  background:
+    conic-gradient(
+      var(--hb-accent, #AA3BFF)
+        var(--value),
+      rgba(170, 59, 255, .09)
+        var(--value)
+    );
+
+  box-shadow:
+    0 8px 24px
+      rgba(137, 67, 255, .10);
+}
+
+
+.hb-cloture-gauge-center {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 3px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(255, 255, 255, .88);
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .95);
+}
+
+
+.hb-cloture-gauge-center strong {
+  color:
+    var(--hb-text-strong);
+
+  font-size: 22px;
+  line-height: 1;
+
+  font-weight: 650;
+}
+
+
+.hb-cloture-gauge-center small {
+  color:
+    var(--hb-text-muted);
+
+  font-size: 9px;
+}
+
+
+@media (max-width: 640px) {
+
+  .hb-cloture-gauge {
+    min-height: 100px;
+  }
+
+  .hb-cloture-gauge-ring {
+    width: 80px;
+    height: 80px;
+  }
+}

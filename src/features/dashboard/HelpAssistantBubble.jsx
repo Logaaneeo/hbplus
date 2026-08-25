@@ -321,6 +321,79 @@ export default function HelpAssistantBubble({
      SUPPORT / IDEE / BUG
      ========================================================== */
 
+  const EMAIL_SUPPORT =
+    'Logane.consulting@gmail.com'
+
+
+  function ouvrirEmailSupport(type, payload) {
+
+    const labels = {
+      support: 'SAV',
+      idee: 'IDÉE',
+      bug: 'BUG',
+    }
+
+    const label =
+      labels[type] || 'ASSISTANCE'
+
+    const sujetMail =
+      `[HB+ ${label}] ${payload.sujet}`
+
+    const lignes = [
+      `Bonjour,`,
+      ``,
+      `Voici ma demande concernant HB+.`,
+      ``,
+      `Type : ${label}`,
+      `Page : ${payload.page || pageActuelle}`,
+      `Compte : ${user?.email || 'Non renseigné'}`,
+      ``,
+      `Sujet :`,
+      payload.sujet || '',
+      ``,
+      `Message :`,
+      payload.message || '',
+    ]
+
+    if (
+      type === 'bug' &&
+      payload.metadata?.attendu
+    ) {
+      lignes.push(
+        ``,
+        `Comportement attendu :`,
+        payload.metadata.attendu
+      )
+    }
+
+    if (
+      type === 'bug' &&
+      payload.metadata?.url
+    ) {
+      lignes.push(
+        ``,
+        `Page concernée :`,
+        payload.metadata.url
+      )
+    }
+
+    lignes.push(
+      ``,
+      `Merci.`
+    )
+
+    const body =
+      lignes.join('\n')
+
+    const mailto =
+      `mailto:${EMAIL_SUPPORT}` +
+      `?subject=${encodeURIComponent(sujetMail)}` +
+      `&body=${encodeURIComponent(body)}`
+
+    window.location.href = mailto
+  }
+
+
   async function soumettreFormulaire(type) {
 
     if (
@@ -479,6 +552,16 @@ export default function HelpAssistantBubble({
       if (error) {
         throw error
       }
+
+
+      /*
+       * La demande reste enregistrée dans Supabase.
+       * On prépare également un email vers le SAV HB+.
+       */
+      ouvrirEmailSupport(
+        type,
+        payload
+      )
 
 
       setMerciType(type)

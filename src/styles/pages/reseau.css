@@ -210,22 +210,41 @@
 .hb-network-overlay {
   position: fixed;
   inset: 0;
-  z-index: 80;
-  background: rgba(8, 6, 13, .18);
-  backdrop-filter: blur(8px);
+  z-index: 9999;
+
   display: grid;
-  align-items: end;
+  place-items: center;
+
+  width: 100vw;
+  height: 100dvh;
+  box-sizing: border-box;
+
+  padding: 24px;
+  overflow: auto;
+
+  background: rgba(8, 6, 13, .24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .hb-contact-sheet {
-  width: min(760px, calc(100vw - 24px));
-  margin: 0 auto 12px;
+  position: relative;
+
+  width: min(760px, 100%);
+  max-width: calc(100vw - 48px);
+  max-height: calc(100dvh - 48px);
+
+  box-sizing: border-box;
+  margin: auto;
+  overflow-y: auto;
+
   background: var(--hb-surface);
   border: 1px solid var(--hb-border);
   border-radius: 30px;
   box-shadow: var(--hb-shadow-float);
   padding: 26px;
-  animation: hb-slide-up-fade 220ms ease both;
+
+  animation: hb-contact-modal-in 220ms ease both;
 }
 
 .hb-contact-sheet-head,
@@ -1578,3 +1597,34 @@
   gap: 8px 14px;
 }
 
+
+
+/* ============================================================
+   HB+ — MODAL CRÉATION CONTACT CENTRÉE
+   ============================================================ */
+
+@keyframes hb-contact-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 720px) {
+  .hb-network-overlay {
+    padding: 16px;
+  }
+
+  .hb-contact-sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    border-radius: 24px;
+  }
+}

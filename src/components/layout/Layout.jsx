@@ -1,4 +1,6 @@
 import Sidebar from './Sidebar.jsx'
+import GlobalDechargeBubble from '../../features/dashboard/GlobalDechargeBubble.jsx'
+import HelpAssistantBubble from '../../features/dashboard/HelpAssistantBubble.jsx'
 
 export default function Layout({ currentPage, onNavigate, user, onDeconnexion, children }) {
 return (
@@ -8,6 +10,16 @@ return (
 <main className="hb-app-main">
 <div className="hb-app-content">{children}</div>
 </main>
+
+<GlobalDechargeBubble
+  user={user}
+  onNavigate={onNavigate}
+/>
+
+<HelpAssistantBubble
+  user={user}
+  pageActuelle={currentPage}
+/>
 </div>
 )
 }

@@ -22,13 +22,7 @@
   transform: none;
 }
 
-.hb-sidebar.is-collapsed {
-  width: 76px;
-  min-width: 76px;
-  max-width: 76px;
-  flex: 0 0 76px;
-  padding: 18px 10px;
-}
+
 
 .hb-sidebar-brand {
   height: 48px;
@@ -38,37 +32,15 @@
   margin-bottom: 26px;
 }
 
-.is-collapsed .hb-sidebar-brand {
-  gap: 0;
-}
 
-.hb-sidebar-toggle {
-  flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  margin-left: auto;
-  border-radius: 8px;
-  border: 1px solid var(--hb-border);
-  background: #fff;
-  color: var(--hb-text-muted);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: color 160ms ease, border-color 160ms ease, transform 160ms ease;
-}
 
-.hb-sidebar-toggle:hover {
-  color: var(--hb-accent);
-  border-color: var(--hb-accent-border);
-}
 
-.is-collapsed .hb-sidebar-toggle {
-  margin-left: 0;
-}
 
-.hb-sidebar-toggle svg.is-flipped {
-  transform: rotate(180deg);
-}
+
+
+
+
+
 
 .hb-logo-mark {
   width: 44px;
@@ -100,19 +72,9 @@
   font-size: 0.78rem;
 }
 
-.is-collapsed .hb-sidebar-brand {
-  flex-direction: column;
-  height: auto;
-  gap: 10px;
-}
 
-.is-collapsed .hb-sidebar-brand-text,
-.is-collapsed .hb-sidebar-item > span:not(.hb-sidebar-icon):not(.hb-sidebar-emoji) {
-  opacity: 0;
-  width: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
+
+
 
 .hb-sidebar-nav {
   display: grid;
@@ -135,24 +97,11 @@
   transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
-.is-collapsed .hb-sidebar-item {
-  justify-content: center;
-  padding: 0;
-  gap: 0;
-}
 
-.is-collapsed .hb-sidebar-cta {
-  width: 44px;
-  height: 44px;
-  min-height: 44px;
-  border-radius: 14px;
-  margin: 0 auto;
-  padding: 0;
-}
 
-.is-collapsed .hb-sidebar-lock {
-  display: none;
-}
+
+
+
 
 .hb-sidebar-item:hover {
   background: var(--hb-surface);
@@ -214,205 +163,169 @@
   stroke: #d05353;
 }
 
+
 /* ============================================================
-   HB+ — SIDEBAR COLLAPSÉE + OUVERTURE AU SURVOL
+   HB+ — SIDEBAR AUTOMATIQUE AU SURVOL
    ============================================================ */
 
 /*
- * Quand la sidebar est réduite :
- * - 76px réservés dans le layout
- * - icônes visibles
- * - textes masqués
+ * REPOS
+ * La sidebar fait réellement 76 px.
  */
-.hb-sidebar.is-collapsed {
+.hb-sidebar {
   position: relative;
   z-index: 100;
 
   width: 76px;
   min-width: 76px;
   max-width: 76px;
+  flex: 0 0 76px;
 
   padding: 18px 10px;
-
   overflow: hidden;
-
-  box-shadow: none;
 
   transition:
     width 260ms cubic-bezier(.22,.8,.32,1),
     min-width 260ms cubic-bezier(.22,.8,.32,1),
     max-width 260ms cubic-bezier(.22,.8,.32,1),
-    padding 260ms cubic-bezier(.22,.8,.32,1),
-    box-shadow 220ms ease;
+    padding 260ms cubic-bezier(.22,.8,.32,1);
 }
 
 
-/* ------------------------------------------------------------
-   ICÔNES TOUJOURS VISIBLES EN MODE RÉDUIT
-   ------------------------------------------------------------ */
+/* ---------- BRAND COMPACT ---------- */
 
-.hb-sidebar.is-collapsed .hb-sidebar-icon,
-.hb-sidebar.is-collapsed .hb-sidebar-emoji {
-  opacity: 1 !important;
-
-  width: 22px !important;
-  height: 22px !important;
-
-  overflow: visible !important;
-
-  pointer-events: auto !important;
-
-  flex: 0 0 22px !important;
-}
-
-.hb-sidebar.is-collapsed .hb-sidebar-icon svg {
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-
-/* Items parfaitement centrés quand la sidebar est fermée */
-
-.hb-sidebar.is-collapsed .hb-sidebar-item {
-  justify-content: center;
-
-  padding-left: 0;
-  padding-right: 0;
-
-  gap: 0;
-}
-
-
-/* ------------------------------------------------------------
-   BRAND EN MODE RÉDUIT
-   ------------------------------------------------------------ */
-
-.hb-sidebar.is-collapsed .hb-sidebar-brand {
+.hb-sidebar .hb-sidebar-brand {
   flex-direction: column;
-
   align-items: center;
-
   height: auto;
-
   gap: 10px;
 }
 
-.hb-sidebar.is-collapsed .hb-logo-mark {
+.hb-sidebar .hb-logo-mark {
   width: 44px;
   height: 44px;
-
   flex: 0 0 44px;
 }
 
-.hb-sidebar.is-collapsed .hb-sidebar-toggle {
-  margin-left: 0;
+
+/* ---------- LABELS MASQUÉS ---------- */
+
+.hb-sidebar .hb-sidebar-brand-text,
+.hb-sidebar
+.hb-sidebar-item
+> span:not(.hb-sidebar-icon):not(.hb-sidebar-emoji) {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(-5px);
+
+  transition:
+    opacity 130ms ease,
+    transform 180ms ease;
+}
+
+
+/* ---------- ITEMS COMPACTS ---------- */
+
+.hb-sidebar .hb-sidebar-item {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+  gap: 0;
+}
+
+.hb-sidebar .hb-sidebar-icon,
+.hb-sidebar .hb-sidebar-emoji {
+  opacity: 1;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+
+.hb-sidebar .hb-sidebar-lock {
+  display: none;
+}
+
+
+/* ---------- CTA COMPACT ---------- */
+
+.hb-sidebar .hb-sidebar-cta {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0;
 }
 
 
 /* ============================================================
-   OUVERTURE AUTOMATIQUE AU SURVOL
+   SURVOL
    ============================================================ */
 
-.hb-sidebar.is-collapsed:hover {
+.hb-sidebar:hover {
   width: 260px;
   min-width: 260px;
   max-width: 260px;
+  flex: 0 0 260px;
 
   padding: 18px 12px;
 
-  overflow: hidden;
-
   background: rgba(255,255,255,.96);
-
-  box-shadow:
-    14px 0 36px rgba(35,29,51,.10);
 
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
 }
 
 
-/* ------------------------------------------------------------
-   BRAND AU SURVOL
-   ------------------------------------------------------------ */
+/* ---------- BRAND OUVERT ---------- */
 
-.hb-sidebar.is-collapsed:hover .hb-sidebar-brand {
+.hb-sidebar:hover .hb-sidebar-brand {
   flex-direction: row;
-
   align-items: center;
-
   height: 48px;
-
   gap: 12px;
 }
 
-.hb-sidebar.is-collapsed:hover .hb-sidebar-brand-text {
+
+/* ---------- LABELS OUVERTS ---------- */
+
+.hb-sidebar:hover .hb-sidebar-brand-text,
+.hb-sidebar:hover
+.hb-sidebar-item
+> span:not(.hb-sidebar-icon):not(.hb-sidebar-emoji) {
   opacity: 1;
-
   width: auto;
-
   overflow: visible;
-
   pointer-events: auto;
+  transform: translateX(0);
 
   transition:
-    opacity 170ms ease 70ms;
+    opacity 170ms ease 70ms,
+    transform 180ms ease;
 }
 
 
-/* Le chevron revient à droite */
+/* ---------- ITEMS OUVERTS ---------- */
 
-.hb-sidebar.is-collapsed:hover .hb-sidebar-toggle {
-  margin-left: auto;
-}
-
-
-/* ------------------------------------------------------------
-   ITEMS AU SURVOL
-   ------------------------------------------------------------ */
-
-.hb-sidebar.is-collapsed:hover .hb-sidebar-item {
+.hb-sidebar:hover .hb-sidebar-item {
   justify-content: flex-start;
-
   padding-left: 13px;
   padding-right: 13px;
-
   gap: 13px;
 }
 
-
-/* Réafficher uniquement les labels */
-
-.hb-sidebar.is-collapsed:hover
-.hb-sidebar-item > span:not(.hb-sidebar-icon):not(.hb-sidebar-emoji) {
-  opacity: 1;
-
-  width: auto;
-
-  overflow: visible;
-
-  pointer-events: auto;
-
-  transition:
-    opacity 170ms ease 70ms;
-}
-
-
-/* Les cadenas peuvent réapparaître */
-
-.hb-sidebar.is-collapsed:hover .hb-sidebar-lock {
+.hb-sidebar:hover .hb-sidebar-lock {
   display: block;
 }
 
 
-/* CTA premium redevient pleine largeur */
+/* ---------- CTA OUVERT ---------- */
 
-.hb-sidebar.is-collapsed:hover .hb-sidebar-cta {
+.hb-sidebar:hover .hb-sidebar-cta {
   width: 100%;
-
   min-height: 48px;
   height: auto;
-
   margin: 0;
 
   padding-left: 13px;
@@ -421,36 +334,41 @@
 
 
 /* ============================================================
-   ANIMATION DES LABELS
+   MOBILE / TABLETTE
+   Pas de comportement hover forcé sur appareils tactiles.
    ============================================================ */
 
-.hb-sidebar.is-collapsed
-.hb-sidebar-item > span:not(.hb-sidebar-icon):not(.hb-sidebar-emoji),
-.hb-sidebar.is-collapsed .hb-sidebar-brand-text {
-  transform: translateX(-5px);
-
-  transition:
-    opacity 130ms ease,
-    transform 180ms ease;
-}
-
-.hb-sidebar.is-collapsed:hover
-.hb-sidebar-item > span:not(.hb-sidebar-icon):not(.hb-sidebar-emoji),
-.hb-sidebar.is-collapsed:hover .hb-sidebar-brand-text {
-  transform: translateX(0);
+@media (hover: none) and (pointer: coarse) {
+  .hb-sidebar {
+    transition: none;
+  }
 }
 
 
 /* ============================================================
-   ACCESSIBILITÉ — pas d'animation si réduction des mouvements
+   ACCESSIBILITÉ
    ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-
-  .hb-sidebar.is-collapsed,
-  .hb-sidebar.is-collapsed *,
-  .hb-sidebar.is-collapsed:hover {
+  .hb-sidebar,
+  .hb-sidebar * {
     transition: none !important;
   }
+}
 
+
+/* HB+ — identité sidebar */
+.hb-sidebar .hb-logo-mark {
+  background: var(--hb-accent, #aa3bff);
+  border-color: var(--hb-accent, #aa3bff);
+  color: #fff;
+}
+
+.hb-sidebar .hb-sidebar-brand-text {
+  display: flex;
+  align-items: center;
+}
+
+.hb-sidebar .hb-sidebar-brand-text strong {
+  color: var(--hb-accent, #aa3bff);
 }

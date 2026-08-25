@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import {
+  useEffect,
+  useState } from 'react'
 import {
   Sparkles,
-} from 'lucide-react'
+  } from 'lucide-react'
 import {
   getContextesDeVie,
   getEvenements,
@@ -11,8 +13,6 @@ import {
   getProjets,
   getElementsProjet,
   getTop3,
-  mettreAJourIdee,
-  terminerIdeeAvecSynchronisationTop3,
 } from '../../db.js'
 import { maintenant } from '../../utils/contexteEngine.js'
 import { etatDuJour } from '../../utils/etatDuJour.js'
@@ -22,6 +22,11 @@ import {
   genererBriefingBrain,
 } from '../../services/brain/briefingService.js'
 import { useTempsReel } from '../../hooks/useTempsReel.js'
+
+import {
+  mettreAJourIdeeEtSynchroniserProjet,
+  terminerIdeeEtSynchroniserProjet,
+} from '../../services/projectProgressService.js'
 import './briefing.css'
 
 const ACC = { perso: '226,109,143', pro: '139,123,240', neutre: '139,123,240' }
@@ -102,7 +107,7 @@ export default function BriefingPage({
         ),
       }))
 
-      await terminerIdeeAvecSynchronisationTop3(
+      await terminerIdeeEtSynchroniserProjet(
         user.id,
         idee.id,
         {
@@ -120,7 +125,7 @@ export default function BriefingPage({
      * Réouvrir une tâche ne la remet jamais
      * automatiquement dans le TOP 3.
      */
-    await mettreAJourIdee(
+    await mettreAJourIdeeEtSynchroniserProjet(
       idee.id,
       {
         traite: false,

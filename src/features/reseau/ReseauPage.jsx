@@ -514,6 +514,110 @@ function FicheContact({ contactInitial, projets, onRetour, onUpdated, onDeleted,
 
 }
 
+
+function contactStorageKey(userId) {
+  return `hbplus_reseau_contact_${userId}`
+}
+
+function sauvegarderContactOuvert(userId, contact) {
+  if (!userId) return
+
+  try {
+    if (!contact?.id) {
+      localStorage.removeItem(contactStorageKey(userId))
+      return
+    }
+
+    localStorage.setItem(
+      contactStorageKey(userId),
+      JSON.stringify({
+        id: contact.id,
+        updatedAt: new Date().toISOString(),
+      })
+    )
+  } catch (error) {
+    console.error('[HB+] Sauvegarde fiche contact :', error)
+  }
+}
+
+function lireContactOuvert(userId) {
+  if (!userId) return null
+
+  try {
+    const raw = localStorage.getItem(contactStorageKey(userId))
+    if (!raw) return null
+
+    const parsed = JSON.parse(raw)
+    return parsed?.id ?? null
+  } catch (error) {
+    console.error('[HB+] Lecture fiche contact :', error)
+    return null
+  }
+}
+
+
+function nouveauContactDraftKey(userId) {
+  return `hbplus_nouveau_contact_draft_${userId}`
+}
+
+function lireBrouillonNouveauContact(userId) {
+  if (!userId) return null
+
+  try {
+    const raw = localStorage.getItem(
+      nouveauContactDraftKey(userId)
+    )
+
+    return raw ? JSON.parse(raw) : null
+  } catch (error) {
+    console.error(
+      '[HB+] Lecture brouillon nouveau contact :',
+      error
+    )
+    return null
+  }
+}
+
+function sauvegarderBrouillonNouveauContact(
+  userId,
+  contact
+) {
+  if (!userId) return
+
+  try {
+    const key = nouveauContactDraftKey(userId)
+
+    const vide =
+      !contact?.prenom?.trim() &&
+      !contact?.nom?.trim() &&
+      !contact?.email?.trim() &&
+      !contact?.telephone?.trim() &&
+      !contact?.notes?.trim() &&
+      (
+        !contact?.categorie ||
+        contact.categorie === 'Professionnel'
+      )
+
+    if (vide) {
+      localStorage.removeItem(key)
+      return
+    }
+
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        ...contact,
+        updatedAt: new Date().toISOString(),
+      })
+    )
+  } catch (error) {
+    console.error(
+      '[HB+] Sauvegarde brouillon nouveau contact :',
+      error
+    )
+  }
+}
+
 export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheContact }) {
   const [contacts, setContacts] = useState([])
   const [projets, setProjets] = useState([])
@@ -524,9 +628,37 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
   const [loading, setLoading] = useState(true)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [creation, setCreation] = useState(false)
-  const [nouveauContact, setNouveauContact] = useState({
-    prenom: '', nom: '', categorie: 'Professionnel', email: '', telephone: '', notes: '',
+  const [nouveauContact, setNouveauContact] = useState(() => {
+    const brouillon =
+      lireBrouillonNouveauContact(user?.id)
+
+    return brouillon
+      ? {
+          prenom: brouillon.prenom || '',
+          nom: brouillon.nom || '',
+          categorie:
+            brouillon.categorie ||
+            'Professionnel',
+          email: brouillon.email || '',
+          telephone: brouillon.telephone || '',
+          notes: brouillon.notes || '',
+        }
+      : {
+          prenom: '',
+          nom: '',
+          categorie: 'Professionnel',
+          email: '',
+          telephone: '',
+          notes: '',
+        }
   })
+
+  useEffect(() => {
+    sauvegarderBrouillonNouveauContact(
+      user?.id,
+      nouveauContact
+    )
+  }, [user?.id, nouveauContact])
 
   async function loadAll() {
     if (!user?.id) return
@@ -537,7 +669,22 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
     ])
     if (contactError) console.error('Erreur contacts :', contactError)
     if (projectError) console.error('Erreur projets :', projectError)
-    setContacts(contactData || [])
+    const contactsCharges = contactData || []
+    setContacts(contactsCharges)
+
+    const contactIdSauve = lireContactOuvert(user?.id)
+
+    if (contactIdSauve) {
+      const contactARestaurer = contactsCharges.find(
+        (contact) => String(contact.id) === String(contactIdSauve)
+      )
+
+      if (contactARestaurer) {
+        setSelectedContact(contactARestaurer)
+      } else {
+        sauvegarderContactOuvert(user?.id, null)
+      }
+    }
     setProjets(projectData || [])
     setLoading(false)
   }
@@ -569,7 +716,28 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
     }).select().single()
     if (error) { console.error('Erreur création contact :', error); setCreation(false); return }
     setContacts((current) => [...current, data])
-    setNouveauContact({ prenom: '', nom: '', categorie: 'Professionnel', email: '', telephone: '', notes: '' })
+
+    setNouveauContact({
+      prenom: '',
+      nom: '',
+      categorie: 'Professionnel',
+      email: '',
+      telephone: '',
+      notes: '',
+    })
+
+    sauvegarderBrouillonNouveauContact(
+      user?.id,
+      {
+        prenom: '',
+        nom: '',
+        categorie: 'Professionnel',
+        email: '',
+        telephone: '',
+        notes: '',
+      }
+    )
+
     setSheetOpen(false)
     setCreation(false)
   }
@@ -648,7 +816,10 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
       <FicheContact
         contactInitial={selectedContact}
         projets={projets}
-        onRetour={() => setSelectedContact(null)}
+        onRetour={() => {
+          setSelectedContact(null)
+          sauvegarderContactOuvert(user?.id, null)
+        }}
         onUpdated={(contactMisAJour) => {
           setContacts((current) =>
             current.map((contact) =>
@@ -668,6 +839,7 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
           )
 
           setSelectedContact(null)
+          sauvegarderContactOuvert(user?.id, null)
         }}
         onOuvrirFicheContact={onOuvrirFicheContact}
         onFermerFicheContact={onFermerFicheContact}
@@ -743,7 +915,10 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
             {filteredContacts.map((contact) => {
               const category = getCategory(contact.categorie)
               return (
-                <button key={contact.id} className="hb-contact-card" type="button" onClick={() => setSelectedContact(contact)}>
+                <button key={contact.id} className="hb-contact-card" type="button" onClick={() => {
+                              setSelectedContact(contact)
+                              sauvegarderContactOuvert(user?.id, contact)
+                            }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <span className="hb-contact-avatar" style={{ color: category.color, background: category.bg }}>
                       {getInitials(contact)}
@@ -839,6 +1014,7 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
                             onClick={() => {
                               setProjectContactsOpen(false)
                               setSelectedContact(contact)
+                              sauvegarderContactOuvert(user?.id, contact)
                             }}
                           >
                             <span

@@ -190,3 +190,160 @@ select,
   font-family: var(--hb-font-ui) !important;
 }
 
+/* ============================================================
+   HB+ — ÉCHELLE DE LISIBILITÉ GLOBALE
+   Référence visuelle : Dashboard
+   ============================================================ */
+
+/*
+ * IMPORTANT
+ * Cette couche agit uniquement sur la typographie.
+ * Aucun zoom / scale / largeur / hauteur n'est appliqué.
+ */
+
+
+/* ------------------------------------------------------------
+   T8 — TEXTE COURANT
+   ------------------------------------------------------------ */
+
+.hb-app-content p,
+.hb-app-content .hb-type-t8 {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+
+/* ------------------------------------------------------------
+   T6 — SOUS-TITRES / EXPLICATIONS
+   ------------------------------------------------------------ */
+
+.hb-app-content .hb-type-t6,
+.hb-app-content .hb-subtitle,
+.hb-app-content .hb-page-subtitle {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+/* ------------------------------------------------------------
+   T7 — ACTIONS / TÂCHES / CONTENU IMPORTANT
+   ------------------------------------------------------------ */
+
+.hb-app-content .hb-type-t7 {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+
+/* ------------------------------------------------------------
+   T9 — MÉTADONNÉES
+   ------------------------------------------------------------ */
+
+.hb-app-content small,
+.hb-app-content .hb-date,
+.hb-app-content .hb-meta,
+.hb-app-content .hb-statut,
+.hb-app-content .hb-type-t9 {
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+
+/* ------------------------------------------------------------
+   T5 — KICKERS / LABELS / EYEBROWS
+   ------------------------------------------------------------ */
+
+.hb-app-content .hb-kicker,
+.hb-app-content .hb-panel-label,
+.hb-app-content .hb-field-label,
+.hb-app-content .hb-section-kicker,
+.hb-app-content .hb-type-t5 {
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+
+/* ------------------------------------------------------------
+   T4 — TITRES DE CARTES
+   ------------------------------------------------------------ */
+
+.hb-app-content .hb-type-t4 {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+
+/* ------------------------------------------------------------
+   T3 — TITRES DE MODULE
+   ------------------------------------------------------------ */
+
+.hb-app-content .hb-type-t3 {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+
+/* ------------------------------------------------------------
+   T2 — TITRES DE PAGE
+   ------------------------------------------------------------ */
+
+.hb-app-content .hb-type-t2,
+.hb-app-content .hb-page-title {
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+
+/* ------------------------------------------------------------
+   UI — BOUTONS
+   ------------------------------------------------------------ */
+
+.hb-app-content button,
+.hb-app-content .hb-button,
+.hb-app-content .hb-btn {
+  font-size: 12px;
+}
+
+
+/* ------------------------------------------------------------
+   FORMULAIRES
+   ------------------------------------------------------------ */
+
+.hb-app-content input,
+.hb-app-content textarea,
+.hb-app-content select {
+  font-size: 13px;
+}
+
+
+/* ------------------------------------------------------------
+   LABELS DE FORMULAIRE
+   ------------------------------------------------------------ */
+
+.hb-app-content label {
+  font-size: 11px;
+}
+
+
+/* ------------------------------------------------------------
+   MOBILE
+   On évite les textes microscopiques.
+   ------------------------------------------------------------ */
+
+@media (max-width: 760px) {
+
+  .hb-app-content p,
+  .hb-app-content .hb-type-t8,
+  .hb-app-content .hb-type-t6,
+  .hb-app-content .hb-subtitle,
+  .hb-app-content .hb-page-subtitle {
+    font-size: 13px;
+  }
+
+  .hb-app-content input,
+  .hb-app-content textarea,
+  .hb-app-content select {
+    font-size: 16px;
+  }
+
+}

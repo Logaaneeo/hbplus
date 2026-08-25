@@ -1915,3 +1915,613 @@ a.hb-ressource-ligne-texte:hover strong { color: var(--hb-accent); }
 .hb-project-source-note strong{white-space:nowrap}
 .hb-project-source-note span{opacity:.72}
 .hb-top3-linked-badge{font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 7px;border-radius:999px;background:rgba(170,59,255,.1);color:#7a1fd6}
+
+
+/* ==========================================================
+   HB+ — NOUVEAU PROJET · VIOLET GLASS FINAL
+   Visuel uniquement
+   ========================================================== */
+
+/* Overlay */
+.hb-overlay:has(.hb-project-modal) {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(31, 20, 43, .18);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+
+/* Carte principale */
+.hb-popup.hb-project-modal {
+  width: min(620px, calc(100vw - 48px));
+  max-height: min(760px, calc(100svh - 48px));
+
+  overflow: hidden;
+
+  border-radius: 28px !important;
+
+  border:
+    1px solid rgba(255, 255, 255, .78) !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, .88),
+      rgba(248, 242, 255, .72)
+    ) !important;
+
+  backdrop-filter:
+    blur(28px)
+    saturate(1.25);
+  -webkit-backdrop-filter:
+    blur(28px)
+    saturate(1.25);
+
+  box-shadow:
+    0 30px 90px rgba(80, 35, 120, .18),
+    0 8px 30px rgba(170, 59, 255, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .92);
+
+  animation:
+    hbProjectModalIn
+    220ms
+    cubic-bezier(.22,.8,.32,1)
+    both;
+}
+
+
+/* Header */
+.hb-project-modal .hb-popup-header {
+  padding: 26px 28px 20px;
+
+  border-bottom:
+    1px solid rgba(116, 83, 143, .08);
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(170, 59, 255, .055),
+      rgba(255, 255, 255, .10)
+    );
+}
+
+
+.hb-project-modal .hb-kicker {
+  margin: 0 0 7px;
+
+  color:
+    var(--hb-accent, #AA3BFF) !important;
+
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+
+.hb-project-modal .hb-popup-header h2 {
+  margin: 0;
+
+  color:
+    var(--hb-text-strong, #21172A);
+
+  font-size: 23px;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+
+
+/* Fermer */
+.hb-project-modal .hb-popup-close {
+  width: 36px;
+  height: 36px;
+
+  display: grid;
+  place-items: center;
+
+  border:
+    1px solid rgba(170, 59, 255, .10);
+
+  border-radius: 12px;
+
+  background:
+    rgba(255, 255, 255, .55);
+
+  color:
+    rgba(33, 23, 42, .60);
+
+  cursor: pointer;
+
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+
+.hb-project-modal .hb-popup-close:hover {
+  background:
+    rgba(170, 59, 255, .09);
+
+  color:
+    var(--hb-accent, #AA3BFF);
+
+  transform: scale(1.03);
+}
+
+
+/* Corps */
+.hb-project-modal .hb-popup-body {
+  padding: 24px 28px;
+
+  overflow-y: auto;
+}
+
+
+/* Espacement des champs */
+.hb-project-modal .hb-field {
+  margin-bottom: 18px;
+}
+
+
+.hb-project-modal .hb-field:last-child {
+  margin-bottom: 0;
+}
+
+
+/* Labels */
+.hb-project-modal .hb-field-label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color:
+    var(--hb-text-strong, #21172A);
+
+  font-size: 11px;
+  font-weight: 650;
+}
+
+
+/* Inputs */
+.hb-project-modal .hb-field-input,
+.hb-project-modal .hb-field-textarea {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  border:
+    1px solid rgba(96, 72, 116, .12) !important;
+
+  border-radius: 15px !important;
+
+  background:
+    rgba(255, 255, 255, .58) !important;
+
+  color:
+    var(--hb-text-strong, #21172A);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.70);
+
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease;
+}
+
+
+.hb-project-modal .hb-field-input {
+  min-height: 46px;
+
+  padding: 0 14px;
+}
+
+
+.hb-project-modal .hb-field-textarea {
+  padding: 13px 14px;
+
+  resize: vertical;
+}
+
+
+/* Focus violet */
+.hb-project-modal .hb-field-input:focus,
+.hb-project-modal .hb-field-textarea:focus {
+  outline: none;
+
+  border-color:
+    rgba(170, 59, 255, .48) !important;
+
+  background:
+    rgba(255, 255, 255, .82) !important;
+
+  box-shadow:
+    0 0 0 4px rgba(170, 59, 255, .08),
+    inset 0 1px 0 rgba(255,255,255,.82);
+}
+
+
+/* Footer */
+.hb-project-modal .hb-popup-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+
+  padding: 18px 28px 24px;
+
+  border-top:
+    1px solid rgba(116, 83, 143, .08);
+
+  background:
+    rgba(255, 255, 255, .28);
+}
+
+
+/* Tous les boutons du footer */
+.hb-project-modal .hb-popup-footer button {
+  min-height: 42px;
+
+  padding:
+    0 18px;
+
+  border-radius:
+    13px !important;
+}
+
+
+/*
+ * CTA principal.
+ * Le dernier bouton du footer correspond à "Créer le projet".
+ */
+.hb-project-modal .hb-popup-footer button:last-child {
+  border:
+    1px solid
+    var(--hb-accent, #AA3BFF) !important;
+
+  background:
+    var(--hb-accent, #AA3BFF) !important;
+
+  color:
+    #fff !important;
+
+  box-shadow:
+    0 8px 22px rgba(170, 59, 255, .20);
+
+  font-weight: 650;
+
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+
+
+.hb-project-modal .hb-popup-footer button:last-child:hover:not(:disabled) {
+  transform:
+    translateY(-1px);
+
+  box-shadow:
+    0 11px 27px rgba(170, 59, 255, .27);
+}
+
+
+.hb-project-modal .hb-popup-footer button:last-child:disabled {
+  opacity: .42;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* Annuler */
+.hb-project-modal .hb-popup-footer button:first-child {
+  border:
+    1px solid rgba(90, 70, 105, .10) !important;
+
+  background:
+    rgba(255,255,255,.48) !important;
+
+  color:
+    var(--hb-text-strong, #21172A) !important;
+}
+
+
+/* Apparition */
+@keyframes hbProjectModalIn {
+  from {
+    opacity: 0;
+    transform:
+      translateY(10px)
+      scale(.985);
+  }
+
+  to {
+    opacity: 1;
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+/* Mobile */
+@media (max-width: 640px) {
+
+  .hb-overlay:has(.hb-project-modal) {
+    padding: 14px;
+  }
+
+  .hb-popup.hb-project-modal {
+    width: 100%;
+    max-height:
+      calc(100svh - 28px);
+
+    border-radius:
+      22px !important;
+  }
+
+  .hb-project-modal .hb-popup-header,
+  .hb-project-modal .hb-popup-body {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .hb-project-modal .hb-popup-footer {
+    padding:
+      16px 20px 20px;
+  }
+}
+
+
+/* Accessibilité */
+@media (prefers-reduced-motion: reduce) {
+  .hb-popup.hb-project-modal {
+    animation: none !important;
+  }
+
+  .hb-project-modal button,
+  .hb-project-modal input,
+  .hb-project-modal textarea {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================
+   HB+ — FICHE PROJET VIOLET FINAL
+   Harmonisation DA HB+
+   ========================================================== */
+
+
+/* ----------------------------------------------------------
+   ACCENT PRINCIPAL
+   ---------------------------------------------------------- */
+
+.hb-fiche-inner {
+  --hb-project-accent: #AA3BFF;
+  --hb-project-accent-hover: #9228EA;
+  --hb-project-accent-soft: rgba(170, 59, 255, .10);
+  --hb-project-accent-border: rgba(170, 59, 255, .32);
+}
+
+
+/* ----------------------------------------------------------
+   TITRES / LABELS / ACCENTS
+   ---------------------------------------------------------- */
+
+.hb-fiche-inner .hb-panel-label,
+.hb-fiche-inner .hb-kicker {
+  color: var(--hb-project-accent) !important;
+}
+
+
+/* ----------------------------------------------------------
+   BOUTONS PRINCIPAUX
+   ---------------------------------------------------------- */
+
+.hb-fiche-inner .hb-button-primary,
+.hb-fiche-inner button.hb-button-primary {
+  background:
+    var(--hb-project-accent) !important;
+
+  border-color:
+    var(--hb-project-accent) !important;
+
+  color:
+    #fff !important;
+
+  box-shadow:
+    0 8px 22px rgba(170, 59, 255, .20) !important;
+}
+
+
+.hb-fiche-inner .hb-button-primary:hover:not(:disabled),
+.hb-fiche-inner button.hb-button-primary:hover:not(:disabled) {
+  background:
+    var(--hb-project-accent-hover) !important;
+
+  border-color:
+    var(--hb-project-accent-hover) !important;
+
+  box-shadow:
+    0 11px 27px rgba(170, 59, 255, .27) !important;
+
+  transform:
+    translateY(-1px);
+}
+
+
+/* ----------------------------------------------------------
+   PETITS BOUTONS / ACTIONS ACCENTUÉES
+   ---------------------------------------------------------- */
+
+.hb-fiche-inner .hb-ressource-add {
+  color:
+    var(--hb-project-accent) !important;
+
+  border-color:
+    var(--hb-project-accent-border) !important;
+}
+
+
+.hb-fiche-inner .hb-ressource-add:hover {
+  color:
+    var(--hb-project-accent-hover) !important;
+
+  background:
+    var(--hb-project-accent-soft) !important;
+}
+
+
+/* ----------------------------------------------------------
+   INPUTS / TEXTAREA / FOCUS
+   ---------------------------------------------------------- */
+
+.hb-fiche-inner input:focus,
+.hb-fiche-inner textarea:focus,
+.hb-fiche-inner select:focus,
+.hb-fiche-inner .hb-reader-objectif-field:focus,
+.hb-fiche-inner .hb-tache-input:focus {
+  outline:
+    none !important;
+
+  border-color:
+    var(--hb-project-accent-border) !important;
+
+  box-shadow:
+    0 0 0 4px rgba(170, 59, 255, .08) !important;
+}
+
+
+/* ----------------------------------------------------------
+   ÉQUIPE
+   ---------------------------------------------------------- */
+
+.hb-fiche-inner .hb-bulle {
+  background:
+    rgba(170, 59, 255, .11) !important;
+
+  color:
+    #7A1FD6 !important;
+}
+
+
+.hb-fiche-inner .hb-bulle:hover {
+  box-shadow:
+    0 6px 16px rgba(170, 59, 255, .18) !important;
+}
+
+
+.hb-fiche-inner .hb-bulle-add {
+  background:
+    rgba(255, 255, 255, .52) !important;
+
+  color:
+    var(--hb-text-muted) !important;
+}
+
+
+.hb-fiche-inner .hb-bulle-add:hover {
+  color:
+    var(--hb-project-accent) !important;
+
+  border-color:
+    var(--hb-project-accent-border) !important;
+}
+
+
+/* ----------------------------------------------------------
+   BADGES / ÉLÉMENTS LIÉS AU TOP 3
+   ---------------------------------------------------------- */
+
+.hb-fiche-inner .hb-top3-linked-badge {
+  background:
+    rgba(170, 59, 255, .10) !important;
+
+  color:
+    #7A1FD6 !important;
+}
+
+
+/* ----------------------------------------------------------
+   ÉTAPES PROJET
+   ---------------------------------------------------------- */
+
+.hb-fiche-inner .hb-aventure-step.is-done .hb-aventure-dot {
+  background:
+    var(--hb-project-accent) !important;
+
+  border-color:
+    var(--hb-project-accent) !important;
+
+  color:
+    #fff !important;
+}
+
+
+.hb-fiche-inner .hb-aventure-step.is-done .hb-aventure-ligne {
+  background:
+    rgba(170, 59, 255, .45) !important;
+}
+
+
+/* ----------------------------------------------------------
+   GLASS LÉGER SUR LES BLOCS DE LA FICHE
+   On conserve la structure actuelle.
+   ---------------------------------------------------------- */
+
+.hb-fiche-inner .hb-fiche-taches,
+.hb-fiche-inner .hb-fiche-aside > section,
+.hb-fiche-inner .hb-fiche-main > section {
+  border-color:
+    rgba(116, 83, 143, .10);
+}
+
+
+/* ----------------------------------------------------------
+   ACCESSIBILITÉ
+   ---------------------------------------------------------- */
+
+.hb-fiche-inner button:focus-visible,
+.hb-fiche-inner a:focus-visible {
+  outline:
+    2px solid rgba(170, 59, 255, .42);
+
+  outline-offset:
+    3px;
+}
+
+
+
+
+/* ==========================================================
+   HB+ — DESCRIPTION / INTENTION PROJET LISIBILITÉ
+   ========================================================== */
+
+.hb-project-v2-title > p {
+  max-width: 760px;
+
+  margin-top: 12px !important;
+
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+
+  letter-spacing: .018em !important;
+
+  font-weight: 450 !important;
+
+  color:
+    rgba(255,255,255,.84) !important;
+}

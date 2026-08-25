@@ -2,8 +2,10 @@ import {
   joursRestantsLocal,
   dateLocaleDepuisValeur,
   formatDateLocale,
-} from '../../utils/dateLocal.js'
-import { useState, useEffect, useRef } from 'react'
+  } from '../../utils/dateLocal.js'
+import { useState,
+  useEffect,
+  useRef } from 'react'
 import { useTempsReel } from '../../hooks/useTempsReel.js'
 import {
   creerProjet,
@@ -11,11 +13,7 @@ import {
   mettreAJourProjet,
   supprimerProjet,
   getElementsProjet,
-  mettreAJourIdee,
-  terminerIdeeAvecSynchronisationTop3,
-  archiverIdeeAvecSynchronisation,
   sauvegarderIdee,
-  lierElementAProjet,
   getContacts,
   getDocumentsProjet,
   uploadDocumentProjet,
@@ -27,22 +25,31 @@ import {
   getContactsProjet,
   setContactsProjet as sauvegarderContactsProjet,
   setObjectifsProjet,
-  getIdeesLieesProjets,
   getObjectifsEntreprise,
   getEtapesProjet,
   creerEtapeProjet,
   mettreAJourEtapeProjet,
   supprimerEtapeProjet,
   remplacerEtapesProjet,
-} from '../../db.js'
+  } from '../../db.js'
 
 import {
   genererCheminProjetBrain,
-} from '../../services/brain/projectPathService.js'
+  } from '../../services/brain/projectPathService.js'
+
+import {
+  synchroniserProgressionProjet,
+  mettreAJourIdeeEtSynchroniserProjet,
+  supprimerIdeeEtSynchroniserProjet,
+  terminerIdeeEtSynchroniserProjet,
+  lierIdeeEtSynchroniserProjet,
+  rangerIdeeDansEtapeEtSynchroniserProjet,
+} from '../../services/projectProgressService.js'
 import { Button } from '../../components/ui/index.js'
 import MonEntreprisePage from '../entreprise/MonEntreprisePage.jsx'
 import FicheIdeeHB from '../idees/FicheIdeeHB.jsx'
 import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
+import ProjectWorkspaceV2 from './components/ProjectWorkspaceV2.jsx'
 import {
   scorePrioriteProjet,
 } from '../../services/projectPriorityService.js'
@@ -139,6 +146,115 @@ function ImpactSelect({ valeur, onChange }) {
   )
 }
 
+
+function projetDraftKey(userId, projetId) {
+  return `hbplus_projet_draft_${userId}_${projetId}`
+}
+
+function lireBrouillonProjet(userId, projetId) {
+  if (!userId || !projetId) return {}
+
+  try {
+    const raw = localStorage.getItem(
+      projetDraftKey(userId, projetId)
+    )
+
+    return raw ? JSON.parse(raw) : {}
+  } catch (error) {
+    console.error('[HB+] Lecture brouillon Projet :', error)
+    return {}
+  }
+}
+
+function sauvegarderBrouillonProjet(
+  userId,
+  projetId,
+  brouillon
+) {
+  if (!userId || !projetId) return
+
+  try {
+    const vide =
+      !brouillon?.nouvelleEtape &&
+      !brouillon?.nouvelleNote &&
+      !brouillon?.lienNom &&
+      !brouillon?.lienUrl
+
+    const key = projetDraftKey(userId, projetId)
+
+    if (vide) {
+      localStorage.removeItem(key)
+      return
+    }
+
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        ...brouillon,
+        updatedAt: new Date().toISOString(),
+      })
+    )
+  } catch (error) {
+    console.error('[HB+] Sauvegarde brouillon Projet :', error)
+  }
+}
+
+function nouveauProjetDraftKey(userId) {
+  return `hbplus_nouveau_projet_draft_${userId}`
+}
+
+function lireBrouillonNouveauProjet(userId) {
+  if (!userId) return null
+
+  try {
+    const raw = localStorage.getItem(
+      nouveauProjetDraftKey(userId)
+    )
+
+    return raw ? JSON.parse(raw) : null
+  } catch (error) {
+    console.error(
+      '[HB+] Lecture brouillon nouveau projet :',
+      error
+    )
+    return null
+  }
+}
+
+function sauvegarderBrouillonNouveauProjet(
+  userId,
+  brouillon
+) {
+  if (!userId) return
+
+  try {
+    const key = nouveauProjetDraftKey(userId)
+
+    const vide =
+      !brouillon?.nom?.trim() &&
+      !brouillon?.description?.trim() &&
+      !brouillon?.deadline
+
+    if (vide) {
+      localStorage.removeItem(key)
+      return
+    }
+
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        ...brouillon,
+        updatedAt: new Date().toISOString(),
+      })
+    )
+  } catch (error) {
+    console.error(
+      '[HB+] Sauvegarde brouillon nouveau projet :',
+      error
+    )
+  }
+}
+
 function ProjetDetail({
   projet: projetInitial,
   user,
@@ -149,29 +265,79 @@ function ProjetDetail({
   const uid = user?.id || projetInitial.utilisateur_id
   const prenom = user?.user_metadata?.prenom || 'toi'
 
+  const brouillonProjetInitial =
+    lireBrouillonProjet(uid, projetInitial.id)
+
   const [projet, setProjet] = useState(projetInitial)
   const [taches, setTaches] = useState([])
+  const [nouvelleTacheProjet, setNouvelleTacheProjet] = useState('')
+  const [ajoutTacheProjetEnCours, setAjoutTacheProjetEnCours] = useState(false)
 
   const [etapesProjet, setEtapesProjet] = useState([])
-  const [nouvelleEtape, setNouvelleEtape] = useState('')
+  const [nouvelleEtape, setNouvelleEtape] =
+    useState(
+      () => brouillonProjetInitial.nouvelleEtape || ''
+    )
   const [ajoutEtapeOuvert, setAjoutEtapeOuvert] = useState(false)
 
   const [cheminBrain, setCheminBrain] = useState(null)
   const [brainCheminCharge, setBrainCheminCharge] = useState(false)
 
+  /*
+   * ==========================================================
+   * ÉDITION DU CONTEXTE DIRECTEUR DU PROJET
+   * ==========================================================
+   */
+  const [
+    editionProjetOuverte,
+    setEditionProjetOuverte,
+  ] = useState(false)
+
+  const [
+    sauvegardeProjetEnCours,
+    setSauvegardeProjetEnCours,
+  ] = useState(false)
+
+  const [
+    brouillonEditionProjet,
+    setBrouillonEditionProjet,
+  ] = useState({
+    nom:
+      projetInitial.nom || '',
+    description:
+      projetInitial.description || '',
+    objectif:
+      projetInitial.objectifs || '',
+    deadline:
+      projetInitial.deadline || '',
+    statut:
+      projetInitial.statut || 'En cours',
+    impact:
+      Number(projetInitial.impact || 3),
+  })
+
   // ── Ressources (atelier fusionné) ──
   const [objectifs, setObjectifs] = useState(projetInitial.objectifs || '')
   const [documents, setDocuments] = useState([])
   const [notesProjet, setNotesProjet] = useState([])
-  const [nouvelleNote, setNouvelleNote] = useState('')
+  const [nouvelleNote, setNouvelleNote] =
+    useState(
+      () => brouillonProjetInitial.nouvelleNote || ''
+    )
   const [objectifEdition, setObjectifEdition] = useState(false)
   const [contactsProjet, setContactsProjet] = useState([])
   const [tousContacts, setTousContacts] = useState([])
   const [ajoutContactOuvert, setAjoutContactOuvert] = useState(false)
   const [uploadEnCours, setUploadEnCours] = useState(false)
   const [ajoutLienOuvert, setAjoutLienOuvert] = useState(false)
-  const [lienNom, setLienNom] = useState('')
-  const [lienUrl, setLienUrl] = useState('')
+  const [lienNom, setLienNom] =
+    useState(
+      () => brouillonProjetInitial.lienNom || ''
+    )
+  const [lienUrl, setLienUrl] =
+    useState(
+      () => brouillonProjetInitial.lienUrl || ''
+    )
 
   // ── Aperçu ressource (overlay) ──
   const [apercu, setApercu] = useState(null)
@@ -183,6 +349,94 @@ function ProjetDetail({
   const [suggestionEnCours, setSuggestionEnCours] = useState(null)
 
   const timerObjectifs = useRef(null)
+
+  /*
+   * ==========================================================
+   * PROJET INITIAL → FICHE PROJET OUVERTE
+   * ==========================================================
+   *
+   * Le parent peut recevoir une version plus récente du projet
+   * après une mutation provenant du Dashboard, du Briefing,
+   * du moteur de progression ou du Realtime Supabase.
+   *
+   * On diffère la synchronisation d'un tick afin d'éviter
+   * une cascade de rendu synchrone dans l'effet.
+   */
+  useEffect(() => {
+    if (!projetInitial?.id) return
+
+    const timer =
+      window.setTimeout(() => {
+        setProjet((actuel) => {
+          if (
+            actuel &&
+            String(actuel.id) !==
+              String(projetInitial.id)
+          ) {
+            return projetInitial
+          }
+
+          return {
+            ...actuel,
+            ...projetInitial,
+          }
+        })
+
+        if (!objectifEdition) {
+          setObjectifs(
+            projetInitial.objectifs || ''
+          )
+        }
+
+        if (!editionProjetOuverte) {
+          setBrouillonEditionProjet({
+            nom:
+              projetInitial.nom || '',
+            description:
+              projetInitial.description || '',
+            objectif:
+              projetInitial.objectifs || '',
+            deadline:
+              projetInitial.deadline || '',
+            statut:
+              projetInitial.statut || 'En cours',
+            impact:
+              Number(
+                projetInitial.impact || 3
+              ),
+          })
+        }
+      }, 0)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [
+    projetInitial,
+    editionProjetOuverte,
+    objectifEdition,
+  ])
+
+
+  useEffect(() => {
+    sauvegarderBrouillonProjet(
+      uid,
+      projet.id,
+      {
+        nouvelleEtape,
+        nouvelleNote,
+        lienNom,
+        lienUrl,
+      }
+    )
+  }, [
+    uid,
+    projet.id,
+    nouvelleEtape,
+    nouvelleNote,
+    lienNom,
+    lienUrl,
+  ])
 
   useEffect(() => {
     chargerTaches()
@@ -198,11 +452,59 @@ function ProjetDetail({
     uid,
     (table) => {
 
-      if (table === 'idees' || table === 'idees_projets') {
+      /*
+       * ======================================================
+       * SYNCHRONISATION TEMPS RÉEL DE LA FICHE PROJET
+       * ======================================================
+       *
+       * idees
+       *   → une action est modifiée / terminée / rouverte
+       *
+       * idees_projets
+       *   → une action est ajoutée, retirée ou déplacée
+       *     dans une étape
+       *
+       * etapes_projet
+       *   → le Chemin lui-même est modifié
+       *
+       * On recharge toujours les données depuis Supabase :
+       * aucune copie métier parallèle dans l'interface.
+       */
+
+      if (
+        table === 'idees' ||
+        table === 'idees_projets'
+      ) {
         chargerTaches()
+        return
+      }
+
+      if (table === 'etapes_projet') {
+        chargerEtapesProjet()
+        return
+      }
+
+      /*
+       * La progression consolidée du projet peut avoir été
+       * recalculée depuis une autre vue de HB+.
+       *
+       * On recharge alors le projet courant depuis Supabase
+       * via le mécanisme déjà utilisé par la page Projet.
+       *
+       * IMPORTANT :
+       * `projets.progression` reste une donnée dérivée du
+       * moteur central. Aucun calcul métier n'est effectué ici.
+       */
+      if (table === 'projets') {
+        onMiseAJour?.()
       }
     },
-    ['idees', 'idees_projets']
+    [
+      'idees',
+      'idees_projets',
+      'etapes_projet',
+      'projets',
+    ]
   )
 
   async function supprimerProjetActuel() {
@@ -267,6 +569,10 @@ function ProjetDetail({
 
     if (!titre) return
 
+    if (etapesProjet.length >= 8) {
+      return
+    }
+
     const etape =
       await creerEtapeProjet({
         utilisateur_id: uid,
@@ -287,58 +593,126 @@ function ProjetDetail({
     setNouvelleEtape('')
     setAjoutEtapeOuvert(false)
 
+    /*
+     * Une nouvelle étape modifie la structure réelle
+     * du Chemin du projet.
+     *
+     * On recharge d'abord les étapes pour l'interface,
+     * puis le moteur central recalcule immédiatement
+     * les statuts et la progression du projet.
+     */
+    await chargerEtapesProjet()
+
+    await synchroniserProgressionProjet(
+      projet.id
+    )
+
+    /*
+     * On recharge ensuite les actions :
+     * chargerTaches() récupère la source de vérité
+     * et reflète immédiatement la nouvelle progression
+     * dans le projet ouvert.
+     */
+    await chargerTaches()
+  }
+
+
+  async function modifierDeadlineEtape(
+    etape,
+    deadline
+  ) {
+    if (!etape?.id) {
+      return
+    }
+
+    const valeur =
+      deadline || null
+
+    const resultat =
+      await mettreAJourEtapeProjet(
+        etape.id,
+        {
+          deadline: valeur,
+        }
+      )
+
+    if (!resultat) {
+      console.error(
+        '[HB+] Modification de la deadline de l’étape impossible.'
+      )
+      return
+    }
+
     await chargerEtapesProjet()
   }
 
 
-  async function changerStatutEtape(etape) {
-    const prochain =
-      etape.statut === 'terminee'
-        ? 'a_faire'
-        : etape.statut === 'en_cours'
-          ? 'terminee'
-          : 'en_cours'
+  async function modifierTitreEtape(
+    etape,
+    nouveauTitre
+  ) {
+    const titre =
+      nouveauTitre?.trim()
 
     if (
-      prochain === 'en_cours'
+      !etape?.id ||
+      !titre ||
+      titre === etape.titre
     ) {
-      for (
-        const autre
-        of etapesProjet
-      ) {
-        if (
-          autre.id !== etape.id &&
-          autre.statut === 'en_cours'
-        ) {
-          await mettreAJourEtapeProjet(
-            autre.id,
-            {
-              statut:
-                'a_faire',
-            }
-          )
-        }
-      }
+      return
     }
 
-    await mettreAJourEtapeProjet(
-      etape.id,
-      {
-        statut:
-          prochain,
-      }
-    )
+    const resultat =
+      await mettreAJourEtapeProjet(
+        etape.id,
+        {
+          titre,
+        }
+      )
+
+    if (!resultat) {
+      console.error(
+        '[HB+] Modification du titre de l’étape impossible.'
+      )
+      return
+    }
 
     await chargerEtapesProjet()
   }
 
 
   async function retirerEtape(etape) {
-    await supprimerEtapeProjet(
-      etape.id
+    if (!etape?.id || !projet?.id) {
+      return
+    }
+
+    const suppression =
+      await supprimerEtapeProjet(
+        etape.id
+      )
+
+    if (!suppression) {
+      console.error(
+        '[HB+] Suppression de l’étape impossible.'
+      )
+      return
+    }
+
+    /*
+     * Supprimer une étape modifie immédiatement
+     * la structure mathématique du projet.
+     *
+     * Les actions éventuellement concernées restent
+     * gérées par la source de vérité en base.
+     * Le moteur central doit donc recalculer le projet
+     * avant de refléter le résultat dans l'interface.
+     */
+    await synchroniserProgressionProjet(
+      projet.id
     )
 
     await chargerEtapesProjet()
+    await chargerTaches()
   }
 
 
@@ -349,10 +723,23 @@ function ProjetDetail({
       const resultat =
         await genererCheminProjetBrain({
           projet,
+
           objectif:
             objectifs,
+
           taches,
+
+          etapesActuelles:
+            etapesProjet,
+
+          mode:
+            'generation',
         })
+
+        console.log(
+          '[HB+ BRAIN PILOTAGE COMPLET]',
+          resultat
+        )
 
       if (
         resultat?.etapes?.length
@@ -375,52 +762,325 @@ function ProjetDetail({
       return
     }
 
-    await remplacerEtapesProjet({
-      utilisateur_id: uid,
-      projet_id: projet.id,
+    /*
+     * On mémorise les rattachements AVANT
+     * de remplacer les étapes.
+     */
+    const titreEtapeParId =
+      new Map(
+        etapesProjet.map(
+          (etape) => [
+            String(etape.id),
+            String(etape.titre || '').trim(),
+          ]
+        )
+      )
 
-      etapes:
-        cheminBrain.etapes.map(
-          (etape, index) => ({
-            titre:
-              etape.titre,
-
-            statut:
-              index === 0
-                ? 'en_cours'
-                : 'a_faire',
-
-            source:
-              'brain',
+    const rattachementsAvant =
+      taches
+        .filter(
+          (tache) => tache.etape_id
+        )
+        .map(
+          (tache) => ({
+            id: tache.id,
+            titreEtape:
+              titreEtapeParId.get(
+                String(tache.etape_id)
+              ) || '',
           })
-        ),
-    })
+        )
+
+    /*
+     * IMPORTANT :
+     * on détache avant suppression des anciennes étapes.
+     * Ainsi aucun etape_id obsolète ne peut survivre.
+     */
+    for (
+      const rattachement
+      of rattachementsAvant
+    ) {
+      await rangerIdeeDansEtapeEtSynchroniserProjet(
+        rattachement.id,
+        projet.id,
+        null
+      )
+    }
+
+    const nouvellesEtapes =
+      await remplacerEtapesProjet({
+        utilisateur_id: uid,
+        projet_id: projet.id,
+
+        etapes:
+          cheminBrain.etapes.map(
+            (etape, index) => ({
+              titre:
+                etape.titre,
+
+              statut:
+                index === 0
+                  ? 'en_cours'
+                  : 'a_faire',
+
+              source:
+                'brain',
+
+              deadline:
+                etape.deadline ||
+                null,
+            })
+          ),
+      })
+
+    if (
+      !Array.isArray(nouvellesEtapes) ||
+      !nouvellesEtapes.length
+    ) {
+      console.error(
+        '[HB+] Remplacement du Chemin Brain impossible'
+      )
+
+      await chargerTaches()
+      return
+    }
+
+    /*
+     * Une étape portant toujours exactement le même titre
+     * représente le même jalon en V1.
+     *
+     * Sinon la tâche reste volontairement À organiser.
+     */
+    const normaliserTitreEtape =
+      (value) =>
+        String(value || '')
+          .trim()
+          .toLocaleLowerCase('fr-FR')
+          .replace(/\\s+/g, ' ')
+
+    const nouvelleEtapeParTitre =
+      new Map(
+        nouvellesEtapes.map(
+          (etape) => [
+            normaliserTitreEtape(
+              etape.titre
+            ),
+            etape,
+          ]
+        )
+      )
+
+    for (
+      const rattachement
+      of rattachementsAvant
+    ) {
+      const titreNormalise =
+        normaliserTitreEtape(
+          rattachement.titreEtape
+        )
+
+      if (!titreNormalise) {
+        continue
+      }
+
+      const nouvelleEtape =
+        nouvelleEtapeParTitre.get(
+          titreNormalise
+        )
+
+      if (!nouvelleEtape?.id) {
+        continue
+      }
+
+      await rangerIdeeDansEtapeEtSynchroniserProjet(
+        rattachement.id,
+        projet.id,
+        nouvelleEtape.id
+      )
+    }
 
     setCheminBrain(null)
 
-    await chargerEtapesProjet()
+    /*
+     * Recharge finale depuis Supabase.
+     * chargerTaches déclenche ensuite
+     * synchroniserProgressionProjet().
+     */
+    await chargerTaches()
   }
 
 
   async function chargerTaches() {
     const data = await getElementsProjet(projet.id)
     const liste = data || []
+
+    console.log(
+      '[HB+ DEBUG] chargerTaches',
+      {
+        projetId: projet.id,
+        total: liste.length,
+        taches: liste.map((tache) => ({
+          id: tache.id,
+          titre: tache.texte || tache.titre,
+          etape_id: tache.etape_id,
+          archive: tache.archive,
+          statut: tache.statut,
+        })),
+      }
+    )
+
     setTaches(liste)
 
-    const completees = liste.filter((t) =>
-      t.traite === true ||
-      t.completee === true ||
-      t.statut === 'Terminée' ||
-      t.statut === 'Terminé'
-    ).length
-    const progression = liste.length > 0 ? Math.round((completees / liste.length) * 100) : Number(projet.progression || 0)
-    if (progression !== projet.progression) {
-      const projetMisAJour = { ...projet, progression }
-      await mettreAJourProjet(projet.id, { progression })
-      setProjet(projetMisAJour)
-      onMiseAJour?.(projetMisAJour)
+    /*
+     * Les actions viennent d'être rechargées.
+     * On synchronise maintenant :
+     *
+     * ACTIONS
+     *    ↓
+     * ÉTAPES
+     *    ↓
+     * ÉTAPE ACTIVE
+     *    ↓
+     * PROGRESSION PROJET
+     */
+    const synchronisation =
+      await synchroniserProgressionProjet(
+        projet.id,
+        {
+          listeTaches:
+            liste,
+        }
+      )
+
+
+    /*
+     * Le service métier a déjà persisté
+     * la source de vérité.
+     *
+     * Ici on ne fait que refléter immédiatement
+     * son résultat dans l'interface ouverte.
+     */
+
+    if (
+      synchronisation?.etapes
+    ) {
+      setEtapesProjet(
+        synchronisation.etapes
+      )
+    }
+
+
+    if (
+      Number.isFinite(
+        synchronisation?.progression
+      ) &&
+      Number(projet.progression || 0) !==
+        synchronisation.progression
+    ) {
+
+      const projetMisAJour = {
+        ...projet,
+
+        progression:
+          synchronisation.progression,
+      }
+
+
+      setProjet(
+        projetMisAJour
+      )
+
+
+      onMiseAJour?.(
+        projetMisAJour
+      )
     }
   }
+
+  /*
+   * ==========================================================
+   * TÂCHE → ÉTAPE DU CHEMIN
+   * ==========================================================
+   *
+   * La tâche reste l'objet central de `idees`.
+   * On modifie uniquement sa liaison `idees_projets.etape_id`.
+   */
+
+  // Utilisée par le bloc Organiser les actions (étape suivante).
+  async function rangerTacheDansEtape(
+    tache,
+    etapeId
+  ) {
+    if (!tache?.id || !projet?.id) return
+
+    const ancienneEtapeId =
+      tache.etape_id || null
+
+    const nouvelleEtapeId =
+      etapeId || null
+
+    if (
+      String(ancienneEtapeId || '') ===
+      String(nouvelleEtapeId || '')
+    ) {
+      return
+    }
+
+    /*
+     * Mise à jour optimiste :
+     * le déplacement est immédiatement visible.
+     */
+    setTaches((actuelles) =>
+      actuelles.map((item) =>
+        String(item.id) === String(tache.id)
+          ? {
+              ...item,
+              etape_id: nouvelleEtapeId,
+            }
+          : item
+      )
+    )
+
+    const resultat =
+      await rangerIdeeDansEtapeEtSynchroniserProjet(
+        tache.id,
+        projet.id,
+        nouvelleEtapeId
+      )
+
+    if (!resultat) {
+      /*
+       * Si Supabase refuse la modification,
+       * on recharge la source de vérité.
+       */
+      await chargerTaches()
+    }
+  }
+
+
+  const tachesParEtape =
+    new Map(
+      etapesProjet.map((etape) => [
+        String(etape.id),
+        taches.filter(
+          (tache) =>
+            String(tache.etape_id || '') ===
+            String(etape.id)
+        ),
+      ])
+    )
+
+
+
+  function tacheEstTerminee(tache) {
+    return (
+      tache?.traite === true ||
+      tache?.completee === true ||
+      tache?.statut === 'Terminée' ||
+      tache?.statut === 'Terminé'
+    )
+  }
+
 
   async function chargerRessources() {
     const [docs, notes, contactsLies, allContacts] = await Promise.all([
@@ -435,6 +1095,250 @@ function ProjetDetail({
     setTousContacts(Array.isArray(allContacts) ? allContacts : [])
   }
 
+  /*
+   * ==========================================================
+   * MODIFIER LE PROJET
+   * ==========================================================
+   */
+
+  function ouvrirEditionProjet() {
+    setBrouillonEditionProjet({
+      nom:
+        projet.nom || '',
+
+      description:
+        projet.description || '',
+
+      objectif:
+        objectifs || '',
+
+      deadline:
+        projet.deadline || '',
+
+      statut:
+        projet.statut || 'En cours',
+
+      impact:
+        Number(
+          projet.impact || 3
+        ),
+    })
+
+    setEditionProjetOuverte(true)
+  }
+
+
+  async function sauvegarderEditionProjet() {
+    const nom =
+      brouillonEditionProjet.nom.trim()
+
+    if (!nom || sauvegardeProjetEnCours) {
+      return
+    }
+
+
+    const nouveauContexte = {
+      nom,
+
+      description:
+        brouillonEditionProjet.description.trim(),
+
+      deadline:
+        brouillonEditionProjet.deadline || null,
+
+      statut:
+        brouillonEditionProjet.statut || 'En cours',
+
+      impact:
+        Number(
+          brouillonEditionProjet.impact || 3
+        ),
+    }
+
+
+    const nouvelObjectif =
+      brouillonEditionProjet.objectif.trim()
+
+
+    /*
+     * Brain n'est relancé que si le CONTEXTE
+     * directeur a réellement changé.
+     */
+    const contexteModifie =
+      nouveauContexte.nom !==
+        (projet.nom || '') ||
+
+      nouveauContexte.description !==
+        (projet.description || '') ||
+
+      nouveauContexte.deadline !==
+        (projet.deadline || null) ||
+
+      nouvelObjectif !==
+        String(objectifs || '').trim()
+
+
+    const ancienContexteBrain = {
+      nom:
+        projet.nom || '',
+
+      description:
+        projet.description || '',
+
+      objectif:
+        String(objectifs || '').trim(),
+
+      deadline:
+        projet.deadline || null,
+    }
+
+
+    setSauvegardeProjetEnCours(true)
+
+    try {
+
+      /*
+       * 1. SUPABASE = source de vérité.
+       */
+      const resultat =
+        await mettreAJourProjet(
+          projet.id,
+          nouveauContexte
+        )
+
+
+      if (!resultat) {
+        throw new Error(
+          'Modification du projet impossible'
+        )
+      }
+
+
+      /*
+       * 2. OBJECTIF.
+       *
+       * Il possède déjà son mécanisme Supabase
+       * dédié.
+       */
+      if (
+        nouvelObjectif !==
+        String(objectifs || '').trim()
+      ) {
+        await setObjectifsProjet(
+          projet.id,
+          nouvelObjectif
+        )
+
+        setObjectifs(
+          nouvelObjectif
+        )
+      }
+
+
+      /*
+       * 3. Mise à jour immédiate de l'objet
+       * affiché.
+       */
+      const projetMisAJour = {
+        ...projet,
+        ...nouveauContexte,
+        objectifs:
+          nouvelObjectif,
+      }
+
+
+      setProjet(
+        projetMisAJour
+      )
+
+      onMiseAJour?.(
+        projetMisAJour
+      )
+
+      setEditionProjetOuverte(false)
+
+
+      /*
+       * ======================================================
+       * 4. RÉANALYSE BRAIN
+       * ======================================================
+       *
+       * IMPORTANT :
+       *
+       * Brain ne modifie RIEN ici.
+       *
+       * Il génère uniquement une proposition qui sera affichée
+       * dans le Chemin existant et devra ensuite être validée
+       * par l'utilisatrice.
+       */
+      if (contexteModifie) {
+        setBrainCheminCharge(true)
+
+        try {
+          const proposition =
+            await genererCheminProjetBrain({
+              projet:
+                projetMisAJour,
+
+              objectif:
+                nouvelObjectif,
+
+              taches,
+
+              etapesActuelles:
+                etapesProjet,
+
+              mode:
+                'reconciliation',
+
+              ancienContexte:
+                ancienContexteBrain,
+            })
+
+            console.log(
+              '[HB+ BRAIN RECONCILIATION COMPLETE]',
+              proposition
+            )
+
+
+          if (
+            proposition?.etapes?.length
+          ) {
+            setCheminBrain({
+              ...proposition,
+
+              contexte_reanalyse:
+                true,
+            })
+          }
+
+        } catch (error) {
+          console.error(
+            '[HB+] Réanalyse Brain après modification projet :',
+            error
+          )
+
+        } finally {
+          setBrainCheminCharge(false)
+        }
+      }
+
+    } catch (error) {
+      console.error(
+        '[HB+] Modification projet :',
+        error
+      )
+
+      window.alert(
+        'Le projet n’a pas pu être modifié.'
+      )
+
+    } finally {
+      setSauvegardeProjetEnCours(false)
+    }
+  }
+
+
   // ── Impact (édition rapide) ──
   async function changerImpact(valeur) {
     const projetMisAJour = { ...projet, impact: valeur }
@@ -447,6 +1351,67 @@ function ProjetDetail({
   // ── Éléments liés au projet ──
   // V1 : aucune création ici. Tout naît dans la Banque / Décharge, puis
   // l'IA (ou l'utilisatrice) rattache le même objet central au projet.
+  async function modifierTacheProjet(tache, nouveauTexte) {
+    const texte = nouveauTexte?.trim()
+
+    if (
+      !tache?.id ||
+      !texte ||
+      texte === tache.texte
+    ) {
+      return
+    }
+
+    const resultat =
+      await mettreAJourIdeeEtSynchroniserProjet(
+        tache.id,
+        {
+          texte,
+        }
+      )
+
+    if (!resultat) {
+      console.error(
+        '[HB+] Modification de l’action impossible.'
+      )
+      return
+    }
+
+    await chargerTaches()
+  }
+
+
+  async function supprimerTacheProjet(tache) {
+    if (!tache?.id || !uid) return
+
+    const ok =
+      window.confirm(
+        `Supprimer définitivement l’action « ${
+          tache.texte ||
+          tache.titre ||
+          'Action'
+        } » ?`
+      )
+
+    if (!ok) return
+
+    const resultat =
+      await supprimerIdeeEtSynchroniserProjet(
+        uid,
+        tache.id
+      )
+
+    if (!resultat) {
+      console.error(
+        '[HB+] Suppression de l’action impossible.'
+      )
+      return
+    }
+
+    await chargerTaches()
+  }
+
+
   async function toggleTache(tache) {
     const estTerminee =
       tache.traite === true ||
@@ -466,12 +1431,12 @@ function ProjetDetail({
         }
 
     if (estTerminee) {
-      await mettreAJourIdee(
+      await mettreAJourIdeeEtSynchroniserProjet(
         tache.id,
         modifications
       )
     } else {
-      await terminerIdeeAvecSynchronisationTop3(
+      await terminerIdeeEtSynchroniserProjet(
         uid,
         tache.id,
         {
@@ -481,49 +1446,6 @@ function ProjetDetail({
       )
     }
 
-    await chargerTaches()
-  }
-
-  async function archiverTacheProjet(tache) {
-    if (!tache?.id || !uid) return
-
-    const titre =
-      tache.texte ||
-      tache.titre ||
-      'cette tâche'
-
-    const ok =
-      window.confirm(
-        `Envoyer « ${titre} » dans la corbeille ?`
-      )
-
-    if (!ok) return
-
-    const archived =
-      await archiverIdeeAvecSynchronisation(
-        uid,
-        tache.id,
-        {
-          raison_sortie:
-            'Tâche archivée depuis son projet.',
-        }
-      )
-
-    if (!archived) {
-      console.error(
-        '[HB+] Archivage tâche projet impossible.'
-      )
-      return
-    }
-
-    /*
-     * La fonction métier a déjà :
-     * - archivé l'idée centrale
-     * - retiré sa liaison projet
-     * - retiré son éventuelle présence TOP 3
-     *
-     * On rafraîchit simplement l'interface.
-     */
     await chargerTaches()
   }
 
@@ -869,6 +1791,155 @@ function ProjetDetail({
     suggestionsBrainProjet()
 
 
+  async function ajouterTacheAuProjet(etapeId = null) {
+    const texte = nouvelleTacheProjet.trim()
+
+    if (
+      !uid ||
+      !projet?.id ||
+      !texte ||
+      ajoutTacheProjetEnCours
+    ) {
+      return
+    }
+
+    setAjoutTacheProjetEnCours(true)
+
+    try {
+      const cree =
+        await sauvegarderIdee({
+          utilisateur_id: uid,
+          texte,
+          type: 'Tâche',
+          statut: 'Active',
+          archive: false,
+          traite: false,
+          est_top3: false,
+          date_creation:
+            dateLocaleKey(),
+        })
+
+      const nouvelleIdee =
+        Array.isArray(cree)
+          ? cree[0]
+          : cree
+
+      if (!nouvelleIdee?.id) {
+        throw new Error(
+          'Création de la tâche impossible'
+        )
+      }
+
+      /*
+       * 1. L'objet central est lié au projet.
+       */
+      const lien =
+        await lierIdeeEtSynchroniserProjet(
+          nouvelleIdee.id,
+          projet.id
+        )
+
+      if (!lien) {
+        throw new Error(
+          'Rattachement au projet impossible'
+        )
+      }
+
+      /*
+       * 2. Déterminer le jalon auquel appartient
+       *    immédiatement la nouvelle action.
+       *
+       * Priorité :
+       * - étape demandée explicitement ;
+       * - étape actuellement en cours ;
+       * - dernière étape terminée si le projet
+       *   était déjà arrivé au bout ;
+       * - première étape disponible en secours.
+       */
+      const etapeDemandee =
+        etapeId
+          ? etapesProjet.find(
+              (etape) =>
+                String(etape.id) ===
+                String(etapeId)
+            ) || null
+          : null
+
+      const etapeEnCours =
+        etapesProjet.find(
+          (etape) =>
+            etape.statut === 'en_cours'
+        ) || null
+
+      const derniereEtapeTerminee =
+        [...etapesProjet]
+          .reverse()
+          .find(
+            (etape) =>
+              etape.statut === 'terminee'
+          ) || null
+
+      const etapeCible =
+        etapeDemandee ||
+        etapeEnCours ||
+        derniereEtapeTerminee ||
+        etapesProjet[0] ||
+        null
+
+      /*
+       * 3. Le rangement passe impérativement
+       *    par le moteur central de progression.
+       *
+       * Une action Active dans une étape auparavant
+       * terminée doit donc provoquer sa réouverture
+       * et faire redescendre la progression.
+       */
+      if (etapeCible?.id) {
+        const rangement =
+          await rangerIdeeDansEtapeEtSynchroniserProjet(
+            nouvelleIdee.id,
+            projet.id,
+            etapeCible.id
+          )
+
+        if (!rangement) {
+          console.error(
+            '[HB+] Nouvelle action créée mais rangement dans étape impossible'
+          )
+        }
+      }
+
+      console.log(
+        '[HB+ DEBUG] nouvelle tâche créée',
+        {
+          idee: nouvelleIdee,
+          lien,
+          etapeCible:
+            etapeCible?.id || null,
+          ancienStatutEtape:
+            etapeCible?.statut || null,
+        }
+      )
+
+      setNouvelleTacheProjet('')
+
+      /*
+       * Recharge de la source de vérité.
+       * chargerTaches() relance également
+       * synchroniserProgressionProjet().
+       */
+      await chargerTaches()
+    } catch (error) {
+      console.error(
+        '[HB+] Ajout tâche au projet :',
+        error
+      )
+    } finally {
+      setAjoutTacheProjetEnCours(false)
+    }
+  }
+
+
   async function accepterSuggestionBrain(suggestion) {
     if (!uid || !projet?.id || !suggestion?.texte) return
 
@@ -883,7 +1954,6 @@ function ProjetDetail({
         await sauvegarderIdee({
           utilisateur_id: uid,
           texte: suggestion.texte,
-          titre: suggestion.texte,
           type: 'Tâche',
           statut: 'Active',
           archive: false,
@@ -908,7 +1978,7 @@ function ProjetDetail({
        * Même objet central, simplement lié au projet.
        */
       const lien =
-        await lierElementAProjet(
+        await lierIdeeEtSynchroniserProjet(
           nouvelleIdee.id,
           projet.id
         )
@@ -952,20 +2022,6 @@ function ProjetDetail({
 
 
   const activiteRecente = [
-
-    ...notesProjet.map((note) => ({
-      id: `note-${note.id}`,
-      type: 'note',
-      titre: 'Note ajoutée',
-      detail:
-        note.contenu ||
-        'Nouvelle note',
-      date:
-        dateActivite(
-          note.created_at
-        ),
-    })),
-
 
     ...documents.map((document) => ({
       id: `document-${document.id}`,
@@ -1027,6 +2083,7 @@ function ProjetDetail({
             tache.created_at ||
             tache.date_creation
           ),
+          tache,
       })),
 
   ]
@@ -1170,6 +2227,23 @@ function ProjetDetail({
                     {documents.length}
                   </strong>
                 )}
+              </button>
+
+
+              <button
+                type="button"
+                className="hb-project-v2-edit-project"
+                onClick={ouvrirEditionProjet}
+                title="Modifier le projet"
+                aria-label="Modifier le projet"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+                  <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21H9.6v-.1A1.7 1.7 0 0 0 8.5 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3V9.6h.1A1.7 1.7 0 0 0 4.6 8.5a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1A1.7 1.7 0 0 0 15.5 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.1.37.3.72.6 1 .3.28.68.42 1.1.4h.1v4h-.1a1.7 1.7 0 0 0-1.7.6Z" />
+                </svg>
               </button>
 
 
@@ -1339,7 +2413,68 @@ function ProjetDetail({
             ÉTAPES + ACTIVITÉ
             ================================================== */}
 
-        <div className="hb-project-v2-workspace">
+        <ProjectWorkspaceV2
+          projet={projet}
+
+          progression={progression}
+
+          objectifs={objectifs}
+          setObjectifs={setObjectifs}
+          objectifEdition={objectifEdition}
+          setObjectifEdition={setObjectifEdition}
+          mettreAJourObjectifs={mettreAJourObjectifs}
+
+          etapesProjet={etapesProjet}
+
+          cheminBrain={cheminBrain}
+          setCheminBrain={setCheminBrain}
+          brainCheminCharge={brainCheminCharge}
+
+          ajoutEtapeOuvert={ajoutEtapeOuvert}
+          setAjoutEtapeOuvert={setAjoutEtapeOuvert}
+
+          nouvelleEtape={nouvelleEtape}
+          setNouvelleEtape={setNouvelleEtape}
+
+          modifierTitreEtape={modifierTitreEtape}
+          modifierDeadlineEtape={modifierDeadlineEtape}
+          retirerEtape={retirerEtape}
+          ajouterEtapeManuelle={ajouterEtapeManuelle}
+          demanderCheminBrain={demanderCheminBrain}
+          validerCheminBrain={validerCheminBrain}
+
+          taches={taches}
+          tacheEstTerminee={tacheEstTerminee}
+          toggleTache={toggleTache}
+          rangerTacheDansEtape={rangerTacheDansEtape}
+          modifierTacheProjet={modifierTacheProjet}
+          supprimerTacheProjet={supprimerTacheProjet}
+          onOpenIdee={onOpenIdee}
+
+          nouvelleTacheProjet={nouvelleTacheProjet}
+          setNouvelleTacheProjet={setNouvelleTacheProjet}
+          ajoutTacheProjetEnCours={ajoutTacheProjetEnCours}
+          ajouterTacheAuProjet={ajouterTacheAuProjet}
+
+          activiteRecente={activiteRecente}
+
+          nouvelleNote={nouvelleNote}
+          setNouvelleNote={setNouvelleNote}
+          ajouterNote={ajouterNote}
+          retirerNote={retirerNote}
+
+          dateNote={dateNote}
+          formatActivite={formatActivite}
+        />
+
+
+        {/*
+          Ancien workspace conservé temporairement comme filet
+          de sécurité pendant la validation de la nouvelle fiche.
+        */}
+        <div
+          className="hb-project-v2-workspace-legacy"
+        >
 
           <div className="hb-project-v2-workspace-main">
 
@@ -1350,338 +2485,417 @@ function ProjetDetail({
               ================================================== */}
 
           <section
-            className="hb-project-v2-card"
-            data-tour="projet-taches"
-          >
+              className="hb-project-v2-card hb-project-actions-panel"
+              data-tour="projet-taches"
+            >
 
-            <div className="hb-project-v2-section-head">
+              <div className="hb-project-v2-section-head">
 
-              <div>
-                <span>
-                  PROCHAINES ÉTAPES
-                </span>
+                <div>
+                  <span>ACTIONS DU PROJET</span>
 
-                <h2>
-                  Ce qui peut faire avancer le projet
-                </h2>
+                  <h2>
+                    Faire avancer le projet
+                  </h2>
+
+                  <p className="hb-project-actions-intro">
+                    Organise les actions selon les étapes du chemin.
+                  </p>
+                </div>
+
+                <small>
+                  {taches.length}
+                </small>
+
               </div>
 
-              <small>
-                {tachesOuvertes.length}
-              </small>
 
-            </div>
+              <div className="hb-project-action-create">
 
+                <input
+                  type="text"
+                  value={nouvelleTacheProjet}
+                  onChange={(event) =>
+                    setNouvelleTacheProjet(
+                      event.target.value
+                    )
+                  }
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === 'Enter' &&
+                      nouvelleTacheProjet.trim()
+                    ) {
+                      ajouterTacheAuProjet()
+                    }
+                  }}
+                  placeholder="Ajouter une action à ce projet..."
+                  disabled={ajoutTacheProjetEnCours}
+                />
 
-            <div className="hb-project-v2-next-list">
+                <button
+                  type="button"
+                  onClick={ajouterTacheAuProjet}
+                  disabled={
+                    !nouvelleTacheProjet.trim() ||
+                    ajoutTacheProjetEnCours
+                  }
+                >
+                  {ajoutTacheProjetEnCours
+                    ? 'Ajout...'
+                    : '+ Ajouter'}
+                </button>
 
-              {/* TÂCHES RÉELLES */}
-
-              {tachesOuvertes
-                .slice(0, 4)
-                .map((tache) => (
-
-                  <div
-                    key={`task-${tache.id}`}
-                    className="hb-project-v2-next-row"
-                  >
-
-                    <button
-                      type="button"
-                      className="hb-project-v2-next-check"
-                      aria-label={`Terminer ${tache.texte || tache.titre || 'cette tâche'}`}
-                      title="Marquer comme terminée"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        toggleTache(tache)
-                      }}
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onOpenIdee?.(tache)
-                      }
-                      style={{
-                        all: 'unset',
-                        display: 'contents',
-                        cursor: 'pointer',
-                      }}
-                    >
-
-                      <div className="hb-project-v2-next-copy">
-
-                        <strong>
-                          {tache.texte ||
-                            tache.titre ||
-                            'Tâche'}
-                        </strong>
-
-                        <small>
-                          Tâche · Banque à idées
-                        </small>
-
-                      </div>
-
-                      <span className="hb-project-v2-next-arrow">
-                        →
-                      </span>
-
-                    </button>
-
-                    <button
-                      type="button"
-                      className="hb-project-v2-next-trash"
-                      aria-label={`Mettre ${tache.texte || tache.titre || 'cette tâche'} dans la corbeille`}
-                      title="Mettre dans la corbeille"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        archiverTacheProjet(tache)
-                      }}
-                    >
-                      ⌫
-                    </button>
-
-                  </div>
-
-                ))}
+              </div>
 
 
-              {/* SUGGESTIONS BRAIN */}
+              <div className="hb-project-actions-list">
 
-              {suggestionsBrain.map(
-                (suggestion) => (
+                {taches.length ? (
 
-                  <div
-                    key={suggestion.id}
-                    className="hb-project-v2-next-row hb-project-v2-next-row--brain"
-                  >
+                  taches.map((tache) => {
 
-                    <span className="hb-project-v2-brain-mark">
-                      ✦
-                    </span>
+                    const terminee =
+                      tacheEstTerminee(tache)
 
-                    <div className="hb-project-v2-next-copy">
+                    const indexEtape =
+                      etapesProjet.findIndex(
+                        (etape) =>
+                          String(etape.id) ===
+                          String(tache.etape_id || '')
+                      )
 
-                      <strong>
-                        {suggestion.texte}
-                      </strong>
+                    const etapeLiee =
+                      indexEtape >= 0
+                        ? etapesProjet[indexEtape]
+                        : null
 
-                      <small>
-                        Suggestion Brain · {suggestion.raison}
-                      </small>
+                    return (
 
-                    </div>
+                      <article
+                        key={`project-action-${tache.id}`}
+                        className={`hb-project-action-row ${
+                          terminee ? 'is-done' : ''
+                        } ${
+                          !etapeLiee
+                            ? 'is-unassigned'
+                            : ''
+                        }`}
+                      >
 
-                    <button
-                      type="button"
-                      className="hb-project-v2-brain-add"
-                      disabled={
-                        suggestionEnCours ===
-                        suggestion.id
-                      }
-                      onClick={() =>
-                        accepterSuggestionBrain(
-                          suggestion
-                        )
-                      }
-                    >
-                      {suggestionEnCours ===
-                      suggestion.id
-                        ? '…'
-                        : '+ Ajouter'}
-                    </button>
-
-                  </div>
-
-                )
-              )}
+                        <button
+                          type="button"
+                          className="hb-project-action-check"
+                          onClick={() =>
+                            toggleTache(tache)
+                          }
+                        >
+                          {terminee ? '✓' : ''}
+                        </button>
 
 
-              {!tachesOuvertes.length &&
-                !suggestionsBrain.length && (
+                        <button
+                          type="button"
+                          className="hb-project-action-content"
+                          onClick={() =>
+                            onOpenIdee?.(tache)
+                          }
+                        >
+
+                          <strong>
+                            {tache.texte ||
+                              tache.titre ||
+                              'Action'}
+                          </strong>
+
+                          <span>
+                            {etapeLiee
+                              ? `Étape ${String(
+                                  indexEtape + 1
+                                ).padStart(
+                                  2,
+                                  '0'
+                                )} · ${etapeLiee.titre}`
+                              : 'À organiser'}
+                          </span>
+
+                        </button>
+
+
+                        <select
+                          value={
+                            tache.etape_id || ''
+                          }
+                          onChange={(event) =>
+                            rangerTacheDansEtape(
+                              tache,
+                              event.target.value ||
+                                null
+                            )
+                          }
+                        >
+
+                          <option value="">
+                            À organiser
+                          </option>
+
+                          {etapesProjet.map(
+                            (etape, index) => (
+                              <option
+                                key={etape.id}
+                                value={etape.id}
+                              >
+                                {String(
+                                  index + 1
+                                ).padStart(
+                                  2,
+                                  '0'
+                                )}
+                                {' · '}
+                                {etape.titre}
+                              </option>
+                            )
+                          )}
+
+                        </select>
+
+                      </article>
+
+                    )
+                  })
+
+                ) : (
 
                   <div className="hb-project-v2-empty">
-                    Rien ne réclame ton attention pour le moment.
+                    Aucune action liée à ce projet.
                   </div>
 
                 )}
 
-            </div>
-
-          </section>
-
-
-
-          {/* ==================================================
-              ACTIVITÉ RÉCENTE
-              ================================================== */}
-
-          <section className="hb-project-v2-card">
-
-            <div className="hb-project-v2-section-head">
-
-              <div>
-                <span>
-                  ACTIVITÉ RÉCENTE
-                </span>
-
-                <h2>
-                  Ce qui s’est passé
-                </h2>
               </div>
 
-            </div>
+            </section>
 
 
-            <div className="hb-project-v2-activity">
+            <section className="hb-project-v2-notes hb-project-history">
 
-              {activiteRecente.length ? (
+              <div className="hb-project-v2-section-head">
 
-                activiteRecente.map(
-                  (item) => (
+                <div>
+                  <span>MÉMOIRE DU PROJET</span>
 
-                    <div
-                      key={item.id}
-                      className={`hb-project-v2-activity-row is-${item.type}`}
-                    >
+                  <h2>
+                    Historique
+                  </h2>
 
-                      <span className="hb-project-v2-activity-dot" />
-
-                      <div>
-
-                        <strong>
-                          {item.titre}
-                        </strong>
-
-                        <p>
-                          {item.detail}
-                        </p>
-
-                        <small>
-                          {formatActivite(
-                            item.date
-                          )}
-                        </small>
-
-                      </div>
-
-                    </div>
-
-                  )
-                )
-
-              ) : (
-
-                <div className="hb-project-v2-empty">
-                  L’activité du projet apparaîtra ici.
+                  <p className="hb-project-actions-intro">
+                    Notes, décisions et avancées au même endroit.
+                  </p>
                 </div>
 
-              )}
+                <small>
+                  {notesProjet.length +
+                    activiteRecente.length}
+                </small>
 
-            </div>
+              </div>
 
-          </section>
+
+              <div className="hb-project-v2-note-input">
+
+                <input
+                  value={nouvelleNote}
+                  onChange={(event) =>
+                    setNouvelleNote(
+                      event.target.value
+                    )
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      ajouterNote()
+                    }
+                  }}
+                  placeholder="Ajouter une note, une décision, un contexte..."
+                />
+
+                <button
+                  type="button"
+                  onClick={ajouterNote}
+                  disabled={!nouvelleNote.trim()}
+                >
+                  Ajouter
+                </button>
+
+              </div>
+
+
+              <div className="hb-project-history-list">
+
+                {(() => {
+
+                  const historique = [
+                    ...activiteRecente.map(
+                      (item) => ({
+                        id: `activity-${item.id}`,
+                        kind: 'activity',
+                        date: item.date,
+                        item,
+                      })
+                    ),
+
+                    ...notesProjet.map(
+                      (note) => ({
+                        id: `note-${note.id}`,
+                        kind: 'note',
+                        date: note.created_at,
+                        note,
+                      })
+                    ),
+                  ].sort((a, b) => {
+
+                    const aTime =
+                      new Date(a.date || 0).getTime()
+
+                    const bTime =
+                      new Date(b.date || 0).getTime()
+
+                    return (
+                      (Number.isFinite(bTime)
+                        ? bTime
+                        : 0) -
+                      (Number.isFinite(aTime)
+                        ? aTime
+                        : 0)
+                    )
+                  })
+
+
+                  if (!historique.length) {
+                    return (
+                      <div className="hb-project-v2-empty">
+                        L’historique du projet apparaîtra ici.
+                      </div>
+                    )
+                  }
+
+
+                  return historique.map(
+                    (entry) => {
+
+                      if (entry.kind === 'note') {
+
+                        const note =
+                          entry.note
+
+                        return (
+                          <article
+                            key={entry.id}
+                            className="hb-project-history-item is-note"
+                          >
+
+                            <div className="hb-project-history-marker">
+                              N
+                            </div>
+
+                            <div className="hb-project-history-content">
+
+                              <header>
+                                <small>
+                                  {dateNote(
+                                    note.created_at
+                                  )}
+                                  {note.auteur_nom
+                                    ? ` · ${note.auteur_nom}`
+                                    : ''}
+                                </small>
+
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    retirerNote(note.id)
+                                  }
+                                >
+                                  ×
+                                </button>
+                              </header>
+
+                              <p>
+                                {note.contenu}
+                              </p>
+
+                            </div>
+
+                          </article>
+                        )
+                      }
+
+
+                      const item =
+                        entry.item
+
+                      return (
+                        <article
+                          key={entry.id}
+                          className="hb-project-history-item is-activity"
+                        >
+
+                          <div className="hb-project-history-marker">
+                            {item.type === 'task'
+                              ? '✓'
+                              : '•'}
+                          </div>
+
+                          <div className="hb-project-history-content">
+
+                            <strong>
+                              {item.titre}
+                            </strong>
+
+                            {item.detail && (
+                              <p>
+                                {item.detail}
+                              </p>
+                            )}
+
+                            <small>
+                              {formatActivite(
+                                item.date
+                              )}
+                            </small>
+
+                            {item.type === 'task' &&
+                              item.tache && (
+                                <button
+                                  type="button"
+                                  className="hb-project-history-reactivate"
+                                  onClick={() =>
+                                    toggleTache(
+                                      item.tache
+                                    )
+                                  }
+                                >
+                                  ↺ Réactiver
+                                </button>
+                              )}
+
+                          </div>
+
+                        </article>
+                      )
+                    }
+                  )
+
+                })()}
+
+              </div>
+
+            </section>
+
+          </div>
 
         </div>
 
 
-        {/* ==================================================
-            NOTES
-            ================================================== */}
-
-        <section className="hb-project-v2-notes">
-
-          <div className="hb-project-v2-section-head">
-
-            <div>
-              <span>MÉMOIRE DU PROJET</span>
-              <h2>Notes</h2>
-            </div>
-
-            <small>
-              {notesProjet.length}
-            </small>
-
-          </div>
-
-
-          <div className="hb-project-v2-note-input">
-
-            <input
-              value={nouvelleNote}
-              onChange={(e) =>
-                setNouvelleNote(e.target.value)
-              }
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  ajouterNote()
-                }
-              }}
-              placeholder="Ajouter une note, une décision, un contexte..."
-            />
-
-            <button
-              type="button"
-              onClick={ajouterNote}
-              disabled={!nouvelleNote.trim()}
-            >
-              Ajouter
-            </button>
-
-          </div>
-
-
-          <div className="hb-project-v2-notes-list">
-
-            {notesProjet.length ? (
-
-              notesProjet.map((note) => (
-                <article
-                  key={note.id}
-                  className="hb-project-v2-note"
-                >
-
-                  <header>
-                    <small>
-                      {dateNote(note.created_at)}
-                      {note.auteur_nom
-                        ? ` · ${note.auteur_nom}`
-                        : ''}
-                    </small>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        retirerNote(note.id)
-                      }
-                    >
-                      ×
-                    </button>
-                  </header>
-
-                  <p>
-                    {note.contenu}
-                  </p>
-
-                </article>
-              ))
-
-            ) : (
-
-              <div className="hb-project-v2-empty">
-                Ta première note commencera l’historique du projet.
-              </div>
-
-            )}
-
-          </div>
-
-        </section>
-
-          </div>
-
-          <aside className="hb-project-v2-workspace-side">
+            <aside className="hb-project-v2-workspace-side">
 
 <section className="hb-project-v2-roadmap">
 
@@ -1773,73 +2987,187 @@ function ProjetDetail({
 
           <div className="hb-project-v2-roadmap-line">
 
-            {etapesProjet.length ? (
+            {etapesProjet.length && !cheminBrain ? (
 
               <>
-                {etapesProjet.map((etape, index) => {
+                <div
+                  className="hb-path-v4"
+                  style={{
+                    '--hb-path-count':
+                      Math.max(
+                        1,
+                        etapesProjet.length
+                      ),
+                  }}
+                >
 
-                  const done =
-                    etape.statut === 'terminee'
-
-                  const current =
-                    etape.statut === 'en_cours'
-
-                  return (
-                    <div
-                      key={etape.id}
-                      className={`hb-project-v2-roadmap-step ${
-                        done
-                          ? 'is-done'
-                          : current
-                            ? 'is-current'
-                            : ''
-                      }`}
-                    >
-
-                      <button
-                        type="button"
-                        className="hb-project-v2-roadmap-dot"
-                        onClick={() =>
-                          changerStatutEtape(etape)
-                        }
-                        title="Changer le statut"
-                      >
-                        {done ? '✓' : index + 1}
-                      </button>
+                  <div className="hb-path-v4-track" />
 
 
-                      <strong>
-                        {etape.titre}
-                      </strong>
+                  {etapesProjet.map(
+                    (etape, index) => {
+
+                      const done =
+                        etape.statut ===
+                        'terminee'
+
+                      const current =
+                        etape.statut ===
+                        'en_cours'
+
+                      const actions =
+                        tachesParEtape.get(
+                          String(etape.id)
+                        ) || []
+
+                      const actionsTerminees =
+                        actions.filter(
+                          tacheEstTerminee
+                        ).length
+
+                      return (
+                        <div
+                          key={etape.id}
+                          className={`hb-path-v4-step ${
+                            done
+                              ? 'is-done'
+                              : current
+                                ? 'is-current'
+                                : ''
+                          }`}
+                        >
+
+                          <button
+                            type="button"
+                            className="hb-path-v4-dot"
+                            title="Statut calculé automatiquement à partir des actions"
+                            disabled
+                          >
+                            {done
+                              ? '✓'
+                              : index + 1}
+                          </button>
 
 
-                      <small>
-                        {current
-                          ? 'Tu es ici'
-                          : etape.source === 'brain'
-                            ? 'Proposé par Brain'
-                            : ''}
-                      </small>
+                          <div className="hb-path-v4-copy">
+
+                            <strong>
+                              {etape.titre}
+                            </strong>
 
 
-                      <button
-                        type="button"
-                        className="hb-project-path-delete"
-                        onClick={() =>
-                          retirerEtape(etape)
-                        }
-                        title="Supprimer cette étape"
-                      >
-                        ×
-                      </button>
+                            <small>
+                              {current
+                                ? 'TU ES ICI'
+                                : done
+                                  ? 'TERMINÉE'
+                                  : 'À VENIR'}
+                            </small>
 
+
+                            {actions.length > 0 && (
+                              <span>
+                                {actionsTerminees}
+                                /
+                                {actions.length}
+                                {' '}
+                                action
+                                {actions.length > 1
+                                  ? 's'
+                                  : ''}
+                              </span>
+                            )}
+
+                          </div>
+
+
+                          <button
+                            type="button"
+                            className="hb-path-v4-delete"
+                            onClick={() =>
+                              retirerEtape(
+                                etape
+                              )
+                            }
+                            aria-label={`Supprimer ${etape.titre}`}
+                            title="Supprimer cette étape"
+                          >
+                            ×
+                          </button>
+
+                        </div>
+                      )
+                    }
+                  )}
+
+                </div>
+
+
+                {suggestionsBrain.length > 0 && (
+                  <div className="hb-project-roadmap-brain">
+
+                    <div className="hb-project-roadmap-brain-head">
+                      <span className="hb-project-v2-brain-mark">
+                        ✦
+                      </span>
+
+                      <div>
+                        <span>
+                          BRAIN · SUGGESTIONS
+                        </span>
+
+                        <strong>
+                          Pour faire avancer le projet
+                        </strong>
+                      </div>
                     </div>
-                  )
-                })}
+
+                    <div className="hb-project-roadmap-brain-list">
+                      {suggestionsBrain.map(
+                        (suggestion) => (
+                          <div
+                            key={`roadmap-${suggestion.id}`}
+                            className="hb-project-roadmap-brain-item"
+                          >
+                            <div>
+                              <strong>
+                                {suggestion.texte}
+                              </strong>
+
+                              <small>
+                                {suggestion.raison}
+                              </small>
+                            </div>
+
+                            <button
+                              type="button"
+                              disabled={
+                                suggestionEnCours ===
+                                suggestion.id
+                              }
+                              onClick={() =>
+                                accepterSuggestionBrain(
+                                  suggestion
+                                )
+                              }
+                            >
+                              {suggestionEnCours ===
+                              suggestion.id
+                                ? '…'
+                                : '+ Ajouter'}
+                            </button>
+                          </div>
+                        )
+                      )}
+                    </div>
+
+                  </div>
+                )}
 
 
                 {!ajoutEtapeOuvert ? (
 
+                  <>
                   <button
                     type="button"
                     className="hb-project-path-add"
@@ -1850,6 +3178,18 @@ function ProjetDetail({
                     + Ajouter une étape
                   </button>
 
+                    <button
+                      type="button"
+                      className="hb-project-path-add hb-project-path-brain-trigger"
+                      disabled={brainCheminCharge}
+                      onClick={demanderCheminBrain}
+                    >
+                      {brainCheminCharge
+                        ? 'Brain réfléchit…'
+                        : '✦ Brain me propose un nouveau chemin'}
+                    </button>
+
+                  </>
                 ) : (
 
                   <div className="hb-project-path-add-form">
@@ -2055,6 +3395,479 @@ function ProjetDetail({
 
       </div>
 
+      {editionProjetOuverte && (
+
+        <div
+          className="hb-project-edit-backdrop"
+          onMouseDown={(event) => {
+            if (
+              event.target ===
+              event.currentTarget
+            ) {
+              setEditionProjetOuverte(false)
+            }
+          }}
+        >
+
+          <section
+            className="hb-project-edit-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Modifier le projet"
+          >
+
+            <header className="hb-project-edit-head">
+
+              <div>
+                <span>
+                  PARAMÈTRES DU PROJET
+                </span>
+
+                <h2>
+                  Modifier le projet
+                </h2>
+
+                <p>
+                  Brain réanalysera le chemin si le contexte du projet change.
+                </p>
+              </div>
+
+
+              <button
+                type="button"
+                className="hb-project-edit-close"
+                onClick={() =>
+                  setEditionProjetOuverte(false)
+                }
+              >
+                ×
+              </button>
+
+            </header>
+
+
+            <div className="hb-project-edit-form">
+
+              <label>
+                <span>Nom du projet</span>
+
+                <input
+                  type="text"
+                  value={
+                    brouillonEditionProjet.nom
+                  }
+                  onChange={(event) =>
+                    setBrouillonEditionProjet(
+                      (actuel) => ({
+                        ...actuel,
+                        nom:
+                          event.target.value,
+                      })
+                    )
+                  }
+                />
+              </label>
+
+
+              <label className="is-full">
+                <span>Description</span>
+
+                <textarea
+                  rows={3}
+                  value={
+                    brouillonEditionProjet.description
+                  }
+                  onChange={(event) =>
+                    setBrouillonEditionProjet(
+                      (actuel) => ({
+                        ...actuel,
+                        description:
+                          event.target.value,
+                      })
+                    )
+                  }
+                />
+              </label>
+
+
+              <label className="is-full">
+                <span>Objectif</span>
+
+                <textarea
+                  rows={2}
+                  value={
+                    brouillonEditionProjet.objectif
+                  }
+                  onChange={(event) =>
+                    setBrouillonEditionProjet(
+                      (actuel) => ({
+                        ...actuel,
+                        objectif:
+                          event.target.value,
+                      })
+                    )
+                  }
+                />
+              </label>
+
+
+              <label>
+                <span>Échéance</span>
+
+                <input
+                  type="date"
+                  value={
+                    brouillonEditionProjet.deadline
+                  }
+                  onChange={(event) =>
+                    setBrouillonEditionProjet(
+                      (actuel) => ({
+                        ...actuel,
+                        deadline:
+                          event.target.value,
+                      })
+                    )
+                  }
+                />
+              </label>
+
+
+              <label>
+                <span>Statut</span>
+
+                <select
+                  value={
+                    brouillonEditionProjet.statut
+                  }
+                  onChange={(event) =>
+                    setBrouillonEditionProjet(
+                      (actuel) => ({
+                        ...actuel,
+                        statut:
+                          event.target.value,
+                      })
+                    )
+                  }
+                >
+                  <option value="En cours">
+                    En cours
+                  </option>
+
+                  <option value="En attente">
+                    En attente
+                  </option>
+
+                  <option value="Terminé">
+                    Terminé
+                  </option>
+                </select>
+              </label>
+
+
+              <div className="hb-project-edit-impact is-full">
+
+                <span>
+                  Impact
+                </span>
+
+                <div>
+                  {[1, 2, 3, 4, 5].map(
+                    (niveau) => (
+
+                      <button
+                        type="button"
+                        key={niveau}
+                        className={
+                          niveau <=
+                          Number(
+                            brouillonEditionProjet.impact
+                          )
+                            ? 'is-active'
+                            : ''
+                        }
+                        onClick={() =>
+                          setBrouillonEditionProjet(
+                            (actuel) => ({
+                              ...actuel,
+                              impact:
+                                niveau,
+                            })
+                          )
+                        }
+                      />
+
+                    )
+                  )}
+                </div>
+
+              </div>
+
+            </div>
+
+
+            <footer className="hb-project-edit-footer">
+
+              <button
+                type="button"
+                className="is-secondary"
+                onClick={() =>
+                  setEditionProjetOuverte(false)
+                }
+              >
+                Annuler
+              </button>
+
+
+              <button
+                type="button"
+                className="is-primary"
+                disabled={
+                  !brouillonEditionProjet.nom.trim() ||
+                  sauvegardeProjetEnCours
+                }
+                onClick={
+                  sauvegarderEditionProjet
+                }
+              >
+                {sauvegardeProjetEnCours
+                  ? 'Enregistrement…'
+                  : 'Enregistrer'}
+              </button>
+
+            </footer>
+
+          </section>
+
+        </div>
+
+      )}
+
+
+      <style>{`
+        .hb-project-v2-edit-project {
+          display: grid;
+          place-items: center;
+          width: 36px;
+          height: 36px;
+          padding: 0;
+          border: 1px solid rgba(255,255,255,.28);
+          border-radius: 50%;
+          background: rgba(255,255,255,.13);
+          color: inherit;
+          cursor: pointer;
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+        }
+
+        .hb-project-v2-edit-project:hover {
+          background: rgba(255,255,255,.22);
+        }
+
+        .hb-project-v2-edit-project svg {
+          width: 17px;
+          height: 17px;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.6;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+
+        .hb-project-edit-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 500;
+          display: grid;
+          place-items: center;
+          padding: 22px;
+          background: rgba(44,31,49,.22);
+          backdrop-filter: blur(15px);
+          -webkit-backdrop-filter: blur(15px);
+        }
+
+        .hb-project-edit-modal {
+          width: min(650px, 95vw);
+          max-height: 90vh;
+          overflow-y: auto;
+          padding: 25px;
+          border: 1px solid rgba(166,80,195,.17);
+          border-radius: 25px;
+          background:
+            linear-gradient(
+              145deg,
+              rgba(255,255,255,.91),
+              rgba(249,242,252,.82)
+            );
+          box-shadow:
+            0 35px 100px rgba(54,35,62,.22);
+          backdrop-filter: blur(28px);
+          -webkit-backdrop-filter: blur(28px);
+        }
+
+        .hb-project-edit-head {
+          display: flex;
+          justify-content: space-between;
+          gap: 20px;
+        }
+
+        .hb-project-edit-head > div > span {
+          color: #9d4aba;
+          font-size: 8px;
+          font-weight: 850;
+          letter-spacing: .12em;
+        }
+
+        .hb-project-edit-head h2 {
+          margin: 5px 0 0;
+          color: #493c4d;
+          font-size: 24px;
+        }
+
+        .hb-project-edit-head p {
+          margin: 6px 0 0;
+          color: rgba(73,60,77,.53);
+          font-size: 10px;
+        }
+
+        .hb-project-edit-close {
+          width: 34px;
+          height: 34px;
+          border: 0;
+          border-radius: 11px;
+          background: rgba(166,80,195,.08);
+          color: #9343b1;
+          font-size: 20px;
+          cursor: pointer;
+        }
+
+        .hb-project-edit-form {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 13px;
+          margin-top: 23px;
+        }
+
+        .hb-project-edit-form label {
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
+        }
+
+        .hb-project-edit-form .is-full {
+          grid-column: 1 / -1;
+        }
+
+        .hb-project-edit-form label > span,
+        .hb-project-edit-impact > span {
+          color: rgba(73,60,77,.57);
+          font-size: 8px;
+          font-weight: 800;
+          letter-spacing: .08em;
+          text-transform: uppercase;
+        }
+
+        .hb-project-edit-form input,
+        .hb-project-edit-form textarea,
+        .hb-project-edit-form select {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 11px 13px;
+          border: 1px solid rgba(73,60,77,.09);
+          border-radius: 12px;
+          outline: 0;
+          background: rgba(255,255,255,.68);
+          color: #493c4d;
+          font: inherit;
+          font-size: 12px;
+        }
+
+        .hb-project-edit-form input:focus,
+        .hb-project-edit-form textarea:focus,
+        .hb-project-edit-form select:focus {
+          border-color: rgba(166,80,195,.30);
+          box-shadow: 0 0 0 3px rgba(166,80,195,.055);
+        }
+
+        .hb-project-edit-impact {
+          display: flex;
+          flex-direction: column;
+          gap: 9px;
+        }
+
+        .hb-project-edit-impact > div {
+          display: flex;
+          gap: 9px;
+        }
+
+        .hb-project-edit-impact button {
+          width: 14px;
+          height: 14px;
+          padding: 0;
+          border: 1px solid rgba(166,80,195,.20);
+          border-radius: 50%;
+          background: rgba(166,80,195,.07);
+          cursor: pointer;
+        }
+
+        .hb-project-edit-impact button.is-active {
+          background: #a650c3;
+          border-color: #a650c3;
+          box-shadow: 0 0 0 3px rgba(166,80,195,.07);
+        }
+
+        .hb-project-edit-footer {
+          display: flex;
+          justify-content: flex-end;
+          gap: 8px;
+          margin-top: 24px;
+          padding-top: 16px;
+          border-top: 1px solid rgba(73,60,77,.07);
+        }
+
+        .hb-project-edit-footer button {
+          min-height: 38px;
+          padding: 0 15px;
+          border-radius: 11px;
+          font: inherit;
+          font-size: 10px;
+          font-weight: 750;
+          cursor: pointer;
+        }
+
+        .hb-project-edit-footer .is-secondary {
+          border: 1px solid rgba(73,60,77,.09);
+          background: rgba(255,255,255,.65);
+          color: #66566a;
+        }
+
+        .hb-project-edit-footer .is-primary {
+          border: 0;
+          background:
+            linear-gradient(
+              135deg,
+              #b64d87,
+              #984cb1
+            );
+          color: white;
+        }
+
+        .hb-project-edit-footer .is-primary:disabled {
+          opacity: .45;
+          cursor: default;
+        }
+
+        @media(max-width: 620px) {
+          .hb-project-edit-form {
+            grid-template-columns: 1fr;
+          }
+
+          .hb-project-edit-form .is-full {
+            grid-column: auto;
+          }
+        }
+      `}</style>
+
+
       <HelpAssistantBubble
         user={user}
         pageActuelle="Fiche projet"
@@ -2193,12 +4006,49 @@ function ProjetDetail({
   )
 }
 
+
+function projetNavigationStorageKey(userId) {
+  return `hbplus_projet_navigation_${userId}`
+}
+
+function sauvegarderNavigationProjet(
+  userId,
+  projetId = null,
+  ideeId = null
+) {
+  if (!userId) return
+
+  try {
+    if (!projetId) {
+      localStorage.removeItem(
+        projetNavigationStorageKey(userId)
+      )
+      return
+    }
+
+    localStorage.setItem(
+      projetNavigationStorageKey(userId),
+      JSON.stringify({
+        projetId,
+        ideeId: ideeId || null,
+        updatedAt: new Date().toISOString(),
+      })
+    )
+  } catch (error) {
+    console.error(
+      '[HB+] Sauvegarde navigation Projet :',
+      error
+    )
+  }
+}
+
 export default function ProjetsPage({ user, projetOuvert }) {
   const [projets, setProjets] = useState([])
   const [contacts, setContacts] = useState([])
   const [objectifsEntreprise, setObjectifsEntreprise] = useState([])
-  const [ideesParProjet, setIdeesParProjet] = useState({})
+  const [ideesParProjet] = useState({})
   const [, setChargement] = useState(true)
+  const [initialisationTerminee, setInitialisationTerminee] = useState(false)
   const [projetSelectionne, setProjetSelectionne] = useState(projetOuvert || null)
 
   /*
@@ -2209,13 +4059,34 @@ export default function ProjetsPage({ user, projetOuvert }) {
     useState(null)
 
   const [afficherFormulaire, setAfficherFormulaire] = useState(false)
-  const [nouveauProjet, setNouveauProjet] = useState({
-    nom: '',
-    description: '',
-    deadline: '',
-    impact: IMPACT_PAR_DEFAUT,
+  const [nouveauProjet, setNouveauProjet] = useState(() => {
+    const brouillon =
+      lireBrouillonNouveauProjet(user?.id)
+
+    return brouillon
+      ? {
+          nom: brouillon.nom || '',
+          description: brouillon.description || '',
+          deadline: brouillon.deadline || '',
+          impact:
+            Number(brouillon.impact) ||
+            IMPACT_PAR_DEFAUT,
+        }
+      : {
+          nom: '',
+          description: '',
+          deadline: '',
+          impact: IMPACT_PAR_DEFAUT,
+        }
   })
   const [creation, setCreation] = useState(false)
+
+  useEffect(() => {
+    sauvegarderBrouillonNouveauProjet(
+      user?.id,
+      nouveauProjet
+    )
+  }, [user?.id, nouveauProjet])
 
   // ── Ascenseur bibliothèque ↔ projet. La fiche projet n'est PAS une route
   // du Router (qui ne connaît que decharge/idees/dashboard/projets/...) : elle
@@ -2239,6 +4110,13 @@ export default function ProjetsPage({ user, projetOuvert }) {
 
     const synchroniserProjetOuvert = () => {
       setProjetSelectionne(projetOuvert)
+      setIdeeProjetOuverte(null)
+
+      sauvegarderNavigationProjet(
+        user?.id,
+        projetOuvert.id,
+        null
+      )
     }
 
     const timer = window.setTimeout(
@@ -2247,7 +4125,7 @@ export default function ProjetsPage({ user, projetOuvert }) {
     )
 
     return () => window.clearTimeout(timer)
-  }, [projetOuvert])
+  }, [projetOuvert, user?.id])
 
   async function chargerProjets() {
     setChargement(true)
@@ -2268,22 +4146,33 @@ export default function ProjetsPage({ user, projetOuvert }) {
     setContacts(contactsData || [])
     setObjectifsEntreprise(objectifsData || [])
 
-    const actifsIds =
-      liste
-        .filter(
-          (p) =>
-            !p.archive &&
-            p.statut !== 'Terminé'
-        )
-        .map((p) => p.id)
+    /*
+     * ========================================================
+     * NAVIGATION ENTREPRISE / PROJET
+     * ========================================================
+     *
+     * IMPORTANT :
+     *
+     * La restauration d'un projet après un vrai refresh
+     * est déjà gérée par le Router via `projetOuvert`.
+     *
+     * Ici, lorsque `projetOuvert` est null, cela signifie
+     * qu'on entre normalement dans "Mon entreprise".
+     *
+     * On NE restaure donc jamais le dernier projet
+     * depuis le stockage local à cet endroit.
+     *
+     * Résultat :
+     * - refresh dans un projet → projet restauré par Router ;
+     * - retour sidebar Mon entreprise → vue entreprise ;
+     * - aucun ancien projet ne ressuscite tout seul.
+     */
+    if (!projetOuvert) {
+      setProjetSelectionne(null)
+      setIdeeProjetOuverte(null)
+    }
 
-    setIdeesParProjet(
-      actifsIds.length > 0
-        ? await getIdeesLieesProjets(actifsIds)
-        : {}
-    )
-
-    setChargement(false)
+    setInitialisationTerminee(true)
   }
 
   useTempsReel(
@@ -2296,9 +4185,19 @@ export default function ProjetsPage({ user, projetOuvert }) {
 
   function descendreDansProjet(projet) {
     if (timerAscenseur.current) clearTimeout(timerAscenseur.current)
+
     setPhaseAscenseur('descente')
+
     timerAscenseur.current = setTimeout(() => {
       setProjetSelectionne(projet)
+      setIdeeProjetOuverte(null)
+
+      sauvegarderNavigationProjet(
+        user?.id,
+        projet.id,
+        null
+      )
+
       setPhaseAscenseur('idle')
       timerAscenseur.current = null
       window.scrollTo(0, 0)
@@ -2307,9 +4206,19 @@ export default function ProjetsPage({ user, projetOuvert }) {
 
   function remonterAuxProjets() {
     if (timerAscenseur.current) clearTimeout(timerAscenseur.current)
+
     setPhaseAscenseur('remontee')
+
     timerAscenseur.current = setTimeout(() => {
       setProjetSelectionne(null)
+      setIdeeProjetOuverte(null)
+
+      sauvegarderNavigationProjet(
+        user?.id,
+        null,
+        null
+      )
+
       setPhaseAscenseur('idle')
       timerAscenseur.current = null
       window.scrollTo(0, 0)
@@ -2350,6 +4259,21 @@ export default function ProjetsPage({ user, projetOuvert }) {
     await chargerProjets()
   }
 
+  if (!initialisationTerminee) {
+    return (
+      <div
+        style={{
+          minHeight: '100svh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <div className="hb-brain-loader" />
+      </div>
+    )
+  }
+
   if (
     projetSelectionne &&
     ideeProjetOuverte
@@ -2365,6 +4289,13 @@ export default function ProjetsPage({ user, projetOuvert }) {
 
           onBack={async () => {
             setIdeeProjetOuverte(null)
+
+            sauvegarderNavigationProjet(
+              user?.id,
+              projetSelectionne?.id,
+              null
+            )
+
             await chargerProjets()
           }}
 
@@ -2373,14 +4304,14 @@ export default function ProjetsPage({ user, projetOuvert }) {
           }}
 
           onDeleted={async () => {
-            /*
-             * L'archivage central a déjà supprimé
-             * la liaison idees_projets.
-             *
-             * On revient simplement au même projet
-             * puis les données seront relues.
-             */
             setIdeeProjetOuverte(null)
+
+            sauvegarderNavigationProjet(
+              user?.id,
+              projetSelectionne?.id,
+              null
+            )
+
             await chargerProjets()
           }}
         />
@@ -2398,9 +4329,15 @@ export default function ProjetsPage({ user, projetOuvert }) {
           user={user}
           onRetour={remonterAuxProjets}
           onMiseAJour={chargerProjets}
-          onOpenIdee={(idee) =>
+          onOpenIdee={(idee) => {
             setIdeeProjetOuverte(idee)
-          }
+
+            sauvegarderNavigationProjet(
+              user?.id,
+              projetSelectionne.id,
+              idee.id
+            )
+          }}
         />
       </>
     )
@@ -2421,7 +4358,9 @@ export default function ProjetsPage({ user, projetOuvert }) {
         user={user}
 
         entreprise={{
-          nom: 'HB+',
+          nom:
+            user?.user_metadata?.nom_entreprise?.trim() ||
+            'Mon entreprise',
         }}
 
         projets={avecScore}
@@ -2797,14 +4736,14 @@ const CSS = `
   background:
     linear-gradient(
       135deg,
-      #8f48b8 0%,
-      #bd5a9c 48%,
-      #cd7ba2 100%
+      #AA3BFF 0%,
+      #8B35E8 50%,
+      #6F27C9 100%
     );
 
   box-shadow:
     0 22px 60px
-    rgba(91, 49, 105, .13);
+    rgba(92, 39, 150, .16);
 }
 
 .hb-project-v2-hero::after {
@@ -6034,6 +7973,786 @@ button.hb-project-v2-next-row:hover
 
 
 
+
+/* ============================================================
+   HB+ — PROJECT WORKSPACE HORIZONTAL V2
+   ============================================================ */
+
+
+/* ------------------------------------------------------------
+   STRUCTURE GÉNÉRALE
+   Chemin pleine largeur en premier.
+   Notes + activité dessous.
+   ------------------------------------------------------------ */
+
+.hb-project-v2-workspace {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+
+  width: 100% !important;
+
+  gap: 18px !important;
+}
+
+
+.hb-project-v2-workspace-side {
+  order: -1 !important;
+
+  position: relative !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+
+.hb-project-v2-workspace-main {
+  order: 2 !important;
+
+  display: grid !important;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr) !important;
+
+  align-items: stretch !important;
+
+  gap: 16px !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+
+/*
+ * Le wrapper main-grid ne doit plus créer
+ * une grille supplémentaire.
+ *
+ * Ses enfants deviennent directement des éléments
+ * de workspace-main.
+ */
+.hb-project-v2-workspace-main
+.hb-project-v2-main-grid {
+  display: contents !important;
+}
+
+
+/* ------------------------------------------------------------
+   ANCIEN BLOC "PROCHAINES ÉTAPES"
+   Les tâches sont désormais dans le chemin.
+   ------------------------------------------------------------ */
+
+.hb-project-v2-card[data-tour="projet-taches"] {
+  display: none !important;
+}
+
+
+/* ------------------------------------------------------------
+   NOTES + ACTIVITÉ
+   ------------------------------------------------------------ */
+
+.hb-project-v2-workspace-main
+.hb-project-v2-card:not([data-tour="projet-taches"]),
+.hb-project-v2-workspace-main
+.hb-project-v2-notes {
+  width: 100% !important;
+  min-width: 0 !important;
+
+  box-sizing: border-box !important;
+
+  margin: 0 !important;
+
+  min-height: 300px !important;
+}
+
+
+.hb-project-v2-notes-list,
+.hb-project-v2-activity {
+  max-height: 340px !important;
+
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  padding-right: 5px;
+}
+
+
+/* ============================================================
+   CHEMIN PLEINE LARGEUR
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap {
+  position: relative !important;
+
+  top: auto !important;
+
+  width: 100% !important;
+  max-width: none !important;
+
+  box-sizing: border-box !important;
+
+  margin: 0 !important;
+
+  padding:
+    27px 28px 29px !important;
+
+  border-radius:
+    22px !important;
+}
+
+
+/* ------------------------------------------------------------
+   HEADER DU CHEMIN
+   ------------------------------------------------------------ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-head {
+  display: flex !important;
+
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+
+  gap: 24px !important;
+
+  margin-bottom: 24px !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-head > div {
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-head > strong {
+  flex: none !important;
+
+  margin-top: 0 !important;
+
+  padding:
+    7px 11px !important;
+
+  font-size:
+    12px !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-title {
+  display: flex !important;
+
+  flex-wrap: wrap !important;
+
+  align-items: baseline !important;
+
+  gap: 5px !important;
+
+  margin-top: 6px !important;
+
+  font-size:
+    19px !important;
+
+  line-height:
+    1.35 !important;
+}
+
+
+/* ============================================================
+   TIMELINE HORIZONTALE
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line {
+  position: relative !important;
+
+  display: flex !important;
+  flex-direction: row !important;
+
+  align-items: stretch !important;
+
+  gap: 14px !important;
+
+  width: 100% !important;
+
+  box-sizing: border-box !important;
+
+  margin: 0 !important;
+
+  padding:
+    4px 2px 15px !important;
+
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+
+  scroll-snap-type:
+    x proximity;
+
+  scrollbar-width:
+    thin;
+}
+
+
+/* ancienne ligne verticale */
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line::before {
+  display: none !important;
+}
+
+
+/* ============================================================
+   CARTE D'UNE ÉTAPE
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step {
+  position: relative !important;
+
+  flex:
+    0 0 285px !important;
+
+  display: grid !important;
+
+  grid-template-columns:
+    38px minmax(0,1fr) 24px !important;
+
+  grid-template-rows:
+    auto auto !important;
+
+  column-gap:
+    10px !important;
+
+  align-items:
+    center !important;
+
+  width:
+    285px !important;
+
+  min-width:
+    285px !important;
+
+  min-height:
+    0 !important;
+
+  box-sizing:
+    border-box !important;
+
+  padding:
+    14px !important;
+
+  border:
+    1px solid rgba(75,57,79,.075);
+
+  border-radius:
+    17px !important;
+
+  background:
+    rgba(255,255,255,.58);
+
+  text-align:
+    left !important;
+
+  scroll-snap-align:
+    start;
+}
+
+
+.hb-project-v2-roadmap-step::before {
+  display: none !important;
+}
+
+
+/* numéro */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-dot {
+  position: relative !important;
+
+  grid-column:
+    1 !important;
+
+  grid-row:
+    1 !important;
+
+  width:
+    34px !important;
+
+  height:
+    34px !important;
+
+  margin:
+    0 !important;
+
+  font-size:
+    11px !important;
+}
+
+
+/* wrapper titre + progression de l'étape */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step
+> div:not(.hb-project-path-tasks) {
+  grid-column:
+    2 !important;
+
+  grid-row:
+    1 !important;
+
+  min-width:
+    0 !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step
+> div:not(.hb-project-path-tasks)
+> strong {
+  display: block !important;
+
+  color:
+    var(--hb-text-strong) !important;
+
+  font-size:
+    13px !important;
+
+  font-weight:
+    700 !important;
+
+  line-height:
+    1.35 !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step
+> div:not(.hb-project-path-tasks)
+> small {
+  display: block !important;
+
+  margin-top:
+    4px !important;
+
+  color:
+    var(--hb-text-muted) !important;
+
+  font-size:
+    10px !important;
+}
+
+
+/* ------------------------------------------------------------
+   ÉTAPE ACTIVE
+   ------------------------------------------------------------ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step.is-current {
+  margin: 0 !important;
+
+  padding:
+    14px !important;
+
+  border-color:
+    rgba(171,76,130,.20);
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(174,78,133,.065),
+      rgba(255,255,255,.66)
+    );
+}
+
+
+/* ------------------------------------------------------------
+   SUPPRIMER ÉTAPE
+   ------------------------------------------------------------ */
+
+.hb-project-v2-workspace-side
+.hb-project-path-delete {
+  position: static !important;
+
+  grid-column:
+    3 !important;
+
+  grid-row:
+    1 !important;
+
+  align-self:
+    start !important;
+
+  transform:
+    none !important;
+
+  opacity:
+    0;
+}
+
+
+/* ============================================================
+   TÂCHES DANS UNE ÉTAPE
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-path-tasks {
+  grid-column:
+    1 / -1 !important;
+
+  grid-row:
+    2 !important;
+
+  width:
+    100% !important;
+
+  box-sizing:
+    border-box !important;
+
+  margin:
+    12px 0 0 !important;
+
+  padding-top:
+    10px;
+
+  border-top:
+    1px solid rgba(71,57,76,.06);
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-path-task {
+  width:
+    100% !important;
+
+  box-sizing:
+    border-box !important;
+}
+
+
+/*
+ * Le select d'étape doit rester lisible
+ * sans écraser le nom de la tâche.
+ */
+.hb-project-v2-workspace-side
+.hb-project-path-task select {
+  max-width:
+    125px !important;
+
+  min-width:
+    100px !important;
+}
+
+
+/* ============================================================
+   À ORGANISER
+   ============================================================ */
+
+.hb-project-path-unassigned {
+  flex:
+    0 0 285px !important;
+
+  width:
+    285px !important;
+
+  min-width:
+    285px !important;
+
+  max-width:
+    285px !important;
+
+  box-sizing:
+    border-box !important;
+
+  margin:
+    0 !important;
+
+  scroll-snap-align:
+    start;
+}
+
+
+/* ============================================================
+   SUGGESTIONS BRAIN DANS LE CHEMIN
+   ============================================================ */
+
+.hb-project-roadmap-brain {
+  flex:
+    0 0 285px;
+
+  width:
+    285px;
+
+  min-width:
+    285px;
+
+  box-sizing:
+    border-box;
+
+  padding:
+    15px;
+
+  border:
+    1px solid rgba(170,76,130,.14);
+
+  border-radius:
+    17px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(170,76,130,.06),
+      rgba(255,255,255,.70)
+    );
+
+  scroll-snap-align:
+    start;
+}
+
+
+.hb-project-roadmap-brain-head {
+  display:
+    flex;
+
+  align-items:
+    center;
+
+  gap:
+    10px;
+
+  margin-bottom:
+    12px;
+}
+
+
+.hb-project-roadmap-brain-head > div {
+  min-width: 0;
+}
+
+
+.hb-project-roadmap-brain-head
+> div > span {
+  display:
+    block;
+
+  color:
+    var(--hb-accent);
+
+  font-size:
+    9px;
+
+  font-weight:
+    800;
+
+  letter-spacing:
+    .09em;
+}
+
+
+.hb-project-roadmap-brain-head
+> div > strong {
+  display:
+    block;
+
+  margin-top:
+    3px;
+
+  color:
+    var(--hb-text-strong);
+
+  font-size:
+    13px;
+
+  line-height:
+    1.3;
+}
+
+
+.hb-project-roadmap-brain-list {
+  display:
+    grid;
+
+  gap:
+    8px;
+}
+
+
+.hb-project-roadmap-brain-item {
+  display:
+    grid;
+
+  grid-template-columns:
+    minmax(0,1fr) auto;
+
+  align-items:
+    center;
+
+  gap:
+    9px;
+
+  padding:
+    10px;
+
+  border-radius:
+    12px;
+
+  background:
+    rgba(255,255,255,.65);
+}
+
+
+.hb-project-roadmap-brain-item strong {
+  display:
+    block;
+
+  color:
+    var(--hb-text-strong);
+
+  font-size:
+    11px;
+
+  line-height:
+    1.35;
+}
+
+
+.hb-project-roadmap-brain-item small {
+  display:
+    block;
+
+  margin-top:
+    3px;
+
+  color:
+    var(--hb-text-muted);
+
+  font-size:
+    9px;
+
+  line-height:
+    1.4;
+}
+
+
+.hb-project-roadmap-brain-item button {
+  padding:
+    7px 9px;
+
+  border:
+    1px solid rgba(170,76,130,.16);
+
+  border-radius:
+    9px;
+
+  background:
+    rgba(170,76,130,.08);
+
+  color:
+    var(--hb-accent);
+
+  font:
+    inherit;
+
+  font-size:
+    10px;
+
+  font-weight:
+    750;
+
+  cursor:
+    pointer;
+}
+
+
+/* ============================================================
+   AJOUT ÉTAPE / NOUVEAU CHEMIN
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-path-add {
+  flex:
+    0 0 auto;
+
+  align-self:
+    flex-start;
+
+  min-height:
+    42px;
+
+  margin:
+    8px 0 0 !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-path-add-form {
+  flex:
+    0 0 285px;
+
+  align-self:
+    flex-start;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media(max-width: 900px) {
+
+  .hb-project-v2-workspace-main {
+    grid-template-columns:
+      1fr !important;
+  }
+
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-head {
+    display:
+      block !important;
+  }
+
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-head > strong {
+    margin-top:
+      12px !important;
+  }
+
+}
+
+
+@media(max-width: 650px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap {
+    padding:
+      20px 16px 22px !important;
+  }
+
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-step,
+  .hb-project-path-unassigned,
+  .hb-project-roadmap-brain {
+    flex-basis:
+      82vw !important;
+
+    width:
+      82vw !important;
+
+    min-width:
+      82vw !important;
+
+    max-width:
+      82vw !important;
+  }
+
+}
+
+
+
+
 /* ============================================================
    HB+ — CUSTOM PROJECT PATH
    ============================================================ */
@@ -6091,7 +8810,7 @@ button.hb-project-v2-next-row:hover
 
   background: transparent;
 
-  color: #a64b80;
+  color: #7c3aed;
 
   font-size: 12px;
   font-weight: 700;
@@ -6229,7 +8948,7 @@ button.hb-project-v2-next-row:hover
 
 
 .hb-project-path-brain-preview > span {
-  color: #a64b80;
+  color: #7c3aed;
 
   font-size: 9px;
   font-weight: 800;
@@ -6621,23 +9340,37 @@ button.hb-project-v2-next-row:hover
    ============================================================ */
 
 .hb-apercu-overlay {
-  position:
-    fixed !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
 
-  z-index:
-    9999 !important;
+  display: grid !important;
+  place-items: center !important;
 
-  inset:
-    0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  box-sizing: border-box !important;
+
+  padding: 24px !important;
+  overflow: auto !important;
+
+  background: rgba(20, 16, 30, 0.32) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
 }
 
 
 .hb-popup-fiche {
-  position:
-    relative !important;
+  position: relative !important;
+  z-index: 10000 !important;
 
-  z-index:
-    10000 !important;
+  width: min(440px, 100%) !important;
+  max-width: calc(100vw - 48px) !important;
+  max-height: calc(100dvh - 48px) !important;
+
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  margin: auto !important;
 }
 
 
@@ -6897,13 +9630,13 @@ button.hb-project-v2-next-row:hover
   box-sizing: border-box;
 
   border:
-    2px solid rgba(171,76,132,.95);
+    2px solid rgba(124,58,237,.95);
 
   border-radius: 999px !important;
 
   background: white !important;
 
-  color: #a64b80 !important;
+  color: #7c3aed !important;
 
   font-size: 9px !important;
   font-weight: 800 !important;
@@ -7160,13 +9893,13 @@ button.hb-project-v2-next-row:hover
   padding: 0 4px !important;
 
   border:
-    1.5px solid rgba(174,77,132,.85) !important;
+    1.5px solid rgba(124,58,237,.85) !important;
 
   border-radius: 999px !important;
 
   background: white !important;
 
-  color: #a64b80 !important;
+  color: #7c3aed !important;
 
   font-size: 8px !important;
   font-weight: 800 !important;
@@ -7236,6 +9969,2814 @@ button.hb-project-v2-next-row:hover
 /* Le compteur reste indépendant */
 .hb-project-v2-resource-button > strong {
   position: absolute !important;
+}
+
+
+/* ============================================================
+   HB+ — ROADMAP CONTENUE DANS LA LARGEUR DE PAGE
+   ============================================================ */
+
+/*
+ * Le chemin reste pleine largeur,
+ * mais ne dépasse jamais de son panneau.
+ */
+.hb-project-v2-workspace-side {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap {
+  width: 100% !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+
+  overflow: hidden !important;
+
+  padding: 26px 28px 28px !important;
+}
+
+
+/* ============================================================
+   ÉTAPES RÉPARTIES DANS LE PANNEAU
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line {
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(210px, 1fr)
+    ) !important;
+
+  grid-auto-flow: row !important;
+
+  gap: 14px !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+
+  padding: 4px 0 8px !important;
+
+  overflow: visible !important;
+
+  scroll-snap-type: none !important;
+}
+
+
+/* Chaque étape s'adapte à la place disponible */
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step {
+  flex: none !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* À organiser suit exactement la même logique */
+.hb-project-path-unassigned {
+  flex: none !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* Brain reste dans le panneau lui aussi */
+.hb-project-roadmap-brain {
+  flex: none !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* Boutons d'ajout : ne créent plus une colonne supplémentaire */
+.hb-project-v2-workspace-side
+.hb-project-path-add {
+  width: auto !important;
+  max-width: 100% !important;
+}
+
+
+/* ============================================================
+   GRAND ÉCRAN
+   On privilégie une vraie ligne de projet.
+   ============================================================ */
+
+@media (min-width: 1250px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line {
+    grid-template-columns:
+      repeat(
+        auto-fit,
+        minmax(220px, 1fr)
+      ) !important;
+  }
+
+}
+
+
+/* ============================================================
+   TABLETTE
+   ============================================================ */
+
+@media (max-width: 1000px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      ) !important;
+  }
+
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 650px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap {
+    padding:
+      20px 16px 22px !important;
+  }
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line {
+    grid-template-columns:
+      1fr !important;
+  }
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-step,
+  .hb-project-path-unassigned,
+  .hb-project-roadmap-brain {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+}
+
+
+/* ============================================================
+   HB+ — ROADMAP CONTENUE DANS LA LARGEUR DE PAGE
+   ============================================================ */
+
+/*
+ * Le chemin reste pleine largeur,
+ * mais ne dépasse jamais de son panneau.
+ */
+.hb-project-v2-workspace-side {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap {
+  width: 100% !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+
+  overflow: hidden !important;
+
+  padding: 26px 28px 28px !important;
+}
+
+
+/* ============================================================
+   ÉTAPES RÉPARTIES DANS LE PANNEAU
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line {
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(210px, 1fr)
+    ) !important;
+
+  grid-auto-flow: row !important;
+
+  gap: 14px !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+
+  padding: 4px 0 8px !important;
+
+  overflow: visible !important;
+
+  scroll-snap-type: none !important;
+}
+
+
+/* Chaque étape s'adapte à la place disponible */
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step {
+  flex: none !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* À organiser suit exactement la même logique */
+.hb-project-path-unassigned {
+  flex: none !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* Brain reste dans le panneau lui aussi */
+.hb-project-roadmap-brain {
+  flex: none !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+}
+
+
+/* Boutons d'ajout : ne créent plus une colonne supplémentaire */
+.hb-project-v2-workspace-side
+.hb-project-path-add {
+  width: auto !important;
+  max-width: 100% !important;
+}
+
+
+/* ============================================================
+   GRAND ÉCRAN
+   On privilégie une vraie ligne de projet.
+   ============================================================ */
+
+@media (min-width: 1250px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line {
+    grid-template-columns:
+      repeat(
+        auto-fit,
+        minmax(220px, 1fr)
+      ) !important;
+  }
+
+}
+
+
+/* ============================================================
+   TABLETTE
+   ============================================================ */
+
+@media (max-width: 1000px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      ) !important;
+  }
+
+}
+
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+
+@media (max-width: 650px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap {
+    padding:
+      20px 16px 22px !important;
+  }
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line {
+    grid-template-columns:
+      1fr !important;
+  }
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-step,
+  .hb-project-path-unassigned,
+  .hb-project-roadmap-brain {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+}
+
+/* ============================================================
+   HB+ — PROJECT ROADMAP / TIMELINE HORIZONTALE FINAL V2
+   ============================================================ */
+
+/*
+ * Une seule surface.
+ * La roadmap ne crée jamais de largeur supérieure au projet.
+ */
+
+.hb-project-v2-workspace-side {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap {
+  position: relative !important;
+  top: auto !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+
+  box-sizing: border-box !important;
+
+  margin: 0 !important;
+  padding: 28px 30px 30px !important;
+
+  overflow: hidden !important;
+
+  border:
+    1px solid rgba(75,57,79,.08) !important;
+
+  border-radius:
+    22px !important;
+
+  background:
+    rgba(255,255,255,.76) !important;
+
+  box-shadow:
+    0 18px 50px
+    rgba(64,43,71,.055) !important;
+
+  backdrop-filter:
+    blur(18px);
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-head {
+  display: flex !important;
+
+  align-items:
+    flex-start !important;
+
+  justify-content:
+    space-between !important;
+
+  gap: 20px !important;
+
+  margin-bottom:
+    34px !important;
+}
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-head > div {
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-title {
+  margin-top:
+    6px !important;
+
+  font-size:
+    19px !important;
+
+  line-height:
+    1.35 !important;
+}
+
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line {
+  position: relative !important;
+
+  display: grid !important;
+
+  /*
+   * Chaque étape reçoit exactement
+   * une fraction de la largeur disponible.
+   */
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(0, 1fr)
+    ) !important;
+
+  align-items:
+    start !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+
+  box-sizing:
+    border-box !important;
+
+  gap: 0 !important;
+
+  padding:
+    8px 0 18px !important;
+
+  margin:
+    0 !important;
+
+  overflow:
+    visible !important;
+}
+
+
+/* LIGNE HORIZONTALE */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line::before {
+  content: "" !important;
+
+  position:
+    absolute !important;
+
+  top:
+    25px !important;
+
+  left:
+    18px !important;
+
+  right:
+    18px !important;
+
+  bottom:
+    auto !important;
+
+  width:
+    auto !important;
+
+  height:
+    2px !important;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(170,76,130,.30),
+      rgba(104,86,109,.13)
+    ) !important;
+
+  border-radius:
+    999px !important;
+
+  z-index:
+    0 !important;
+
+  pointer-events:
+    none;
+}
+
+
+/* ============================================================
+   JALON
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step {
+  position:
+    relative !important;
+
+  display:
+    grid !important;
+
+  grid-template-columns:
+    44px minmax(0,1fr) !important;
+
+  grid-template-rows:
+    auto auto auto !important;
+
+  column-gap:
+    10px !important;
+
+  row-gap:
+    0 !important;
+
+  align-items:
+    start !important;
+
+  /*
+   * IMPORTANT :
+   * aucune largeur fixe.
+   */
+  width:
+    100% !important;
+
+  min-width:
+    0 !important;
+
+  max-width:
+    none !important;
+
+  box-sizing:
+    border-box !important;
+
+  margin:
+    0 !important;
+
+  padding:
+    0 12px 0 0 !important;
+
+  border:
+    0 !important;
+
+  background:
+    transparent !important;
+
+  text-align:
+    left !important;
+}
+
+
+/* POINT */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-dot {
+  position:
+    relative !important;
+
+  z-index:
+    3 !important;
+
+  grid-column:
+    1 !important;
+
+  grid-row:
+    1 !important;
+
+  display:
+    grid !important;
+
+  place-items:
+    center !important;
+
+  width:
+    36px !important;
+
+  height:
+    36px !important;
+
+  min-width:
+    36px !important;
+
+  box-sizing:
+    border-box !important;
+
+  margin:
+    0 !important;
+
+  border:
+    2px solid
+    rgba(101,83,106,.16) !important;
+
+  border-radius:
+    50% !important;
+
+  background:
+    #fff !important;
+
+  color:
+    rgba(74,59,79,.55) !important;
+
+  box-shadow:
+    0 0 0 5px
+    rgba(255,255,255,.82) !important;
+
+  font-size:
+    11px !important;
+
+  font-weight:
+    800 !important;
+}
+
+
+/* TERMINÉ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step.is-done
+.hb-project-v2-roadmap-dot {
+  border-color:
+    rgba(169,76,129,.25) !important;
+
+  background:
+    rgba(169,76,129,.10) !important;
+
+  color:
+    #a94c81 !important;
+}
+
+
+/* ÉTAPE ACTUELLE */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step.is-current
+.hb-project-v2-roadmap-dot {
+  border-color:
+    #aa4d83 !important;
+
+  background:
+    #aa4d83 !important;
+
+  color:
+    #fff !important;
+
+  box-shadow:
+    0 0 0 6px
+    rgba(170,77,131,.09) !important;
+}
+
+
+/* ============================================================
+   TEXTE DU JALON
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step
+> div:not(.hb-project-path-tasks) {
+  grid-column:
+    2 !important;
+
+  grid-row:
+    1 / 3 !important;
+
+  min-width:
+    0 !important;
+
+  padding-top:
+    1px !important;
+}
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step
+> div:not(.hb-project-path-tasks)
+> strong {
+  display:
+    block !important;
+
+  overflow-wrap:
+    anywhere;
+
+  color:
+    #4c3e50 !important;
+
+  font-size:
+    12px !important;
+
+  font-weight:
+    700 !important;
+
+  line-height:
+    1.25 !important;
+}
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-step
+> div:not(.hb-project-path-tasks)
+> small {
+  display:
+    block !important;
+
+  margin-top:
+    4px !important;
+
+  color:
+    rgba(77,62,81,.48) !important;
+
+  font-size:
+    9px !important;
+
+  line-height:
+    1.3 !important;
+}
+
+
+/* ============================================================
+   TÂCHES DU JALON
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-path-tasks {
+  grid-column:
+    1 / -1 !important;
+
+  grid-row:
+    3 !important;
+
+  width:
+    calc(100% - 10px) !important;
+
+  min-width:
+    0 !important;
+
+  box-sizing:
+    border-box !important;
+
+  margin:
+    14px 10px 0 0 !important;
+
+  padding:
+    10px 0 0 12px !important;
+
+  border-left:
+    1px solid
+    rgba(170,76,130,.12);
+
+  display:
+    grid !important;
+
+  gap:
+    6px !important;
+}
+
+.hb-project-v2-workspace-side
+.hb-project-path-task {
+  width:
+    100% !important;
+
+  min-width:
+    0 !important;
+
+  max-width:
+    100% !important;
+
+  box-sizing:
+    border-box !important;
+
+  grid-template-columns:
+    20px minmax(0,1fr) !important;
+
+  padding:
+    7px 8px !important;
+}
+
+/*
+ * Le select reste fonctionnel,
+ * mais ne déforme plus le jalon.
+ */
+.hb-project-v2-workspace-side
+.hb-project-path-task select {
+  grid-column:
+    2 !important;
+
+  width:
+    100% !important;
+
+  min-width:
+    0 !important;
+
+  max-width:
+    100% !important;
+
+  margin-top:
+    4px !important;
+}
+
+
+/* ============================================================
+   À ORGANISER + BRAIN
+   Ils deviennent une seconde ligne de la surface.
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-path-unassigned,
+.hb-project-v2-workspace-side
+.hb-project-roadmap-brain {
+  grid-column:
+    1 / -1 !important;
+
+  width:
+    100% !important;
+
+  min-width:
+    0 !important;
+
+  max-width:
+    100% !important;
+
+  box-sizing:
+    border-box !important;
+
+  margin:
+    18px 0 0 !important;
+}
+
+
+/* À ORGANISER */
+
+.hb-project-v2-workspace-side
+.hb-project-path-unassigned {
+  padding:
+    16px !important;
+
+  border:
+    1px dashed
+    rgba(71,57,76,.13) !important;
+
+  border-radius:
+    14px !important;
+
+  background:
+    rgba(255,255,255,.30) !important;
+}
+
+
+/* BRAIN */
+
+.hb-project-v2-workspace-side
+.hb-project-roadmap-brain {
+  padding:
+    16px 18px !important;
+
+  border-radius:
+    14px !important;
+
+  background:
+    rgba(170,76,130,.045) !important;
+}
+
+
+/* ============================================================
+   BOUTONS AJOUT
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-path-add {
+  width:
+    auto !important;
+
+  min-width:
+    0 !important;
+
+  max-width:
+    100% !important;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 1050px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap {
+    padding:
+      24px 20px 26px !important;
+  }
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line {
+    grid-template-columns:
+      repeat(
+        3,
+        minmax(0,1fr)
+      ) !important;
+
+    row-gap:
+      28px !important;
+  }
+
+  /*
+   * Avec retour à la ligne,
+   * on retire la grande ligne unique.
+   */
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line::before {
+    display:
+      none !important;
+  }
+}
+
+
+@media (max-width: 650px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap {
+    padding:
+      20px 16px 22px !important;
+  }
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line {
+    grid-template-columns:
+      1fr !important;
+
+    row-gap:
+      18px !important;
+  }
+
+}
+
+
+/* ============================================================
+   HB+ — PROJECT PATH V4
+   ROADMAP CHRONOLOGIQUE HORIZONTALE
+   ============================================================ */
+
+
+/* Le chemin repasse au-dessus du reste du workspace. */
+
+.hb-project-v2-workspace {
+  display: flex !important;
+
+  flex-direction: column !important;
+
+  gap: 18px !important;
+
+  width: 100% !important;
+}
+
+
+.hb-project-v2-workspace-side {
+  order: -1 !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+
+.hb-project-v2-workspace-main {
+  order: 2 !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap {
+  position: relative !important;
+
+  top: auto !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box !important;
+
+  margin: 0 !important;
+
+  padding:
+    26px 28px 28px !important;
+
+  overflow: hidden !important;
+}
+
+
+/*
+ * L'ancien conteneur ne pilote plus
+ * la géométrie de notre nouvelle roadmap.
+ */
+
+.hb-project-v2-roadmap-line {
+  display: block !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+
+  padding: 0 !important;
+
+  overflow: visible !important;
+}
+
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+
+.hb-path-v4 {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      var(--hb-path-count),
+      minmax(0, 1fr)
+    );
+
+  width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  margin-top: 12px;
+
+  padding:
+    18px 8px 24px;
+}
+
+
+/*
+ * Ligne continue du premier au dernier jalon.
+ */
+
+.hb-path-v4-track {
+  position: absolute;
+
+  z-index: 0;
+
+  top: 35px;
+
+  left:
+    calc(
+      50% /
+      var(--hb-path-count)
+    );
+
+  right:
+    calc(
+      50% /
+      var(--hb-path-count)
+    );
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background:
+    rgba(80,61,85,.11);
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   ÉTAPE
+   ============================================================ */
+
+.hb-path-v4-step {
+  position: relative;
+
+  z-index: 1;
+
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  padding:
+    0 8px;
+
+  text-align: center;
+}
+
+
+/* POINT */
+
+.hb-path-v4-dot {
+  position: relative;
+
+  z-index: 3;
+
+  display: grid;
+
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+
+  box-sizing: border-box;
+
+  margin:
+    0 auto;
+
+  padding: 0;
+
+  border:
+    2px solid
+    rgba(82,63,87,.14);
+
+  border-radius: 50%;
+
+  background: #fff;
+
+  color:
+    rgba(69,53,74,.48);
+
+  box-shadow:
+    0 0 0 6px
+    rgba(255,255,255,.92);
+
+  font:
+    inherit;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    transform .16s ease,
+    box-shadow .16s ease,
+    background .16s ease;
+}
+
+
+.hb-path-v4-dot:hover {
+  transform:
+    scale(1.06);
+}
+
+
+/* TERMINÉ */
+
+.hb-path-v4-step.is-done
+.hb-path-v4-dot {
+  border-color:
+    rgba(170,76,130,.20);
+
+  background:
+    rgba(170,76,130,.08);
+
+  color: #aa4d83;
+}
+
+
+/* EN COURS */
+
+.hb-path-v4-step.is-current
+.hb-path-v4-dot {
+  border-color:
+    #aa4d83;
+
+  background:
+    #aa4d83;
+
+  color: #fff;
+
+  box-shadow:
+    0 0 0 6px
+    rgba(170,76,130,.08);
+}
+
+
+/* ============================================================
+   TITRE / STATUT
+   ============================================================ */
+
+.hb-path-v4-copy {
+  display: grid;
+
+  justify-items: center;
+
+  gap: 3px;
+
+  min-width: 0;
+
+  padding:
+    10px 4px 0;
+}
+
+
+.hb-path-v4-copy strong {
+  display: block;
+
+  width: 100%;
+  max-width: 155px;
+
+  color:
+    var(--hb-text-strong);
+
+  font-size: 11px;
+  font-weight: 700;
+
+  line-height: 1.3;
+
+  overflow-wrap: break-word;
+}
+
+
+.hb-path-v4-copy small {
+  margin-top: 2px;
+
+  color:
+    rgba(70,55,75,.36);
+
+  font-size: 8px;
+  font-weight: 750;
+
+  letter-spacing: .05em;
+}
+
+
+.hb-path-v4-step.is-current
+.hb-path-v4-copy small {
+  color: #aa4d83;
+}
+
+
+.hb-path-v4-copy span {
+  color:
+    rgba(70,55,75,.38);
+
+  font-size: 8px;
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   SUPPRESSION
+   ============================================================ */
+
+.hb-path-v4-delete {
+  position: absolute;
+
+  top: -12px;
+  right: 7px;
+
+  display: grid;
+
+  place-items: center;
+
+  width: 21px;
+  height: 21px;
+
+  padding: 0;
+
+  border: 0;
+  border-radius: 6px;
+
+  background:
+    transparent;
+
+  color:
+    rgba(70,55,75,.22);
+
+  font:
+    inherit;
+
+  font-size: 13px;
+
+  opacity: 0;
+
+  cursor: pointer;
+
+  transition:
+    opacity .15s ease,
+    background .15s ease;
+}
+
+
+.hb-path-v4-step:hover
+.hb-path-v4-delete {
+  opacity: 1;
+}
+
+
+.hb-path-v4-delete:hover {
+  background:
+    rgba(170,70,80,.055);
+
+  color:
+    #a64b56;
+}
+
+
+/* ============================================================
+   ACTIONS SOUS LE CHEMIN
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-path-add {
+  margin-top: 12px !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-path-add:disabled {
+  opacity: .42;
+
+  cursor: not-allowed;
+}
+
+
+/* ============================================================
+   MOBILE / TABLETTE
+   ============================================================ */
+
+/*
+ * Desktop :
+ * 1 à 8 étapes réparties sur toute la largeur.
+ *
+ * Petit écran :
+ * on conserve la chronologie avec scroll horizontal.
+ */
+
+@media(max-width: 900px) {
+
+  .hb-path-v4 {
+    display: flex;
+
+    gap: 0;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    padding-bottom: 18px;
+
+    scroll-snap-type:
+      x proximity;
+  }
+
+
+  .hb-path-v4-step {
+    flex:
+      0 0 170px;
+
+    scroll-snap-align:
+      start;
+  }
+
+
+  .hb-path-v4-track {
+    display: none;
+  }
+
+}
+
+
+@media(max-width: 650px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap {
+    padding:
+      21px 16px 23px !important;
+  }
+
+
+  .hb-path-v4-step {
+    flex-basis:
+      155px;
+  }
+
+}
+
+
+
+
+/* ============================================================
+   HB+ · PROJECT PATH V4 · ISOLATION FINALE
+   ============================================================ */
+
+/*
+ * Le conteneur historique n'est plus une timeline.
+ * Il sert uniquement d'enveloppe verticale aux blocs V4.
+ */
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line {
+  position: relative !important;
+
+  display: block !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  overflow: visible !important;
+
+  scroll-snap-type: none !important;
+}
+
+/*
+ * Désactivation définitive de l'ancienne ligne.
+ * V4 possède sa propre track.
+ */
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line::before {
+  content: none !important;
+  display: none !important;
+}
+
+
+/* ============================================================
+   TIMELINE V4
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line
+.hb-path-v4 {
+  position: relative !important;
+
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(
+      var(--hb-path-count),
+      minmax(0, 1fr)
+    ) !important;
+
+  grid-auto-flow: column !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+
+  box-sizing: border-box !important;
+
+  margin: 18px 0 0 !important;
+
+  padding:
+    18px 12px 26px !important;
+
+  overflow: visible !important;
+}
+
+
+/* ============================================================
+   LIGNE ENTRE LES JALONS
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line
+.hb-path-v4-track {
+  position: absolute !important;
+
+  z-index: 0 !important;
+
+  top: 35px !important;
+
+  left:
+    calc(
+      50% /
+      var(--hb-path-count)
+    ) !important;
+
+  right:
+    calc(
+      50% /
+      var(--hb-path-count)
+    ) !important;
+
+  width: auto !important;
+  height: 2px !important;
+
+  border-radius: 999px !important;
+
+  background:
+    rgba(80,61,85,.12) !important;
+
+  pointer-events: none !important;
+}
+
+
+/* ============================================================
+   JALONS
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line
+.hb-path-v4-step {
+  position: relative !important;
+
+  z-index: 1 !important;
+
+  display: block !important;
+
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0 !important;
+
+  box-sizing: border-box !important;
+
+  margin: 0 !important;
+
+  padding:
+    0 10px !important;
+
+  text-align: center !important;
+
+  background: transparent !important;
+  border: 0 !important;
+}
+
+
+/* POINT */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line
+.hb-path-v4-dot {
+  position: relative !important;
+
+  z-index: 3 !important;
+
+  display: grid !important;
+  place-items: center !important;
+
+  width: 36px !important;
+  height: 36px !important;
+
+  min-width: 36px !important;
+  max-width: 36px !important;
+
+  box-sizing: border-box !important;
+
+  margin:
+    0 auto !important;
+
+  padding: 0 !important;
+
+  border:
+    2px solid
+    rgba(82,63,87,.14) !important;
+
+  border-radius:
+    50% !important;
+
+  background:
+    #fff !important;
+
+  color:
+    rgba(69,53,74,.48) !important;
+}
+
+
+/* TERMINÉ */
+
+.hb-project-v2-workspace-side
+.hb-path-v4-step.is-done
+.hb-path-v4-dot {
+  border-color:
+    rgba(170,76,130,.20) !important;
+
+  background:
+    rgba(170,76,130,.08) !important;
+
+  color:
+    #aa4d83 !important;
+}
+
+
+/* ÉTAPE ACTIVE */
+
+.hb-project-v2-workspace-side
+.hb-path-v4-step.is-current
+.hb-path-v4-dot {
+  border-color:
+    #aa4d83 !important;
+
+  background:
+    #aa4d83 !important;
+
+  color:
+    #fff !important;
+
+  box-shadow:
+    0 0 0 6px
+    rgba(170,76,130,.08) !important;
+}
+
+
+/* ============================================================
+   TEXTE
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line
+.hb-path-v4-copy {
+  display: grid !important;
+
+  justify-items: center !important;
+
+  gap: 4px !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+
+  box-sizing: border-box !important;
+
+  padding:
+    11px 4px 0 !important;
+
+  text-align:
+    center !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line
+.hb-path-v4-copy strong {
+  display: block !important;
+
+  width: 100% !important;
+  max-width: 150px !important;
+
+  margin:
+    0 auto !important;
+
+  font-size:
+    11px !important;
+
+  font-weight:
+    700 !important;
+
+  line-height:
+    1.35 !important;
+
+  text-align:
+    center !important;
+
+  white-space:
+    normal !important;
+
+  overflow-wrap:
+    break-word !important;
+
+  word-break:
+    normal !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line
+.hb-path-v4-copy small {
+  display: block !important;
+
+  margin-top:
+    2px !important;
+
+  font-size:
+    8px !important;
+
+  font-weight:
+    750 !important;
+
+  line-height:
+    1.2 !important;
+
+  text-align:
+    center !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line
+.hb-path-v4-copy span {
+  display: block !important;
+
+  font-size:
+    8px !important;
+
+  line-height:
+    1.25 !important;
+
+  text-align:
+    center !important;
+}
+
+
+/* ============================================================
+   BRAIN + ACTIONS SOUS LE CHEMIN
+   ============================================================ */
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line
+.hb-project-roadmap-brain {
+  display: block !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+
+  box-sizing:
+    border-box !important;
+
+  margin-top:
+    22px !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap-line
+.hb-project-path-add {
+  width: auto !important;
+
+  max-width:
+    100% !important;
+
+  margin-top:
+    14px !important;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media(max-width: 900px) {
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line
+  .hb-path-v4 {
+    display: flex !important;
+
+    gap: 0 !important;
+
+    overflow-x:
+      auto !important;
+
+    overflow-y:
+      hidden !important;
+
+    padding-bottom:
+      20px !important;
+
+    scroll-snap-type:
+      x proximity !important;
+  }
+
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line
+  .hb-path-v4-step {
+    flex:
+      0 0 170px !important;
+
+    width:
+      170px !important;
+
+    scroll-snap-align:
+      start;
+  }
+
+
+  .hb-project-v2-workspace-side
+  .hb-project-v2-roadmap-line
+  .hb-path-v4-track {
+    display:
+      none !important;
+  }
+
+}
+
+
+/* ============================================================
+   HB+ — FICHE PROJET · PROTOTYPE 2
+   CARTE IMMERSIVE
+   Couche visuelle uniquement — logique métier inchangée
+   ============================================================ */
+
+
+/* ============================================================
+   PAGE
+   ============================================================ */
+
+.hb-project-v2 {
+  --project-pink: #AA3BFF;
+  --project-purple: #8d49ba;
+  --project-deep: #473747;
+  --project-muted: rgba(71,55,75,.52);
+  --project-line: rgba(91,68,95,.09);
+
+  width: 100% !important;
+}
+
+
+.hb-project-v2-main {
+  width: 100% !important;
+  max-width: none !important;
+
+  box-sizing: border-box;
+
+  padding:
+    22px 30px 48px !important;
+}
+
+
+/* ============================================================
+   HERO IMMERSIF
+   ============================================================ */
+
+.hb-project-v2-hero {
+  position: relative !important;
+
+  isolation: isolate;
+
+  width: 100% !important;
+
+  min-height: 250px !important;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+
+  padding:
+    34px 38px 72px !important;
+
+  border: 0 !important;
+
+  border-radius:
+    24px 24px 0 0 !important;
+
+  background:
+    radial-gradient(
+      circle at 76% 30%,
+      rgba(229,214,255,.96) 0 4%,
+      rgba(211,185,255,.34) 9%,
+      transparent 20%
+    ),
+    linear-gradient(
+      125deg,
+      #6f35d5 0%,
+      #8b4de8 40%,
+      #a66cf2 67%,
+      #c49af7 100%
+    ) !important;
+
+  color: white !important;
+
+  box-shadow:
+    0 25px 75px
+    rgba(72,43,120,.14);
+}
+
+
+/* lumière */
+
+.hb-project-v2-hero::before {
+  content: "";
+
+  position: absolute;
+
+  z-index: -2;
+
+  inset: 0;
+
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,.03),
+      rgba(82,38,89,.05)
+    );
+}
+
+
+/* paysage abstrait */
+
+.hb-project-v2-hero::after {
+  content: "";
+
+  position: absolute;
+
+  z-index: -1;
+
+  left: -6%;
+  right: -6%;
+  bottom: -135px;
+
+  height: 245px;
+
+  pointer-events: none;
+
+  border-radius: 50% 48% 0 0;
+
+  transform:
+    rotate(-2deg);
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(90,49,123,.23),
+      rgba(180,139,245,.18)
+    );
+
+  box-shadow:
+    240px -38px 0
+    rgba(116,73,153,.10),
+    520px -8px 0
+    rgba(103,64,145,.07);
+}
+
+
+/* ============================================================
+   TEXTES HERO
+   ============================================================ */
+
+.hb-project-v2-hero,
+.hb-project-v2-hero * {
+  border-color:
+    rgba(255,255,255,.22);
+}
+
+
+.hb-project-v2-hero h1,
+.hb-project-v2-title,
+.hb-project-v2-title h1 {
+  max-width:
+    760px;
+
+  margin-top:
+    8px !important;
+
+  color:
+    #fff !important;
+
+  font-size:
+    clamp(30px, 3.1vw, 46px) !important;
+
+  font-weight:
+    720 !important;
+
+  line-height:
+    1.05 !important;
+
+  letter-spacing:
+    -.035em !important;
+}
+
+
+.hb-project-v2-hero p,
+.hb-project-v2-hero small,
+.hb-project-v2-hero span {
+  color:
+    rgba(255,255,255,.74);
+}
+
+
+.hb-project-v2-hero button {
+  color: inherit;
+}
+
+
+/* ============================================================
+   BADGES / INFOS HERO
+   ============================================================ */
+
+.hb-project-v2-status,
+.hb-project-v2-badge,
+.hb-project-v2-type {
+  border-color:
+    rgba(255,255,255,.25) !important;
+
+  background:
+    rgba(255,255,255,.12) !important;
+
+  color:
+    white !important;
+
+  backdrop-filter:
+    blur(12px);
+}
+
+
+/* ============================================================
+   MÉTRIQUES FLOTTANTES
+   ============================================================ */
+
+.hb-project-v2-metrics {
+  position: relative !important;
+
+  z-index: 10;
+
+  width:
+    calc(100% - 76px) !important;
+
+  max-width:
+    none !important;
+
+  box-sizing:
+    border-box;
+
+  margin:
+    -48px 38px 0 !important;
+
+  overflow: hidden;
+
+  border:
+    1px solid
+    rgba(255,255,255,.62) !important;
+
+  border-radius:
+    17px !important;
+
+  background:
+    rgba(255,255,255,.91) !important;
+
+  box-shadow:
+    0 19px 52px
+    rgba(71,48,77,.10) !important;
+
+  backdrop-filter:
+    blur(24px);
+}
+
+
+.hb-project-v2-metric {
+  min-height:
+    76px;
+
+  padding:
+    17px 19px !important;
+
+  border-right:
+    1px solid
+    rgba(82,62,87,.065) !important;
+}
+
+
+.hb-project-v2-metric:last-child {
+  border-right: 0 !important;
+}
+
+
+.hb-project-v2-metric > span {
+  color:
+    rgba(71,55,75,.38) !important;
+
+  font-size:
+    8px !important;
+
+  font-weight:
+    800 !important;
+
+  letter-spacing:
+    .09em !important;
+}
+
+
+.hb-project-v2-metric > strong {
+  margin-top:
+    4px !important;
+
+  color:
+    #4b3b50 !important;
+
+  font-size:
+    16px !important;
+
+  font-weight:
+    750 !important;
+}
+
+
+/* ============================================================
+   WORKSPACE
+   ============================================================ */
+
+.hb-project-v2-workspace {
+  width: 100% !important;
+
+  margin-top:
+    24px !important;
+
+  gap:
+    18px !important;
+}
+
+
+/* ============================================================
+   ROADMAP — GRANDE CARTE BLANCHE
+   ============================================================ */
+
+.hb-project-v2-workspace-side {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+
+.hb-project-v2-workspace-side
+.hb-project-v2-roadmap,
+.hb-project-v2-roadmap {
+  position: relative !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+
+  box-sizing: border-box;
+
+  margin:
+    0 !important;
+
+  padding:
+    27px 27px 25px !important;
+
+  overflow: hidden !important;
+
+  border:
+    1px solid
+    rgba(79,60,83,.075) !important;
+
+  border-radius:
+    20px !important;
+
+  background:
+    rgba(255,255,255,.93) !important;
+
+  box-shadow:
+    0 14px 48px
+    rgba(66,44,72,.055) !important;
+
+  backdrop-filter:
+    blur(18px);
+}
+
+
+/* halo violet HB+ à droite */
+
+.hb-project-v2-roadmap::after {
+  content: "";
+
+  position: absolute;
+
+  top: -90px;
+  right: -70px;
+
+  width: 250px;
+  height: 250px;
+
+  border-radius:
+    50%;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(199,82,147,.055),
+      transparent 68%
+    );
+}
+
+
+/* ============================================================
+   HEADER ROADMAP
+   ============================================================ */
+
+.hb-project-v2-roadmap-head {
+  position: relative;
+
+  z-index: 2;
+
+  align-items:
+    flex-start !important;
+
+  margin-bottom:
+    22px !important;
+}
+
+
+.hb-project-v2-roadmap-head > div > span {
+  color:
+    #b04b82 !important;
+
+  font-size:
+    8px !important;
+
+  font-weight:
+    820 !important;
+
+  letter-spacing:
+    .12em !important;
+}
+
+
+.hb-project-v2-roadmap-title {
+  margin-top:
+    5px !important;
+
+  color:
+    #493b4d !important;
+
+  font-size:
+    17px !important;
+
+  font-weight:
+    720 !important;
+
+  line-height:
+    1.35 !important;
+}
+
+
+.hb-project-v2-inline-objective {
+  color:
+    #493b4d !important;
+
+  font-weight:
+    720 !important;
+}
+
+
+.hb-project-v2-inline-objective.is-empty {
+  color:
+    #b14d84 !important;
+}
+
+
+/* progression */
+
+.hb-project-v2-roadmap-head > strong {
+  display: grid !important;
+
+  place-items: center;
+
+  min-width:
+    48px;
+
+  height:
+    32px;
+
+  box-sizing:
+    border-box;
+
+  margin: 0 !important;
+
+  padding:
+    0 10px !important;
+
+  border-radius:
+    10px !important;
+
+  background:
+    rgba(188,77,139,.075) !important;
+
+  color:
+    #b34d84 !important;
+
+  font-size:
+    11px !important;
+
+  font-weight:
+    800 !important;
+}
+
+
+/* ============================================================
+   CHEMIN HORIZONTAL V4
+   ============================================================ */
+
+.hb-project-v2-roadmap-line {
+  width: 100% !important;
+  min-width: 0 !important;
+
+  box-sizing:
+    border-box;
+
+  overflow:
+    visible !important;
+}
+
+
+.hb-path-v4 {
+  width: 100% !important;
+  max-width: 100% !important;
+
+  box-sizing:
+    border-box !important;
+
+  margin-top:
+    6px !important;
+
+  padding:
+    18px 8px 22px !important;
+}
+
+
+/* ligne */
+
+.hb-path-v4-track {
+  height:
+    2px !important;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(184,76,139,.32),
+      rgba(97,76,101,.10)
+    ) !important;
+}
+
+
+/* points */
+
+.hb-path-v4-dot {
+  width:
+    38px !important;
+
+  height:
+    38px !important;
+
+  min-width:
+    38px !important;
+
+  border:
+    1px solid
+    rgba(82,63,87,.13) !important;
+
+  background:
+    #fff !important;
+
+  color:
+    rgba(71,55,75,.50) !important;
+
+  box-shadow:
+    0 0 0 6px
+    #fff !important;
+
+  font-size:
+    10px !important;
+}
+
+
+.hb-path-v4-step.is-current
+.hb-path-v4-dot {
+  border-color:
+    #b44e87 !important;
+
+  background:
+    linear-gradient(
+      135deg,
+      #b44d87,
+      #9349b9
+    ) !important;
+
+  color:
+    white !important;
+
+  box-shadow:
+    0 0 0 6px
+    rgba(183,77,137,.075) !important;
+}
+
+
+.hb-path-v4-step.is-done
+.hb-path-v4-dot {
+  border-color:
+    rgba(181,76,136,.20) !important;
+
+  background:
+    rgba(181,76,136,.08) !important;
+
+  color:
+    #ad4c82 !important;
+}
+
+
+/* labels */
+
+.hb-path-v4-copy {
+  padding-top:
+    10px !important;
+}
+
+
+.hb-path-v4-copy strong {
+  max-width:
+    145px !important;
+
+  color:
+    #493c4d !important;
+
+  font-size:
+    10px !important;
+
+  line-height:
+    1.35 !important;
+}
+
+
+.hb-path-v4-copy small {
+  margin-top:
+    3px !important;
+
+  color:
+    rgba(73,59,77,.34) !important;
+
+  font-size:
+    7px !important;
+
+  letter-spacing:
+    .04em !important;
+}
+
+
+.hb-path-v4-step.is-current
+.hb-path-v4-copy small {
+  display:
+    inline-flex !important;
+
+  width:
+    fit-content;
+
+  margin:
+    5px auto 0 !important;
+
+  padding:
+    3px 6px;
+
+  border-radius:
+    6px;
+
+  background:
+    rgba(184,76,139,.075);
+
+  color:
+    #b34d84 !important;
+}
+
+
+/* compteur tâches */
+
+.hb-path-v4-copy span {
+  margin-top:
+    2px;
+
+  color:
+    rgba(73,59,77,.34) !important;
+
+  font-size:
+    7px !important;
+}
+
+
+/* ============================================================
+   ACTIONS ROADMAP
+   ============================================================ */
+
+.hb-project-path-add,
+.hb-project-path-brain-trigger {
+  min-height:
+    34px;
+
+  padding:
+    0 12px !important;
+
+  border:
+    1px solid
+    rgba(183,76,137,.18) !important;
+
+  border-radius:
+    10px !important;
+
+  background:
+    rgba(190,80,144,.035) !important;
+
+  color:
+    #b24d84 !important;
+
+  font-size:
+    9px !important;
+
+  font-weight:
+    740 !important;
+}
+
+
+.hb-project-path-add:hover,
+.hb-project-path-brain-trigger:hover {
+  background:
+    rgba(190,80,144,.075) !important;
+}
+
+
+/* ============================================================
+   BRAIN
+   ============================================================ */
+
+.hb-project-roadmap-brain {
+  width:
+    100% !important;
+
+  max-width:
+    100% !important;
+
+  box-sizing:
+    border-box !important;
+
+  margin-top:
+    19px !important;
+
+  padding:
+    14px !important;
+
+  border:
+    1px solid
+    rgba(191,78,143,.11) !important;
+
+  border-radius:
+    14px !important;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(250,239,247,.76),
+      rgba(255,248,251,.88)
+    ) !important;
+}
+
+
+.hb-project-roadmap-brain-head > div > span {
+  color:
+    #bb4d8b !important;
+}
+
+
+/* ============================================================
+   CARTES SECONDAIRES
+   NOTES / ACTIVITÉ / ETC.
+   ============================================================ */
+
+.hb-project-v2-card,
+.hb-project-v2-notes {
+  border:
+    1px solid
+    rgba(80,61,85,.07) !important;
+
+  border-radius:
+    18px !important;
+
+  background:
+    rgba(255,255,255,.91) !important;
+
+  box-shadow:
+    0 12px 38px
+    rgba(65,44,71,.045) !important;
+}
+
+
+.hb-project-v2-card:hover,
+.hb-project-v2-notes:hover {
+  border-color:
+    rgba(183,76,137,.10) !important;
+}
+
+
+/* titres */
+
+.hb-project-v2-section-head > div > span {
+  color:
+    rgba(162,76,127,.62) !important;
+
+  font-size:
+    8px !important;
+
+  font-weight:
+    800 !important;
+
+  letter-spacing:
+    .11em !important;
+}
+
+
+.hb-project-v2-section-head h2 {
+  color:
+    #493c4d !important;
+
+  font-size:
+    16px !important;
+
+  font-weight:
+    710 !important;
+}
+
+
+/* ============================================================
+   NOTES
+   ============================================================ */
+
+.hb-project-v2-note-input {
+  padding:
+    4px !important;
+
+  border:
+    1px solid
+    rgba(77,59,81,.075) !important;
+
+  border-radius:
+    10px !important;
+
+  background:
+    rgba(250,247,250,.72) !important;
+}
+
+
+.hb-project-v2-note-input input {
+  background:
+    transparent !important;
+}
+
+
+.hb-project-v2-note-input button {
+  border-radius:
+    8px !important;
+
+  background:
+    linear-gradient(
+      135deg,
+      #b64d87,
+      #984cb1
+    ) !important;
+
+  color:
+    white !important;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media(max-width: 900px) {
+
+  .hb-project-v2-main {
+    padding:
+      16px !important;
+  }
+
+
+  .hb-project-v2-hero {
+    min-height:
+      230px !important;
+
+    padding:
+      26px 22px 70px !important;
+  }
+
+
+  .hb-project-v2-metrics {
+    width:
+      calc(100% - 28px) !important;
+
+    margin:
+      -46px 14px 0 !important;
+  }
+
+
+  .hb-project-v2-roadmap {
+    padding:
+      22px 17px !important;
+  }
+
+}
+
+
+@media(max-width: 600px) {
+
+  .hb-project-v2-hero h1,
+  .hb-project-v2-title,
+  .hb-project-v2-title h1 {
+    font-size:
+      29px !important;
+  }
+
+
+  .hb-project-v2-metrics {
+    overflow-x:
+      auto;
+  }
+
+
+  .hb-project-v2-metric {
+    min-width:
+      145px;
+  }
+
+}
+
+
+
+
+
+/* ============================================================
+   HB+ — AJOUT ACTION PROJET
+   ============================================================ */
+
+.hb-project-action-create {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+
+  margin: 4px 0 14px;
+  padding: 5px;
+
+  border: 1px solid rgba(77,59,81,.08);
+  border-radius: 12px;
+
+  background: rgba(250,247,250,.72);
+}
+
+.hb-project-action-create input {
+  width: 100%;
+  min-width: 0;
+
+  padding: 10px 12px;
+
+  border: 0;
+  outline: 0;
+
+  background: transparent;
+
+  color: #493c4d;
+  font: inherit;
+  font-size: 13px;
+}
+
+.hb-project-action-create input::placeholder {
+  color: rgba(73,60,77,.42);
+}
+
+.hb-project-action-create button {
+  height: 36px;
+
+  padding: 0 14px;
+
+  border: 0;
+  border-radius: 9px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #b64d87,
+      #984cb1
+    );
+
+  color: white;
+
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform .15s ease,
+    opacity .15s ease;
+}
+
+.hb-project-action-create button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.hb-project-action-create button:disabled {
+  opacity: .45;
+  cursor: default;
 }
 
 `

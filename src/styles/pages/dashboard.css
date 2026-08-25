@@ -8584,3 +8584,241 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 }
 
+
+
+/* ============================================================
+   HB+ — POPUP BRAIN / CONTINUITÉ TOP 3
+   ============================================================ */
+
+.hb-brain-top3-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+
+  display: grid;
+  place-items: center;
+
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  padding: 24px;
+
+  background: rgba(20, 16, 30, 0.32);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.hb-brain-top3-modal {
+  position: relative;
+
+  width: min(520px, 100%);
+  max-width: calc(100vw - 48px);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+
+  box-sizing: border-box;
+  padding: 28px;
+
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 28px;
+
+  box-shadow:
+    0 30px 80px rgba(20, 16, 30, 0.24);
+
+  backdrop-filter: blur(26px) saturate(1.25);
+  -webkit-backdrop-filter: blur(26px) saturate(1.25);
+
+  animation: hb-brain-top3-in 220ms ease both;
+}
+
+.hb-brain-top3-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+
+  width: 34px;
+  height: 34px;
+
+  border: 0;
+  border-radius: 50%;
+
+  background: rgba(20, 16, 30, 0.06);
+  color: var(--hb-text-strong);
+
+  font-size: 20px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.hb-brain-top3-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding-right: 38px;
+  margin-bottom: 20px;
+}
+
+.hb-brain-top3-mark {
+  flex: none;
+
+  display: grid;
+  place-items: center;
+
+  width: 46px;
+  height: 46px;
+
+  border-radius: 15px;
+
+  background: var(--hb-accent-soft);
+  color: var(--hb-accent);
+
+  font-size: 21px;
+}
+
+.hb-brain-top3-kicker {
+  display: block;
+  margin-bottom: 4px;
+
+  color: var(--hb-accent);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.hb-brain-top3-head h2 {
+  margin: 0;
+
+  color: var(--hb-text-strong);
+
+  font-size: clamp(20px, 3vw, 25px);
+  line-height: 1.15;
+}
+
+.hb-brain-top3-message {
+  margin: 0 0 18px;
+
+  color: var(--hb-text);
+  line-height: 1.55;
+}
+
+.hb-brain-top3-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  padding: 18px;
+  margin-bottom: 16px;
+
+  border: 1px solid var(--hb-border);
+  border-radius: 18px;
+
+  background: var(--hb-surface);
+}
+
+.hb-brain-top3-suggestion span {
+  color: var(--hb-text-muted);
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.hb-brain-top3-suggestion strong {
+  color: var(--hb-text-strong);
+
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.hb-brain-top3-reason {
+  margin-bottom: 22px;
+  padding: 0 2px;
+}
+
+.hb-brain-top3-reason > span {
+  display: block;
+  margin-bottom: 5px;
+
+  color: var(--hb-text-strong);
+
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.hb-brain-top3-reason p {
+  margin: 0;
+
+  color: var(--hb-text-muted);
+
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.hb-brain-top3-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.hb-brain-top3-actions button {
+  min-height: 44px;
+  padding: 0 18px;
+
+  border-radius: 14px;
+
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+
+  cursor: pointer;
+}
+
+.hb-brain-top3-actions .is-primary {
+  flex: 1;
+
+  border: 1px solid var(--hb-accent);
+  background: var(--hb-accent);
+  color: #fff;
+}
+
+.hb-brain-top3-actions .is-secondary {
+  border: 1px solid var(--hb-border);
+  background: transparent;
+  color: var(--hb-text-strong);
+}
+
+@keyframes hb-brain-top3-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .hb-brain-top3-overlay {
+    padding: 16px;
+  }
+
+  .hb-brain-top3-modal {
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 32px);
+    padding: 22px;
+    border-radius: 24px;
+  }
+
+  .hb-brain-top3-actions {
+    flex-direction: column;
+  }
+
+  .hb-brain-top3-actions button {
+    width: 100%;
+  }
+}

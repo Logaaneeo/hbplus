@@ -1388,3 +1388,673 @@
 
 }
 
+
+
+/* ==========================================================
+   HB+ — CLOTURE · DA MIROIR TON POINT DE DEPART
+   ========================================================== */
+
+/*
+ * La clôture reste fonctionnellement indépendante,
+ * mais reprend exactement le langage visuel du check-in.
+ *
+ * Aucune logique métier n'est modifiée.
+ */
+
+
+/* ----------------------------------------------------------
+   FOND
+   Même fond violet uni que Ton point de départ
+   ---------------------------------------------------------- */
+
+.hb-cloture,
+.hb-cloture-backdrop {
+  background: #f3edfa !important;
+}
+
+
+/* ----------------------------------------------------------
+   CENTRAGE
+   ---------------------------------------------------------- */
+
+.hb-cloture {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.hb-cloture-backdrop {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+
+/* ----------------------------------------------------------
+   POPUP PRINCIPALE
+   Même famille glass que Ton point de départ
+   ---------------------------------------------------------- */
+
+.hb-cloture-modal {
+  margin: auto !important;
+
+  border-radius: 28px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, .84),
+      rgba(255, 255, 255, .62)
+    ) !important;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, .72) !important;
+
+  backdrop-filter:
+    blur(28px) saturate(135%);
+
+  -webkit-backdrop-filter:
+    blur(28px) saturate(135%);
+
+  box-shadow:
+    0 30px 90px
+      rgba(90, 45, 130, .13),
+    inset 0 1px 0
+      rgba(255, 255, 255, .84);
+}
+
+
+/* ----------------------------------------------------------
+   KICKER / IDENTITÉ HB+
+   ---------------------------------------------------------- */
+
+.hb-cloture-kicker {
+  color:
+    var(--hb-accent, #AA3BFF) !important;
+}
+
+
+/* ----------------------------------------------------------
+   CARTES / BLOCS INTERNES
+   Glass léger, comme les métriques du matin
+   ---------------------------------------------------------- */
+
+.hb-cloture-scale,
+.hb-cloture-block,
+.hb-cloture-open,
+.hb-cloture-relay-main,
+.hb-cloture-proposals,
+.hb-cloture-state-note {
+  border-radius: 20px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, .58),
+      rgba(255, 255, 255, .30)
+    ) !important;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, .66) !important;
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .64),
+    0 8px 28px
+      rgba(87, 61, 112, .045);
+}
+
+
+/* ----------------------------------------------------------
+   ÉNERGIE / CHARGE MENTALE
+   ---------------------------------------------------------- */
+
+.hb-cloture-scale-head strong {
+  color:
+    var(--hb-accent, #AA3BFF) !important;
+}
+
+
+/* ----------------------------------------------------------
+   CHOIX 1 → 5
+   Repos = verre
+   Sélection = violet HB+
+   ---------------------------------------------------------- */
+
+.hb-cloture-scale-buttons button {
+  border:
+    1px solid
+    rgba(93, 71, 110, .10) !important;
+
+  background:
+    rgba(255, 255, 255, .42) !important;
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .58);
+
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    background .18s ease;
+}
+
+.hb-cloture-scale-buttons button:hover {
+  transform: translateY(-1px);
+}
+
+.hb-cloture-scale-buttons button.is-selected {
+  border-color: transparent !important;
+
+  background:
+    linear-gradient(
+      135deg,
+      #AA3BFF 0%,
+      #8649FF 55%,
+      #704CFF 100%
+    ) !important;
+
+  color: #fff !important;
+
+  box-shadow:
+    0 8px 22px
+      rgba(137, 67, 255, .24) !important;
+}
+
+
+/* ----------------------------------------------------------
+   PROGRESSION
+   ---------------------------------------------------------- */
+
+.hb-cloture-progress > span.is-active,
+.hb-cloture-progress > span.is-done {
+  background:
+    var(--hb-accent, #AA3BFF) !important;
+}
+
+
+/* ----------------------------------------------------------
+   CTA PRINCIPAL
+   ---------------------------------------------------------- */
+
+.hb-cloture-primary {
+  border: 0 !important;
+
+  border-radius:
+    999px !important;
+
+  background:
+    linear-gradient(
+      135deg,
+      #AA3BFF 0%,
+      #8649FF 55%,
+      #704CFF 100%
+    ) !important;
+
+  color: #fff !important;
+
+  box-shadow:
+    0 11px 28px
+      rgba(137, 67, 255, .27) !important;
+}
+
+.hb-cloture-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 14px 32px
+      rgba(137, 67, 255, .31) !important;
+}
+
+.hb-cloture-primary:disabled {
+  opacity: .45;
+  box-shadow: none !important;
+}
+
+
+/* ----------------------------------------------------------
+   BOUTONS SECONDAIRES
+   ---------------------------------------------------------- */
+
+.hb-cloture-secondary,
+.hb-cloture-ghost {
+  border:
+    1px solid
+    rgba(93, 71, 110, .10) !important;
+
+  background:
+    rgba(255, 255, 255, .42) !important;
+
+  border-radius:
+    999px !important;
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .58);
+}
+
+
+/* ----------------------------------------------------------
+   TEXTAREA
+   ---------------------------------------------------------- */
+
+.hb-cloture-textarea {
+  border-radius: 18px !important;
+
+  background:
+    rgba(255, 255, 255, .46) !important;
+
+  border:
+    1px solid
+    rgba(93, 71, 110, .10) !important;
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .58);
+}
+
+.hb-cloture-textarea:focus {
+  border-color:
+    rgba(170, 59, 255, .40) !important;
+
+  box-shadow:
+    0 0 0 3px
+      rgba(170, 59, 255, .08) !important;
+}
+
+
+/* ----------------------------------------------------------
+   PROPOSITIONS BRAIN
+   ---------------------------------------------------------- */
+
+.hb-cloture-proposal {
+  border-radius: 18px !important;
+
+  background:
+    rgba(255, 255, 255, .40) !important;
+
+  border:
+    1px solid
+    rgba(93, 71, 110, .09) !important;
+}
+
+.hb-cloture-proposal.is-selected {
+  border-color:
+    rgba(170, 59, 255, .28) !important;
+
+  background:
+    rgba(170, 59, 255, .075) !important;
+}
+
+.hb-cloture-proposal.is-selected
+.hb-cloture-proposal-check {
+  background:
+    var(--hb-accent, #AA3BFF) !important;
+
+  border-color:
+    var(--hb-accent, #AA3BFF) !important;
+
+  color: #fff !important;
+}
+
+
+/* ----------------------------------------------------------
+   RESPONSIVE
+   ---------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .hb-cloture-modal {
+    border-radius:
+      24px !important;
+  }
+
+  .hb-cloture-scale,
+  .hb-cloture-block,
+  .hb-cloture-open,
+  .hb-cloture-relay-main,
+  .hb-cloture-proposals {
+    border-radius:
+      18px !important;
+  }
+}
+
+
+/* ----------------------------------------------------------
+   ACCESSIBILITÉ
+   ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-cloture button {
+    transition:
+      none !important;
+  }
+}
+
+
+/* ==========================================================
+   HB+ — ANNEAUX CLOTURE
+   Même logique visuelle que Ton point de départ
+   ========================================================== */
+
+.hb-cloture-gauge {
+  display: grid;
+  place-items: center;
+
+  min-height: 112px;
+
+  margin:
+    4px
+    0
+    14px;
+}
+
+
+.hb-cloture-gauge-ring {
+  width: 86px;
+  height: 86px;
+
+  padding: 7px;
+
+  box-sizing:
+    border-box;
+
+  border-radius: 50%;
+
+  background:
+    conic-gradient(
+      var(--hb-accent, #AA3BFF)
+        var(--value),
+      rgba(170, 59, 255, .09)
+        var(--value)
+    );
+
+  box-shadow:
+    0 8px 24px
+      rgba(137, 67, 255, .10);
+}
+
+
+.hb-cloture-gauge-center {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 3px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(255, 255, 255, .88);
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .95);
+}
+
+
+.hb-cloture-gauge-center strong {
+  color:
+    var(--hb-text-strong);
+
+  font-size: 22px;
+  line-height: 1;
+
+  font-weight: 650;
+}
+
+
+.hb-cloture-gauge-center small {
+  color:
+    var(--hb-text-muted);
+
+  font-size: 9px;
+}
+
+
+@media (max-width: 640px) {
+
+  .hb-cloture-gauge {
+    min-height: 100px;
+  }
+
+  .hb-cloture-gauge-ring {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+
+/* ==========================================================
+   HB+ — CLOTURE 2 REPERES COTE A COTE
+   Miroir de Ton point de départ
+   ========================================================== */
+
+
+/* ----------------------------------------------------------
+   POPUP
+   Un peu plus large pour laisser respirer les 2 repères
+   ---------------------------------------------------------- */
+
+.hb-cloture-modal {
+  width:
+    min(920px, calc(100vw - 48px)) !important;
+
+  max-width:
+    920px !important;
+}
+
+
+/* ----------------------------------------------------------
+   ÉTAPE 3
+   Énergie + Charge mentale côte à côte
+   ---------------------------------------------------------- */
+
+.hb-cloture-scales {
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr)) !important;
+
+  align-items:
+    stretch;
+
+  gap:
+    18px !important;
+
+  padding:
+    8px 0 !important;
+}
+
+
+/* ----------------------------------------------------------
+   CARTE DE CHAQUE REPÈRE
+   ---------------------------------------------------------- */
+
+.hb-cloture-scale {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  padding:
+    20px !important;
+
+  border-radius:
+    22px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, .58),
+      rgba(255, 255, 255, .30)
+    ) !important;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, .66) !important;
+
+  box-shadow:
+    inset 0 1px 0
+      rgba(255, 255, 255, .68),
+    0 10px 30px
+      rgba(87, 61, 112, .05);
+}
+
+
+/* ----------------------------------------------------------
+   TITRE
+   ---------------------------------------------------------- */
+
+.hb-cloture-scale-head {
+  justify-content:
+    center !important;
+
+  margin-bottom:
+    4px !important;
+
+  text-align:
+    center;
+}
+
+.hb-cloture-scale-head strong {
+  font-size:
+    11px !important;
+
+  font-weight:
+    750;
+
+  letter-spacing:
+    .045em;
+
+  text-transform:
+    uppercase;
+}
+
+
+/* ----------------------------------------------------------
+   ANNEAU
+   ---------------------------------------------------------- */
+
+.hb-cloture-gauge {
+  min-height:
+    118px !important;
+
+  margin:
+    4px 0 12px !important;
+}
+
+.hb-cloture-gauge-ring {
+  width:
+    92px !important;
+
+  height:
+    92px !important;
+}
+
+
+/* ----------------------------------------------------------
+   CHOIX 1 → 5
+   ---------------------------------------------------------- */
+
+.hb-cloture-scale-buttons {
+  width: 100%;
+
+  grid-template-columns:
+    repeat(5, minmax(0, 1fr)) !important;
+
+  gap:
+    7px !important;
+}
+
+.hb-cloture-scale-buttons button {
+  width: 100%;
+
+  height:
+    42px !important;
+
+  padding:
+    0 !important;
+
+  border-radius:
+    13px !important;
+}
+
+
+/* ----------------------------------------------------------
+   LABELS
+   ---------------------------------------------------------- */
+
+.hb-cloture-scale-labels {
+  width: 100%;
+
+  margin-top:
+    8px !important;
+
+  gap:
+    12px;
+}
+
+.hb-cloture-scale-labels small {
+  flex: 1;
+
+  font-size:
+    8px !important;
+
+  line-height:
+    1.3;
+}
+
+.hb-cloture-scale-labels small:last-child {
+  text-align:
+    right;
+}
+
+
+/* ----------------------------------------------------------
+   NOTE SOUS LES 2 CARTES
+   ---------------------------------------------------------- */
+
+.hb-cloture-state-note {
+  text-align:
+    center;
+}
+
+
+/* ----------------------------------------------------------
+   RESPONSIVE
+   Sur téléphone seulement : retour en colonne
+   ---------------------------------------------------------- */
+
+@media (max-width: 700px) {
+
+  .hb-cloture-modal {
+    width:
+      min(100% - 24px, 560px) !important;
+  }
+
+  .hb-cloture-scales {
+    grid-template-columns:
+      1fr !important;
+  }
+
+  .hb-cloture-scale {
+    padding:
+      18px !important;
+
+    border-radius:
+      19px !important;
+  }
+
+  .hb-cloture-gauge-ring {
+    width:
+      84px !important;
+
+    height:
+      84px !important;
+  }
+}

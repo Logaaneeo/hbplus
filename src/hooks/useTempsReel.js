@@ -5,9 +5,11 @@ const TABLES_PAR_DEFAUT = [
   'idees',
   'idees_projets',
   'projets',
+  'etapes_projet',
   'evenements',
   'contextes_de_vie',
   'decisions',
+  'top3_journalier',
 ]
 
 export function useTempsReel(

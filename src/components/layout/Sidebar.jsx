@@ -6,25 +6,8 @@ import CalendarSketch from '../sketches/Calendar.jsx'
 import NetworkSketch from '../sketches/Network.jsx'
 import LogoutSketch from '../sketches/Logout.jsx'
 import { pageAutorisee, lancementOuvert } from '../../lib/access.js'
+import LegalModal from '../legal/LegalModal.jsx'
 
-const CLE_COLLAPSED = 'hb-sidebar-collapsed'
-
-function lireEtatReduit() {
-  try {
-    return localStorage.getItem(CLE_COLLAPSED) === '1'
-  } catch {
-    return false
-  }
-}
-
-function ChevronSketch({ className }) {
-  return (
-    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M15 6l-6 6 6 6" />
-    </svg>
-  )
-}
 
 // Ordre d'affichage de la navigation. `premium: true` -> verrouillé tant
 // que le lancement n'a pas eu lieu (ou que l'utilisateur n'est pas abonné) ;
@@ -52,19 +35,12 @@ function LockGlyph() {
 }
 
 export default function Sidebar({ currentPage, onNavigate, user, onDeconnexion }) {
-  const [collapsed, setCollapsed] = useState(lireEtatReduit)
+  const [legalOpen, setLegalOpen] = useState(null)
   const acces = pageAutorisee('projets', user) // vrai seulement si lancement + abonné
   const messageVerrou = lancementOuvert()
     ? 'Réservé aux abonnés · clique pour débloquer'
     : 'Ouverture le 7 septembre'
 
-  function toggleCollapsed() {
-    setCollapsed((c) => {
-      const suivant = !c
-      try { localStorage.setItem(CLE_COLLAPSED, suivant ? '1' : '0') } catch { /* mode privé */ }
-      return suivant
-    })
-  }
 
   async function handleLogoutClick() {
     const ok = window.confirm('Tu veux vraiment te déconnecter ?')
@@ -74,7 +50,7 @@ export default function Sidebar({ currentPage, onNavigate, user, onDeconnexion }
   function renderItem(item, { locked = false } = {}) {
     const Icon = item.icon
     const active = currentPage === item.id
-    const titre = locked ? messageVerrou : (collapsed ? item.label : undefined)
+    const titre = locked ? messageVerrou : item.label
 
     return (
       <button
@@ -98,25 +74,14 @@ export default function Sidebar({ currentPage, onNavigate, user, onDeconnexion }
   }
 
   return (
-    <aside className={`hb-sidebar ${collapsed ? 'is-collapsed' : ''}`}>
+    <aside className="hb-sidebar">
       <div>
         <div className="hb-sidebar-brand">
           <div className="hb-logo-mark">HB</div>
 
           <div className="hb-sidebar-brand-text">
             <strong>HB+</strong>
-            <span>{acces ? 'Cockpit mental' : 'Décharge mentale'}</span>
           </div>
-
-          <button
-            className="hb-sidebar-toggle"
-            onClick={toggleCollapsed}
-            type="button"
-            aria-label={collapsed ? 'Déplier le menu' : 'Réduire le menu'}
-            title={collapsed ? 'Déplier' : 'Réduire'}
-          >
-            <ChevronSketch className={collapsed ? 'is-flipped' : ''} />
-          </button>
         </div>
 
         <nav className="hb-sidebar-nav">
@@ -130,7 +95,7 @@ export default function Sidebar({ currentPage, onNavigate, user, onDeconnexion }
             className="hb-sidebar-item hb-sidebar-cta"
             onClick={() => onNavigate('premium')}
             type="button"
-            title={collapsed ? 'Découvrir HB+' : undefined}
+            title="Découvrir HB+"
             style={{
               justifyContent: 'center',
               background: 'var(--hb-accent, #aa3bff)',
@@ -146,12 +111,30 @@ export default function Sidebar({ currentPage, onNavigate, user, onDeconnexion }
           className="hb-sidebar-item hb-sidebar-logout"
           onClick={handleLogoutClick}
           type="button"
-          title={collapsed ? 'Déconnexion' : undefined}
+          title="Déconnexion"
         >
           <span className="hb-sidebar-icon"><LogoutSketch /></span>
           <span>Déconnexion</span>
         </button>
+
+        <div className="hb-sidebar-legal">
+          <div className="hb-legal-links">
+            <button className="hb-legal-link" type="button" onClick={() => setLegalOpen('mentions')}>
+              Mentions légales
+            </button>
+            <span className="hb-legal-separator">·</span>
+            <button className="hb-legal-link" type="button" onClick={() => setLegalOpen('confidentialite')}>
+              Confidentialité
+            </button>
+            <span className="hb-legal-separator">·</span>
+            <button className="hb-legal-link" type="button" onClick={() => setLegalOpen('cgu')}>
+              CGU
+            </button>
+          </div>
+        </div>
       </div>
+
+      <LegalModal type={legalOpen} onClose={() => setLegalOpen(null)} />
     </aside>
   )
 }

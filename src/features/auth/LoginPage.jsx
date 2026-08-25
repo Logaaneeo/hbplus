@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import BrainSketch from '../../components/sketches/Brain.jsx'
 import { supabase } from '../../services/supabase/client.js'
+import LegalModal from '../../components/legal/LegalModal.jsx'
 
 export default function LoginPage({ onLogin }) {
   const [mode, setMode] = useState('connexion')
@@ -12,6 +13,7 @@ export default function LoginPage({ onLogin }) {
   const [chargement, setChargement] = useState(false)
   const [erreur, setErreur] = useState('')
   const [messageConfirmation, setMessageConfirmation] = useState('')
+  const [legalOpen, setLegalOpen] = useState(null)
 
   const isInscription = mode === 'inscription'
 
@@ -190,6 +192,57 @@ export default function LoginPage({ onLogin }) {
           {/* Bouton « Continuer avec Google » retiré : aucun flow OAuth pour l'instant. */}
         </form>
       </section>
+
+      <footer className="hb-auth-legal">
+        <div className="hb-legal-links">
+
+          <button
+            className="hb-legal-link"
+            type="button"
+            onClick={() =>
+              setLegalOpen('mentions')
+            }
+          >
+            Mentions légales
+          </button>
+
+          <span className="hb-legal-separator">
+            ·
+          </span>
+
+          <button
+            className="hb-legal-link"
+            type="button"
+            onClick={() =>
+              setLegalOpen('confidentialite')
+            }
+          >
+            Politique de confidentialité
+          </button>
+
+          <span className="hb-legal-separator">
+            ·
+          </span>
+
+          <button
+            className="hb-legal-link"
+            type="button"
+            onClick={() =>
+              setLegalOpen('cgu')
+            }
+          >
+            CGU
+          </button>
+
+        </div>
+      </footer>
+
+      <LegalModal
+        type={legalOpen}
+        onClose={() =>
+          setLegalOpen(null)
+        }
+      />
     </main>
   )
 }

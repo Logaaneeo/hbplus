@@ -1,0 +1,109 @@
+import { supabase } from '../supabase/client.js'
+
+async function lireErreurFunction(error) {
+  if (!error) return null
+
+  try {
+    const response = error?.context
+
+    if (!response) {
+      return {
+        message:
+          error?.message ||
+          String(error),
+      }
+    }
+
+    const status =
+      response?.status ?? null
+
+    let details = null
+
+    try {
+      details = await response.clone().json()
+    } catch {
+      try {
+        details = await response.clone().text()
+      } catch {
+        details = null
+      }
+    }
+
+    return {
+      status,
+      details,
+      message:
+        error?.message ||
+        'Erreur Edge Function',
+    }
+  } catch (lectureError) {
+    return {
+      message:
+        error?.message ||
+        String(error),
+      lectureError:
+        lectureError?.message ||
+        String(lectureError),
+    }
+  }
+}
+
+export async function genererCheminProjetBrain({
+  projet,
+  objectif = '',
+  taches = [],
+}) {
+  try {
+    const { data, error } =
+      await supabase.functions.invoke(
+        'brain-project-path',
+        {
+          body: {
+            projet,
+            objectif,
+            taches,
+          },
+        }
+      )
+
+    if (error) {
+      const diagnostic =
+        await lireErreurFunction(error)
+
+      console.error(
+        '[HB+] brain-project-path erreur serveur :',
+        diagnostic
+      )
+
+      return null
+    }
+
+    if (data?.erreur) {
+      console.error(
+        '[HB+] brain-project-path erreur métier :',
+        data.erreur
+      )
+
+      return null
+    }
+
+    return {
+      resume:
+        data?.resume || '',
+
+      etapes:
+        Array.isArray(data?.etapes)
+          ? data.etapes
+          : [],
+    }
+
+  } catch (error) {
+
+    console.error(
+      '[HB+] Brain chemin projet exception :',
+      error
+    )
+
+    return null
+  }
+}

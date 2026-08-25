@@ -4,8 +4,27 @@ import { dateLocaleKey } from './utils/dateLocal.js'
 // ─── IDÉES ───────────────────────────────────────────────────────────────────
 
 export async function sauvegarderIdee(idee) {
-  const { data, error } = await supabase.from('idees').insert([idee]).select()
-  if (error) console.error('Erreur sauvegarde idée:', error)
+  const { data, error } =
+    await supabase
+      .from('idees')
+      .insert([idee])
+      .select()
+
+  if (error) {
+    console.error(
+      '[HB+] ERREUR CREATION IDEE | ' +
+      JSON.stringify({
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+        code: error.code,
+        payload: idee,
+      })
+    )
+
+    return null
+  }
+
   return data
 }
 
@@ -1655,7 +1674,7 @@ export async function getElementsProjets(projetIds = []) {
   const { data: liens, error: liensError } =
     await supabase
       .from('idees_projets')
-      .select('projet_id, idee_id')
+      .select('projet_id, idee_id, etape_id')
       .in('projet_id', idsProjets)
 
   if (liensError) {
@@ -1719,6 +1738,7 @@ export async function getElementsProjets(projetIds = []) {
     resultat[projetId].push({
       ...idee,
       projet_id: lien.projet_id,
+      etape_id: lien.etape_id || null,
     })
   }
 
@@ -1731,7 +1751,7 @@ export async function getElementsProjet(projet_id) {
 
   const { data: liens, error: liensError } = await supabase
     .from('idees_projets')
-    .select('idee_id')
+    .select('idee_id, etape_id')
     .eq('projet_id', projet_id)
 
   if (liensError) {
@@ -1753,11 +1773,44 @@ export async function getElementsProjet(projet_id) {
     return []
   }
 
-  return (data || []).map((item) => ({
-    ...item,
-    projet_id,
-    statut_projet: item.statut || 'À faire',
-  }))
+  const liensParIdee = new Map(
+    (liens || []).map((lien) => [
+      String(lien.idee_id),
+      lien,
+    ])
+  )
+
+  return (data || [])
+    .map((item) => {
+      const lien =
+        liensParIdee.get(String(item.id))
+
+      return {
+        ...item,
+        projet_id,
+        etape_id:
+          lien?.etape_id || null,
+        statut_projet:
+          item.statut || 'À faire',
+      }
+    })
+    .sort((a, b) => {
+      const dateA =
+        new Date(
+          a.created_at ||
+          a.date_creation ||
+          0
+        ).getTime()
+
+      const dateB =
+        new Date(
+          b.created_at ||
+          b.date_creation ||
+          0
+        ).getTime()
+
+      return dateA - dateB
+    })
 }
 
 export async function delierElementDeProjet(
@@ -1808,6 +1861,40 @@ export async function delierElementDeProjet(
   }
 
   return true
+}
+
+
+export async function rangerElementDansEtapeProjet(
+  idee_id,
+  projet_id,
+  etape_id = null
+) {
+  if (!idee_id || !projet_id) {
+    return null
+  }
+
+  const { data, error } =
+    await supabase
+      .from('idees_projets')
+      .update({
+        etape_id:
+          etape_id || null,
+      })
+      .eq('idee_id', idee_id)
+      .eq('projet_id', projet_id)
+      .select()
+      .maybeSingle()
+
+  if (error) {
+    console.error(
+      'Erreur rangement tâche dans étape projet:',
+      error
+    )
+
+    return null
+  }
+
+  return data
 }
 
 
@@ -2479,6 +2566,7 @@ export async function creerEtapeProjet({
   ordre = 0,
   statut = 'a_faire',
   source = 'utilisatrice',
+  deadline = null,
 }) {
   if (!utilisateur_id || !projet_id || !titre?.trim()) {
     return null
@@ -2493,6 +2581,7 @@ export async function creerEtapeProjet({
       ordre,
       statut,
       source,
+      deadline: deadline || null,
     })
     .select()
     .single()
@@ -2590,6 +2679,7 @@ export async function remplacerEtapesProjet({
       ordre: index,
       statut: etape.statut || 'a_faire',
       source: etape.source || 'utilisatrice',
+      deadline: etape.deadline || null,
     }))
 
   if (!payload.length) return []
@@ -2658,4 +2748,59 @@ export async function enrichirIdeesAvecProjet(idees = []) {
     projet_id:
       projetParIdee.get(String(idee.id)) ?? null,
   }))
+}
+
+
+/*
+ * ============================================================
+ * HB+ — PROJETS LIÉS À UNE IDÉE
+ * ============================================================
+ *
+ * Retourne les identifiants des projets actuellement liés
+ * à l'objet central `idees`.
+ *
+ * IMPORTANT :
+ * cette fonction doit être appelée AVANT une opération
+ * susceptible de supprimer la liaison `idees_projets`.
+ *
+ * Elle ne modifie aucune donnée.
+ */
+
+export async function getProjetIdsPourIdee(
+  idee_id
+) {
+  if (idee_id == null) {
+    return []
+  }
+
+  const { data, error } =
+    await supabase
+      .from('idees_projets')
+      .select('projet_id')
+      .eq('idee_id', idee_id)
+
+
+  if (error) {
+    console.error(
+      '[HB+] Erreur récupération projets liés à idée :',
+      error
+    )
+
+    return []
+  }
+
+
+  return [
+    ...new Set(
+      (data || [])
+        .map(
+          (liaison) =>
+            liaison.projet_id
+        )
+        .filter(
+          (projetId) =>
+            projetId != null
+        )
+    ),
+  ]
 }

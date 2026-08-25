@@ -1,10 +1,14 @@
-import { supabase } from './supabase/client.js'
+import {
+  supabase } from './supabase/client.js'
 import {
   creerEvenement,
   sauvegarderIdee,
-  lierElementAProjet,
 } from '../db.js'
 
+
+import {
+  lierIdeeEtSynchroniserProjet,
+} from './projectProgressService.js'
 export async function creerDecision({
   utilisateurId,
   question,
@@ -114,7 +118,7 @@ export async function cloreDecision({
     if (finalProjetId && creees.length) {
       for (const creee of creees) {
         const lien =
-          await lierElementAProjet(
+          await lierIdeeEtSynchroniserProjet(
             creee.id,
             finalProjetId
           )

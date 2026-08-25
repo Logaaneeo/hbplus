@@ -18,6 +18,53 @@ import OnboardingExperience from '../features/onboarding/OnboardingExperience.js
 import CheckInPage from '../features/checkin/CheckInPage.jsx'
 import CloturePage from '../features/cloture/CloturePage.jsx'
 
+
+const NAVIGATION_STORAGE_PREFIX = 'hbplus_navigation_'
+
+function navigationStorageKey(userId) {
+  return `${NAVIGATION_STORAGE_PREFIX}${userId}`
+}
+
+function lireNavigationSauvee(userId) {
+  if (!userId) return null
+
+  try {
+    const raw = localStorage.getItem(navigationStorageKey(userId))
+    if (!raw) return null
+
+    const navigation = JSON.parse(raw)
+
+    if (!navigation || typeof navigation.page !== 'string') {
+      return null
+    }
+
+    return navigation
+  } catch (error) {
+    console.error('[HB+] Lecture navigation sauvegardée :', error)
+    return null
+  }
+}
+
+function sauvegarderNavigation(userId, page, data = null) {
+  if (!userId || !page || page === 'login') return
+
+  try {
+    const navigation = {
+      page,
+      projet: page === 'projet' && data ? data : null,
+      idee: page === 'idees' && data ? data : null,
+      updatedAt: new Date().toISOString(),
+    }
+
+    localStorage.setItem(
+      navigationStorageKey(userId),
+      JSON.stringify(navigation)
+    )
+  } catch (error) {
+    console.error('[HB+] Sauvegarde navigation :', error)
+  }
+}
+
 export default function Router() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -87,9 +134,29 @@ export default function Router() {
           setShowOnboarding(true)
         }
 
-        // On n'affiche le pop-up de décharge que lors d'une vraie nouvelle
-        // connexion (premier chargement ou login explicite).
-        if (!hasInitialized.current || isNouvelleConnexion) {
+        // Au premier chargement, restaure exactement l'endroit où
+        // l'utilisateur travaillait avant le refresh.
+        if (!hasInitialized.current) {
+          const navigationSauvee = lireNavigationSauvee(u.id)
+
+          if (
+            navigationSauvee?.page &&
+            pageAutorisee(navigationSauvee.page, u)
+          ) {
+            setCurrentPage(navigationSauvee.page)
+
+            if (navigationSauvee.page === 'projet' && navigationSauvee.projet) {
+              setProjetOuvert(navigationSauvee.projet)
+            }
+
+            if (navigationSauvee.page === 'idees' && navigationSauvee.idee) {
+              setIdeeOuverte(navigationSauvee.idee)
+            }
+          } else {
+            setCurrentPage('dashboard')
+          }
+        } else if (isNouvelleConnexion) {
+          // Une vraie connexion explicite démarre sur le Dashboard.
           setCurrentPage('dashboard')
         }
       } else if (isDeconnexion) {
@@ -191,13 +258,27 @@ export default function Router() {
     }
 
     setCurrentPage(page)
+    sauvegarderNavigation(user?.id, page, data)
     window.scrollTo(0, 0)
   }
 
   async function handleDeconnexion() {
+    const userId = user?.id
+
     await deconnecter()
+
+    if (userId) {
+      try {
+        localStorage.removeItem(navigationStorageKey(userId))
+      } catch (error) {
+        console.error('[HB+] Nettoyage navigation :', error)
+      }
+    }
+
     setUser(null)
     knownUserId.current = null
+    setProjetOuvert(null)
+    setIdeeOuverte(null)
     setCurrentPage('decharge')
   }
 

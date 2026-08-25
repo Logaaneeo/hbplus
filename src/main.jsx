@@ -1,3 +1,4 @@
+import './styles/components/legal.css'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 

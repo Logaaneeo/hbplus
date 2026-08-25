@@ -1085,12 +1085,37 @@ function Echelle({
 }) {
   return (
     <div className="hb-cloture-scale">
+
       <div className="hb-cloture-scale-head">
         <strong>{label}</strong>
+      </div>
 
-        {value && (
-          <span>{value}/5</span>
-        )}
+      <div className="hb-cloture-gauge">
+
+        <div
+          className="hb-cloture-gauge-ring"
+          style={{
+            '--value':
+              value
+                ? `${value * 20}%`
+                : '0%',
+          }}
+        >
+
+          <div className="hb-cloture-gauge-center">
+
+            <strong>
+              {value || '—'}
+            </strong>
+
+            <small>
+              / 5
+            </small>
+
+          </div>
+
+        </div>
+
       </div>
 
       <div className="hb-cloture-scale-buttons">
@@ -1116,6 +1141,7 @@ function Echelle({
         <small>{gauche}</small>
         <small>{droite}</small>
       </div>
+
     </div>
   )
 }

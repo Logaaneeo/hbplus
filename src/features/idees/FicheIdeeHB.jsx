@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
-import { supabase } from '../../services/supabase/client.js'
 import {
-  lierElementAProjet,
-  archiverIdeeAvecSynchronisation,
-  mettreAJourIdee,
-} from '../../db.js'
+  useEffect,
+  useRef,
+  useState } from 'react'
+import { supabase } from '../../services/supabase/client.js'
 import './FicheIdeeHB.css'
 import { dateLocaleKey } from '../../utils/dateLocal.js'
 
+
+import {
+  mettreAJourIdeeEtSynchroniserProjet,
+  archiverIdeeEtSynchroniserProjet,
+  lierIdeeEtSynchroniserProjet,
+} from '../../services/projectProgressService.js'
 function formatDate(value) {
   if (!value) return '—'
 
@@ -40,6 +44,116 @@ function formatDateTime(value) {
     hour: '2-digit',
     minute: '2-digit',
   }).format(date)
+}
+
+
+function ficheIdeeDraftKey(userId, ideeId) {
+  return `hbplus_idee_draft_${userId}_${ideeId}`
+}
+
+function ficheIdeeNoteDraftKey(userId, ideeId) {
+  return `hbplus_idee_note_draft_${userId}_${ideeId}`
+}
+
+function lireBrouillonIdee(userId, ideeId) {
+  if (!userId || !ideeId) return null
+
+  try {
+    const raw = localStorage.getItem(
+      ficheIdeeDraftKey(userId, ideeId)
+    )
+
+    return raw ? JSON.parse(raw) : null
+  } catch (error) {
+    console.error('[HB+] Lecture brouillon idée :', error)
+    return null
+  }
+}
+
+function sauvegarderBrouillonIdee(userId, idee) {
+  if (!userId || !idee?.id) return
+
+  try {
+    localStorage.setItem(
+      ficheIdeeDraftKey(userId, idee.id),
+      JSON.stringify({
+        texte: idee.texte || '',
+        description: idee.description || '',
+        pourquoi: idee.pourquoi || '',
+        updatedAt: new Date().toISOString(),
+      })
+    )
+  } catch (error) {
+    console.error('[HB+] Sauvegarde brouillon idée :', error)
+  }
+}
+
+function effacerBrouillonIdeeSiSauve(userId, idee) {
+  if (!userId || !idee?.id) return
+
+  try {
+    const key = ficheIdeeDraftKey(userId, idee.id)
+    const raw = localStorage.getItem(key)
+
+    if (!raw) return
+
+    const draft = JSON.parse(raw)
+
+    const correspond =
+      (draft?.texte || '') === (idee.texte || '') &&
+      (draft?.description || '') === (idee.description || '') &&
+      (draft?.pourquoi || '') === (idee.pourquoi || '')
+
+    /*
+     * On ne supprime le brouillon que s'il correspond
+     * exactement à ce qui vient d'être sauvegardé.
+     *
+     * Si l'utilisatrice a continué à écrire pendant
+     * l'appel Supabase, son brouillon plus récent reste intact.
+     */
+    if (correspond) {
+      localStorage.removeItem(key)
+    }
+  } catch (error) {
+    console.error('[HB+] Nettoyage brouillon idée :', error)
+  }
+}
+
+function lireBrouillonNoteIdee(userId, ideeId) {
+  if (!userId || !ideeId) return ''
+
+  try {
+    return (
+      localStorage.getItem(
+        ficheIdeeNoteDraftKey(userId, ideeId)
+      ) || ''
+    )
+  } catch (error) {
+    console.error('[HB+] Lecture brouillon note :', error)
+    return ''
+  }
+}
+
+function sauvegarderBrouillonNoteIdee(
+  userId,
+  ideeId,
+  value
+) {
+  if (!userId || !ideeId) return
+
+  try {
+    const key =
+      ficheIdeeNoteDraftKey(userId, ideeId)
+
+    if (!value) {
+      localStorage.removeItem(key)
+      return
+    }
+
+    localStorage.setItem(key, value)
+  } catch (error) {
+    console.error('[HB+] Sauvegarde brouillon note :', error)
+  }
 }
 
 export default function FicheIdeeHB({
@@ -78,13 +192,48 @@ export default function FicheIdeeHB({
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setIdee(ideeInitiale)
+      const utilisateurId =
+        user?.id ||
+        ideeInitiale?.utilisateur_id
+
+      const brouillon =
+        lireBrouillonIdee(
+          utilisateurId,
+          ideeInitiale?.id
+        )
+
+      const ideeARestaurer = brouillon
+        ? {
+            ...ideeInitiale,
+            texte:
+              brouillon.texte ??
+              ideeInitiale.texte ??
+              '',
+            description:
+              brouillon.description ??
+              ideeInitiale.description ??
+              '',
+            pourquoi:
+              brouillon.pourquoi ??
+              ideeInitiale.pourquoi ??
+              '',
+          }
+        : ideeInitiale
+
+      setIdee(ideeARestaurer)
+
+      setNouvelleNote(
+        lireBrouillonNoteIdee(
+          utilisateurId,
+          ideeInitiale?.id
+        )
+      )
     }, 0)
 
     return () => {
       window.clearTimeout(timer)
     }
-  }, [ideeInitiale])
+  }, [ideeInitiale, user?.id])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -155,6 +304,11 @@ export default function FicheIdeeHB({
 
     setIdee(next)
 
+    sauvegarderBrouillonIdee(
+      user?.id || idee?.utilisateur_id,
+      next
+    )
+
     if (saveTimer.current) {
       clearTimeout(saveTimer.current)
     }
@@ -167,7 +321,7 @@ export default function FicheIdeeHB({
   async function saveIdee(next, field) {
     setSaving(true)
 
-    const updated = await mettreAJourIdee(
+    const updated = await mettreAJourIdeeEtSynchroniserProjet(
       next.id,
       {
         texte: next.texte || '',
@@ -191,6 +345,11 @@ export default function FicheIdeeHB({
 
     onUpdated?.(next)
 
+    effacerBrouillonIdeeSiSauve(
+      user?.id || next?.utilisateur_id,
+      next
+    )
+
     const actions = {
       texte: 'Titre modifié',
       description: 'Description modifiée',
@@ -205,46 +364,83 @@ export default function FicheIdeeHB({
   }
 
   async function ajouterHistorique(action) {
+    const utilisateurId = user?.id || idee?.utilisateur_id
+
+    if (!utilisateurId || !idee?.id) {
+      console.error('Historique : utilisateur ou idée manquant.', {
+        utilisateurId,
+        ideeId: idee?.id,
+      })
+      return false
+    }
+
     const { error } = await supabase
       .from('idee_historique')
       .insert({
         idee_id: idee.id,
-        utilisateur_id: idee.utilisateur_id,
+        utilisateur_id: utilisateurId,
         action,
       })
 
-    if (!error) {
-      await chargerHistorique()
+    if (error) {
+      console.error('Erreur ajout historique :', error)
+      return false
     }
+
+    await chargerHistorique()
+    return true
   }
 
   async function ajouterNote() {
     const contenu = nouvelleNote.trim()
+    const utilisateurId = user?.id || idee?.utilisateur_id
 
-    if (!contenu) return
+    if (!contenu || ajoutNote) return
 
-    setAjoutNote(true)
-
-    const { error } = await supabase
-      .from('idee_notes')
-      .insert({
-        idee_id: idee.id,
-        utilisateur_id: idee.utilisateur_id,
-        contenu,
+    if (!utilisateurId || !idee?.id) {
+      console.error('Note : utilisateur ou idée manquant.', {
+        utilisateurId,
+        ideeId: idee?.id,
       })
-
-    if (error) {
-      console.error('Erreur ajout note :', error)
-      setAjoutNote(false)
       return
     }
 
-    setNouvelleNote('')
+    setAjoutNote(true)
 
-    await ajouterHistorique('Note ajoutée')
-    await chargerNotes()
+    try {
+      const { data, error } = await supabase
+        .from('idee_notes')
+        .insert({
+          idee_id: idee.id,
+          utilisateur_id: utilisateurId,
+          contenu,
+        })
+        .select()
+        .single()
 
-    setAjoutNote(false)
+      if (error) throw error
+
+      setNouvelleNote('')
+
+      sauvegarderBrouillonNoteIdee(
+        utilisateurId,
+        idee.id,
+        ''
+      )
+
+      if (data) {
+        setNotes((prev) => [data, ...prev])
+      } else {
+        await chargerNotes()
+      }
+
+      await ajouterHistorique('Note ajoutée')
+    } catch (error) {
+      console.error('Erreur ajout note :', error)
+      alert("La note n'a pas pu être ajoutée. Réessaie dans un instant.")
+    } finally {
+      setAjoutNote(false)
+    }
   }
 
   async function supprimerNote(id) {
@@ -258,7 +454,11 @@ export default function FicheIdeeHB({
       return
     }
 
-    await chargerNotes()
+    setNotes((prev) =>
+      prev.filter((note) => String(note.id) !== String(id))
+    )
+
+    await ajouterHistorique('Note supprimée')
   }
 
   async function associerProjet() {
@@ -274,7 +474,7 @@ export default function FicheIdeeHB({
       return
     }
 
-    const lien = await lierElementAProjet(
+    const lien = await lierIdeeEtSynchroniserProjet(
       idee.id,
       linkedProjectId
     )
@@ -306,7 +506,7 @@ export default function FicheIdeeHB({
     if (!ok) return
 
     const archived =
-      await archiverIdeeAvecSynchronisation(
+      await archiverIdeeEtSynchroniserProjet(
         user?.id || idee.utilisateur_id,
         idee.id,
         {
@@ -722,9 +922,17 @@ export default function FicheIdeeHB({
 
               <textarea
                 value={nouvelleNote}
-                onChange={(event) =>
-                  setNouvelleNote(event.target.value)
-                }
+                onChange={(event) => {
+                  const value = event.target.value
+
+                  setNouvelleNote(value)
+
+                  sauvegarderBrouillonNoteIdee(
+                    user?.id || idee?.utilisateur_id,
+                    idee?.id,
+                    value
+                  )
+                }}
                 placeholder="Ajouter une note…"
                 rows={3}
                 onKeyDown={(event) => {

@@ -26,7 +26,18 @@ export default function OnboardingExperience({ user, onDone }) {
   const prenomInitial = user?.user_metadata?.prenom || ''
   const [step, setStep] = useState(0)
   const [prenom, setPrenom] = useState(prenomInitial)
+  const [nomEntreprise, setNomEntreprise] = useState(
+    user?.user_metadata?.nom_entreprise || ''
+  )
   const [metier, setMetier] = useState(user?.user_metadata?.metier || '')
+  const [heureReveil, setHeureReveil] = useState(
+    user?.user_metadata?.heure_reveil || '06:30'
+  )
+
+  const [heureCoucher, setHeureCoucher] = useState(
+    user?.user_metadata?.heure_coucher || '22:30'
+  )
+
   const [modeHoraires, setModeHoraires] = useState('identiques')
   const [joursTravail, setJoursTravail] = useState([1, 2, 3, 4, 5])
   const [debutCommun, setDebutCommun] = useState('09:00')
@@ -111,6 +122,11 @@ export default function OnboardingExperience({ user, onDone }) {
       setErreur('Dis-moi simplement comment tu veux que HB+ t’appelle.')
       return
     }
+    if (step === 3 && !nomEntreprise.trim()) {
+      setErreur('Indique simplement le nom de ton entreprise.')
+      return
+    }
+
     if (step === 3 && !metier.trim()) {
       setErreur('Ton métier va aider HB+ à adapter son accompagnement.')
       return
@@ -136,10 +152,14 @@ export default function OnboardingExperience({ user, onDone }) {
 
       const updatedUser = await enregistrerProfilOnboarding({
         prenom: prenom.trim(),
+        nom_entreprise: nomEntreprise.trim(),
         metier: metier.trim(),
+
+        heure_reveil: heureReveil,
+        heure_coucher: heureCoucher,
         rythme_travail: modeHoraires,
         onboarding_vu: true,
-        onboarding_version: 2,
+        onboarding_version: 3,
       })
       if (!updatedUser) throw new Error('Impossible d’enregistrer le profil.')
 
@@ -222,9 +242,20 @@ export default function OnboardingExperience({ user, onDone }) {
                 Écris-le naturellement. Ce n’est pas une catégorie administrative : c’est une information que l’IA utilisera demain pour comprendre tes projets, ton vocabulaire et tes priorités.
               </p>
               <label className="hb-onb-field">
-                <span>Ton métier / ton activité</span>
+                <span>Nom de ton entreprise</span>
                 <input
                   autoFocus
+                  type="text"
+                  value={nomEntreprise}
+                  onChange={(e) => setNomEntreprise(e.target.value)}
+                  placeholder="Ex. Studio Bloom"
+                  autoComplete="organization"
+                />
+              </label>
+
+              <label className="hb-onb-field">
+                <span>Ton métier / ton activité</span>
+                <input
                   type="text"
                   value={metier}
                   onChange={(e) => setMetier(e.target.value)}
@@ -240,9 +271,46 @@ export default function OnboardingExperience({ user, onDone }) {
 
           {step === 4 && (
             <>
-              <p className="hb-onb-eyebrow">Ton rythme de travail</p>
-              <h1 className="hb-type-t1" id="hb-onb-title">À quels moments ton entreprise a vraiment ta place ?</h1>
-              <p className="hb-onb-copy">Je m’en servirai pour éviter de te pousser du travail au mauvais moment et pour adapter tes briefings à ta semaine réelle.</p>
+              <p className="hb-onb-eyebrow">Ta journée réelle</p>
+
+              <h1 className="hb-type-t1" id="hb-onb-title">
+                À quoi ressemble une journée normale pour toi ?
+              </h1>
+
+              <p className="hb-onb-copy">
+                HB+ va utiliser ton rythme pour savoir quand ton entreprise a sa place,
+                quand ta journée commence et quand il est temps de te laisser tranquille.
+              </p>
+
+              <div className="hb-onb-time-grid">
+                <label className="hb-onb-field">
+                  <span>Je me réveille vers</span>
+
+                  <div className="hb-onb-time-wrap">
+                    <input
+                      type="time"
+                      value={heureReveil}
+                      onChange={(e) => setHeureReveil(e.target.value)}
+                    />
+                  </div>
+                </label>
+
+                <label className="hb-onb-field">
+                  <span>Je me couche vers</span>
+
+                  <div className="hb-onb-time-wrap">
+                    <input
+                      type="time"
+                      value={heureCoucher}
+                      onChange={(e) => setHeureCoucher(e.target.value)}
+                    />
+                  </div>
+                </label>
+              </div>
+
+              <div className="hb-onb-rhythm-separator">
+                <span>Et ton entreprise ?</span>
+              </div>
 
               <div className="hb-onb-segmented" role="group" aria-label="Type d'horaires">
                 <button type="button" className={modeHoraires === 'identiques' ? 'is-active' : ''} onClick={() => setModeHoraires('identiques')}>
@@ -306,19 +374,60 @@ export default function OnboardingExperience({ user, onDone }) {
 
           {step === 5 && (
             <>
-              <div className="hb-onb-illustration"><BrainSketch /></div>
-              <p className="hb-onb-eyebrow">HB+ commence à te connaître</p>
-              <h1 className="hb-type-t1" id="hb-onb-title">Parfait, {prenom.trim() || 'on y est'}.</h1>
-              <p className="hb-onb-copy">
-                Tu es <strong>{metier.trim()}</strong>. Ton espace va partir de ce contexte pour organiser tes journées sans traiter ton entreprise comme si elle ressemblait à celle de tout le monde.
-              </p>
-              <div className="hb-onb-summary">
-                <div><span>Activité</span><strong>{metier.trim()}</strong></div>
-                <div><span>Rythme</span><strong>{modeHoraires === 'identiques' ? 'Semaine régulière' : 'Horaires variables'}</strong></div>
-                <div><span>IA</span><strong>Profil prêt à être enrichi</strong></div>
+              <div className="hb-onb-illustration">
+                <BrainSketch />
               </div>
-              <div className="hb-onb-note">
-                Ce n’est que le début : tes projets, tes habitudes et tes choix permettront ensuite à HB+ d’affiner son accompagnement.
+
+              <p className="hb-onb-eyebrow">
+                HB+ commence à te connaître
+              </p>
+
+              <h1 className="hb-type-t1" id="hb-onb-title">
+                Parfait, {prenom.trim() || 'on y est'}.
+              </h1>
+
+              <p className="hb-onb-copy">
+                Voilà les premiers repères que HB+ utilisera
+                pour s’adapter à ton quotidien.
+              </p>
+
+              <div className="hb-onb-summary hb-onb-summary-final">
+
+                <div>
+                  <span>Activité</span>
+                  <strong>{metier.trim()}</strong>
+                </div>
+
+                <div>
+                  <span>Journée</span>
+                  <strong>
+                    {heureReveil} → {heureCoucher}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Entreprise</span>
+                  <strong>
+                    {modeHoraires === 'identiques'
+                      ? `${debutCommun} → ${finCommune}`
+                      : 'Horaires variables'}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Rythme</span>
+                  <strong>
+                    {modeHoraires === 'identiques'
+                      ? 'Semaine régulière'
+                      : 'Selon les jours'}
+                  </strong>
+                </div>
+
+              </div>
+
+              <div className="hb-onb-note hb-onb-note-final">
+                Ces repères évolueront avec tes projets,
+                tes habitudes et tes décisions.
               </div>
             </>
           )}

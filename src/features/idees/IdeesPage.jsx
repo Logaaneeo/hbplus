@@ -2,30 +2,32 @@ import {
   useEffect,
   useMemo,
   useState,
-} from 'react'
+  } from 'react'
 import BulbSketch from '../../components/sketches/Bulb.jsx'
 import { EmptyState } from '../../components/ui/index.js'
 import { supabase } from '../../services/supabase/client.js'
 import {
-  supprimerIdeeDefinitivement,
-  archiverIdeeAvecSynchronisation,
   restaurerIdeeAvecSynchronisation,
   ajouterAuTop3,
   retirerDuTop3,
-  lierElementAProjet,
   creerProjet,
-  delierElementDeProjet,
 } from '../../db.js'
 import { useTempsReel } from '../../hooks/useTempsReel.js'
 import DechargePage from '../decharge/DechargePage'
 import FicheIdeeHB from './FicheIdeeHB.jsx'
 import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
 
+
+import {
+  supprimerIdeeEtSynchroniserProjet,
+  archiverIdeeEtSynchroniserProjet,
+  lierIdeeEtSynchroniserProjet,
+  delierIdeeEtSynchroniserProjet,
+} from '../../services/projectProgressService.js'
 const TYPES = [
   { id: 'Tous', label: 'Toutes' },
   { id: 'Idée', label: 'Idées' },
   { id: 'Tâche', label: 'Tâches' },
-  { id: 'Préoccupation', label: 'Préoccupations' },
 ]
 
 const SORTS = [
@@ -144,7 +146,7 @@ export default function IdeesPage({
     if (!ok) return
 
     const supprimee =
-      await supprimerIdeeDefinitivement(
+      await supprimerIdeeEtSynchroniserProjet(
         user.id,
         idee.id
       )
@@ -251,7 +253,7 @@ export default function IdeesPage({
 
   async function archiveIdee(idee) {
     const archived =
-      await archiverIdeeAvecSynchronisation(
+      await archiverIdeeEtSynchroniserProjet(
         user.id,
         idee.id,
         {
@@ -308,7 +310,7 @@ export default function IdeesPage({
       return
     }
 
-    const lien = await lierElementAProjet(
+    const lien = await lierIdeeEtSynchroniserProjet(
       idee.id,
       nouveauProjet.id
     )
@@ -331,7 +333,7 @@ export default function IdeesPage({
     if (!idee?.id) return
 
     const delie =
-      await delierElementDeProjet(
+      await delierIdeeEtSynchroniserProjet(
         idee.id,
         user.id
       )
@@ -356,6 +358,10 @@ export default function IdeesPage({
     const normalized = query.trim().toLowerCase()
 
     let list = idees.filter((idee) => {
+      if (idee.type === 'Préoccupation') {
+        return false
+      }
+
       const matchType = typeFilter === 'Tous' || idee.type === typeFilter
       const matchDone = !hideDone || !idee.traite
       const matchSphere = sphereFilter === 'Toutes' || (idee.sphere ?? 'pro') === sphereFilter
@@ -675,7 +681,7 @@ export default function IdeesPage({
 
                     <div className="hb-lib-list">
                       {list.map((idee) => {
-                        const typeKey = idee.type === 'Idée' ? 'idee' : idee.type === 'Préoccupation' ? 'preo' : 'tache'
+                        const typeKey = idee.type === 'Idée' ? 'idee' : 'tache'
                         const tone = idee.score >= 7 ? 'high' : idee.score >= 5.8 ? 'mid' : 'low'
                           const liensIdee =
                             liensProjets.filter(

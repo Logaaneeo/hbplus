@@ -1,0 +1,211 @@
+/* ============================================================
+   HB+ — DÉCHARGE GLOBALE
+   Action flottante disponible depuis tout le logiciel
+   ============================================================ */
+
+.hb-global-decharge-trigger {
+  position: fixed;
+  right: 28px;
+  bottom: 108px;
+  z-index: 900;
+
+  width: 64px;
+  height: 64px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+
+  padding: 0;
+
+  border: 1px solid rgba(170, 59, 255, .18);
+  border-radius: 50%;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, .96),
+      rgba(248, 241, 255, .94)
+    );
+
+  box-shadow:
+    0 12px 32px rgba(74, 36, 104, .14),
+    inset 0 1px 0 rgba(255, 255, 255, .9);
+
+  color: var(--hb-accent, #aa3bff);
+
+  cursor: pointer;
+
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    border-color .18s ease;
+}
+
+.hb-global-decharge-trigger:hover {
+  transform: translateY(-2px);
+
+  border-color:
+    rgba(170, 59, 255, .35);
+
+  box-shadow:
+    0 16px 38px rgba(74, 36, 104, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+.hb-global-decharge-trigger:active {
+  transform: translateY(0) scale(.98);
+}
+
+.hb-global-decharge-icon {
+  width: 21px;
+  height: 21px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hb-global-decharge-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.hb-global-decharge-label {
+  font-family: var(--hb-font-ui);
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+
+/* ============================================================
+   OVERLAY
+   ============================================================ */
+
+.hb-global-decharge-overlay {
+  position: fixed;
+  inset: 0;
+
+  z-index: 5000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 22px;
+
+  background:
+    rgba(27, 18, 34, .34);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hb-global-decharge-shell {
+  position: relative;
+
+  width: min(1180px, calc(100vw - 44px));
+  height: min(860px, calc(100vh - 44px));
+
+  overflow: hidden;
+
+  border:
+    1px solid rgba(255, 255, 255, .62);
+
+  border-radius: 28px;
+
+  background:
+    rgba(252, 250, 255, .98);
+
+  box-shadow:
+    0 30px 90px rgba(30, 16, 43, .24);
+}
+
+.hb-global-decharge-shell > .hb-decharge-page,
+.hb-global-decharge-shell > .hb-feature-page {
+  height: 100%;
+  min-height: 0;
+}
+
+.hb-global-decharge-close {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+
+  z-index: 100;
+
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border:
+    1px solid rgba(74, 50, 90, .12);
+
+  border-radius: 50%;
+
+  background:
+    rgba(255, 255, 255, .86);
+
+  color:
+    var(--hb-text-strong, #33273b);
+
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 300;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 6px 20px rgba(38, 23, 49, .09);
+
+  transition:
+    transform .15s ease,
+    background .15s ease;
+}
+
+.hb-global-decharge-close:hover {
+  transform: scale(1.05);
+  background: #fff;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 760px) {
+
+  .hb-global-decharge-trigger {
+    right: 18px;
+    bottom: 98px;
+
+    width: 58px;
+    height: 58px;
+  }
+
+  .hb-global-decharge-overlay {
+    padding: 0;
+  }
+
+  .hb-global-decharge-shell {
+    width: 100vw;
+    height: 100dvh;
+
+    border: 0;
+    border-radius: 0;
+  }
+
+  .hb-global-decharge-close {
+    top: 12px;
+    right: 12px;
+  }
+}

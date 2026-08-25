@@ -4,6 +4,15 @@ import {
   scorePrioriteProjet,
 } from '../../services/projectPriorityService.js'
 import { getDecisionsOuvertes } from '../../services/hbplusIntelligence.js'
+import {
+  getHistoriqueTop3Jour,
+  getTop3,
+  ajouterAuTop3,
+  retirerDuTop3,
+} from '../../db.js'
+import { supabase } from '../../services/supabase/client.js'
+import { dateLocaleKey } from '../../utils/dateLocal.js'
+import { useTempsReel } from '../../hooks/useTempsReel.js'
 import DecisionFlow from '../decisions/DecisionFlow.jsx'
 import HelpAssistantBubble from '../dashboard/HelpAssistantBubble.jsx'
 
@@ -289,369 +298,750 @@ function GoalBand({
 }
 
 
-function OverviewPanel({
-  projets = [],
+function ReconsiderPanel({
+  user,
 }) {
-  const projetsActifs =
-    projets.filter(
-      (projet) =>
-        !projet?.archive &&
-        !['terminé', 'terminée'].includes(
-          String(projet?.statut || '').toLowerCase()
-        )
-    )
+  const [
+    elements,
+    setElements,
+  ] = useState([])
 
-  const top3 =
-    projetsActifs.slice(0, 3)
+  const [
+    chargement,
+    setChargement,
+  ] = useState(true)
 
-  const projetsEnAttente =
-    projetsActifs.filter((projet) => {
-      const statut =
-        String(projet?.statut || '')
-          .toLowerCase()
+  const [
+    remplacement,
+    setRemplacement,
+  ] = useState(null)
 
+  const [
+    top3Actuel,
+    setTop3Actuel,
+  ] = useState([])
+
+
+  /*
+   * ==========================================================
+   * PRIORITÉS À RECONSIDÉRER
+   * ==========================================================
+   *
+   * Une priorité apparaît ici si :
+   *
+   * - elle a appartenu au TOP 3 aujourd'hui ;
+   * - elle a été terminée ;
+   * - elle est sortie du TOP 3 ;
+   * - elle est ensuite redevenue active ;
+   * - elle n'est pas actuellement dans le TOP 3.
+   *
+   * On ne réinjecte JAMAIS automatiquement une priorité
+   * dans le TOP 3.
+   */
+
+
+  function cleIgnoree(
+    ideeId
+  ) {
+    return [
+      'hb-reconsider',
+      user?.id || 'anonymous',
+      dateLocaleKey(),
+      ideeId,
+    ].join(':')
+  }
+
+
+  function estIgnoree(
+    ideeId
+  ) {
+    try {
       return (
-        statut.includes('attente') ||
-        statut.includes('bloqué') ||
-        statut.includes('bloquee') ||
-        statut.includes('bloquée')
+        window.localStorage.getItem(
+          cleIgnoree(ideeId)
+        ) === '1'
       )
-    })
+    } catch {
+      return false
+    }
+  }
 
-  const maintenant = new Date()
 
-  const projetsEcheanceProche =
-    projetsActifs.filter((projet) => {
-      const value =
-        projet?.deadline ||
-        projet?.echeance
+  async function chargerAReconsiderer() {
+    if (!user?.id) {
+      setElements([])
+      setTop3Actuel([])
+      setChargement(false)
+      return
+    }
 
-      if (!value) return false
+    setChargement(true)
 
-      const deadline = new Date(value)
+    try {
+      const [
+        historique,
+        top3,
+      ] =
+        await Promise.all([
+          getHistoriqueTop3Jour(
+            user.id
+          ),
 
-      if (Number.isNaN(deadline.getTime())) {
-        return false
+          getTop3(
+            user.id
+          ),
+        ])
+
+
+      setTop3Actuel(
+        top3 || []
+      )
+
+
+      /*
+       * On cherche uniquement les priorités réellement
+       * terminées puis sorties du TOP 3 aujourd'hui.
+       */
+
+      const candidats =
+        (historique || []).filter(
+          (ligne) =>
+            ligne?.idee_id != null &&
+            ligne?.terminee_at &&
+            ligne?.sortie_at
+        )
+
+
+      if (!candidats.length) {
+        setElements([])
+        return
       }
 
-      const jours =
-        Math.ceil(
-          (
-            deadline.getTime() -
-            maintenant.getTime()
-          ) /
-          (1000 * 60 * 60 * 24)
+
+      const ids =
+        [
+          ...new Set(
+            candidats.map(
+              (ligne) =>
+                String(ligne.idee_id)
+            )
+          ),
+        ]
+
+
+      const {
+        data: idees,
+        error,
+      } =
+        await supabase
+          .from('idees')
+          .select(
+            'id, texte, statut, traite, archive, est_top3'
+          )
+          .in(
+            'id',
+            ids
+          )
+
+
+      if (error) {
+        console.error(
+          '[HB+] À reconsidérer :',
+          error
         )
 
-      return jours >= 0 && jours <= 7
-    })
+        setElements([])
+        return
+      }
 
 
-  /* ==========================================================
-     ACTIVITÉ DES 5 DERNIERS JOURS
+      /*
+       * Une idée terminée historiquement mais actuellement
+       * ACTIVE correspond à une réouverture.
+       */
 
-     On utilise updated_at lorsqu'il existe.
-     Sinon created_at.
-     ========================================================== */
+      const ouvertes =
+        (idees || []).filter(
+          (idee) => {
 
-  const joursActivite =
-    Array.from(
-      { length: 5 },
-      (_, index) => {
-        const date = new Date()
+            const active =
+              idee.traite !== true &&
+              idee.statut !== 'Terminée' &&
+              idee.statut !== 'Terminé' &&
+              idee.archive !== true
 
-        date.setHours(0, 0, 0, 0)
 
-        date.setDate(
-          date.getDate() - (4 - index)
-        )
+            const horsTop3 =
+              idee.est_top3 !== true
 
-        const lendemain =
-          new Date(date)
-
-        lendemain.setDate(
-          lendemain.getDate() + 1
-        )
-
-        const activite =
-          projetsActifs.some((projet) => {
-            const raw =
-              projet?.updated_at ||
-              projet?.created_at
-
-            if (!raw) return false
-
-            const d = new Date(raw)
 
             return (
-              !Number.isNaN(d.getTime()) &&
-              d >= date &&
-              d < lendemain
+              active &&
+              horsTop3 &&
+              !estIgnoree(
+                idee.id
+              )
             )
-          })
+          }
+        )
 
-        return {
-          date,
-          activite,
-        }
+
+      /*
+       * Enrichissement avec le projet lié.
+       */
+
+      if (!ouvertes.length) {
+        setElements([])
+        return
       }
+
+
+      const {
+        data: liens,
+      } =
+        await supabase
+          .from('idees_projets')
+          .select(
+            'idee_id, projet_id'
+          )
+          .in(
+            'idee_id',
+            ouvertes.map(
+              (idee) =>
+                idee.id
+            )
+          )
+
+
+      const projetIds =
+        [
+          ...new Set(
+            (liens || [])
+              .map(
+                (lien) =>
+                  lien.projet_id
+              )
+              .filter(Boolean)
+          ),
+        ]
+
+
+      let projets = []
+
+      if (projetIds.length) {
+        const {
+          data,
+        } =
+          await supabase
+            .from('projets')
+            .select(
+              'id, nom'
+            )
+            .in(
+              'id',
+              projetIds
+            )
+
+        projets =
+          data || []
+      }
+
+
+      const projetParId =
+        new Map(
+          projets.map(
+            (projet) => [
+              String(projet.id),
+              projet,
+            ]
+          )
+        )
+
+
+      const lienParIdee =
+        new Map(
+          (liens || []).map(
+            (lien) => [
+              String(lien.idee_id),
+              lien,
+            ]
+          )
+        )
+
+
+      setElements(
+        ouvertes.map(
+          (idee) => {
+
+            const lien =
+              lienParIdee.get(
+                String(idee.id)
+              )
+
+            const projet =
+              lien?.projet_id
+                ? projetParId.get(
+                    String(
+                      lien.projet_id
+                    )
+                  )
+                : null
+
+            return {
+              ...idee,
+              projet,
+            }
+          }
+        )
+      )
+
+    } finally {
+      setChargement(false)
+    }
+  }
+
+
+  useEffect(() => {
+    let actif = true
+
+    const lancerChargement = async () => {
+      await Promise.resolve()
+
+      if (!actif) return
+
+      await chargerAReconsiderer()
+    }
+
+    lancerChargement()
+
+    return () => {
+      actif = false
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id])
+
+
+  /*
+   * ==========================================================
+   * À RECONSIDÉRER → REALTIME
+   * ==========================================================
+   *
+   * Le panneau dépend de :
+   * - idees ;
+   * - idees_projets ;
+   * - projets ;
+   * - top3_journalier.
+   *
+   * Toute mutation de ces sources doit déclencher
+   * une relecture depuis Supabase.
+   */
+  useTempsReel(
+    user?.id,
+    (table) => {
+      if (
+        table === 'idees' ||
+        table === 'idees_projets' ||
+        table === 'projets' ||
+        table === 'top3_journalier'
+      ) {
+        chargerAReconsiderer()
+      }
+    },
+    [
+      'idees',
+      'idees_projets',
+      'projets',
+      'top3_journalier',
+    ]
+  )
+
+
+  function laisserAinsi(
+    idee
+  ) {
+    try {
+      window.localStorage.setItem(
+        cleIgnoree(idee.id),
+        '1'
+      )
+    } catch {
+      // Le signal disparaît quand même pour cette session.
+    }
+
+    setElements(
+      (actuels) =>
+        actuels.filter(
+          (item) =>
+            String(item.id) !==
+            String(idee.id)
+        )
+    )
+  }
+
+
+  async function reprioriser(
+    idee
+  ) {
+    const courant =
+      await getTop3(
+        user.id
+      )
+
+
+    setTop3Actuel(
+      courant || []
     )
 
-  const joursAvecActivite =
-    joursActivite.filter(
-      (jour) => jour.activite
-    ).length
 
-  const nomsJours = [
-    'D',
-    'L',
-    'M',
-    'M',
-    'J',
-    'V',
-    'S',
-  ]
+    /*
+     * Une place est libre :
+     * aucune autre priorité n'est déplacée.
+     */
+
+    if (
+      (courant || []).length < 3
+    ) {
+      const resultat =
+        await ajouterAuTop3(
+          user.id,
+          idee.id
+        )
+
+      if (resultat) {
+        setElements(
+          (actuels) =>
+            actuels.filter(
+              (item) =>
+                String(item.id) !==
+                String(idee.id)
+            )
+        )
+      }
+
+      return
+    }
 
 
-  const message =
-    projetsActifs.length === 0
-      ? 'Ton entreprise est prête pour son premier projet.'
-      : projetsEnAttente.length > 0
-        ? `${projetsEnAttente.length} sujet${projetsEnAttente.length > 1 ? 's' : ''} mérite${projetsEnAttente.length > 1 ? 'nt' : ''} ton attention.`
-        : joursAvecActivite >= 3
-          ? 'Ton entreprise est en mouvement cette semaine.'
-          : joursAvecActivite > 0
-            ? 'Le mouvement est lancé. Continue à faire avancer l’essentiel.'
-            : 'Peu de mouvement récent. Ton TOP 3 te donne le prochain cap.'
+    /*
+     * TOP 3 plein :
+     * l'utilisatrice choisit explicitement
+     * ce qu'elle souhaite remplacer.
+     */
+
+    setRemplacement(
+      idee
+    )
+  }
+
+
+  async function remplacerPriorite(
+    anciennePriorite
+  ) {
+    if (
+      !remplacement ||
+      !anciennePriorite
+    ) {
+      return
+    }
+
+
+    const retire =
+      await retirerDuTop3(
+        user.id,
+        anciennePriorite.id
+      )
+
+
+    if (!retire) {
+      return
+    }
+
+
+    const ajoute =
+      await ajouterAuTop3(
+        user.id,
+        remplacement.id
+      )
+
+
+    if (!ajoute) {
+      /*
+       * Cas défensif :
+       * si l'ajout échoue après le retrait,
+       * on remet l'ancienne priorité.
+       */
+
+      await ajouterAuTop3(
+        user.id,
+        anciennePriorite.id
+      )
+
+      return
+    }
+
+
+    setElements(
+      (actuels) =>
+        actuels.filter(
+          (item) =>
+            String(item.id) !==
+            String(remplacement.id)
+        )
+    )
+
+
+    setTop3Actuel(
+      ajoute || []
+    )
+
+    setRemplacement(null)
+  }
 
 
   return (
-    <section className="me5-panel me5-overview-radar">
+    <>
+      <section
+        className="me5-panel me5-reconsider"
+        aria-label="À reconsidérer"
+      >
 
-      {/* ==============================================
-          HEADER
-          ============================================== */}
-
-      <div className="me5-panel-head">
-
-        <div>
-          <span className="me5-kicker">
-            MON ENTREPRISE
-          </span>
-
-          <h2 className="hb-type-t3">
-            En un coup d’œil
-          </h2>
-        </div>
-
-        <span
-          className="me5-radar-live"
-          aria-hidden="true"
-        >
-          <i />
-        </span>
-
-      </div>
-
-
-      {/* ==============================================
-          PREMIÈRE LIGNE
-          ============================================== */}
-
-      <div className="me5-radar-primary">
-
-        <div className="me5-radar-project-count">
-
-          <span>
-            PROJETS
-          </span>
-
-          <strong>
-            {String(projetsActifs.length)
-              .padStart(2, '0')}
-          </strong>
-
-          <small>
-            actifs
-          </small>
-
-        </div>
-
-
-        <div className="me5-radar-priority">
-
-          <span>
-            PRIORITÉS
-          </span>
-
-          <div className="me5-radar-priority-dots">
-
-            {[0, 1, 2].map((index) => (
-              <i
-                key={index}
-                className={
-                  index < top3.length
-                    ? 'is-active'
-                    : ''
-                }
-              />
-            ))}
-
-          </div>
-
-          <small>
-            TOP 3
-          </small>
-
-        </div>
-
-      </div>
-
-
-      {/* ==============================================
-          SIGNAUX
-          ============================================== */}
-
-      <div className="me5-radar-signals">
-
-        <div
-          className={`me5-radar-signal ${
-            projetsEnAttente.length
-              ? 'is-warning'
-              : 'is-clear'
-          }`}
-        >
-
-          <div className="me5-radar-signal-icon">
-            <span>Ⅱ</span>
-          </div>
+        <div className="me5-panel-head">
 
           <div>
-            <small>
-              EN ATTENTE
-            </small>
+            <span className="me5-kicker">
+              MON ENTREPRISE
+            </span>
 
-            <strong>
-              {projetsEnAttente.length
-                ? `${projetsEnAttente.length} sujet${projetsEnAttente.length > 1 ? 's' : ''}`
-                : 'Rien à signaler'}
-            </strong>
+            <h2 className="hb-type-t3">
+              À reconsidérer
+            </h2>
           </div>
-
-        </div>
-
-
-        <div
-          className={`me5-radar-signal ${
-            projetsEcheanceProche.length
-              ? 'is-deadline'
-              : 'is-clear'
-          }`}
-        >
-
-          <div className="me5-radar-signal-icon">
-            <span>◷</span>
-          </div>
-
-          <div>
-            <small>
-              ÉCHÉANCE PROCHE
-            </small>
-
-            <strong>
-              {projetsEcheanceProche.length
-                ? `${projetsEcheanceProche.length} cette semaine`
-                : 'Aucune urgence'}
-            </strong>
-          </div>
-
-        </div>
-
-      </div>
-
-
-      {/* ==============================================
-          RYTHME
-          ============================================== */}
-
-      <div className="me5-radar-rhythm">
-
-        <div className="me5-radar-rhythm-head">
-
-          <span>
-            RYTHME · 5 DERNIERS JOURS
-          </span>
-
-          <small>
-            {joursAvecActivite}/5
-          </small>
-
-        </div>
-
-
-        <div className="me5-radar-days">
-
-          {joursActivite.map(
-            (jour, index) => (
-
-              <div
-                className="me5-radar-day"
-                key={index}
-              >
-
-                <span>
-                  {nomsJours[
-                    jour.date.getDay()
-                  ]}
-                </span>
-
-                <div
-                  className={
-                    jour.activite
-                      ? 'is-active'
-                      : ''
-                  }
-                >
-                  <i />
-                </div>
-
-              </div>
-            )
-          )}
 
           <span
-            className="me5-radar-day-line"
-            aria-hidden="true"
-          />
+            className={`me5-reconsider-count ${
+              elements.length
+                ? 'has-items'
+                : ''
+            }`}
+          >
+            {elements.length}
+          </span>
 
         </div>
 
-      </div>
+
+        <p className="me5-reconsider-intro">
+          Des priorités que tu avais jugées importantes
+          et qui demandent à nouveau ton attention.
+        </p>
 
 
-      {/* ==============================================
-          SYNTHÈSE
-          ============================================== */}
+        {chargement ? (
 
-      <div className="me5-radar-summary">
+          <div className="me5-reconsider-empty">
+            Vérification en cours…
+          </div>
 
-        <span className="me5-radar-summary-dot" />
+        ) : elements.length ? (
 
-        <div>
+          <div className="me5-reconsider-list">
 
-          <small>
-            SITUATION
-          </small>
+            {elements.map(
+              (idee) => (
 
-          <strong>
-            {message}
-          </strong>
+                <article
+                  className="me5-reconsider-item"
+                  key={idee.id}
+                >
+
+                  <div className="me5-reconsider-icon">
+                    ↩
+                  </div>
+
+
+                  <div className="me5-reconsider-main">
+
+                    <span>
+                      PRIORITÉ ROUVERTE
+                    </span>
+
+                    <strong>
+                      {idee.texte ||
+                        'Action sans titre'}
+                    </strong>
+
+                    <p>
+                      {idee.projet?.nom
+                        ? `Projet · ${idee.projet.nom}`
+                        : 'Faisait partie de ton TOP 3 aujourd’hui'}
+                    </p>
+
+                    {idee.projet?.nom && (
+                      <small>
+                        Faisait partie de ton TOP 3 aujourd’hui
+                      </small>
+                    )}
+
+                  </div>
+
+
+                  <div className="me5-reconsider-actions">
+
+                    <button
+                      type="button"
+                      className="is-secondary"
+                      onClick={() =>
+                        laisserAinsi(
+                          idee
+                        )
+                      }
+                    >
+                      Laisser ainsi
+                    </button>
+
+                    <button
+                      type="button"
+                      className="is-primary"
+                      onClick={() =>
+                        reprioriser(
+                          idee
+                        )
+                      }
+                    >
+                      Reprioriser
+                      <span>→</span>
+                    </button>
+
+                  </div>
+
+                </article>
+              )
+            )}
+
+          </div>
+
+        ) : (
+
+          <div className="me5-reconsider-empty is-clear">
+
+            <span>✓</span>
+
+            <div>
+              <strong>
+                Rien à reconsidérer.
+              </strong>
+
+              <p>
+                Tes priorités restent cohérentes avec
+                les décisions prises aujourd’hui.
+              </p>
+            </div>
+
+          </div>
+
+        )}
+
+      </section>
+
+
+      {remplacement && (
+
+        <div
+          className="me5-reconsider-backdrop"
+          onMouseDown={(event) => {
+            if (
+              event.target ===
+              event.currentTarget
+            ) {
+              setRemplacement(null)
+            }
+          }}
+        >
+
+          <section
+            className="me5-reconsider-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Reprioriser"
+          >
+
+            <header>
+
+              <div>
+                <span className="me5-kicker">
+                  TOP 3 COMPLET
+                </span>
+
+                <h3>
+                  Quelle priorité remplacer ?
+                </h3>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setRemplacement(null)
+                }
+                aria-label="Fermer"
+              >
+                ×
+              </button>
+
+            </header>
+
+
+            <p>
+              <strong>
+                {remplacement.texte}
+              </strong>
+              {' '}
+              mérite à nouveau ton attention.
+              Choisis ce qui quitte ton TOP 3 actuel.
+            </p>
+
+
+            <div className="me5-reconsider-modal-list">
+
+              {top3Actuel.map(
+                (priorite, index) => (
+
+                  <button
+                    type="button"
+                    key={priorite.id}
+                    onClick={() =>
+                      remplacerPriorite(
+                        priorite
+                      )
+                    }
+                  >
+
+                    <span>
+                      0{index + 1}
+                    </span>
+
+                    <strong>
+                      {priorite.texte ||
+                        'Priorité'}
+                    </strong>
+
+                    <small>
+                      Remplacer
+                    </small>
+
+                  </button>
+                )
+              )}
+
+            </div>
+
+          </section>
 
         </div>
 
-      </div>
+      )}
 
-    </section>
+    </>
   )
 }
 
@@ -950,8 +1340,8 @@ export default function MonEntreprisePage({
         />
 
         <section className="me5-main-grid">
-          <OverviewPanel
-            projets={actifs}
+          <ReconsiderPanel
+            user={user}
           />
 
           <EmailsPanel

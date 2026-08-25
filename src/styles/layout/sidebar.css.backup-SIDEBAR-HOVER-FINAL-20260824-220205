@@ -1,0 +1,456 @@
+.hb-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
+  flex: 0 0 260px;
+  flex-shrink: 0;
+
+  background: rgba(255, 255, 255, 0.86);
+  border-right: 1px solid var(--hb-border);
+  backdrop-filter: blur(18px);
+  padding: 18px 12px;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  transition: width 220ms cubic-bezier(.4,0,.2,1), min-width 220ms cubic-bezier(.4,0,.2,1), max-width 220ms cubic-bezier(.4,0,.2,1);
+  transform: none;
+}
+
+.hb-sidebar.is-collapsed {
+  width: 76px;
+  min-width: 76px;
+  max-width: 76px;
+  flex: 0 0 76px;
+  padding: 18px 10px;
+}
+
+.hb-sidebar-brand {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.is-collapsed .hb-sidebar-brand {
+  gap: 0;
+}
+
+.hb-sidebar-toggle {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  border-radius: 8px;
+  border: 1px solid var(--hb-border);
+  background: #fff;
+  color: var(--hb-text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.hb-sidebar-toggle:hover {
+  color: var(--hb-accent);
+  border-color: var(--hb-accent-border);
+}
+
+.is-collapsed .hb-sidebar-toggle {
+  margin-left: 0;
+}
+
+.hb-sidebar-toggle svg.is-flipped {
+  transform: rotate(180deg);
+}
+
+.hb-logo-mark {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--hb-text-strong);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.hb-sidebar-brand-text,
+.hb-sidebar-item span {
+  opacity: 1;
+  transform: none;
+  white-space: nowrap;
+  transition: opacity 160ms ease;
+}
+
+.hb-sidebar-brand-text strong {
+  color: var(--hb-text-strong);
+}
+
+.hb-sidebar-brand-text span {
+  color: var(--hb-text-muted);
+  font-size: 0.78rem;
+}
+
+.is-collapsed .hb-sidebar-brand {
+  flex-direction: column;
+  height: auto;
+  gap: 10px;
+}
+
+.is-collapsed .hb-sidebar-brand-text,
+.is-collapsed .hb-sidebar-item > span:not(.hb-sidebar-icon):not(.hb-sidebar-emoji) {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hb-sidebar-nav {
+  display: grid;
+  gap: 8px;
+}
+
+.hb-sidebar-item {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--hb-text);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 13px;
+  text-align: left;
+
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.is-collapsed .hb-sidebar-item {
+  justify-content: center;
+  padding: 0;
+  gap: 0;
+}
+
+.is-collapsed .hb-sidebar-cta {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.is-collapsed .hb-sidebar-lock {
+  display: none;
+}
+
+.hb-sidebar-item:hover {
+  background: var(--hb-surface);
+  border-color: var(--hb-border);
+  color: var(--hb-text-strong);
+}
+
+.hb-sidebar-item.is-active {
+  background: var(--hb-surface);
+  border-color: var(--hb-accent-border);
+  color: var(--hb-accent);
+  box-shadow: var(--hb-shadow-soft);
+}
+
+.hb-sidebar-settings {
+  margin-top: 18px;
+}
+
+.hb-sidebar-icon {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  overflow: hidden;
+}
+
+.hb-sidebar-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+  display: block;
+}
+
+.hb-sidebar-emoji {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  border-radius: 8px;
+  background: var(--hb-surface-soft);
+  color: var(--hb-text-muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.hb-sidebar-logout {
+  color: var(--hb-text-muted, #8a8a8a);
+}
+
+.hb-sidebar-logout:hover {
+  color: #d05353;
+  background: rgba(208, 83, 83, 0.08);
+}
+
+.hb-sidebar-logout:hover .hb-sketch-icon {
+  stroke: #d05353;
+}
+
+/* ============================================================
+   HB+ — SIDEBAR COLLAPSÉE + OUVERTURE AU SURVOL
+   ============================================================ */
+
+/*
+ * Quand la sidebar est réduite :
+ * - 76px réservés dans le layout
+ * - icônes visibles
+ * - textes masqués
+ */
+.hb-sidebar.is-collapsed {
+  position: relative;
+  z-index: 100;
+
+  width: 76px;
+  min-width: 76px;
+  max-width: 76px;
+
+  padding: 18px 10px;
+
+  overflow: hidden;
+
+  box-shadow: none;
+
+  transition:
+    width 260ms cubic-bezier(.22,.8,.32,1),
+    min-width 260ms cubic-bezier(.22,.8,.32,1),
+    max-width 260ms cubic-bezier(.22,.8,.32,1),
+    padding 260ms cubic-bezier(.22,.8,.32,1),
+    box-shadow 220ms ease;
+}
+
+
+/* ------------------------------------------------------------
+   ICÔNES TOUJOURS VISIBLES EN MODE RÉDUIT
+   ------------------------------------------------------------ */
+
+.hb-sidebar.is-collapsed .hb-sidebar-icon,
+.hb-sidebar.is-collapsed .hb-sidebar-emoji {
+  opacity: 1 !important;
+
+  width: 22px !important;
+  height: 22px !important;
+
+  overflow: visible !important;
+
+  pointer-events: auto !important;
+
+  flex: 0 0 22px !important;
+}
+
+.hb-sidebar.is-collapsed .hb-sidebar-icon svg {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+
+/* Items parfaitement centrés quand la sidebar est fermée */
+
+.hb-sidebar.is-collapsed .hb-sidebar-item {
+  justify-content: center;
+
+  padding-left: 0;
+  padding-right: 0;
+
+  gap: 0;
+}
+
+
+/* ------------------------------------------------------------
+   BRAND EN MODE RÉDUIT
+   ------------------------------------------------------------ */
+
+.hb-sidebar.is-collapsed .hb-sidebar-brand {
+  flex-direction: column;
+
+  align-items: center;
+
+  height: auto;
+
+  gap: 10px;
+}
+
+.hb-sidebar.is-collapsed .hb-logo-mark {
+  width: 44px;
+  height: 44px;
+
+  flex: 0 0 44px;
+}
+
+.hb-sidebar.is-collapsed .hb-sidebar-toggle {
+  margin-left: 0;
+}
+
+
+/* ============================================================
+   OUVERTURE AUTOMATIQUE AU SURVOL
+   ============================================================ */
+
+.hb-sidebar.is-collapsed:hover {
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
+
+  padding: 18px 12px;
+
+  overflow: hidden;
+
+  background: rgba(255,255,255,.96);
+
+  box-shadow:
+    14px 0 36px rgba(35,29,51,.10);
+
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+
+/* ------------------------------------------------------------
+   BRAND AU SURVOL
+   ------------------------------------------------------------ */
+
+.hb-sidebar.is-collapsed:hover .hb-sidebar-brand {
+  flex-direction: row;
+
+  align-items: center;
+
+  height: 48px;
+
+  gap: 12px;
+}
+
+.hb-sidebar.is-collapsed:hover .hb-sidebar-brand-text {
+  opacity: 1;
+
+  width: auto;
+
+  overflow: visible;
+
+  pointer-events: auto;
+
+  transition:
+    opacity 170ms ease 70ms;
+}
+
+
+/* Le chevron revient à droite */
+
+.hb-sidebar.is-collapsed:hover .hb-sidebar-toggle {
+  margin-left: auto;
+}
+
+
+/* ------------------------------------------------------------
+   ITEMS AU SURVOL
+   ------------------------------------------------------------ */
+
+.hb-sidebar.is-collapsed:hover .hb-sidebar-item {
+  justify-content: flex-start;
+
+  padding-left: 13px;
+  padding-right: 13px;
+
+  gap: 13px;
+}
+
+
+/* Réafficher uniquement les labels */
+
+.hb-sidebar.is-collapsed:hover
+.hb-sidebar-item > span:not(.hb-sidebar-icon):not(.hb-sidebar-emoji) {
+  opacity: 1;
+
+  width: auto;
+
+  overflow: visible;
+
+  pointer-events: auto;
+
+  transition:
+    opacity 170ms ease 70ms;
+}
+
+
+/* Les cadenas peuvent réapparaître */
+
+.hb-sidebar.is-collapsed:hover .hb-sidebar-lock {
+  display: block;
+}
+
+
+/* CTA premium redevient pleine largeur */
+
+.hb-sidebar.is-collapsed:hover .hb-sidebar-cta {
+  width: 100%;
+
+  min-height: 48px;
+  height: auto;
+
+  margin: 0;
+
+  padding-left: 13px;
+  padding-right: 13px;
+}
+
+
+/* ============================================================
+   ANIMATION DES LABELS
+   ============================================================ */
+
+.hb-sidebar.is-collapsed
+.hb-sidebar-item > span:not(.hb-sidebar-icon):not(.hb-sidebar-emoji),
+.hb-sidebar.is-collapsed .hb-sidebar-brand-text {
+  transform: translateX(-5px);
+
+  transition:
+    opacity 130ms ease,
+    transform 180ms ease;
+}
+
+.hb-sidebar.is-collapsed:hover
+.hb-sidebar-item > span:not(.hb-sidebar-icon):not(.hb-sidebar-emoji),
+.hb-sidebar.is-collapsed:hover .hb-sidebar-brand-text {
+  transform: translateX(0);
+}
+
+
+/* ============================================================
+   ACCESSIBILITÉ — pas d'animation si réduction des mouvements
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hb-sidebar.is-collapsed,
+  .hb-sidebar.is-collapsed *,
+  .hb-sidebar.is-collapsed:hover {
+    transition: none !important;
+  }
+
+}

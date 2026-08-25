@@ -1427,9 +1427,12 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
           ) === index
       )
 
+      /*
+       * Brain peut toujours détecter une préoccupation,
+       * mais elle ne devient plus un objet de la Banque.
+       */
       const ideesNormales = [
         ...analyses,
-        ...preoccupationsDetecteesAvantTunnelRef.current,
       ]
         .filter(
           ({ classification }) =>

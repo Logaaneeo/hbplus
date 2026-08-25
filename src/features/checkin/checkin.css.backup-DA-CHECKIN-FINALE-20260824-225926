@@ -1,0 +1,1126 @@
+
+/* ============================================================
+   HB+ — MORNING CHECK-IN
+   Prototype 2 · carte immersive
+   ============================================================ */
+
+.hb-morning {
+  min-height: 100vh;
+
+  box-sizing: border-box;
+
+  padding:
+    clamp(28px, 5vw, 72px)
+    clamp(20px, 7vw, 110px);
+
+  display: grid;
+
+  place-items: center;
+
+  position: relative;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      180deg,
+      #f8f4fb 0%,
+      #fbf8fc 48%,
+      #f7f6f8 100%
+    );
+
+  color:
+    #493f50;
+}
+
+
+/* ============================================================
+   LEVER DE SOLEIL
+   ============================================================ */
+
+.hb-morning-sky {
+  position: absolute;
+
+  inset:
+    0 0 auto 0;
+
+  height:
+    min(46vh, 410px);
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 72% 28%,
+      rgba(255,244,207,.96) 0 5%,
+      transparent 5.3%
+    ),
+    linear-gradient(
+      135deg,
+      #d8c9f4 0%,
+      #efcde3 45%,
+      #f8ddcf 72%,
+      #ead9ef 100%
+    );
+}
+
+
+.hb-morning-sky::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,.02),
+      rgba(255,255,255,.56)
+    );
+}
+
+
+.hb-morning-sun {
+  position: absolute;
+
+  z-index: 1;
+
+  top: 82px;
+  right: 21%;
+
+  width: 58px;
+  height: 58px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(255,247,216,.94);
+
+  box-shadow:
+    0 0 60px
+    rgba(255,235,191,.72);
+}
+
+
+.hb-morning-mountain {
+  position: absolute;
+
+  left: -5%;
+  right: -5%;
+
+  height: 220px;
+
+  border-radius:
+    50% 50% 0 0;
+}
+
+
+.hb-morning-mountain-back {
+  bottom: -92px;
+
+  transform:
+    skewX(-12deg);
+
+  background:
+    rgba(170,147,207,.18);
+}
+
+
+.hb-morning-mountain-front {
+  bottom: -135px;
+
+  transform:
+    skewX(8deg);
+
+  background:
+    rgba(136,113,177,.12);
+}
+
+
+/* ============================================================
+   CARTE CENTRALE
+   ============================================================ */
+
+.hb-morning-card {
+  position: relative;
+
+  z-index: 3;
+
+  width:
+    min(1080px, 100%);
+
+  box-sizing: border-box;
+
+  margin-top:
+    clamp(100px, 14vh, 170px);
+
+  padding:
+    clamp(24px, 4vw, 46px);
+
+  border:
+    1px solid
+    rgba(255,255,255,.62);
+
+  border-radius:
+    26px;
+
+  background:
+    rgba(255,255,255,.86);
+
+  box-shadow:
+    0 32px 90px
+    rgba(69,46,77,.12);
+
+  backdrop-filter:
+    blur(24px);
+
+  -webkit-backdrop-filter:
+    blur(24px);
+}
+
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.hb-morning-header {
+  max-width:
+    720px;
+
+  margin:
+    0 auto 30px;
+
+  text-align:
+    center;
+}
+
+
+.hb-morning-kicker {
+  display: block;
+
+  margin-bottom:
+    9px;
+
+  color:
+    #ad4e84;
+
+  font-size:
+    10px;
+
+  font-weight:
+    800;
+
+  letter-spacing:
+    .14em;
+}
+
+
+.hb-morning-header h1 {
+  margin: 0;
+
+  color:
+    #403546;
+
+  font-size:
+    clamp(25px, 3.2vw, 38px);
+
+  line-height:
+    1.12;
+
+  letter-spacing:
+    -.035em;
+}
+
+
+.hb-morning-header p {
+  max-width:
+    610px;
+
+  margin:
+    11px auto 0;
+
+  color:
+    rgba(65,53,70,.55);
+
+  font-size:
+    13px;
+
+  line-height:
+    1.55;
+}
+
+
+/* ============================================================
+   3 INDICATEURS
+   ============================================================ */
+
+.hb-morning-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      3,
+      minmax(0, 1fr)
+    );
+
+  gap:
+    13px;
+}
+
+
+.hb-morning-metric {
+  min-width: 0;
+
+  box-sizing:
+    border-box;
+
+  padding:
+    20px 18px 17px;
+
+  border:
+    1px solid
+    rgba(77,59,82,.075);
+
+  border-radius:
+    18px;
+
+  background:
+    rgba(255,255,255,.72);
+
+  box-shadow:
+    0 9px 30px
+    rgba(68,47,75,.04);
+
+  text-align:
+    center;
+
+  transition:
+    transform .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease;
+}
+
+
+.hb-morning-metric:hover {
+  transform:
+    translateY(-2px);
+
+  border-color:
+    rgba(169,76,130,.14);
+
+  box-shadow:
+    0 16px 38px
+    rgba(68,47,75,.065);
+}
+
+
+.hb-morning-metric-heading span {
+  display: block;
+
+  color:
+    #55485a;
+
+  font-size:
+    10px;
+
+  font-weight:
+    800;
+
+  letter-spacing:
+    .07em;
+}
+
+
+.hb-morning-metric-heading small {
+  display: block;
+
+  margin-top:
+    4px;
+
+  color:
+    rgba(78,62,83,.42);
+
+  font-size:
+    9px;
+}
+
+
+/* ============================================================
+   VISUELS
+   ============================================================ */
+
+.hb-morning-gauge {
+  display: grid;
+
+  place-items: center;
+
+  min-height:
+    105px;
+
+  padding-top:
+    13px;
+}
+
+
+.hb-morning-gauge-ring {
+  width: 82px;
+  height: 82px;
+
+  padding: 7px;
+
+  box-sizing:
+    border-box;
+
+  border-radius:
+    50%;
+
+  background:
+    conic-gradient(
+      #aa4d83
+      var(--value),
+      rgba(170,76,130,.08)
+      var(--value)
+    );
+}
+
+
+.hb-morning-gauge-center {
+  display: grid;
+
+  place-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  box-sizing:
+    border-box;
+
+  border-radius:
+    50%;
+
+  background:
+    #fff;
+}
+
+
+.hb-morning-gauge-center strong,
+.hb-morning-mental > strong,
+.hb-morning-energy > strong {
+  color:
+    #493e4d;
+
+  font-size:
+    21px;
+
+  line-height:
+    1;
+}
+
+
+.hb-morning-gauge-center small,
+.hb-morning-mental strong small,
+.hb-morning-energy strong small {
+  margin-left:
+    2px;
+
+  color:
+    rgba(73,62,77,.36);
+
+  font-size:
+    9px;
+}
+
+
+.hb-morning-mental,
+.hb-morning-energy {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  min-height:
+    105px;
+
+  padding-top:
+    13px;
+}
+
+
+.hb-morning-brain-mark,
+.hb-morning-energy > span {
+  display: grid;
+
+  place-items: center;
+
+  width: 62px;
+  height: 62px;
+
+  border-radius:
+    20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(180,147,235,.18),
+      rgba(238,181,211,.18)
+    );
+
+  color:
+    #9c5fbc;
+
+  font-size:
+    28px;
+}
+
+
+.hb-morning-energy > span {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,204,130,.18),
+      rgba(236,148,174,.13)
+    );
+
+  color:
+    #ce7b48;
+}
+
+
+.hb-morning-result {
+  display: block;
+
+  min-height:
+    17px;
+
+  margin-top:
+    4px;
+
+  color:
+    #a84c81;
+
+  font-size:
+    10px;
+
+  font-weight:
+    750;
+}
+
+
+/* ============================================================
+   ÉCHELLE 1 À 5
+   ============================================================ */
+
+.hb-morning-choice-row {
+  display: grid;
+
+  grid-template-columns:
+    repeat(5, 1fr);
+
+  gap:
+    5px;
+
+  margin-top:
+    14px;
+}
+
+
+.hb-morning-choice-row button {
+  display: grid;
+
+  place-items: center;
+
+  min-width: 0;
+  height: 30px;
+
+  padding: 0;
+
+  border:
+    1px solid
+    rgba(78,61,83,.075);
+
+  border-radius:
+    9px;
+
+  background:
+    rgba(247,244,248,.72);
+
+  color:
+    rgba(74,58,79,.5);
+
+  font:
+    inherit;
+
+  font-size:
+    9px;
+
+  font-weight:
+    750;
+
+  cursor:
+    pointer;
+
+  transition:
+    transform .14s ease,
+    background .14s ease,
+    border-color .14s ease,
+    color .14s ease;
+}
+
+
+.hb-morning-choice-row button:hover {
+  transform:
+    translateY(-1px);
+
+  border-color:
+    rgba(170,76,130,.18);
+}
+
+
+.hb-morning-choice-row button.is-active {
+  border-color:
+    rgba(170,76,130,.22);
+
+  background:
+    #aa4d83;
+
+  color:
+    #fff;
+
+  box-shadow:
+    0 5px 14px
+    rgba(170,76,130,.16);
+}
+
+
+/* ============================================================
+   RÉCAP + CTA
+   ============================================================ */
+
+.hb-morning-summary {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 22px;
+
+  margin-top:
+    16px;
+
+  padding:
+    15px 16px;
+
+  border:
+    1px solid
+    rgba(80,62,85,.065);
+
+  border-radius:
+    14px;
+
+  background:
+    rgba(250,247,251,.72);
+}
+
+
+.hb-morning-summary > div {
+  min-width: 0;
+}
+
+
+.hb-morning-summary span {
+  display: block;
+
+  color:
+    #aa4d83;
+
+  font-size:
+    8px;
+
+  font-weight:
+    800;
+
+  letter-spacing:
+    .1em;
+}
+
+
+.hb-morning-summary p {
+  margin:
+    4px 0 0;
+
+  color:
+    rgba(71,56,76,.58);
+
+  font-size:
+    10px;
+
+  line-height:
+    1.45;
+}
+
+
+.hb-morning-submit {
+  flex: 0 0 auto;
+
+  min-height:
+    42px;
+
+  padding:
+    0 18px;
+
+  border:
+    1px solid
+    #aa4d83;
+
+  border-radius:
+    11px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #a84a80,
+      #9254ba
+    );
+
+  color:
+    white;
+
+  font:
+    inherit;
+
+  font-size:
+    10px;
+
+  font-weight:
+    760;
+
+  box-shadow:
+    0 9px 24px
+    rgba(156,69,126,.18);
+
+  cursor:
+    pointer;
+
+  transition:
+    transform .15s ease,
+    opacity .15s ease;
+}
+
+
+.hb-morning-submit:hover:not(:disabled) {
+  transform:
+    translateY(-1px);
+}
+
+
+.hb-morning-submit:disabled {
+  opacity:
+    .38;
+
+  cursor:
+    not-allowed;
+
+  box-shadow:
+    none;
+}
+
+
+.hb-morning-error {
+  margin:
+    11px 0 0;
+
+  color:
+    #a84959;
+
+  font-size:
+    10px;
+
+  text-align:
+    center;
+}
+
+
+.hb-morning-private {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  margin-top:
+    15px;
+
+  color:
+    rgba(70,55,75,.34);
+
+  font-size:
+    8px;
+
+  text-align:
+    center;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media(max-width: 850px) {
+
+  .hb-morning {
+    padding:
+      22px 16px 40px;
+  }
+
+
+  .hb-morning-card {
+    margin-top:
+      90px;
+
+    padding:
+      24px 18px;
+  }
+
+
+  .hb-morning-grid {
+    grid-template-columns:
+      1fr;
+  }
+
+
+  .hb-morning-metric {
+    display: grid;
+
+    grid-template-columns:
+      minmax(0,1fr)
+      auto;
+
+    column-gap:
+      18px;
+
+    text-align:
+      left;
+  }
+
+
+  .hb-morning-metric-heading,
+  .hb-morning-result,
+  .hb-morning-choice-row {
+    grid-column:
+      1;
+  }
+
+
+  .hb-morning-gauge,
+  .hb-morning-mental,
+  .hb-morning-energy {
+    grid-column:
+      2;
+
+    grid-row:
+      1 / 4;
+
+    min-height:
+      0;
+
+    padding:
+      0;
+  }
+
+
+  .hb-morning-choice-row {
+    max-width:
+      260px;
+  }
+
+}
+
+
+@media(max-width: 560px) {
+
+  .hb-morning-sky {
+    height:
+      260px;
+  }
+
+
+  .hb-morning-card {
+    margin-top:
+      105px;
+
+    border-radius:
+      20px;
+  }
+
+
+  .hb-morning-header {
+    text-align:
+      left;
+  }
+
+
+  .hb-morning-summary {
+    align-items:
+      stretch;
+
+    flex-direction:
+      column;
+  }
+
+
+  .hb-morning-submit {
+    width: 100%;
+  }
+
+
+  .hb-morning-metric {
+    display: block;
+
+    text-align:
+      center;
+  }
+
+
+  .hb-morning-choice-row {
+    max-width:
+      none;
+  }
+
+}
+
+
+
+/* ==========================================================
+   HB+ — CHECKIN VIOLET GLASS FINAL
+   TON POINT DE DÉPART
+   ========================================================== */
+
+.hb-checkin-page {
+  position: relative;
+  min-height: 100%;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 8% 4%,
+      rgba(194,128,255,.36),
+      transparent 31%
+    ),
+    radial-gradient(
+      ellipse at 91% 7%,
+      rgba(123,80,255,.25),
+      transparent 33%
+    ),
+    radial-gradient(
+      ellipse at 55% 105%,
+      rgba(214,174,255,.22),
+      transparent 38%
+    ),
+    linear-gradient(
+      145deg,
+      #f6f0ff 0%,
+      #f1eafa 50%,
+      #ece8f5 100%
+    ) !important;
+}
+
+
+/* CARTE PRINCIPALE */
+.hb-checkin-shell {
+  position: relative;
+
+  border-radius: 28px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.84),
+      rgba(255,255,255,.62)
+    ) !important;
+
+  border:
+    1px solid rgba(255,255,255,.72) !important;
+
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+
+  box-shadow:
+    0 30px 90px rgba(90,45,130,.13),
+    inset 0 1px 0 rgba(255,255,255,.82);
+}
+
+
+/* KICKER */
+.hb-checkin-kicker {
+  color:
+    var(--hb-accent, #AA3BFF) !important;
+}
+
+
+/* TITRE */
+.hb-checkin-header h1 {
+  color:
+    var(--hb-text-strong, #21172A);
+}
+
+
+/* SOUS-TITRE */
+.hb-checkin-header > p:last-child {
+  color:
+    var(--hb-text-muted, rgba(33,23,42,.58));
+}
+
+
+/* BLOCS ÉNERGIE / HUMEUR / CHARGE */
+.hb-checkin-grid > * {
+  border-radius: 20px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.58),
+      rgba(255,255,255,.30)
+    ) !important;
+
+  border:
+    1px solid rgba(255,255,255,.66) !important;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.58);
+}
+
+
+/* OPTIONS / BOUTONS */
+.hb-checkin-page button {
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease,
+    background .2s ease;
+}
+
+.hb-checkin-page button:hover {
+  transform: translateY(-1px);
+}
+
+
+/*
+ * On ne colore pas arbitrairement toutes les réponses.
+ * L'accent violet reste réservé à la sélection.
+ */
+.hb-checkin-page button.is-active,
+.hb-checkin-page button[aria-pressed="true"] {
+  background:
+    linear-gradient(
+      135deg,
+      #AA3BFF,
+      #744CFF
+    ) !important;
+
+  color: #fff !important;
+
+  border-color:
+    rgba(170,59,255,.32) !important;
+
+  box-shadow:
+    0 9px 24px rgba(150,71,255,.22);
+}
+
+
+/* CTA FINAL */
+.hb-checkin-page button[type="submit"],
+.hb-checkin-page .hb-checkin-primary {
+  border-radius: 999px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #AA3BFF 0%,
+      #854AFF 55%,
+      #704CFF 100%
+    );
+
+  color: #fff;
+
+  box-shadow:
+    0 12px 30px rgba(137,67,255,.25);
+}
+
+
+/* MOBILE */
+@media (max-width: 640px) {
+  .hb-checkin-shell {
+    border-radius: 22px !important;
+  }
+}
+
+
+
+/* ==========================================================
+   HB+ — TON POINT DE DÉPART
+   PATCH VISUEL MINIMAL
+   Fond violet + popup glass uniquement
+   ========================================================== */
+
+
+/* FOND UNIQUEMENT */
+
+.hb-morning {
+  background:
+    radial-gradient(
+      ellipse at 8% 4%,
+      rgba(194, 128, 255, .36),
+      transparent 31%
+    ),
+    radial-gradient(
+      ellipse at 91% 7%,
+      rgba(123, 80, 255, .25),
+      transparent 33%
+    ),
+    radial-gradient(
+      ellipse at 55% 105%,
+      rgba(214, 174, 255, .22),
+      transparent 38%
+    ),
+    linear-gradient(
+      145deg,
+      #f6f0ff 0%,
+      #f1eafa 50%,
+      #ece8f5 100%
+    ) !important;
+}
+
+
+/* POPUP PRINCIPALE UNIQUEMENT */
+
+.hb-morning-card {
+  border-radius: 28px !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, .84),
+      rgba(255, 255, 255, .62)
+    ) !important;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, .72) !important;
+
+  backdrop-filter:
+    blur(28px) saturate(135%);
+
+  -webkit-backdrop-filter:
+    blur(28px) saturate(135%);
+
+  box-shadow:
+    0 30px 90px
+      rgba(90, 45, 130, .13),
+    inset 0 1px 0
+      rgba(255, 255, 255, .84);
+}

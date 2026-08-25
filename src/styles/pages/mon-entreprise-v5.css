@@ -3238,3 +3238,623 @@
   line-height: 1.5;
 }
 
+
+
+/* ============================================================
+   HB+ — À RECONSIDÉRER
+   ============================================================ */
+
+.me5-reconsider {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 405px;
+
+  overflow: hidden;
+}
+
+
+.me5-reconsider-count {
+  display: grid;
+  place-items: center;
+
+  min-width: 30px;
+  height: 30px;
+
+  padding: 0 8px;
+
+  border-radius: 10px;
+
+  background:
+    rgba(166,80,195,.06);
+
+  color:
+    rgba(73,57,77,.42);
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+.me5-reconsider-count.has-items {
+  background:
+    rgba(166,80,195,.12);
+
+  color:
+    #9847b5;
+
+  box-shadow:
+    0 0 0 4px
+    rgba(166,80,195,.04);
+}
+
+
+.me5-reconsider-intro {
+  margin:
+    10px 0 0;
+
+  max-width:
+    410px;
+
+  color:
+    rgba(73,57,77,.52);
+
+  font-size:
+    11px;
+
+  line-height:
+    1.55;
+}
+
+
+.me5-reconsider-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  max-height:
+    305px;
+
+  margin-top:
+    16px;
+
+  padding-right:
+    5px;
+
+  overflow-y:
+    auto;
+}
+
+
+.me5-reconsider-item {
+  display: grid;
+
+  grid-template-columns:
+    34px
+    minmax(0,1fr);
+
+  gap:
+    10px;
+
+  padding:
+    13px;
+
+  border:
+    1px solid
+    rgba(166,80,195,.10);
+
+  border-radius:
+    16px;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,255,255,.78),
+      rgba(166,80,195,.035)
+    );
+
+  box-shadow:
+    0 10px 28px
+    rgba(66,45,76,.035);
+}
+
+
+.me5-reconsider-icon {
+  display: grid;
+  place-items: center;
+
+  width: 34px;
+  height: 34px;
+
+  border-radius:
+    11px;
+
+  background:
+    rgba(166,80,195,.09);
+
+  color:
+    #9f4cbd;
+
+  font-size:
+    17px;
+
+  font-weight:
+    700;
+}
+
+
+.me5-reconsider-main {
+  min-width: 0;
+}
+
+
+.me5-reconsider-main > span {
+  display: block;
+
+  margin-bottom:
+    5px;
+
+  color:
+    rgba(158,70,186,.72);
+
+  font-size:
+    7px;
+
+  font-weight:
+    850;
+
+  letter-spacing:
+    .10em;
+}
+
+
+.me5-reconsider-main > strong {
+  display: block;
+
+  color:
+    #403744;
+
+  font-size:
+    13px;
+
+  font-weight:
+    700;
+
+  line-height:
+    1.3;
+}
+
+
+.me5-reconsider-main p {
+  margin:
+    5px 0 0;
+
+  color:
+    rgba(73,57,77,.52);
+
+  font-size:
+    9px;
+}
+
+
+.me5-reconsider-main small {
+  display: block;
+
+  margin-top:
+    3px;
+
+  color:
+    rgba(158,70,186,.62);
+
+  font-size:
+    8px;
+}
+
+
+.me5-reconsider-actions {
+  grid-column:
+    2;
+
+  display: flex;
+  justify-content: flex-end;
+
+  gap:
+    6px;
+
+  margin-top:
+    9px;
+}
+
+
+.me5-reconsider-actions button {
+  min-height:
+    29px;
+
+  padding:
+    0 10px;
+
+  border-radius:
+    9px;
+
+  font: inherit;
+
+  font-size:
+    8px;
+
+  font-weight:
+    750;
+
+  cursor:
+    pointer;
+}
+
+
+.me5-reconsider-actions .is-secondary {
+  border:
+    1px solid
+    rgba(73,57,77,.08);
+
+  background:
+    rgba(255,255,255,.70);
+
+  color:
+    rgba(73,57,77,.58);
+}
+
+
+.me5-reconsider-actions .is-primary {
+  display: inline-flex;
+  align-items: center;
+
+  gap:
+    6px;
+
+  border:
+    1px solid
+    rgba(166,80,195,.13);
+
+  background:
+    rgba(166,80,195,.10);
+
+  color:
+    #9343b1;
+}
+
+
+.me5-reconsider-actions .is-primary:hover {
+  background:
+    rgba(166,80,195,.15);
+}
+
+
+.me5-reconsider-empty {
+  display: grid;
+  place-items: center;
+
+  min-height:
+    230px;
+
+  margin-top:
+    15px;
+
+  border:
+    1px dashed
+    rgba(73,57,77,.08);
+
+  border-radius:
+    16px;
+
+  color:
+    rgba(73,57,77,.42);
+
+  font-size:
+    10px;
+}
+
+
+.me5-reconsider-empty.is-clear {
+  grid-template-columns:
+    36px minmax(0,1fr);
+
+  place-items: initial;
+  align-items: center;
+
+  gap:
+    12px;
+
+  padding:
+    20px;
+}
+
+
+.me5-reconsider-empty.is-clear > span {
+  display: grid;
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius:
+    12px;
+
+  background:
+    rgba(166,80,195,.06);
+
+  color:
+    #a04dbc;
+}
+
+
+.me5-reconsider-empty strong {
+  display: block;
+
+  color:
+    #493c4d;
+
+  font-size:
+    12px;
+}
+
+
+.me5-reconsider-empty p {
+  margin:
+    4px 0 0;
+
+  color:
+    rgba(73,57,77,.46);
+
+  font-size:
+    9px;
+
+  line-height:
+    1.45;
+}
+
+
+/* SCROLL */
+
+.me5-reconsider-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.me5-reconsider-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+
+  background:
+    rgba(166,80,195,.24);
+}
+
+.me5-reconsider-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+
+/* ============================================================
+   MODALE REPRIORISATION
+   ============================================================ */
+
+.me5-reconsider-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+
+  display: grid;
+  place-items: center;
+
+  padding: 20px;
+
+  background:
+    rgba(42,30,47,.20);
+
+  backdrop-filter:
+    blur(13px);
+  -webkit-backdrop-filter:
+    blur(13px);
+}
+
+
+.me5-reconsider-modal {
+  width:
+    min(520px, 94vw);
+
+  padding:
+    22px;
+
+  border:
+    1px solid
+    rgba(166,80,195,.16);
+
+  border-radius:
+    23px;
+
+  background:
+    rgba(255,255,255,.82);
+
+  box-shadow:
+    0 30px 90px
+    rgba(54,35,62,.18);
+
+  backdrop-filter:
+    blur(24px);
+  -webkit-backdrop-filter:
+    blur(24px);
+}
+
+
+.me5-reconsider-modal header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+
+.me5-reconsider-modal h3 {
+  margin:
+    4px 0 0;
+
+  color:
+    #403744;
+
+  font-size:
+    21px;
+
+  letter-spacing:
+    -.035em;
+}
+
+
+.me5-reconsider-modal header > button {
+  display: grid;
+  place-items: center;
+
+  width: 32px;
+  height: 32px;
+
+  border: 0;
+  border-radius: 10px;
+
+  background:
+    rgba(166,80,195,.07);
+
+  color:
+    #8f42aa;
+
+  font-size:
+    18px;
+
+  cursor:
+    pointer;
+}
+
+
+.me5-reconsider-modal > p {
+  margin:
+    16px 0 0;
+
+  color:
+    rgba(73,57,77,.58);
+
+  font-size:
+    11px;
+
+  line-height:
+    1.55;
+}
+
+
+.me5-reconsider-modal-list {
+  display: grid;
+
+  gap:
+    7px;
+
+  margin-top:
+    18px;
+}
+
+
+.me5-reconsider-modal-list button {
+  display: grid;
+
+  grid-template-columns:
+    34px minmax(0,1fr) auto;
+
+  align-items: center;
+
+  gap:
+    10px;
+
+  min-height:
+    52px;
+
+  padding:
+    8px 11px;
+
+  border:
+    1px solid
+    rgba(73,57,77,.07);
+
+  border-radius:
+    13px;
+
+  background:
+    rgba(255,255,255,.62);
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+
+.me5-reconsider-modal-list button:hover {
+  border-color:
+    rgba(166,80,195,.16);
+
+  background:
+    rgba(166,80,195,.045);
+}
+
+
+.me5-reconsider-modal-list button > span {
+  color:
+    #a04cbd;
+
+  font-size:
+    10px;
+
+  font-weight:
+    850;
+}
+
+
+.me5-reconsider-modal-list button > strong {
+  overflow: hidden;
+
+  color:
+    #493c4d;
+
+  font-size:
+    11px;
+
+  text-overflow:
+    ellipsis;
+
+  white-space:
+    nowrap;
+}
+
+
+.me5-reconsider-modal-list button > small {
+  color:
+    rgba(155,70,184,.72);
+
+  font-size:
+    8px;
+
+  font-weight:
+    750;
+}
+
+
+@media (max-width: 760px) {
+
+  .me5-reconsider-actions {
+    grid-column:
+      1 / -1;
+
+    flex-wrap:
+      wrap;
+  }
+
+
+  .me5-reconsider-actions button {
+    flex:
+      1;
+  }
+
+}
+

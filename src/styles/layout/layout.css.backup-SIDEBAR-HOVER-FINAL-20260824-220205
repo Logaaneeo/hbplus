@@ -1,0 +1,34 @@
+.hb-app-layout {
+  height: 100svh;
+  display: grid;
+  grid-template-columns: 260px minmax(0,1fr);
+  background: var(--hb-bg);
+  overflow: hidden;
+  transition: grid-template-columns 220ms cubic-bezier(.4,0,.2,1);
+}
+
+.hb-app-layout:has(.hb-sidebar.is-collapsed) {
+  grid-template-columns: 76px minmax(0,1fr);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-app-layout,
+  .hb-sidebar {
+    transition: none !important;
+  }
+}
+
+.hb-app-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  overflow: hidden;
+}
+.hb-app-content {
+  position: relative; /* ── ajouté : sert de référence à .hb-decharge-tunnel-wrap ── */
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}

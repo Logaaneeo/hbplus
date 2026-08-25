@@ -2,7 +2,9 @@ import { joursRestantsLocal } from '../../utils/dateLocal.js'
 import { useEffect, useMemo, useState } from 'react'
 import '../../styles/components/waiting-decision.css'
 import { getDecisionsOuvertes } from '../../services/hbplusIntelligence.js'
-import { mettreAJourIdee } from '../../db.js'
+import {
+  mettreAJourIdeeEtSynchroniserProjet,
+} from '../../services/projectProgressService.js'
 import DecisionFlow from '../decisions/DecisionFlow.jsx'
 
 const label = (x) =>
@@ -383,7 +385,8 @@ export default function WaitingDecisionCarousel({
   async function debloquerAttente() {
     if (!attente || estDecision) return
 
-    const updated = await mettreAJourIdee(
+    const updated =
+      await mettreAJourIdeeEtSynchroniserProjet(
       attente.id,
       {
         statut: 'Active',

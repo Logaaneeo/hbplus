@@ -1,7 +1,9 @@
 import {
   dateLocaleKey,
-} from '../../utils/dateLocal.js'
-import { useState, useEffect, useRef } from 'react'
+  } from '../../utils/dateLocal.js'
+import { useState,
+  useEffect,
+  useRef } from 'react'
 import {
   getTop3,
   sauvegarderIdee,
@@ -12,8 +14,7 @@ import {
   enrichirIdeesAvecProjet,
   getOrUpdateStreak,
   verifierDechargeAujourdhui,
-  mettreAJourIdee,
-  terminerIdeeAvecSynchronisationTop3,
+  getHistoriqueTop3Jour,
   initialiserHistoriqueTop3Jour,
   getContextesDeVie,
   getClotureJour,
@@ -32,6 +33,11 @@ import {
   candidatsTop3Strategiques,
 } from '../../services/brain/strategicAttentionService.js'
 
+
+import {
+  mettreAJourIdeeEtSynchroniserProjet,
+  terminerIdeeEtSynchroniserProjet,
+} from '../../services/projectProgressService.js'
 const ACC_ENT = [139, 123, 240] // violet · Entreprise
 const ACC_FAM = [226, 109, 143] // rose · Famille
 
@@ -220,7 +226,7 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
               return null
             }
 
-            return mettreAJourIdee(
+            return mettreAJourIdeeEtSynchroniserProjet(
               analyse.id,
               {
                 statut_attention:
@@ -243,6 +249,92 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
         await Promise.all(
           misesAJourAttention
         )
+      }
+
+      /*
+       * ========================================================
+       * TOP 3 — AMORÇAGE / COMPLÉTION AUTOMATIQUE
+       * ========================================================
+       *
+       * Le TOP 3 actif reste la source de vérité.
+       *
+       * Brain ne remplace jamais silencieusement
+       * une priorité déjà présente.
+       *
+       * Il remplit uniquement les places réellement libres.
+       */
+
+      const top3Actuel =
+        Array.isArray(t3)
+          ? t3
+          : []
+
+      if (top3Actuel.length === 0) {
+
+        const idsTop3Actuel =
+          new Set(
+            top3Actuel.map(
+              (idee) =>
+                String(idee.id)
+            )
+          )
+
+        const placesLibres =
+          Math.max(
+            0,
+            3 - top3Actuel.length
+          )
+
+        const candidats =
+          candidatsTop3Strategiques(
+            ideesAnalysees
+          )
+            .filter(
+              (idee) =>
+                idee?.id &&
+                !idsTop3Actuel.has(
+                  String(idee.id)
+                )
+            )
+            .slice(
+              0,
+              placesLibres
+            )
+
+        if (candidats.length > 0) {
+
+          const nouveauxIds = [
+            ...top3Actuel.map(
+              (idee) => idee.id
+            ),
+
+            ...candidats.map(
+              (idee) => idee.id
+            ),
+          ].slice(0, 3)
+
+          const top3Complete =
+            await modifierTop3AvecHistorique(
+              user.id,
+              nouveauxIds,
+              {
+                origine:
+                  'brain',
+
+                raison_entree:
+                  top3Actuel.length === 0
+                    ? 'Priorité sélectionnée automatiquement par Brain pour amorcer le TOP 3.'
+                    : 'Priorité sélectionnée automatiquement par Brain pour compléter une place libre du TOP 3.',
+
+                raison_sortie:
+                  'Réorganisation automatique du TOP 3.',
+              }
+            )
+
+          if (top3Complete) {
+            setTop3(top3Complete)
+          }
+        }
       }
 
       setIdees(ideesAnalysees)
@@ -310,11 +402,89 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
     .filter((c) => Number.isFinite(c.debut) && Number.isFinite(c.fin) && c.fin > c.debut)
     .sort((a, b) => a.debut - b.debut)
 
-  const timelineDebut = contextesDuJour.length ? Math.min(...contextesDuJour.map((c) => c.debut)) : 360
-  const timelineFin = contextesDuJour.length ? Math.max(...contextesDuJour.map((c) => c.fin)) : 1320
-  const timelineAmplitude = Math.max(60, timelineFin - timelineDebut)
-  const minuteActuelle = horloge.getHours() * 60 + horloge.getMinutes()
-  const positionTimeline = (minute) => Math.max(0, Math.min(100, ((minute - timelineDebut) / timelineAmplitude) * 100))
+  /*
+   * ========================================================
+   * TIMELINE RÉELLE DE LA JOURNÉE
+   * ========================================================
+   *
+   * Source de vérité :
+   *
+   * - réveil / coucher → onboarding (user_metadata)
+   * - horaires entreprise → contextes_de_vie du jour
+   * - maintenant → horloge locale du navigateur
+   *
+   * La timeline représente désormais la JOURNÉE ENTIÈRE,
+   * et non uniquement la plage professionnelle.
+   */
+
+  const reveilMinute =
+    minutesDepuisMinuit(
+      user?.user_metadata?.heure_reveil
+    )
+
+  const coucherMinute =
+    minutesDepuisMinuit(
+      user?.user_metadata?.heure_coucher
+    )
+
+  const timelineDebut =
+    Number.isFinite(reveilMinute)
+      ? reveilMinute
+      : contextesDuJour.length
+        ? Math.min(...contextesDuJour.map((c) => c.debut))
+        : 390
+
+  const timelineFin =
+    Number.isFinite(coucherMinute) &&
+    coucherMinute > timelineDebut
+      ? coucherMinute
+      : contextesDuJour.length
+        ? Math.max(...contextesDuJour.map((c) => c.fin))
+        : 1350
+
+  const timelineAmplitude =
+    Math.max(
+      60,
+      timelineFin - timelineDebut
+    )
+
+  /*
+   * horloge est un Date représentant l'instant réel.
+   * getHours/getMinutes donnent l'heure LOCALE du navigateur.
+   *
+   * On ne compare donc jamais directement une heure UTC
+   * aux horaires de vie saisis dans l'onboarding.
+   */
+  const minuteActuelle =
+    horloge.getHours() * 60 +
+    horloge.getMinutes()
+
+  /*
+   * Position sur la timeline de la journée.
+   *
+   * Avant le réveil :
+   * → exactement sur le point Réveil (0 %)
+   *
+   * Pendant la journée :
+   * → position proportionnelle à l'heure réelle
+   *
+   * Après le coucher :
+   * → exactement sur le point Coucher (100 %)
+   */
+  const positionTimeline = (minute) => {
+    if (minute <= timelineDebut) {
+      return 0
+    }
+
+    if (minute >= timelineFin) {
+      return 100
+    }
+
+    return (
+      (minute - timelineDebut) /
+      timelineAmplitude
+    ) * 100
+  }
 
   /*
    * Début réel du temps de travail.
@@ -747,7 +917,7 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
      * - historique d'entrée
      *
      * La priorité terminée précédente est déjà sortie
-     * via terminerIdeeAvecSynchronisationTop3().
+     * via terminerIdeeEtSynchroniserProjet().
      */
     const nouveauTop3 =
       await modifierTop3AvecHistorique(
@@ -862,7 +1032,7 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
      * automatiquement dans le focus courant.
      */
     if (nouvelEtat) {
-      await terminerIdeeAvecSynchronisationTop3(
+      await terminerIdeeEtSynchroniserProjet(
         user.id,
         idee.id,
         {
@@ -871,7 +1041,7 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
         }
       )
     } else {
-      await mettreAJourIdee(
+      await mettreAJourIdeeEtSynchroniserProjet(
         idee.id,
         {
           traite: false,
@@ -888,6 +1058,68 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
      * Une priorité vient d'être terminée.
      * Brain observe ce qui reste mais ne modifie rien.
      */
+    /*
+     * Brain reste silencieux après une simple priorité terminée.
+     *
+     * Il intervient seulement lorsque :
+     * - 2 priorités ont été terminées aujourd'hui ;
+     * - une priorité du TOP 3 initial reste encore ouverte ;
+     * - cette priorité est bloquée / en attente.
+     */
+
+    const historiqueTop3 =
+      await getHistoriqueTop3Jour(
+        user.id
+      )
+
+    const prioritesTermineesAujourdhui =
+      (historiqueTop3 || []).filter(
+        (entree) =>
+          String(entree?.statut || '').toLowerCase() ===
+            'terminee' ||
+          Boolean(entree?.terminee_at)
+      )
+
+    const prioritesRestantes =
+      top3.filter(
+        (item) =>
+          String(item.id) !==
+            String(idee.id) &&
+          !estTermine(item)
+      )
+
+    const prioriteBloquee =
+      prioritesRestantes.find(
+        (item) => {
+          const statut =
+            String(
+              item?.statut ||
+              item?.statut_tache ||
+              ''
+            )
+              .trim()
+              .toLowerCase()
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '')
+
+          return (
+            statut.includes('attente') ||
+            statut.includes('bloque')
+          )
+        }
+      )
+
+    if (
+      prioritesTermineesAujourdhui.length < 2 ||
+      !prioriteBloquee
+    ) {
+      setContinuiteBrain(null)
+      setContinuiteChargement(false)
+
+      await chargerDashboard()
+      return
+    }
+
     setContinuiteChargement(true)
     setContinuiteBrain(null)
 
@@ -1449,15 +1681,7 @@ return (
             <div
               className="hb-dayband-now"
               style={{
-                left: `${Math.max(
-                  0,
-                  Math.min(
-                    100,
-                    ((minuteActuelle - timelineDebut) /
-                      Math.max(1, timelineFin - timelineDebut)) *
-                      100
-                  )
-                )}%`,
+                left: `${positionTimeline(minuteActuelle)}%`,
               }}
             >
               <span className="hb-dayband-now-dot" />
@@ -1465,7 +1689,7 @@ return (
             </div>
 
 
-            {/* Fin travail */}
+            {/* Fin de journée : coucher */}
             <div
               className="hb-dayband-anchor is-end"
               style={{ left: '100%' }}
@@ -1476,7 +1700,7 @@ return (
                 <strong>
                   {heureDepuisMinutes(timelineFin)}
                 </strong>
-                <small>Fin travail</small>
+                <small>Coucher</small>
               </div>
             </div>
 
@@ -1662,42 +1886,84 @@ return (
                 {!continuiteChargement &&
                   continuiteBrain?.decision === 'proposer_remontee' &&
                   continuiteBrain?.candidat && (
-                    <div className="hb-dash-continuite">
-                      <p className="hb-dash-continuite-kicker">
-                        Une place vient de se libérer
-                      </p>
-
-                      <strong>
-                        {continuiteBrain.message ||
-                          "Brain pense qu'une autre priorité mérite ton attention."}
-                      </strong>
-
-                      <div className="hb-dash-continuite-candidat">
-                        {continuiteBrain.candidat.titre ||
-                          continuiteBrain.candidat.texte ||
-                          'Nouvelle priorité'}
-                      </div>
-
-                      {continuiteBrain.raison && (
-                        <p>
-                          {continuiteBrain.raison}
-                        </p>
-                      )}
-
-                      <div className="hb-dash-continuite-actions">
-                        <button
-                          type="button"
-                          onClick={appliquerRemonteeBrain}
-                        >
-                          Ajouter au TOP 3
-                        </button>
+                    <div
+                      className="hb-brain-top3-overlay"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="hb-brain-top3-title"
+                    >
+                      <div className="hb-brain-top3-modal">
 
                         <button
                           type="button"
+                          className="hb-brain-top3-close"
+                          aria-label="Fermer"
                           onClick={() => setContinuiteBrain(null)}
                         >
-                          Garder l’espace libre
+                          ×
                         </button>
+
+                        <div className="hb-brain-top3-head">
+                          <span className="hb-brain-top3-mark">
+                            ✦
+                          </span>
+
+                          <div>
+                            <span className="hb-brain-top3-kicker">
+                              BRAIN · COPILOTE
+                            </span>
+
+                            <h2 id="hb-brain-top3-title">
+                              J’ai repéré quelque chose.
+                            </h2>
+                          </div>
+                        </div>
+
+                        <p className="hb-brain-top3-message">
+                          {continuiteBrain.message ||
+                            "Une autre priorité pourrait te permettre de continuer à avancer."}
+                        </p>
+
+                        <div className="hb-brain-top3-suggestion">
+                          <span>
+                            JE TE PROPOSE
+                          </span>
+
+                          <strong>
+                            {continuiteBrain.candidat.titre ||
+                              continuiteBrain.candidat.texte ||
+                              'Nouvelle priorité'}
+                          </strong>
+                        </div>
+
+                        {continuiteBrain.raison && (
+                          <div className="hb-brain-top3-reason">
+                            <span>Pourquoi ?</span>
+
+                            <p>
+                              {continuiteBrain.raison}
+                            </p>
+                          </div>
+                        )}
+
+                        <div className="hb-brain-top3-actions">
+                          <button
+                            type="button"
+                            className="is-primary"
+                            onClick={appliquerRemonteeBrain}
+                          >
+                            Ajouter à mon TOP 3
+                          </button>
+
+                          <button
+                            type="button"
+                            className="is-secondary"
+                            onClick={() => setContinuiteBrain(null)}
+                          >
+                            Pas maintenant
+                          </button>
+                        </div>
+
                       </div>
                     </div>
                   )}

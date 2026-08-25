@@ -1,0 +1,2301 @@
+/* ============================================================
+   Projets HB+ V3 — La bibliothèque des chantiers + le cockpit
+   L'ascenseur HB+ : on descend dans un projet (bibliothèque → cockpit),
+   puis on descend encore dans son atelier (cockpit ↔ atelier)
+   via un shaft vertical qui translate de -100%.
+
+   ── GUIDE DES SECTIONS (ce que chaque partie habille) ──
+   • Mouvement signature / Point d'état : animations + pastille de couleur d'état.
+   • Bibliothèque : la germination, l'historique des projets terminés.
+     (L'ancienne carte « phare » + grille ont été retirées, remplacées par
+      le « Rail des chantiers » plus bas.)
+   • Cage d'ascenseur / Rail / Remonter : la mécanique de translation verticale.
+   • Cockpit : le bandeau du projet (hero), le chemin de l'idée horizontal,
+     la synthèse des ressources, le journal, le bouton « Explorer ».
+   • Atelier : les espaces de ressources (étapes, notes).
+   • Modal création : le formulaire de nouveau projet.
+   • Rail des chantiers : la navigation entre projets (un niveau déployé,
+     les autres repliés) — c'est ce qu'on voit en arrivant sur la page.
+   • Chemin horizontal : reproduit le visuel de l'aventure, couché en ligne.
+   ============================================================ */
+
+:root {
+  --hb-ascenseur-ease: cubic-bezier(0.65, 0, 0.24, 1);
+  --hb-shaft-dur: 750ms;
+}
+
+/* ---------- Mouvement signature ---------- */
+
+@keyframes hbLiftInUp {
+  from { opacity: 0; transform: translateY(-26px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hbLiftInDown {
+  from { opacity: 0; transform: translateY(46px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hbEtatPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.32); }
+  70%  { box-shadow: 0 0 0 10px rgba(168, 85, 247, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
+}
+
+@keyframes hbFlecheBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(3px); }
+}
+
+@keyframes hbTrefleSway {
+  from { transform: rotate(-1.6deg); }
+  to   { transform: rotate(2.6deg); }
+}
+
+.hb-lift-in-up   { animation: hbLiftInUp 520ms var(--hb-ascenseur-ease) both; }
+.hb-lift-in-down { animation: hbLiftInDown 560ms var(--hb-ascenseur-ease) both; }
+
+.hb-lift-out-up {
+  opacity: 0;
+  transform: translateY(-34px);
+  transition: opacity 540ms var(--hb-ascenseur-ease), transform 540ms var(--hb-ascenseur-ease);
+  pointer-events: none;
+}
+
+.hb-lift-out-down {
+  opacity: 0;
+  transform: translateY(44px);
+  transition: opacity 500ms var(--hb-ascenseur-ease), transform 500ms var(--hb-ascenseur-ease);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-lift-in-up,
+  .hb-lift-in-down { animation: none; }
+  .hb-lift-out-up,
+  .hb-lift-out-down { transform: none; transition: opacity 200ms ease; }
+  .hb-shaft { transition: none !important; }
+  .hb-cockpit-trefle { animation: none !important; }
+}
+
+/* ---------- Point d'état vivant ---------- */
+
+.hb-etat-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex: none;
+  background: var(--hb-accent);
+  box-shadow: 0 0 0 6px rgba(168, 85, 247, 0.08);
+}
+
+.hb-etat-dot.is-seed     { background: #94a3b8; box-shadow: 0 0 0 6px rgba(148, 163, 184, 0.10); }
+.hb-etat-dot.is-shaping  { background: #f59e0b; box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.11); }
+.hb-etat-dot.is-build    { background: var(--hb-accent); box-shadow: 0 0 0 6px rgba(168, 85, 247, 0.10); }
+.hb-etat-dot.is-launch   { background: #0ea5e9; box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.10); }
+.hb-etat-dot.is-launched { background: #22c55e; box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.10); }
+.hb-etat-dot.is-urgent   { background: #ef4444; box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.10); }
+
+/* ============================================================
+   NIVEAU 0 · LA BIBLIOTHÈQUE
+   ============================================================ */
+
+.hb-lib {
+  display: grid;
+  gap: 34px;
+  width: min(1060px, 100%);
+  margin: 0 auto;
+}
+
+.hb-lib-hero { padding-top: 6px; }
+
+.hb-lib-hero .hb-projects-brain {
+  width: 88px;
+  height: 68px;
+  margin-bottom: 6px;
+}
+
+.hb-lib-hero h1 {
+  margin: 10px 0 0;
+  max-width: 720px;
+  color: var(--hb-text-strong);
+  font-size: clamp(2.3rem, 4.6vw, 4.1rem);
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+
+.hb-lib-sous-titre {
+  margin: 16px 0 0;
+  max-width: 520px;
+  color: var(--hb-text-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.hb-lib-chantiers { display: grid; gap: 18px; }
+
+/* ---------- Les autres chantiers ---------- */
+
+.hb-lib-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hb-lib-carte {
+  position: relative;
+  width: 100%;
+  min-height: 200px;
+  border: 1px solid var(--hb-border);
+  border-radius: 28px;
+  background: var(--hb-surface);
+  box-shadow: var(--hb-shadow-soft);
+  color: var(--hb-text);
+  text-align: left;
+  padding: 26px 28px;
+  cursor: pointer;
+  transition:
+    transform 300ms var(--hb-ascenseur-ease),
+    box-shadow 300ms var(--hb-ascenseur-ease),
+    border-color 220ms ease,
+    opacity 420ms ease;
+}
+
+.hb-lib-carte:hover {
+  transform: translateY(-3px);
+  border-color: var(--hb-accent-border);
+  box-shadow: var(--hb-shadow-float);
+}
+
+.hb-lib-carte .hb-lib-carte-contenu { display: grid; gap: 0; }
+
+.hb-lib-carte-etat {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--hb-text-muted);
+  font-size: 0.74rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.hb-lib-carte-etat .hb-deadline-badge {
+  margin-left: auto;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.hb-lib-carte .hb-project-nom {
+  display: block;
+  margin-top: 14px;
+  color: var(--hb-text-strong);
+  font-size: 1.35rem;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.hb-lib-carte-vie {
+  margin: 8px 0 0;
+  color: var(--hb-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.hb-lib-carte-evolution { margin-top: 22px; display: grid; gap: 8px; }
+
+.hb-lib-jauge {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(25, 22, 32, 0.07);
+  overflow: hidden;
+}
+
+.hb-lib-jauge span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--hb-accent);
+  transition: width 600ms var(--hb-ascenseur-ease);
+}
+
+.hb-lib-carte-evolution small {
+  color: var(--hb-text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.hb-lib-carte-fleche {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  color: var(--hb-text-muted);
+  font-size: 1rem;
+  opacity: 0.55;
+  transition: opacity 200ms ease, transform 200ms ease, color 200ms ease;
+}
+
+.hb-lib-carte:hover .hb-lib-carte-fleche {
+  opacity: 1;
+  color: var(--hb-accent);
+  animation: hbFlecheBob 1.9s ease-in-out infinite;
+}
+
+/* ---------- Descente vers le projet ---------- */
+
+.hb-project-card.is-diving {
+  transform: translateY(16px) scale(1.015);
+  border-color: var(--hb-accent-border);
+  box-shadow: var(--hb-shadow-float);
+}
+
+.hb-project-card.is-fading { opacity: 0.18; }
+
+/* ---------- Germination ---------- */
+
+.hb-lib-germination {
+  border: 1.5px dashed var(--hb-border-strong, rgba(25, 22, 32, 0.16));
+  border-radius: 28px;
+  padding: 26px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  transition: border-color 220ms ease, background 220ms ease;
+}
+
+.hb-lib-germination:hover {
+  border-color: var(--hb-accent-border);
+  background: rgba(168, 85, 247, 0.025);
+}
+
+.hb-lib-germination strong {
+  color: var(--hb-text-strong);
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.hb-lib-germination p {
+  margin: 5px 0 0;
+  color: var(--hb-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* ---------- Historique ---------- */
+
+.hb-lib-historique { display: grid; gap: 14px; }
+
+.hb-lib-grille-historique {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hb-lib-carte-historique {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  border: 1px solid var(--hb-border);
+  border-radius: 20px;
+  background: var(--hb-surface-soft);
+  color: var(--hb-text);
+  text-align: left;
+  padding: 16px 18px;
+  opacity: 0.78;
+  cursor: pointer;
+  transition: opacity 200ms ease, transform 200ms ease, border-color 200ms ease;
+}
+
+.hb-lib-carte-historique:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  border-color: var(--hb-accent-border);
+}
+
+.hb-lib-carte-historique .hb-project-nom {
+  color: var(--hb-text-strong);
+  font-size: 0.98rem;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.hb-lib-historique-vie {
+  margin-left: auto;
+  color: var(--hb-text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   LE PROJET · CAGE D'ASCENSEUR À DEUX ÉTAGES
+   ============================================================ */
+
+.hb-cockpit-shell {
+  position: relative;
+  width: 100%;
+}
+
+/* La cage : fenêtre fixe sur la hauteur dispo, le shaft translate derrière. */
+.hb-shaft-wrap {
+  position: relative;
+  height: calc(100vh - var(--hb-cockpit-offset, 0px));
+  min-height: 560px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.hb-shaft {
+  height: 200%;
+  display: grid;
+  grid-template-rows: 50% 50%;
+  transform: translateY(0);
+  transition: transform var(--hb-shaft-dur) var(--hb-ascenseur-ease);
+  will-change: transform;
+}
+
+.hb-shaft.is-atelier { transform: translateY(-50%); }
+
+.hb-floor {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.hb-floor::-webkit-scrollbar { display: none; }
+
+.hb-floor-inner {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 8px 32px 28px;
+  display: grid;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+.hb-floor-atelier { background: rgba(25, 22, 32, 0.015); }
+
+/* ---------- Rail de l'ascenseur ---------- */
+
+.hb-cockpit-rail {
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.hb-cockpit-rail button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.hb-cockpit-rail span {
+  color: var(--hb-text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  transition: color 300ms ease;
+}
+
+.hb-cockpit-rail i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(25, 22, 32, 0.18);
+  transition: background 300ms ease, box-shadow 300ms ease;
+}
+
+.hb-cockpit-rail button:hover span { color: var(--hb-text-strong); }
+.hb-cockpit-rail button:hover i { background: var(--hb-text-strong); }
+
+.hb-cockpit-rail .is-active span { color: var(--hb-text-strong); }
+.hb-cockpit-rail .is-active i {
+  background: var(--hb-accent);
+  animation: hbEtatPulse 2.4s ease-out infinite;
+}
+
+.hb-cockpit-rail em {
+  width: 1px;
+  height: 30px;
+  margin-right: 11px;
+  background: rgba(25, 22, 32, 0.12);
+}
+
+/* ---------- Remonter ---------- */
+
+.hb-cockpit-remonter {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--hb-border);
+  border-radius: 999px;
+  background: var(--hb-surface);
+  color: var(--hb-text-strong);
+  padding: 11px 20px;
+  font-size: 0.9rem;
+  font-weight: 850;
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.hb-cockpit-remonter:hover {
+  transform: translateY(-1px);
+  border-color: var(--hb-accent-border);
+  box-shadow: var(--hb-shadow-soft);
+}
+
+/* ============================================================
+   ÉTAGE 0 · LE COCKPIT
+   ============================================================ */
+
+.hb-cockpit-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--hb-border);
+  border-radius: 38px;
+  background: var(--hb-surface);
+  box-shadow: var(--hb-shadow-soft);
+  padding: clamp(20px, 2.5vw, 30px) clamp(22px, 3.5vw, 38px);
+}
+
+.hb-cockpit-halo {
+  position: absolute;
+  top: -130px;
+  left: -100px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(168, 85, 247, 0.13), transparent 70%);
+  pointer-events: none;
+}
+
+.hb-cockpit-trefle {
+  position: absolute;
+  right: clamp(20px, 4vw, 56px);
+  top: clamp(24px, 4vw, 46px);
+  width: clamp(90px, 10vw, 130px);
+  height: auto;
+  color: var(--hb-text-strong);
+  transform-origin: 50% 90%;
+  animation: hbTrefleSway 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.hb-cockpit-hero-contenu {
+  position: relative;
+  max-width: min(66%, 580px);
+}
+
+.hb-cockpit-hero .hb-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hb-cockpit-hero h1 {
+  margin: 12px 0 0;
+  color: var(--hb-text-strong);
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.hb-cockpit-vie {
+  margin: 18px 0 0;
+  color: var(--hb-text-muted);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.hb-cockpit-vie strong { color: var(--hb-text-strong); font-weight: 850; }
+
+.hb-cockpit .hb-project-detail-meta,
+.hb-cockpit-hero .hb-project-detail-meta {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hb-cockpit-hero .hb-project-detail-meta span {
+  border-radius: 999px;
+  background: var(--hb-surface-soft);
+  border: 1px solid var(--hb-border);
+  color: var(--hb-text-muted);
+  padding: 7px 11px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+/* (bloc Évolution retiré : l'évolution vit désormais dans le chemin de l'idée) */
+
+/* ---------- Pourquoi ce projet existe ---------- */
+
+.hb-cockpit-pourquoi {
+  padding: 20px 24px 8px;
+  text-align: center;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+
+.hb-cockpit-manifeste {
+  margin: 0;
+  max-width: 620px;
+  color: var(--hb-text-strong);
+  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* (bloc « Aujourd'hui » retiré : la prochaine étape n'est plus éditée dans le cockpit) */
+
+/* ---------- Synthèse des ressources + Journal (colonnes égales) ---------- */
+
+.hb-cockpit-recit {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+/* Titre de la carte Journal (l'aventure a migré dans le bandeau) */
+.hb-cockpit-journal h2 {
+  margin: 6px 0 0;
+  color: var(--hb-text-strong);
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
+.hb-aventure-chemin { margin-top: 26px; display: grid; }
+
+.hb-aventure-step { display: grid; grid-template-columns: auto 1fr; gap: 16px; }
+
+.hb-aventure-rail { display: flex; flex-direction: column; align-items: center; }
+
+.hb-aventure-dot {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 900;
+  flex: none;
+}
+
+.hb-aventure-step.is-done .hb-aventure-dot { background: var(--hb-accent); color: #fff; }
+
+.hb-aventure-step.is-current .hb-aventure-dot {
+  background: var(--hb-surface);
+  border: 2px solid var(--hb-accent);
+}
+
+.hb-aventure-step.is-current .hb-aventure-dot i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--hb-accent);
+  animation: hbEtatPulse 2.4s ease-out infinite;
+}
+
+.hb-aventure-step.is-next .hb-aventure-dot {
+  background: var(--hb-surface);
+  border: 1.5px solid rgba(25, 22, 32, 0.14);
+}
+
+.hb-aventure-ligne {
+  flex: 1;
+  width: 2px;
+  min-height: 20px;
+  background: rgba(25, 22, 32, 0.09);
+}
+
+.hb-aventure-step.is-done .hb-aventure-ligne { background: rgba(168, 85, 247, 0.45); }
+
+.hb-aventure-texte { padding-bottom: 20px; }
+.hb-aventure-step:last-child .hb-aventure-texte { padding-bottom: 0; }
+
+.hb-aventure-texte strong {
+  display: block;
+  color: var(--hb-text-strong);
+  font-size: 0.98rem;
+  letter-spacing: -0.02em;
+}
+
+.hb-aventure-texte small {
+  display: block;
+  margin-top: 3px;
+  color: var(--hb-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.hb-aventure-step.is-current .hb-aventure-texte small {
+  color: var(--hb-accent);
+  font-weight: 800;
+}
+
+.hb-aventure-step.is-next .hb-aventure-texte { opacity: 0.55; }
+
+.hb-project-journal { margin-top: 16px; display: grid; }
+
+.hb-project-journal > div {
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(25, 22, 32, 0.06);
+}
+
+.hb-project-journal > div:last-child { border-bottom: 0; padding-bottom: 4px; }
+
+.hb-project-journal span {
+  color: var(--hb-accent);
+  font-size: 0.7rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.hb-project-journal > div + div span { color: var(--hb-text-muted); }
+
+.hb-project-journal p {
+  margin: 6px 0 0;
+  color: var(--hb-text-strong);
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ---------- Explorer le projet (descente vers l'atelier) ---------- */
+
+.hb-cockpit-explorer {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid var(--hb-border);
+  border-radius: 32px;
+  background: var(--hb-surface);
+  box-shadow: var(--hb-shadow-soft);
+  color: var(--hb-text);
+  text-align: center;
+  padding: clamp(20px, 2.5vw, 28px) 40px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 260ms var(--hb-ascenseur-ease), box-shadow 260ms ease, border-color 220ms ease;
+}
+
+.hb-cockpit-explorer:hover {
+  transform: translateY(-2px);
+  border-color: var(--hb-accent-border);
+  box-shadow: var(--hb-shadow-float);
+}
+
+.hb-cockpit-explorer-halo {
+  position: absolute;
+  bottom: -160px;
+  left: 50%;
+  margin-left: -220px;
+  width: 440px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(168, 85, 247, 0.10), transparent 70%);
+  pointer-events: none;
+}
+
+.hb-cockpit-explorer strong {
+  color: var(--hb-text-strong);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  letter-spacing: -0.03em;
+}
+
+.hb-cockpit-explorer-desc {
+  margin: 0;
+  max-width: 460px;
+  color: var(--hb-text-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.hb-cockpit-explorer-cta {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--hb-accent);
+  color: #fff;
+  border-radius: 999px;
+  padding: 15px 30px;
+  font-size: 1rem;
+  font-weight: 850;
+  box-shadow: 0 8px 20px rgba(168, 85, 247, 0.28);
+  transition: filter 200ms ease, transform 200ms ease;
+}
+
+.hb-cockpit-explorer:hover .hb-cockpit-explorer-cta {
+  filter: brightness(0.94);
+  transform: translateY(-1px);
+}
+
+.hb-cockpit-explorer-cta i { font-style: normal; animation: hbFlecheBob 1.8s ease-in-out infinite; }
+
+/* ============================================================
+   ÉTAGE 1 · L'ATELIER
+   ============================================================ */
+
+.hb-atelier-tete {
+  margin-top: 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.hb-atelier-tete h2 {
+  margin: 0;
+  color: var(--hb-text-strong);
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.hb-atelier-sous {
+  margin: 0;
+  color: var(--hb-text-muted);
+  font-size: 1.05rem;
+}
+
+.hb-atelier-grille {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: 1.28fr 0.92fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.hb-atelier-espace-tete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.hb-atelier-espace-tete h3 {
+  margin: 6px 0 0;
+  color: var(--hb-text-strong);
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+
+.hb-atelier-compteur {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 850;
+  background: rgba(168, 85, 247, 0.09);
+  color: color-mix(in srgb, var(--hb-accent) 82%, #000);
+  white-space: nowrap;
+}
+
+.hb-empty-text {
+  margin-top: 20px;
+  color: var(--hb-text-muted);
+  line-height: 1.6;
+}
+
+.hb-taches-list { margin-top: 20px; display: grid; gap: 10px; }
+
+.hb-tache-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--hb-border);
+  border-radius: 16px;
+  background: var(--hb-surface-soft);
+  padding: 12px;
+}
+
+.hb-tache-row.is-done { opacity: 0.62; }
+
+.hb-check-box {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid var(--hb-border-strong);
+  background: var(--hb-surface);
+  color: var(--hb-accent);
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 200ms ease, background 200ms ease;
+}
+
+.hb-check-box.is-checked { border-color: var(--hb-accent-border); background: var(--hb-accent-soft); }
+
+.hb-tache-texte {
+  color: var(--hb-text-strong);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hb-tache-row.is-done .hb-tache-texte { text-decoration: line-through; color: var(--hb-text-muted); }
+
+.hb-tache-statut {
+  border: 1px solid var(--hb-border);
+  border-radius: 999px;
+  background: var(--hb-surface);
+  color: var(--hb-text);
+  padding: 7px 10px;
+}
+
+.hb-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hb-text-muted);
+  cursor: pointer;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+.hb-icon-btn:hover { background: var(--hb-surface); color: var(--hb-text-strong); }
+
+.hb-notes-textarea { margin-top: 16px; min-height: 240px; resize: vertical; }
+
+.hb-atelier-origine h3 {
+  margin: 6px 0 0;
+  color: var(--hb-text-strong);
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+
+.hb-atelier-origine p:not(.hb-panel-label) {
+  margin: 12px 0 0;
+  color: var(--hb-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+/* Espaces à venir */
+
+.hb-atelier-avenir { display: grid; gap: 12px; padding: 4px 2px; }
+
+.hb-atelier-avenir-liste { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.hb-atelier-avenir-chip {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px dashed var(--hb-border-strong, rgba(25, 22, 32, 0.16));
+  background: transparent;
+  color: var(--hb-text-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+/* ---------- Modal création ---------- */
+
+.hb-project-modal { width: min(620px, calc(100vw - 32px)); }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+
+@media (max-width: 1240px) {
+  .hb-cockpit-rail { display: none; }
+}
+
+@media (max-width: 1080px) {
+  .hb-lib-grille-historique { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hb-cockpit-recit,
+  .hb-atelier-grille { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 820px) {
+  .hb-lib { gap: 26px; }
+  .hb-cockpit-trefle {
+    position: static;
+    width: 96px;
+    margin-bottom: 4px;
+    transform: none;
+    animation: none;
+  }
+  .hb-cockpit-hero-contenu { max-width: 100%; }
+}
+
+@media (max-width: 720px) {
+  .hb-shaft-wrap { min-height: 520px; }
+  .hb-lib-carte { min-height: 0; padding: 22px; }
+  .hb-lib-grille-historique { grid-template-columns: 1fr; }
+  .hb-lib-germination { padding: 22px; }
+  .hb-cockpit-hero { border-radius: 30px; }
+  .hb-tache-row { grid-template-columns: auto 1fr auto; }
+  .hb-tache-statut { grid-column: 2 / -1; }
+}
+
+/* ================= Rail des chantiers ================= */
+.hb-rail-chantiers {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-left: 34px;
+}
+
+/* La ligne verticale qui relie tous les niveaux */
+.hb-rail-ligne {
+  position: absolute;
+  left: 9px;
+  top: 14px;
+  bottom: 70px;
+  width: 2px;
+  background: var(--hb-border, #ECE9E1);
+  border-radius: 999px;
+}
+
+.hb-rail-niveau {
+  position: relative;
+}
+
+/* Le point sur le rail */
+.hb-rail-point {
+  position: absolute;
+  left: -30px;
+  top: 22px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hb-surface, #fff);
+  border: 2px solid #d8d3ca;
+  transition: all 0.3s var(--hb-ascenseur-ease, ease);
+}
+
+.hb-rail-point.is-actif {
+  width: 14px;
+  height: 14px;
+  left: -32px;
+  top: 26px;
+  background: var(--hb-accent, #AA3BFF);
+  border: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--hb-accent, #AA3BFF) 16%, transparent);
+}
+
+/* ── Niveau déployé : la carte de statut ── */
+.hb-rail-carte {
+  background: var(--hb-surface, #fff);
+  border: 1.5px solid var(--hb-accent, #AA3BFF);
+  border-radius: 24px;
+  padding: 24px 26px;
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--hb-accent, #AA3BFF) 10%, transparent);
+  animation: hbRailDeploie 320ms var(--hb-ascenseur-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@keyframes hbRailDeploie {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hb-rail-carte-etat {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 12px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hb-text-muted, #a39bae);
+}
+
+.hb-rail-carte-nom {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--hb-text-strong, #08060d);
+}
+
+.hb-rail-carte-vie {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--hb-text-muted, #a39bae);
+}
+
+.hb-rail-carte-desc {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--hb-text, #4a4740);
+}
+
+.hb-rail-carte-jauge {
+  margin-top: 18px;
+}
+
+.hb-rail-carte-jauge small {
+  display: block;
+  margin-top: 7px;
+  font-size: 0.75rem;
+  color: var(--hb-text-muted, #a39bae);
+}
+
+.hb-rail-descendre {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  border: none;
+  background: var(--hb-accent, #AA3BFF);
+  color: #fff;
+  border-radius: 999px;
+  padding: 13px 24px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--hb-accent, #AA3BFF) 28%, transparent);
+  transition: filter 0.2s, transform 0.2s;
+}
+
+.hb-rail-descendre:hover {
+  filter: brightness(0.94);
+  transform: translateY(1px);
+}
+
+.hb-rail-descendre i {
+  font-style: normal;
+}
+
+/* ── Niveau replié : la ligne fine ── */
+.hb-rail-replie {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--hb-surface, #fff);
+  border: 1px solid var(--hb-border, #ECE9E1);
+  border-radius: 16px;
+  padding: 15px 22px;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: var(--hb-shadow-soft);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.hb-rail-replie:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--hb-accent, #AA3BFF) 35%, var(--hb-border, #ECE9E1));
+  box-shadow: 0 8px 22px rgba(28, 27, 26, 0.07);
+}
+
+.hb-rail-replie strong {
+  flex: 1;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--hb-text-strong, #08060d);
+}
+
+.hb-rail-replie-etat {
+  font-size: 0.8rem;
+  color: var(--hb-text-muted, #a39bae);
+}
+
+.hb-rail-replie-prog {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--hb-accent, #AA3BFF) 80%, #000);
+  min-width: 42px;
+  text-align: right;
+}
+
+.hb-rail-replie-fleche {
+  font-style: normal;
+  color: var(--hb-text-muted, #c9c4bb);
+  transition: transform 0.2s;
+}
+
+.hb-rail-replie:hover .hb-rail-replie-fleche {
+  transform: translateY(-2px);
+  color: var(--hb-accent, #AA3BFF);
+}
+
+@media (max-width: 720px) {
+  .hb-rail-replie-etat { display: none; }
+  .hb-rail-carte-nom { font-size: 1.2rem; }
+}
+
+/* ── Chemin de l'idée fusionné dans le bandeau ── */
+.hb-cockpit-chemin {
+  position: relative;
+  width: 100%;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hb-border, #ECE9E1);
+}
+
+.hb-cockpit-chemin-tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hb-cockpit-chemin-pct {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--hb-accent, #AA3BFF) 82%, #000);
+}
+
+
+
+/* ── Synthèse des ressources ── */
+.hb-cockpit-synthese h2,
+.hb-cockpit-journal h2 {
+  margin: 6px 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--hb-text-strong, #08060d);
+}
+
+.hb-synthese-liste {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hb-synthese-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hb-border, #ECE9E1);
+}
+
+.hb-synthese-ligne:last-child {
+  border-bottom: none;
+}
+
+.hb-synthese-ligne > span {
+  font-size: 0.9rem;
+  color: var(--hb-text-muted, #a39bae);
+}
+
+.hb-synthese-ligne > strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--hb-text-strong, #08060d);
+  text-align: right;
+}
+
+.hb-synthese-prochaine {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Deux colonnes à même hauteur ── */
+.hb-cockpit-recit {
+  align-items: stretch;
+}
+
+.hb-cockpit-synthese,
+.hb-cockpit-journal {
+  height: 100%;
+}
+
+/* ── Chemin horizontal : reproduction fidèle de l'aventure, couchée ── */
+.hb-chemin-h {
+  margin-top: 18px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px; /* respiration entre colonnes → pas de chevauchement */
+}
+
+/* Chaque étape = une colonne autonome */
+.hb-chemin-h .hb-aventure-step {
+  grid-template-columns: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  flex: 1 1 0;
+  min-width: 0; /* autorise le texte à se replier au lieu de déborder */
+}
+
+/* Dernière étape : pas de ligne, largeur au contenu */
+.hb-chemin-h .hb-aventure-step:last-child {
+  flex: 0 0 auto;
+  max-width: 120px;
+}
+
+/* Rail horizontal : dot + ligne fine vers la droite (mêmes styles dot/ligne d'origine) */
+.hb-chemin-h .hb-aventure-rail {
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+}
+
+/* La ligne fine d'origine, mais horizontale */
+.hb-chemin-h .hb-aventure-ligne {
+  flex: 1;
+  width: auto;
+  height: 2px;
+  min-height: 0;
+  margin-left: 8px; /* écart dot ↔ ligne */
+}
+
+/* Texte sous le dot, calé à gauche dans sa colonne, sans déborder */
+.hb-chemin-h .hb-aventure-texte {
+  padding: 12px 12px 0 0; /* padding-right = zone d'impunité vers la colonne voisine */
+  align-self: stretch;
+}
+
+.hb-chemin-h .hb-aventure-texte strong {
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+@media (max-width: 720px) {
+  .hb-chemin-h { overflow-x: auto; gap: 14px; }
+  .hb-chemin-h .hb-aventure-step { flex: 0 0 130px; }
+}
+
+/* ── Le « pourquoi » du projet, juste sous le titre du bandeau ── */
+.hb-cockpit-pourquoi-inline {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--hb-text-muted, #a39bae);
+  max-width: 52ch;
+}
+
+/* ================= Ressources (atelier fusionné dans le projet) ================= */
+.hb-ressources-grille {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.hb-ressource-card {
+  border-radius: 24px !important;
+}
+
+.hb-ressource-card h3 {
+  margin: 4px 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--hb-text-strong);
+}
+
+.hb-ressource-tete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hb-ressource-add {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: color-mix(in srgb, var(--hb-accent) 10%, #fff);
+  color: color-mix(in srgb, var(--hb-accent) 80%, #000);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.hb-ressource-add:hover { background: color-mix(in srgb, var(--hb-accent) 16%, #fff); }
+
+.hb-ressource-objectifs { margin-top: 14px; width: 100%; box-sizing: border-box; }
+
+.hb-ressource-liste {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hb-ressource-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hb-border);
+}
+.hb-ressource-ligne:last-child { border-bottom: none; }
+
+.hb-ressource-ligne-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-decoration: none;
+  color: inherit;
+}
+.hb-ressource-ligne-texte strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--hb-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hb-ressource-ligne-texte small { font-size: 0.76rem; color: var(--hb-text-muted); }
+a.hb-ressource-ligne-texte:hover strong { color: var(--hb-accent); }
+
+.hb-contact-pastille {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--hb-accent) 12%, #fff);
+  color: color-mix(in srgb, var(--hb-accent) 80%, #000);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.hb-doc-type {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--hb-surface-soft);
+  color: var(--hb-text-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.hb-ressource-picker {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--hb-surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.hb-ressource-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--hb-text-strong);
+  text-align: left;
+}
+.hb-ressource-picker-item:hover { background: color-mix(in srgb, var(--hb-accent) 8%, #fff); }
+
+.hb-ressource-lien-form {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.hb-note-ajout {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.hb-notes-fil {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hb-note-item {
+  border-left: 2px solid color-mix(in srgb, var(--hb-accent) 30%, transparent);
+  padding-left: 14px;
+}
+.hb-note-item-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hb-note-item-tete small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hb-text-muted);
+}
+.hb-note-item p {
+  margin: 3px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--hb-text);
+}
+
+.hb-ressource-notes,
+.hb-ressource-etapes { margin-top: 14px; }
+
+@media (max-width: 860px) {
+  .hb-ressources-grille { grid-template-columns: 1fr; }
+}
+/* ============================================================
+   FICHE PROJET · REFONTE 2 COLONNES
+   ============================================================ */
+
+.hb-fiche-inner { padding-top: 12px; }
+
+.hb-fiche-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.95fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.hb-fiche-main { display: grid; gap: 14px; min-width: 0; }
+
+.hb-fiche-aside {
+  position: sticky;
+  top: 12px;
+  display: grid;
+  gap: 14px;
+  align-self: start;
+}
+
+/* Le leader prend toute la largeur, au-dessus de la grille tâches/notes */
+.hb-fiche-leader { width: 100%; }
+.hb-fiche-leader .hb-cockpit-hero-contenu { max-width: min(900px, 100%); }
+
+/* ---------- Objectif dans le reader ---------- */
+.hb-reader-objectif { margin-top: 20px; }
+.hb-reader-objectif .hb-panel-label { margin-bottom: 8px; }
+
+.hb-reader-objectif-field {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--hb-border);
+  border-radius: 14px;
+  background: var(--hb-surface-soft);
+  color: var(--hb-text-strong);
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.hb-reader-objectif-field::placeholder { color: var(--hb-text-muted); }
+.hb-reader-objectif-field:focus {
+  outline: none;
+  border-color: var(--hb-accent-border);
+  box-shadow: 0 0 0 3px var(--hb-accent-soft);
+}
+
+/* ---------- Équipe · bulles ---------- */
+.hb-equipe { margin-top: 22px; }
+.hb-equipe .hb-panel-label { margin-bottom: 10px; }
+
+.hb-bulles-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+.hb-bulle {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--hb-surface);
+  background: color-mix(in srgb, var(--hb-accent) 14%, #fff);
+  color: color-mix(in srgb, var(--hb-accent) 82%, #000);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(28, 24, 18, 0.08);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.hb-bulle:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(122, 31, 214, 0.18); }
+.hb-bulle-ini { pointer-events: none; }
+
+.hb-bulle-x {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(28, 24, 18, 0.62);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.hb-bulle:hover .hb-bulle-x { opacity: 1; }
+
+.hb-bulle-add {
+  background: var(--hb-surface);
+  border: 1.5px dashed var(--hb-border-strong);
+  color: var(--hb-text-muted);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.hb-bulle-add:hover { border-color: var(--hb-accent-border); color: var(--hb-accent); }
+.hb-bulle-add .hb-bulle-x { display: none; }
+
+.hb-equipe-vide { color: var(--hb-text-muted); font-size: 0.85rem; line-height: 1.4; }
+
+/* ---------- Tâches (colonne principale) ---------- */
+.hb-fiche-taches { border-radius: 24px !important; }
+
+.hb-tache-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--hb-border);
+  border-radius: 12px;
+  background: var(--hb-surface-soft);
+  color: var(--hb-text-strong);
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 0.92rem;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.hb-tache-input::placeholder { color: var(--hb-text-muted); }
+.hb-tache-input:focus {
+  outline: none;
+  border-color: var(--hb-accent-border);
+  box-shadow: 0 0 0 3px var(--hb-accent-soft);
+}
+
+/* ---------- Ressources cliquables (aside) ---------- */
+.hb-ressource-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.hb-ressource-clic {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+.hb-ressource-clic:hover .hb-ressource-ligne-texte strong { color: var(--hb-accent); }
+.hb-ressource-clic:hover .hb-doc-type { border-color: var(--hb-accent-border); }
+
+.hb-doc-type {
+  border: 1px solid transparent;
+  transition: border-color 200ms ease, background 200ms ease;
+}
+.hb-doc-type.is-image { background: rgba(14, 165, 233, 0.12); color: #0b7fb8; }
+.hb-doc-type.is-pdf   { background: rgba(239, 68, 68, 0.11);  color: #c53030; }
+.hb-doc-type.is-lien  { background: var(--hb-accent-soft);    color: color-mix(in srgb, var(--hb-accent) 82%, #000); }
+
+/* ---------- Overlay aperçu ---------- */
+.hb-apercu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 4vh 4vw;
+  background: rgba(20, 16, 30, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: hb-in 0.22s ease both;
+}
+
+.hb-apercu-panel {
+  width: min(920px, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--hb-surface);
+  border: 1px solid var(--hb-border);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--hb-shadow-float);
+}
+
+.hb-apercu-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--hb-border);
+}
+.hb-apercu-tete-txt { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hb-apercu-tete-txt strong {
+  font-size: 0.95rem;
+  color: var(--hb-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hb-apercu-tete-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.hb-apercu-tete-actions .hb-ressource-add { text-decoration: none; }
+
+.hb-apercu-corps {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  background: var(--hb-surface-soft);
+}
+.hb-apercu-corps img {
+  width: 100%;
+  height: 100%;
+  max-height: 82vh;
+  object-fit: contain;
+  display: block;
+}
+.hb-apercu-corps iframe { width: 100%; height: 82vh; border: 0; }
+
+.hb-apercu-vide {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  align-content: center;
+  padding: 60px 24px;
+  color: var(--hb-text-muted);
+}
+.hb-apercu-vide .hb-ressource-add { text-decoration: none; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 980px) {
+  .hb-fiche-grid { grid-template-columns: 1fr; }
+  .hb-fiche-aside { position: static; }
+  .hb-fiche-main .hb-cockpit-hero-contenu { max-width: 100%; }
+}
+
+/* ---------- Picker équipe en bulles + ressources sous l'équipe ---------- */
+.hb-picker-bulles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px dashed var(--hb-border-strong);
+  border-radius: 14px;
+  background: var(--hb-surface-soft);
+}
+.hb-bulle-pick {
+  background: var(--hb-accent-soft);
+  color: color-mix(in srgb, var(--hb-accent) 82%, #000);
+  border-color: var(--hb-surface);
+}
+.hb-bulle-pick:hover { background: color-mix(in srgb, var(--hb-accent) 22%, #fff); }
+
+.hb-equipe-ressources {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hb-border);
+}
+.hb-equipe-ressources .hb-ressource-tete { margin-bottom: 12px; }
+
+/* ============================================================
+   LEADER · cluster avatars empilés + trombone + popups
+   ============================================================ */
+
+.hb-leader-haut {
+  position: relative;
+  display: block;
+}
+.hb-fiche-leader .hb-cockpit-hero-contenu { max-width: min(72%, 620px); }
+
+.hb-leader-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  z-index: 2;
+}
+.hb-cluster { display: flex; flex-direction: row; align-items: center; }
+.hb-leader-actions .hb-panel-label { display: none; }
+
+/* ---------- Avatars empilés ---------- */
+.hb-cluster-row { display: flex; align-items: center; }
+
+.hb-avatar-stack {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--hb-surface);
+  margin-left: -9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(28, 24, 18, 0.12);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+  z-index: 1;
+}
+.hb-avatar-stack:first-child { margin-left: 0; }
+.hb-avatar-stack:hover { transform: translateY(-3px); z-index: 5; box-shadow: 0 8px 18px rgba(28, 24, 18, 0.18); }
+.hb-avatar-stack .hb-bulle-ini { pointer-events: none; }
+
+/* Nom au survol */
+.hb-avatar-nom {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: var(--hb-text-strong);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.hb-avatar-stack:hover .hb-avatar-nom { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.hb-avatar-add {
+  background: var(--hb-surface);
+  border: 1.5px dashed var(--hb-border-strong);
+  color: var(--hb-text-muted);
+  font-size: 1.05rem;
+  font-weight: 400;
+}
+.hb-avatar-add:hover { border-color: var(--hb-accent-border); color: var(--hb-accent); }
+
+/* ---------- Trombone ---------- */
+.hb-trombone {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid var(--hb-border-strong);
+  background: var(--hb-surface);
+  color: var(--hb-text-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-color 160ms ease, transform 160ms ease, color 160ms ease;
+}
+.hb-trombone:hover { border-color: var(--hb-accent-border); color: var(--hb-accent); transform: translateY(-2px); }
+.hb-trombone-ico { width: 18px; height: 18px; display: block; }
+.hb-trombone-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--hb-accent);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- Popups (fiche contact / ajout / ressources) ---------- */
+.hb-popup-fiche {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(26px) saturate(1.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: 0 24px 70px rgba(20, 16, 30, 0.30);
+  animation: hb-in 0.22s ease both;
+}
+.hb-popup-close { position: absolute; top: 14px; right: 14px; }
+
+.hb-popup-fiche-tete {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-right: 28px;
+  margin-bottom: 16px;
+}
+.hb-popup-fiche-tete strong { font-size: 1.1rem; color: var(--hb-text-strong); }
+.hb-popup-fiche-tete > div { display: flex; flex-direction: column; gap: 6px; }
+
+.hb-popup-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  font-weight: 800;
+  flex: none;
+}
+.hb-contact-category-badge {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.hb-popup-fiche-corps { display: grid; gap: 12px; }
+.hb-popup-fiche-corps p { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.hb-popup-fiche-corps a { color: var(--hb-accent); text-decoration: none; }
+.hb-popup-fiche-corps a:hover { text-decoration: underline; }
+.hb-popup-champ {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--hb-text-muted);
+}
+.hb-popup-fiche-pied { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hb-border); }
+
+@media (max-width: 720px) {
+  .hb-leader-actions { position: static; align-items: center; margin-top: 18px; gap: 16px; }
+  .hb-fiche-leader .hb-cockpit-hero-contenu { max-width: 100%; }
+}
+
+/* V1 · source unique Banque → Projet */
+.hb-project-source-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin:14px 0;border:1px solid rgba(255,255,255,.58);border-radius:14px;background:rgba(255,255,255,.42);backdrop-filter:blur(14px)}
+.hb-project-source-note strong{white-space:nowrap}
+.hb-project-source-note span{opacity:.72}
+.hb-top3-linked-badge{font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 7px;border-radius:999px;background:rgba(170,59,255,.1);color:#7a1fd6}
+
+
+/* ==========================================================
+   HB+ — NOUVEAU PROJET · VIOLET GLASS FINAL
+   Visuel uniquement
+   ========================================================== */
+
+/* Overlay */
+.hb-overlay:has(.hb-project-modal) {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(31, 20, 43, .18);
+
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+
+/* Carte principale */
+.hb-popup.hb-project-modal {
+  width: min(620px, calc(100vw - 48px));
+  max-height: min(760px, calc(100svh - 48px));
+
+  overflow: hidden;
+
+  border-radius: 28px !important;
+
+  border:
+    1px solid rgba(255, 255, 255, .78) !important;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, .88),
+      rgba(248, 242, 255, .72)
+    ) !important;
+
+  backdrop-filter:
+    blur(28px)
+    saturate(1.25);
+  -webkit-backdrop-filter:
+    blur(28px)
+    saturate(1.25);
+
+  box-shadow:
+    0 30px 90px rgba(80, 35, 120, .18),
+    0 8px 30px rgba(170, 59, 255, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .92);
+
+  animation:
+    hbProjectModalIn
+    220ms
+    cubic-bezier(.22,.8,.32,1)
+    both;
+}
+
+
+/* Header */
+.hb-project-modal .hb-popup-header {
+  padding: 26px 28px 20px;
+
+  border-bottom:
+    1px solid rgba(116, 83, 143, .08);
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(170, 59, 255, .055),
+      rgba(255, 255, 255, .10)
+    );
+}
+
+
+.hb-project-modal .hb-kicker {
+  margin: 0 0 7px;
+
+  color:
+    var(--hb-accent, #AA3BFF) !important;
+
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+
+.hb-project-modal .hb-popup-header h2 {
+  margin: 0;
+
+  color:
+    var(--hb-text-strong, #21172A);
+
+  font-size: 23px;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+
+
+/* Fermer */
+.hb-project-modal .hb-popup-close {
+  width: 36px;
+  height: 36px;
+
+  display: grid;
+  place-items: center;
+
+  border:
+    1px solid rgba(170, 59, 255, .10);
+
+  border-radius: 12px;
+
+  background:
+    rgba(255, 255, 255, .55);
+
+  color:
+    rgba(33, 23, 42, .60);
+
+  cursor: pointer;
+
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+
+.hb-project-modal .hb-popup-close:hover {
+  background:
+    rgba(170, 59, 255, .09);
+
+  color:
+    var(--hb-accent, #AA3BFF);
+
+  transform: scale(1.03);
+}
+
+
+/* Corps */
+.hb-project-modal .hb-popup-body {
+  padding: 24px 28px;
+
+  overflow-y: auto;
+}
+
+
+/* Espacement des champs */
+.hb-project-modal .hb-field {
+  margin-bottom: 18px;
+}
+
+
+.hb-project-modal .hb-field:last-child {
+  margin-bottom: 0;
+}
+
+
+/* Labels */
+.hb-project-modal .hb-field-label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color:
+    var(--hb-text-strong, #21172A);
+
+  font-size: 11px;
+  font-weight: 650;
+}
+
+
+/* Inputs */
+.hb-project-modal .hb-field-input,
+.hb-project-modal .hb-field-textarea {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  border:
+    1px solid rgba(96, 72, 116, .12) !important;
+
+  border-radius: 15px !important;
+
+  background:
+    rgba(255, 255, 255, .58) !important;
+
+  color:
+    var(--hb-text-strong, #21172A);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.70);
+
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease;
+}
+
+
+.hb-project-modal .hb-field-input {
+  min-height: 46px;
+
+  padding: 0 14px;
+}
+
+
+.hb-project-modal .hb-field-textarea {
+  padding: 13px 14px;
+
+  resize: vertical;
+}
+
+
+/* Focus violet */
+.hb-project-modal .hb-field-input:focus,
+.hb-project-modal .hb-field-textarea:focus {
+  outline: none;
+
+  border-color:
+    rgba(170, 59, 255, .48) !important;
+
+  background:
+    rgba(255, 255, 255, .82) !important;
+
+  box-shadow:
+    0 0 0 4px rgba(170, 59, 255, .08),
+    inset 0 1px 0 rgba(255,255,255,.82);
+}
+
+
+/* Footer */
+.hb-project-modal .hb-popup-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+
+  padding: 18px 28px 24px;
+
+  border-top:
+    1px solid rgba(116, 83, 143, .08);
+
+  background:
+    rgba(255, 255, 255, .28);
+}
+
+
+/* Tous les boutons du footer */
+.hb-project-modal .hb-popup-footer button {
+  min-height: 42px;
+
+  padding:
+    0 18px;
+
+  border-radius:
+    13px !important;
+}
+
+
+/*
+ * CTA principal.
+ * Le dernier bouton du footer correspond à "Créer le projet".
+ */
+.hb-project-modal .hb-popup-footer button:last-child {
+  border:
+    1px solid
+    var(--hb-accent, #AA3BFF) !important;
+
+  background:
+    var(--hb-accent, #AA3BFF) !important;
+
+  color:
+    #fff !important;
+
+  box-shadow:
+    0 8px 22px rgba(170, 59, 255, .20);
+
+  font-weight: 650;
+
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+
+
+.hb-project-modal .hb-popup-footer button:last-child:hover:not(:disabled) {
+  transform:
+    translateY(-1px);
+
+  box-shadow:
+    0 11px 27px rgba(170, 59, 255, .27);
+}
+
+
+.hb-project-modal .hb-popup-footer button:last-child:disabled {
+  opacity: .42;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* Annuler */
+.hb-project-modal .hb-popup-footer button:first-child {
+  border:
+    1px solid rgba(90, 70, 105, .10) !important;
+
+  background:
+    rgba(255,255,255,.48) !important;
+
+  color:
+    var(--hb-text-strong, #21172A) !important;
+}
+
+
+/* Apparition */
+@keyframes hbProjectModalIn {
+  from {
+    opacity: 0;
+    transform:
+      translateY(10px)
+      scale(.985);
+  }
+
+  to {
+    opacity: 1;
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+/* Mobile */
+@media (max-width: 640px) {
+
+  .hb-overlay:has(.hb-project-modal) {
+    padding: 14px;
+  }
+
+  .hb-popup.hb-project-modal {
+    width: 100%;
+    max-height:
+      calc(100svh - 28px);
+
+    border-radius:
+      22px !important;
+  }
+
+  .hb-project-modal .hb-popup-header,
+  .hb-project-modal .hb-popup-body {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .hb-project-modal .hb-popup-footer {
+    padding:
+      16px 20px 20px;
+  }
+}
+
+
+/* Accessibilité */
+@media (prefers-reduced-motion: reduce) {
+  .hb-popup.hb-project-modal {
+    animation: none !important;
+  }
+
+  .hb-project-modal button,
+  .hb-project-modal input,
+  .hb-project-modal textarea {
+    transition: none !important;
+  }
+}
+
