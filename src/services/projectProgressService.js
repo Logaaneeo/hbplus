@@ -390,30 +390,6 @@ export async function synchroniserProgressionProjet(
     )
 
 
-  console.log(
-    '[HB+] Progression projet synchronisée',
-    {
-      projetId,
-      progression,
-
-      etapes:
-        nouveauxStatuts.map(
-          (item) => ({
-            id:
-              item.etape.id,
-
-            titre:
-              item.etape.titre,
-
-            statut:
-              item.statut,
-
-            actions:
-              `${item.terminees}/${item.total}`,
-          })
-        ),
-    }
-  )
 
 
   return {

@@ -736,10 +736,6 @@ function ProjetDetail({
             'generation',
         })
 
-        console.log(
-          '[HB+ BRAIN PILOTAGE COMPLET]',
-          resultat
-        )
 
       if (
         resultat?.etapes?.length
@@ -914,20 +910,6 @@ function ProjetDetail({
     const data = await getElementsProjet(projet.id)
     const liste = data || []
 
-    console.log(
-      '[HB+ DEBUG] chargerTaches',
-      {
-        projetId: projet.id,
-        total: liste.length,
-        taches: liste.map((tache) => ({
-          id: tache.id,
-          titre: tache.texte || tache.titre,
-          etape_id: tache.etape_id,
-          archive: tache.archive,
-          statut: tache.statut,
-        })),
-      }
-    )
 
     setTaches(liste)
 
@@ -1295,10 +1277,6 @@ function ProjetDetail({
                 ancienContexteBrain,
             })
 
-            console.log(
-              '[HB+ BRAIN RECONCILIATION COMPLETE]',
-              proposition
-            )
 
 
           if (
@@ -1909,17 +1887,6 @@ function ProjetDetail({
         }
       }
 
-      console.log(
-        '[HB+ DEBUG] nouvelle tâche créée',
-        {
-          idee: nouvelleIdee,
-          lien,
-          etapeCible:
-            etapeCible?.id || null,
-          ancienStatutEtape:
-            etapeCible?.statut || null,
-        }
-      )
 
       setNouvelleTacheProjet('')
 
