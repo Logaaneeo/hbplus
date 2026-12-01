@@ -998,7 +998,7 @@ export async function terminerIdeeAvecSynchronisationTop3(
   idee_id,
   {
     raison_sortie =
-      'Priorité terminée depuis une autre vue — place libérée dans le TOP 3 actif.',
+      'Priorité terminée depuis une autre vue - place libérée dans le TOP 3 actif.',
   } = {}
 ) {
   if (!utilisateur_id || idee_id == null) {
@@ -1077,7 +1077,7 @@ export async function archiverIdeeAvecSynchronisation(
   idee_id,
   {
     raison_sortie =
-      'Élément archivé — retrait du TOP 3 actif.',
+      'Élément archivé - retrait du TOP 3 actif.',
   } = {}
 ) {
   if (!utilisateur_id || idee_id == null) {
@@ -1555,8 +1555,97 @@ export async function cloturerJournee(
 // ─── PROJETS ─────────────────────────────────────────────────────────────────
 
 export async function creerProjet(projet) {
-  const { data, error } = await supabase.from('projets').insert([projet]).select()
-  if (error) console.error('Erreur création projet:', error)
+  if (!projet?.utilisateur_id) {
+    throw new Error('Utilisateur manquant pour la création du projet.')
+  }
+
+  /* HB+ DEMO PROJECT CHECK */
+  try {
+    const {
+      data: { user },
+      error: userError,
+    } = await supabase.auth.getUser()
+
+    if (userError) {
+      console.warn(
+        '[HB+] Vérification utilisateur projet :',
+        userError
+      )
+    }
+
+    if (user?.is_anonymous) {
+      const {
+        count,
+        error: countError,
+      } = await supabase
+        .from('projets')
+        .select('id', {
+          count: 'exact',
+          head: true,
+        })
+        .eq('utilisateur_id', user.id)
+        .eq('archive', false)
+
+      if (countError) {
+        throw countError
+      }
+
+      if (Number(count || 0) >= 1) {
+        window.dispatchEvent(
+          new CustomEvent(
+            'hb:demo-signup-request'
+          )
+        )
+
+        throw new Error(
+          'HB_DEMO_PROJECT_LIMIT'
+        )
+      }
+    }
+  } catch (error) {
+    if (
+      error?.message ===
+      'HB_DEMO_PROJECT_LIMIT'
+    ) {
+      throw error
+    }
+
+    console.warn(
+      '[HB+] Vérification limite projet démo :',
+      error
+    )
+  }
+
+  const {
+    data,
+    error,
+  } = await supabase
+    .from('projets')
+    .insert([projet])
+    .select('*')
+    .single()
+
+  if (error) {
+    console.error(
+      '[HB+] Erreur création projet Supabase :',
+      error
+    )
+
+    throw error
+  }
+
+  if (!data?.id) {
+    throw new Error(
+      'Projet créé sans identifiant.'
+    )
+  }
+
+  console.log(
+    '[HB+] Projet créé :',
+    data.id,
+    data.nom
+  )
+
   return data
 }
 
@@ -1585,45 +1674,66 @@ export async function supprimerProjet(
   projet_id
 ) {
   if (!utilisateur_id || projet_id == null) {
-    return false
+    throw new Error(
+      'Utilisateur ou projet manquant.'
+    )
   }
 
-  /*
-   * Suppression physique du projet.
-   *
-   * Les dépendances strictement attachées au projet
-   * sont désormais gérées par les FK PostgreSQL :
-   *
-   * - idees_projets      -> CASCADE
-   * - notes_projet       -> CASCADE
-   * - documents_projet   -> CASCADE
-   *
-   * Les idées centrales restent dans `idees`.
-   */
-  const { data, error } =
-    await supabase
-      .from('projets')
-      .delete()
-      .eq('id', projet_id)
-      .eq('utilisateur_id', utilisateur_id)
-      .select('id')
-      .maybeSingle()
+  console.log(
+    '[HB+] Suppression projet demandée :',
+    projet_id
+  )
+
+  const {
+    error,
+  } = await supabase
+    .from('projets')
+    .delete()
+    .eq('id', projet_id)
+    .eq('utilisateur_id', utilisateur_id)
 
   if (error) {
     console.error(
-      'Erreur suppression projet:',
+      '[HB+] Erreur suppression projet Supabase :',
       error
     )
-    return false
+
+    throw error
   }
 
-  if (!data?.id) {
+  /*
+   * Vérification réelle :
+   * on s'assure que la ligne n'existe plus.
+   */
+  const {
+    data: restant,
+    error: verificationError,
+  } = await supabase
+    .from('projets')
+    .select('id')
+    .eq('id', projet_id)
+    .eq('utilisateur_id', utilisateur_id)
+    .maybeSingle()
+
+  if (verificationError) {
     console.error(
-      '[HB+] Projet introuvable ou non autorisé:',
-      projet_id
+      '[HB+] Vérification suppression projet :',
+      verificationError
     )
-    return false
+
+    throw verificationError
   }
+
+  if (restant?.id) {
+    throw new Error(
+      `Le projet ${projet_id} existe encore après suppression.`
+    )
+  }
+
+  console.log(
+    '[HB+] Projet supprimé définitivement :',
+    projet_id
+  )
 
   return true
 }
@@ -2182,8 +2292,52 @@ export async function getHistoriqueGlobal(utilisateur_id, limit = 50) {
 
 // ─── RESSOURCES PROJET (atelier) ─────────────────────────────────────────────
 
-// ── Documents & liens (table documents_projet + bucket Storage) ──
+// ── Documents & liens (table documents_projet + bucket Storage privé) ──
 const BUCKET_DOCS = 'documents-projets'
+const DUREE_URL_SIGNEE_DOCS = 60 * 60
+
+function estLienDocument(document) {
+  return document?.type_fichier === 'lien'
+}
+
+async function signerDocumentProjet(document) {
+  if (!document || estLienDocument(document)) {
+    return document
+  }
+
+  const chemin = String(document.url || '').trim()
+
+  if (!chemin) {
+    return {
+      ...document,
+      url: null,
+    }
+  }
+
+  const { data, error } = await supabase.storage
+    .from(BUCKET_DOCS)
+    .createSignedUrl(
+      chemin,
+      DUREE_URL_SIGNEE_DOCS
+    )
+
+  if (error) {
+    console.error(
+      'Erreur génération URL signée document:',
+      error
+    )
+
+    return {
+      ...document,
+      url: null,
+    }
+  }
+
+  return {
+    ...document,
+    url: data?.signedUrl || null,
+  }
+}
 
 export async function getDocumentsProjet(projet_id) {
   const { data, error } = await supabase
@@ -2191,56 +2345,197 @@ export async function getDocumentsProjet(projet_id) {
     .select('*')
     .eq('projet_id', projet_id)
     .order('created_at', { ascending: false })
-  if (error) console.error('Erreur récupération documents:', error)
-  return data || []
+
+  if (error) {
+    console.error(
+      'Erreur récupération documents:',
+      error
+    )
+    return []
+  }
+
+  return Promise.all(
+    (data || []).map(
+      signerDocumentProjet
+    )
+  )
 }
 
-// Upload d'un vrai fichier dans le bucket, puis enregistrement de sa ligne.
-export async function uploadDocumentProjet(projet_id, utilisateur_id, file) {
-  const nomSecurise = String(file?.name || 'fichier')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-zA-Z0-9._-]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
+// Upload d'un vrai fichier dans le bucket privé.
+// La base conserve uniquement le chemin Storage.
+// L'URL signée n'est créée que pour l'affichage.
+export async function uploadDocumentProjet(
+  projet_id,
+  utilisateur_id,
+  file
+) {
+  const nomSecurise =
+    String(file?.name || 'fichier')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9._-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
 
-  const chemin = `${utilisateur_id}/${projet_id}/${Date.now()}-${nomSecurise || 'fichier'}`
+  const chemin =
+    `${utilisateur_id}/${projet_id}/${Date.now()}-${nomSecurise || 'fichier'}`
 
-  const { error: upErr } = await supabase.storage
-    .from(BUCKET_DOCS)
-    .upload(chemin, file, { cacheControl: '3600', upsert: false })
-  if (upErr) { console.error('Erreur upload fichier:', upErr); return null }
+  const { error: upErr } =
+    await supabase.storage
+      .from(BUCKET_DOCS)
+      .upload(
+        chemin,
+        file,
+        {
+          cacheControl: '3600',
+          upsert: false,
+        }
+      )
 
-  const { data: pub } = supabase.storage.from(BUCKET_DOCS).getPublicUrl(chemin)
+  if (upErr) {
+    console.error(
+      'Erreur upload fichier:',
+      upErr
+    )
+    return null
+  }
 
-  const { data, error } = await supabase
-    .from('documents_projet')
-    .insert([{
-      projet_id,
-      utilisateur_id,
-      nom_fichier: file.name,
-      url: pub.publicUrl,
-      type_fichier: file.type || 'fichier',
-      taille: file.size,
-    }])
-    .select()
-  if (error) { console.error('Erreur enregistrement document:', error); return null }
-  return data?.[0] || null
+  const { data, error } =
+    await supabase
+      .from('documents_projet')
+      .insert([{
+        projet_id,
+        utilisateur_id,
+        nom_fichier: file.name,
+        url: chemin,
+        type_fichier:
+          file.type || 'fichier',
+        taille: file.size,
+      }])
+      .select()
+      .single()
+
+  if (error) {
+    console.error(
+      'Erreur enregistrement document:',
+      error
+    )
+
+    // Rollback : aucun fichier orphelin si
+    // l'enregistrement SQL échoue.
+    const { error: rollbackError } =
+      await supabase.storage
+        .from(BUCKET_DOCS)
+        .remove([chemin])
+
+    if (rollbackError) {
+      console.error(
+        'Erreur rollback fichier Storage:',
+        rollbackError
+      )
+    }
+
+    return null
+  }
+
+  return signerDocumentProjet(data)
 }
 
-// Ajout d'un lien externe (rangé dans documents_projet, type 'lien').
-export async function ajouterLienProjet(projet_id, utilisateur_id, nom, url) {
-  const { data, error } = await supabase
-    .from('documents_projet')
-    .insert([{ projet_id, utilisateur_id, nom_fichier: nom, url, type_fichier: 'lien', taille: 0 }])
-    .select()
-  if (error) { console.error('Erreur ajout lien:', error); return null }
-  return data?.[0] || null
+// Ajout d'un lien externe.
+// Les liens externes conservent leur URL normale.
+export async function ajouterLienProjet(
+  projet_id,
+  utilisateur_id,
+  nom,
+  url
+) {
+  const { data, error } =
+    await supabase
+      .from('documents_projet')
+      .insert([{
+        projet_id,
+        utilisateur_id,
+        nom_fichier: nom,
+        url,
+        type_fichier: 'lien',
+        taille: 0,
+      }])
+      .select()
+      .single()
+
+  if (error) {
+    console.error(
+      'Erreur ajout lien:',
+      error
+    )
+    return null
+  }
+
+  return data
 }
 
 export async function supprimerDocumentProjet(id) {
-  const { error } = await supabase.from('documents_projet').delete().eq('id', id)
-  if (error) console.error('Erreur suppression document:', error)
+  const { data: document, error: lectureError } =
+    await supabase
+      .from('documents_projet')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle()
+
+  if (lectureError) {
+    console.error(
+      'Erreur lecture document avant suppression:',
+      lectureError
+    )
+    return false
+  }
+
+  if (!document) {
+    return false
+  }
+
+  /*
+   * Pour un vrai fichier, on supprime d'abord
+   * l'objet Storage.
+   *
+   * La colonne `url` contient désormais son chemin
+   * Storage et non une URL publique.
+   */
+  if (!estLienDocument(document)) {
+    const chemin =
+      String(document.url || '').trim()
+
+    if (chemin) {
+      const { error: storageError } =
+        await supabase.storage
+          .from(BUCKET_DOCS)
+          .remove([chemin])
+
+      if (storageError) {
+        console.error(
+          'Erreur suppression fichier Storage:',
+          storageError
+        )
+        return false
+      }
+    }
+  }
+
+  const { error } =
+    await supabase
+      .from('documents_projet')
+      .delete()
+      .eq('id', id)
+
+  if (error) {
+    console.error(
+      'Erreur suppression document:',
+      error
+    )
+    return false
+  }
+
+  return true
 }
 
 // ── Notes horodatées (table notes_projet) ──
@@ -2720,15 +3015,16 @@ export async function enrichirIdeesAvecProjet(idees = []) {
 
   if (ideeIds.length === 0) return idees
 
-  const { data: liens, error } = await supabase
-    .from('idees_projets')
-    .select('idee_id, projet_id')
-    .in('idee_id', ideeIds)
+  const { data: liens, error: liensError } =
+    await supabase
+      .from('idees_projets')
+      .select('idee_id, projet_id')
+      .in('idee_id', ideeIds)
 
-  if (error) {
+  if (liensError) {
     console.error(
       'Erreur enrichissement idées avec projet:',
-      error
+      liensError
     )
 
     return idees
@@ -2741,19 +3037,95 @@ export async function enrichirIdeesAvecProjet(idees = []) {
     ])
   )
 
-  return idees.map((idee) => ({
-    ...idee,
+  const projetIds = [
+    ...new Set(
+      (liens || [])
+        .map((lien) => lien?.projet_id)
+        .filter(Boolean)
+    ),
+  ]
 
-    // Valeur dérivée pour l'interface uniquement.
-    projet_id:
-      projetParIdee.get(String(idee.id)) ?? null,
-  }))
+  if (projetIds.length === 0) {
+    return idees.map((idee) => ({
+      ...idee,
+
+      projet_id:
+        projetParIdee.get(String(idee.id)) ?? null,
+
+      projet_contexte: null,
+    }))
+  }
+
+  const { data: projets, error: projetsError } =
+    await supabase
+      .from('projets')
+      .select(
+        'id, nom, statut, deadline, impact, progression, archive'
+      )
+      .in('id', projetIds)
+
+  if (projetsError) {
+    console.error(
+      'Erreur chargement contexte projet des idées:',
+      projetsError
+    )
+
+    return idees.map((idee) => ({
+      ...idee,
+
+      projet_id:
+        projetParIdee.get(String(idee.id)) ?? null,
+
+      projet_contexte: null,
+    }))
+  }
+
+  const projetsParId = new Map(
+    (projets || []).map((projet) => [
+      String(projet.id),
+      projet,
+    ])
+  )
+
+  return idees.map((idee) => {
+    const projetId =
+      projetParIdee.get(String(idee.id)) ?? null
+
+    const projet =
+      projetId != null
+        ? projetsParId.get(String(projetId)) || null
+        : null
+
+    return {
+      ...idee,
+
+      /*
+       * Valeurs dérivées uniquement pour le front / Brain.
+       *
+       * La relation reste stockée exclusivement
+       * dans `idees_projets`.
+       */
+      projet_id: projetId,
+
+      projet_contexte: projet
+        ? {
+            id: projet.id,
+            nom: projet.nom || '',
+            statut: projet.statut || null,
+            deadline: projet.deadline || null,
+            impact: Number(projet.impact || 0),
+            progression: Number(projet.progression || 0),
+            archive: projet.archive === true,
+          }
+        : null,
+    }
+  })
 }
 
 
 /*
  * ============================================================
- * HB+ — PROJETS LIÉS À UNE IDÉE
+ * HB+ - PROJETS LIÉS À UNE IDÉE
  * ============================================================
  *
  * Retourne les identifiants des projets actuellement liés

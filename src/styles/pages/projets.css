@@ -1,5 +1,5 @@
 /* ============================================================
-   Projets HB+ V3 — La bibliothèque des chantiers + le cockpit
+   Projets HB+ V3 - La bibliothèque des chantiers + le cockpit
    L'ascenseur HB+ : on descend dans un projet (bibliothèque → cockpit),
    puis on descend encore dans son atelier (cockpit ↔ atelier)
    via un shaft vertical qui translate de -100%.
@@ -15,7 +15,7 @@
    • Atelier : les espaces de ressources (étapes, notes).
    • Modal création : le formulaire de nouveau projet.
    • Rail des chantiers : la navigation entre projets (un niveau déployé,
-     les autres repliés) — c'est ce qu'on voit en arrivant sur la page.
+     les autres repliés) - c'est ce qu'on voit en arrivant sur la page.
    • Chemin horizontal : reproduit le visuel de l'aventure, couché en ligne.
    ============================================================ */
 
@@ -1918,7 +1918,7 @@ a.hb-ressource-ligne-texte:hover strong { color: var(--hb-accent); }
 
 
 /* ==========================================================
-   HB+ — NOUVEAU PROJET · VIOLET GLASS FINAL
+   HB+ - NOUVEAU PROJET · VIOLET GLASS FINAL
    Visuel uniquement
    ========================================================== */
 
@@ -2300,7 +2300,7 @@ a.hb-ressource-ligne-texte:hover strong { color: var(--hb-accent); }
 }
 
 /* ==========================================================
-   HB+ — FICHE PROJET VIOLET FINAL
+   HB+ - FICHE PROJET VIOLET FINAL
    Harmonisation DA HB+
    ========================================================== */
 
@@ -2507,7 +2507,7 @@ a.hb-ressource-ligne-texte:hover strong { color: var(--hb-accent); }
 
 
 /* ==========================================================
-   HB+ — DESCRIPTION / INTENTION PROJET LISIBILITÉ
+   HB+ - DESCRIPTION / INTENTION PROJET LISIBILITÉ
    ========================================================== */
 
 .hb-project-v2-title > p {

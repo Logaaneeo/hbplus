@@ -20,7 +20,7 @@ export async function demanderAssistantBrain({
             contexte,
             historique:
               historique
-                .slice(-8)
+                .slice(-6)
                 .map((item) => ({
                   role:
                     item.role === 'brain'
@@ -30,7 +30,7 @@ export async function demanderAssistantBrain({
                   texte:
                     String(
                       item.texte || ''
-                    ).slice(0, 2000),
+                    ).slice(0, 1200),
                 })),
           },
         }
@@ -67,7 +67,10 @@ export async function demanderAssistantBrain({
 
     if (
       !resultat ||
-      typeof resultat.reponse !== 'string'
+      typeof resultat.reponse !== 'string' ||
+      !['consultation', 'action'].includes(
+        resultat.intent
+      )
     ) {
       console.warn(
         '[HB+] Réponse Assistant inattendue :',
@@ -77,7 +80,10 @@ export async function demanderAssistantBrain({
       return null
     }
 
-    return resultat.reponse.trim()
+    return {
+      intent: resultat.intent,
+      reponse: resultat.reponse.trim(),
+    }
   } catch (error) {
     console.error(
       '[HB+] Erreur Assistant Brain :',

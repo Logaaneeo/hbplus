@@ -17,7 +17,6 @@ where ancien.idee_id = recent.idee_id
       and ancien.id < recent.id
     )
   );
-
 -- Verrouillage métier.
 create unique index if not exists idx_idees_projets_unique_idee
   on public.idees_projets(idee_id);

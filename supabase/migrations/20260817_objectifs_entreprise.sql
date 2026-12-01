@@ -42,7 +42,6 @@ create table if not exists public.objectifs_entreprise (
 
   updated_at timestamptz not null default now()
 );
-
 -- ─────────────────────────────────────────────
 -- Un seul objectif principal actif par utilisatrice
 -- ─────────────────────────────────────────────
@@ -53,8 +52,6 @@ on public.objectifs_entreprise(utilisateur_id)
 where
   principal = true
   and statut = 'actif';
-
-
 -- ─────────────────────────────────────────────
 -- Index de lecture
 -- ─────────────────────────────────────────────
@@ -62,24 +59,18 @@ where
 create index if not exists
   objectifs_entreprise_user_idx
 on public.objectifs_entreprise(utilisateur_id);
-
 create index if not exists
   objectifs_entreprise_parent_idx
 on public.objectifs_entreprise(parent_id);
-
-
 -- ─────────────────────────────────────────────
 -- RLS
 -- ─────────────────────────────────────────────
 
 alter table public.objectifs_entreprise
 enable row level security;
-
-
 drop policy if exists
   "objectifs_entreprise_select_own"
 on public.objectifs_entreprise;
-
 create policy
   "objectifs_entreprise_select_own"
 on public.objectifs_entreprise
@@ -88,12 +79,9 @@ to authenticated
 using (
   auth.uid() = utilisateur_id
 );
-
-
 drop policy if exists
   "objectifs_entreprise_insert_own"
 on public.objectifs_entreprise;
-
 create policy
   "objectifs_entreprise_insert_own"
 on public.objectifs_entreprise
@@ -102,12 +90,9 @@ to authenticated
 with check (
   auth.uid() = utilisateur_id
 );
-
-
 drop policy if exists
   "objectifs_entreprise_update_own"
 on public.objectifs_entreprise;
-
 create policy
   "objectifs_entreprise_update_own"
 on public.objectifs_entreprise
@@ -119,12 +104,9 @@ using (
 with check (
   auth.uid() = utilisateur_id
 );
-
-
 drop policy if exists
   "objectifs_entreprise_delete_own"
 on public.objectifs_entreprise;
-
 create policy
   "objectifs_entreprise_delete_own"
 on public.objectifs_entreprise
@@ -133,8 +115,6 @@ to authenticated
 using (
   auth.uid() = utilisateur_id
 );
-
-
 -- ─────────────────────────────────────────────
 -- Permissions SQL
 -- ─────────────────────────────────────────────

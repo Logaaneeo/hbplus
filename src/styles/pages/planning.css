@@ -722,7 +722,7 @@
 }
 
 /* ============================================================
-   HB+ — REPERE TEMPS REEL
+   HB+ - REPERE TEMPS REEL
    Le trait suit réellement les minutes de la journée
    ============================================================ */
 
@@ -790,14 +790,14 @@
 }
 
 
-/* HB+ — Supprimer le point à côté du créneau horaire */
+/* HB+ - Supprimer le point à côté du créneau horaire */
 .hb-week-hour.is-now::after {
   display: none !important;
 }
 
 
 /* ============================================================
-   HB+ · PLANNING — VRAIS CRÉNEAUX ÉVÉNEMENTS
+   HB+ · PLANNING - VRAIS CRÉNEAUX ÉVÉNEMENTS
    ============================================================ */
 
 .hb-week-slot {
@@ -996,7 +996,7 @@
 
 
 /* ============================================================
-   HB+ · PLANNING — 5 TAGS
+   HB+ · PLANNING - 5 TAGS
    ============================================================ */
 
 .hb-tag-dot {
@@ -1083,3 +1083,52 @@
     rgba(28, 20, 39, 0.08) !important;
 }
 
+
+/* ============================================================
+   HB+ · PLANNING - ÉVÉNEMENTS SIMULTANÉS
+   Plusieurs événements au même horaire restent tous visibles.
+   ============================================================ */
+
+.hb-week-event {
+  left:
+    calc(
+      4px +
+      (
+        (100% - 8px) /
+        var(--hb-event-column-count, 1)
+      ) *
+      var(--hb-event-column-index, 0)
+    );
+
+  right: auto;
+
+  width:
+    calc(
+      (100% - 8px) /
+      var(--hb-event-column-count, 1) -
+      2px
+    );
+}
+
+@media (max-width: 760px) {
+  .hb-week-event {
+    left:
+      calc(
+        2px +
+        (
+          (100% - 4px) /
+          var(--hb-event-column-count, 1)
+        ) *
+        var(--hb-event-column-index, 0)
+      );
+
+    right: auto;
+
+    width:
+      calc(
+        (100% - 4px) /
+        var(--hb-event-column-count, 1) -
+        1px
+      );
+  }
+}

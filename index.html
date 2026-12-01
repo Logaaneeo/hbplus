@@ -2,22 +2,24 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <meta name="theme-color" content="#f8f7f4">
 
     <!-- PWA -->
-    <meta name="theme-color" content="#08060d" />
     <meta name="mobile-web-app-capable" content="yes" />
 
     <!-- Apple PWA -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="HB+" />
-    <link rel="apple-touch-icon" href="/hbplus/icons/apple-touch-icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.svg" />
 
     <meta name="application-name" content="HB+" />
     <meta name="description" content="Ton second cerveau pour solopreneur. Décharge, priorise, avance." />
 
-    <link rel="icon" type="image/svg+xml" href="/hbplus/icons/icon-192.svg" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
     <title>HB+ — Hygiène Mentale Plus</title>
       <!-- HB+ Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,6 +28,121 @@
 </head>
   <body>
     <div id="root"></div>
+
+    <!-- TEMP HB+ DEBUG IOS -->
+    <script>
+      (function () {
+        function showHBError(title, detail) {
+          var existing =
+            document.getElementById('hb-runtime-debug')
+
+          if (!existing) {
+            existing =
+              document.createElement('div')
+
+            existing.id = 'hb-runtime-debug'
+
+            existing.style.cssText =
+              'position:fixed;' +
+              'inset:0;' +
+              'z-index:999999;' +
+              'overflow:auto;' +
+              'background:#fff;' +
+              'color:#111827;' +
+              'padding:24px 18px;' +
+              'font-family:monospace;' +
+              'font-size:13px;' +
+              'line-height:1.5;' +
+              'white-space:pre-wrap;' +
+              '-webkit-user-select:text;' +
+              'user-select:text;'
+
+            document.body.appendChild(existing)
+          }
+
+          existing.textContent =
+            'HB+ — ERREUR RUNTIME\n\n' +
+            title +
+            '\n\n' +
+            String(detail || 'Aucun détail') +
+            '\n\n--- ENVIRONNEMENT ---\n' +
+            'URL: ' + location.href + '\n' +
+            'innerWidth: ' + window.innerWidth + '\n' +
+            'innerHeight: ' + window.innerHeight + '\n' +
+            'standalone: ' +
+              String(
+                window.matchMedia(
+                  '(display-mode: standalone)'
+                ).matches ||
+                window.navigator.standalone === true
+              ) +
+            '\nuserAgent: ' +
+              navigator.userAgent
+        }
+
+        window.addEventListener(
+          'error',
+          function (event) {
+            var detail =
+              event.error &&
+              event.error.stack
+                ? event.error.stack
+                : (
+                    event.message +
+                    '\n' +
+                    (event.filename || '') +
+                    ':' +
+                    (event.lineno || '') +
+                    ':' +
+                    (event.colno || '')
+                  )
+
+            showHBError(
+              'window.error',
+              detail
+            )
+          }
+        )
+
+        window.addEventListener(
+          'unhandledrejection',
+          function (event) {
+            var reason = event.reason
+
+            var detail =
+              reason && reason.stack
+                ? reason.stack
+                : String(reason)
+
+            showHBError(
+              'unhandledrejection',
+              detail
+            )
+          }
+        )
+
+        window.setTimeout(
+          function () {
+            var root =
+              document.getElementById('root')
+
+            if (
+              root &&
+              root.childElementCount === 0 &&
+              !document.getElementById(
+                'hb-runtime-debug'
+              )
+            ) {
+              showHBError(
+                'React ne s’est pas monté',
+                'Après 4 secondes, #root est toujours vide.'
+              )
+            }
+          },
+          4000
+        )
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

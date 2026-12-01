@@ -1,6 +1,6 @@
 
 /* ============================================================
-   HB+ — PROJECT WORKSPACE V2
+   HB+ - PROJECT WORKSPACE V2
    Prototype 2
    ============================================================ */
 
@@ -1130,7 +1130,7 @@ button.is-brain {
 
 
 /* ============================================================
-   HB+ — ANCIEN WORKSPACE
+   HB+ - ANCIEN WORKSPACE
    Conservé temporairement mais totalement masqué
    ============================================================ */
 
@@ -1141,7 +1141,7 @@ button.is-brain {
 
 
 /* ============================================================
-   HB+ — ÉDITION TITRE ÉTAPE
+   HB+ - ÉDITION TITRE ÉTAPE
    ============================================================ */
 
 .hb-pwv2-step-title {
@@ -1208,7 +1208,7 @@ button.is-brain {
 
 
 /* ============================================================
-   HB+ — DEADLINE ÉTAPE
+   HB+ - DEADLINE ÉTAPE
    ============================================================ */
 
 .hb-pwv2-step-deadline {
@@ -1297,7 +1297,7 @@ button.is-brain {
 
 
 /* ============================================================
-   HB+ — BRAIN · PROPOSITION ÉDITABLE
+   HB+ - BRAIN · PROPOSITION ÉDITABLE
    ============================================================ */
 
 .hb-pwv2-brain-editor {
@@ -1717,7 +1717,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — ACTIONS DU PROJET V2 FINAL
+   HB+ - ACTIONS DU PROJET V2 FINAL
    ============================================================ */
 
 .hb-pwv2-actions-v2 {
@@ -2161,7 +2161,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — ACTIONS V2 · SELECTEUR D'ÉTAPE VISIBLE
+   HB+ - ACTIONS V2 · SELECTEUR D'ÉTAPE VISIBLE
    ============================================================ */
 
 .hb-pwv2-action-stage-v2 {
@@ -2280,7 +2280,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — ACTIONS V2 · LISIBILITÉ
+   HB+ - ACTIONS V2 · LISIBILITÉ
    ============================================================ */
 
 .hb-pwv2-actions-v2-head > div:first-child > span {
@@ -2386,7 +2386,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — FICHE PROJET · HARMONISATION GLOBALE
+   HB+ - FICHE PROJET · HARMONISATION GLOBALE
    Header plus compact + proportions cohérentes
    ============================================================ */
 
@@ -2576,7 +2576,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — FICHE PROJET · LISIBILITÉ LARGE
+   HB+ - FICHE PROJET · LISIBILITÉ LARGE
    Passe typographique finale
    ============================================================ */
 
@@ -2921,7 +2921,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — ACTIONS À ORGANISER · SCROLL INTERNE
+   HB+ - ACTIONS À ORGANISER · SCROLL INTERNE
    ============================================================ */
 
 .hb-pwv2-stage-section.is-unassigned
@@ -2994,7 +2994,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — ACTIONS ORGANISÉES
+   HB+ - ACTIONS ORGANISÉES
    ============================================================ */
 
 .hb-pwv2-organized-actions {
@@ -3047,7 +3047,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — À ORGANISER · LISTE SCROLLABLE FINALE
+   HB+ - À ORGANISER · LISTE SCROLLABLE FINALE
    ============================================================ */
 
 .hb-pwv2-stage-section.is-unassigned {
@@ -3133,7 +3133,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — À ORGANISER
+   HB+ - À ORGANISER
    3 actions visibles, scroll à partir de la 4e
    ============================================================ */
 
@@ -3178,7 +3178,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — ACTIONS DÉPLIABLES DANS LE CHEMIN
+   HB+ - ACTIONS DÉPLIABLES DANS LE CHEMIN
    ============================================================ */
 
 .hb-pwv2-step-actions-count {
@@ -3402,7 +3402,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — MODALE ACTIONS ÉTAPE
+   HB+ - MODALE ACTIONS ÉTAPE
    ============================================================ */
 
 .hb-pwv2-actions-modal-backdrop {
@@ -3807,7 +3807,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — MODALE ACTIONS
+   HB+ - MODALE ACTIONS
    Sélecteur étape compact à droite
    ============================================================ */
 
@@ -3928,7 +3928,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — À ORGANISER
+   HB+ - À ORGANISER
    "Choisir une étape" complètement à droite
    ============================================================ */
 
@@ -4042,7 +4042,7 @@ button:disabled {
 
 
 /* ============================================================
-   HB+ — HISTORIQUE COMPACT
+   HB+ - HISTORIQUE COMPACT
    3 à 4 éléments visibles + scroll interne
    ============================================================ */
 

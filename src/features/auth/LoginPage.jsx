@@ -3,8 +3,14 @@ import BrainSketch from '../../components/sketches/Brain.jsx'
 import { supabase } from '../../services/supabase/client.js'
 import LegalModal from '../../components/legal/LegalModal.jsx'
 
-export default function LoginPage({ onLogin }) {
-  const [mode, setMode] = useState('connexion')
+export default function LoginPage({
+  onLogin,
+  onTryDemo,
+  initialMode = 'connexion',
+  demoPret = false,
+}) {
+  const [mode, setMode] =
+    useState(initialMode)
   const [email, setEmail] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
   const [prenom, setPrenom] = useState('')
@@ -128,8 +134,25 @@ export default function LoginPage({ onLogin }) {
           </div>
 
           <div>
-            <p className="hb-kicker">{isInscription ? 'Créer un accès' : 'Bon retour'}</p>
-            <h2 className="hb-type-t3">{isInscription ? 'Rejoindre HB+' : 'Se connecter'}</h2>
+            <p className="hb-kicker">
+              {isInscription
+                ? 'Créer un accès'
+                : 'Bon retour'}
+            </p>
+
+            <h2 className="hb-type-t3">
+              {isInscription
+                ? 'Rejoindre HB+'
+                : 'Se connecter'}
+            </h2>
+
+            {demoPret && (
+              <p className="hb-auth-success">
+                Ton résultat est prêt. Crée ton compte
+                pour le conserver et profiter de
+                7 jours pour découvrir HB+. Sans carte bancaire.
+              </p>
+            )}
           </div>
 
           {isInscription && (
@@ -185,9 +208,66 @@ export default function LoginPage({ onLogin }) {
           {erreur && <p className="hb-auth-error">{erreur}</p>}
           {messageConfirmation && <p className="hb-auth-success">{messageConfirmation}</p>}
 
-          <button className="hb-button hb-button-primary hb-glass" disabled={chargement}>
-            {chargement ? 'Chargement...' : isInscription ? 'Créer mon compte' : 'Entrer dans HB+'}
+          <button
+            className="hb-button hb-button-primary hb-glass"
+            disabled={chargement}
+          >
+            {chargement
+              ? 'Chargement...'
+              : isInscription
+                ? 'Créer mon compte'
+                : 'Entrer dans HB+'}
           </button>
+
+          {!isInscription && onTryDemo && (
+            <>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '12px',
+                  margin: '4px 0',
+                  opacity: 0.6,
+                }}
+              >
+                <span
+                  style={{
+                    height: '1px',
+                    flex: 1,
+                    background: 'currentColor',
+                    opacity: 0.2,
+                  }}
+                />
+                <small>ou</small>
+                <span
+                  style={{
+                    height: '1px',
+                    flex: 1,
+                    background: 'currentColor',
+                    opacity: 0.2,
+                  }}
+                />
+              </div>
+
+              <button
+                type="button"
+                className="hb-button hb-glass"
+                onClick={onTryDemo}
+              >
+                Essayer HB+ sans compte
+              </button>
+
+              <small
+                style={{
+                  textAlign: 'center',
+                  display: 'block',
+                  opacity: 0.7,
+                }}
+              >
+                Aucune inscription. Aucune carte bancaire.
+              </small>
+            </>
+          )}
 
           {/* Bouton « Continuer avec Google » retiré : aucun flow OAuth pour l'instant. */}
         </form>
@@ -232,6 +312,30 @@ export default function LoginPage({ onLogin }) {
             }
           >
             CGU
+          </button>
+
+          <span className="hb-legal-separator">·</span>
+
+          <button
+            className="hb-legal-link"
+            type="button"
+            onClick={() =>
+              setLegalOpen('cgv')
+            }
+          >
+            CGV
+          </button>
+
+          <span className="hb-legal-separator">·</span>
+
+          <button
+            className="hb-legal-link"
+            type="button"
+            onClick={() =>
+              setLegalOpen('cookies')
+            }
+          >
+            Cookies
           </button>
 
         </div>

@@ -13,7 +13,7 @@ import {
   lierIdeeEtSynchroniserProjet,
 } from '../../services/projectProgressService.js'
 function formatDate(value) {
-  if (!value) return '—'
+  if (!value) return '-'
 
   return new Intl.DateTimeFormat('fr-FR', {
     day: 'numeric',

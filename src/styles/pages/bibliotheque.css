@@ -1,5 +1,5 @@
 /* src/styles/pages/bibliotheque.css
-   Bibliothèque — liste compacte actionnable. À importer APRÈS idees.css. */
+   Bibliothèque - liste compacte actionnable. À importer APRÈS idees.css. */
 
 .hb-lib-list { display: flex; flex-direction: column; gap: 6px; }
 

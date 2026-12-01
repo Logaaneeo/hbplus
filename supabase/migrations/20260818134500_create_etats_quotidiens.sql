@@ -12,24 +12,19 @@ create table if not exists public.etats_quotidiens (
 
   unique (utilisateur_id, date)
 );
-
 create index if not exists etats_quotidiens_utilisateur_date_idx
   on public.etats_quotidiens(utilisateur_id, date desc);
-
 alter table public.etats_quotidiens enable row level security;
-
 drop policy if exists "etats_quotidiens_select_own" on public.etats_quotidiens;
 create policy "etats_quotidiens_select_own"
 on public.etats_quotidiens
 for select
 using (auth.uid() = utilisateur_id);
-
 drop policy if exists "etats_quotidiens_insert_own" on public.etats_quotidiens;
 create policy "etats_quotidiens_insert_own"
 on public.etats_quotidiens
 for insert
 with check (auth.uid() = utilisateur_id);
-
 drop policy if exists "etats_quotidiens_update_own" on public.etats_quotidiens;
 create policy "etats_quotidiens_update_own"
 on public.etats_quotidiens

@@ -47,17 +47,11 @@ create table if not exists public.assistance_messages (
     not null
     default now()
 );
-
-
 alter table public.assistance_messages
 enable row level security;
-
-
 drop policy if exists
 "assistance_insert_own"
 on public.assistance_messages;
-
-
 create policy
 "assistance_insert_own"
 on public.assistance_messages
@@ -66,13 +60,9 @@ to authenticated
 with check (
   auth.uid() = utilisateur_id
 );
-
-
 drop policy if exists
 "assistance_select_own"
 on public.assistance_messages;
-
-
 create policy
 "assistance_select_own"
 on public.assistance_messages
@@ -81,16 +71,12 @@ to authenticated
 using (
   auth.uid() = utilisateur_id
 );
-
-
 create index if not exists
 assistance_messages_utilisateur_idx
 on public.assistance_messages(
   utilisateur_id,
   created_at desc
 );
-
-
 create index if not exists
 assistance_messages_type_idx
 on public.assistance_messages(

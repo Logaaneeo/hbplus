@@ -1,0 +1,254 @@
+/* HB+ - Popup découverte 7 jours */
+
+.hb-trial-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+
+  /*
+   * Le Dashboard reste visible et identifiable.
+   * Le voile bloque visuellement l'accès sans le faire disparaître.
+   */
+  background: rgba(248, 247, 244, 0.34);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.hb-trial-welcome {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 460px);
+  box-sizing: border-box;
+  padding: 34px;
+
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 28px;
+
+  background: rgba(255, 255, 255, 0.94);
+
+  color: var(--hb-text-strong, #08060d);
+  text-align: center;
+
+  box-shadow:
+    0 30px 80px rgba(35, 29, 51, 0.18),
+    0 8px 30px rgba(170, 59, 255, 0.06);
+
+  font-family: var(--hb-font-body);
+}
+
+.hb-trial-welcome::before {
+  content: "";
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  top: -105px;
+  right: -80px;
+
+  border-radius: 50%;
+
+  background: rgba(170, 59, 255, 0.13);
+  filter: blur(32px);
+
+  pointer-events: none;
+}
+
+.hb-trial-welcome::after {
+  content: "";
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  bottom: -115px;
+  left: -85px;
+
+  border-radius: 50%;
+
+  background: rgba(103, 185, 143, 0.14);
+  filter: blur(34px);
+
+  pointer-events: none;
+}
+
+.hb-trial-welcome > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hb-trial-welcome-mark {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 20px;
+
+  border-radius: 17px;
+
+  display: grid;
+  place-items: center;
+
+  background:
+    linear-gradient(
+      135deg,
+      #67b98f 0%,
+      var(--hb-accent, #aa3bff) 100%
+    );
+
+  color: #fff;
+
+  font-family: var(--hb-font-ui);
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+
+  box-shadow:
+    0 10px 24px rgba(112, 77, 147, 0.18);
+}
+
+.hb-trial-welcome-kicker {
+  display: block;
+  margin-bottom: 10px;
+
+  color: var(--hb-accent, #aa3bff);
+
+  font-family: var(--hb-font-ui);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.hb-trial-welcome h2 {
+  margin: 0;
+
+  color: var(--hb-text-strong, #08060d);
+
+  font-family: var(--hb-font-t2);
+  font-size: clamp(30px, 5vw, 40px);
+  font-weight: inherit;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.hb-trial-welcome > p {
+  max-width: 350px;
+  margin: 17px auto 0;
+
+  color: var(--hb-text, #6b6375);
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.hb-trial-welcome-highlight {
+  margin: 24px 0 18px;
+  padding: 16px 18px;
+
+  border: 1px solid rgba(170, 59, 255, 0.08);
+  border-radius: 18px;
+
+  background:
+    linear-gradient(
+      110deg,
+      rgba(103, 185, 143, 0.10),
+      rgba(170, 59, 255, 0.07)
+    );
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hb-trial-welcome-highlight strong {
+  color: var(--hb-text-strong, #08060d);
+
+  font-family: var(--hb-font-ui);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.hb-trial-welcome-highlight span {
+  color: var(--hb-text, #6b6375);
+
+  font-size: 11px;
+}
+
+.hb-trial-welcome-button {
+  width: 100%;
+  min-height: 52px;
+
+  border: 0;
+  border-radius: 16px;
+
+  background:
+    linear-gradient(
+      110deg,
+      #67b98f 0%,
+      var(--hb-accent, #aa3bff) 100%
+    );
+
+  color: #fff;
+
+  font-family: var(--hb-font-ui);
+  font-size: 13px;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 12px 26px rgba(112, 77, 147, 0.17);
+
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.hb-trial-welcome-button:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 15px 30px rgba(112, 77, 147, 0.22);
+}
+
+.hb-trial-welcome-button:active {
+  transform: translateY(0);
+}
+
+.hb-trial-welcome > small {
+  display: block;
+  margin-top: 13px;
+
+  color: var(--hb-text-muted, #a39bae);
+
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .hb-trial-welcome-overlay {
+    align-items: end;
+
+    padding:
+      12px
+      12px
+      calc(12px + env(safe-area-inset-bottom));
+
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  .hb-trial-welcome {
+    width: 100%;
+    padding: 29px 22px 23px;
+    border-radius: 26px;
+  }
+
+  .hb-trial-welcome h2 {
+    font-size: 31px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-trial-welcome-button {
+    transition: none;
+  }
+}

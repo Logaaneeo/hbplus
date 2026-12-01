@@ -4,7 +4,6 @@
 
 alter table public.idees_projets
 add column if not exists etape_id uuid null;
-
 -- Si une tentative précédente a créé etape_id en bigint,
 -- on la recrée proprement en UUID.
 do $$
@@ -31,19 +30,15 @@ begin
 
   end if;
 end $$;
-
 alter table public.idees_projets
 drop constraint if exists idees_projets_etape_id_fkey;
-
 alter table public.idees_projets
 add constraint idees_projets_etape_id_fkey
 foreign key (etape_id)
 references public.etapes_projet(id)
 on delete set null;
-
 create index if not exists
 idx_idees_projets_etape_id
 on public.idees_projets(etape_id);
-
 comment on column public.idees_projets.etape_id is
 'Étape du chemin à laquelle cette tâche contribue. NULL = tâche du projet encore sans étape.';

@@ -386,8 +386,8 @@ export default function ProjectWorkspaceV2({
                   }
                 >
                   {objectifs
-                    ? `— ${objectifs}`
-                    : '— Ajouter un objectif'}
+                    ? `- ${objectifs}`
+                    : '- Ajouter un objectif'}
                 </button>
 
               ) : (

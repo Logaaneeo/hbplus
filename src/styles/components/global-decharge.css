@@ -1,5 +1,5 @@
 /* ============================================================
-   HB+ — DÉCHARGE GLOBALE
+   HB+ - DÉCHARGE GLOBALE
    Action flottante disponible depuis tout le logiciel
    ============================================================ */
 
@@ -211,7 +211,7 @@
 }
 
 /* ============================================================
-   OVERRIDE FINAL — TRIGGER IDENTIQUE À "J'AI BESOIN D'AIDE"
+   OVERRIDE FINAL - TRIGGER IDENTIQUE À "J'AI BESOIN D'AIDE"
    ============================================================ */
 
 
@@ -356,6 +356,701 @@
 
     padding:
       0 15px !important;
+  }
+
+}
+
+/* ==========================================================
+   HB+ · BRAIN CONVERSATION
+   Copilote CRM - interface conversationnelle
+   ========================================================== */
+
+.hb-global-decharge-overlay {
+  background:
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(155, 82, 197, .09),
+      transparent 38%
+    ),
+    rgba(31, 24, 38, .26);
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+
+/* ----------------------------------------------------------
+   FENÊTRE
+   ---------------------------------------------------------- */
+
+.hb-global-decharge-shell.hb-brain-conversation {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: min(780px, calc(100vw - 48px));
+  height: min(780px, calc(100dvh - 64px));
+
+  max-width: 780px;
+  max-height: 780px;
+
+  min-height: 560px;
+
+  overflow: hidden;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, .82);
+
+  border-radius: 32px;
+
+  background:
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, .97),
+      rgba(251, 248, 255, .96)
+    );
+
+  box-shadow:
+    0 40px 100px rgba(43, 29, 55, .22),
+    0 10px 30px rgba(43, 29, 55, .08),
+    inset 0 1px 0 rgba(255,255,255,.95);
+
+  isolation: isolate;
+}
+
+
+/* Halo HB+ très discret */
+
+.hb-global-decharge-shell.hb-brain-conversation::before {
+  content: '';
+
+  position: absolute;
+  z-index: -1;
+
+  width: 330px;
+  height: 330px;
+
+  top: -190px;
+  left: -100px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(169, 116, 226, .15);
+
+  filter: blur(70px);
+
+  pointer-events: none;
+}
+
+
+/* ----------------------------------------------------------
+   FERMETURE
+   ---------------------------------------------------------- */
+
+.hb-brain-conversation .hb-global-decharge-close {
+  top: 22px;
+  right: 24px;
+
+  width: 34px;
+  height: 34px;
+
+  border:
+    1px solid
+    rgba(61, 43, 76, .08);
+
+  background:
+    rgba(255,255,255,.62);
+
+  box-shadow: none;
+
+  color:
+    rgba(45, 34, 54, .55);
+
+  font-size: 21px;
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.hb-brain-conversation .hb-global-decharge-close:hover {
+  transform: none;
+
+  color:
+    rgba(45, 34, 54, .9);
+
+  background:
+    rgba(255,255,255,.92);
+}
+
+
+/* ----------------------------------------------------------
+   HEADER
+   ---------------------------------------------------------- */
+
+.hb-brain-chat-head {
+  position: relative;
+
+  flex: 0 0 auto;
+
+  padding:
+    30px
+    72px
+    22px
+    32px;
+
+  border-bottom:
+    1px solid
+    rgba(59, 42, 72, .07);
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255,255,255,.52),
+      rgba(255,255,255,.12)
+    );
+}
+
+
+.hb-brain-chat-kicker {
+  display: inline-flex;
+  align-items: center;
+
+  margin: 0 0 8px;
+
+  color:
+    rgba(121, 73, 154, .62);
+
+  font-size: 9px;
+  line-height: 1;
+
+  font-weight: 800;
+
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+
+.hb-brain-chat-kicker::before {
+  content: '';
+
+  width: 6px;
+  height: 6px;
+
+  margin-right: 7px;
+
+  border-radius: 50%;
+
+  background:
+    #9b52c5;
+
+  box-shadow:
+    0 0 0 4px rgba(155,82,197,.08);
+}
+
+
+.hb-brain-chat-head h2 {
+  margin: 0;
+
+  color:
+    var(--hb-text-strong, #33273b);
+
+  font-size:
+    clamp(26px, 3vw, 32px);
+
+  line-height: 1.05;
+
+  font-weight: 760;
+
+  letter-spacing: -.045em;
+}
+
+
+.hb-brain-chat-head p {
+  margin: 7px 0 0;
+
+  color:
+    rgba(52, 40, 62, .52);
+
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+
+/* ----------------------------------------------------------
+   CONVERSATION
+   ---------------------------------------------------------- */
+
+.hb-brain-chat-messages {
+  flex: 1;
+
+  min-height: 0;
+
+  overflow-y: auto;
+
+  padding:
+    30px
+    32px
+    34px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 22px;
+
+  scroll-behavior: smooth;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    rgba(98, 72, 116, .18)
+    transparent;
+}
+
+
+.hb-brain-chat-messages::-webkit-scrollbar {
+  width: 5px;
+}
+
+
+.hb-brain-chat-messages::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+
+  background:
+    rgba(98, 72, 116, .16);
+}
+
+
+/* ----------------------------------------------------------
+   MESSAGE COMMUN
+   ---------------------------------------------------------- */
+
+.hb-brain-chat-message {
+  position: relative;
+
+  width: fit-content;
+  max-width: 76%;
+
+  animation:
+    hbBrainMessageIn
+    180ms ease-out both;
+}
+
+
+@keyframes hbBrainMessageIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.hb-brain-chat-author {
+  display: block;
+
+  margin: 0 0 6px;
+
+  color:
+    rgba(63, 47, 74, .42);
+
+  font-size: 9px;
+  line-height: 1;
+
+  font-weight: 800;
+
+  letter-spacing: .09em;
+
+  text-transform: uppercase;
+}
+
+
+.hb-brain-chat-message p {
+  margin: 0;
+
+  white-space: pre-wrap;
+
+  font-size: 14px;
+  line-height: 1.58;
+
+  letter-spacing: -.006em;
+}
+
+
+/* ----------------------------------------------------------
+   BRAIN
+   ---------------------------------------------------------- */
+
+.hb-brain-chat-message.is-brain {
+  align-self: flex-start;
+
+  padding:
+    15px
+    17px;
+
+  border:
+    1px solid
+    rgba(98, 66, 119, .08);
+
+  border-radius:
+    7px
+    20px
+    20px
+    20px;
+
+  background:
+    rgba(255,255,255,.78);
+
+  color:
+    rgba(45, 34, 54, .86);
+
+  box-shadow:
+    0 8px 24px rgba(54, 38, 67, .045),
+    inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+
+.hb-brain-chat-message.is-brain .hb-brain-chat-author {
+  color:
+    rgba(132, 78, 168, .68);
+}
+
+
+/* ----------------------------------------------------------
+   UTILISATRICE
+   ---------------------------------------------------------- */
+
+.hb-brain-chat-message.is-user {
+  align-self: flex-end;
+
+  padding:
+    14px
+    17px;
+
+  border:
+    1px solid
+    rgba(155, 82, 197, .08);
+
+  border-radius:
+    20px
+    7px
+    20px
+    20px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(166, 105, 205, .14),
+      rgba(139, 92, 190, .08)
+    );
+
+  color:
+    rgba(45, 34, 54, .9);
+}
+
+
+.hb-brain-chat-message.is-user .hb-brain-chat-author {
+  text-align: right;
+
+  color:
+    rgba(96, 65, 116, .42);
+}
+
+
+/* ----------------------------------------------------------
+   BRAIN RÉFLÉCHIT
+   ---------------------------------------------------------- */
+
+.hb-brain-chat-message.is-thinking {
+  opacity: .72;
+}
+
+
+.hb-brain-chat-message.is-thinking p {
+  color:
+    rgba(74, 53, 87, .54);
+
+  font-style: italic;
+}
+
+
+/* ----------------------------------------------------------
+   COMPOSER
+   ---------------------------------------------------------- */
+
+.hb-brain-chat-composer {
+  position: relative;
+
+  flex: 0 0 auto;
+
+  display: flex;
+  align-items: flex-end;
+
+  gap: 10px;
+
+  padding:
+    16px
+    20px
+    20px;
+
+  border-top:
+    1px solid
+    rgba(59, 42, 72, .065);
+
+  background:
+    rgba(252,250,255,.86);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+
+.hb-brain-chat-composer textarea {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: 50px;
+  max-height: 150px;
+
+  resize: none;
+
+  box-sizing: border-box;
+
+  padding:
+    14px
+    16px;
+
+  border:
+    1px solid
+    rgba(71, 50, 86, .11);
+
+  outline: none;
+
+  border-radius: 18px;
+
+  background:
+    rgba(255,255,255,.88);
+
+  box-shadow:
+    inset 0 1px 2px rgba(46,31,57,.025),
+    0 6px 18px rgba(46,31,57,.025);
+
+  color:
+    var(--hb-text-strong, #33273b);
+
+  font: inherit;
+  font-size: 13px;
+
+  line-height: 1.5;
+
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+
+
+.hb-brain-chat-composer textarea::placeholder {
+  color:
+    rgba(63, 48, 74, .34);
+}
+
+
+.hb-brain-chat-composer textarea:focus {
+  border-color:
+    rgba(155,82,197,.26);
+
+  background: #fff;
+
+  box-shadow:
+    0 0 0 4px rgba(155,82,197,.055),
+    0 8px 24px rgba(46,31,57,.04);
+}
+
+
+/* ----------------------------------------------------------
+   ENVOYER
+   ---------------------------------------------------------- */
+
+.hb-brain-chat-composer button {
+  flex: 0 0 auto;
+
+  min-width: 92px;
+  height: 50px;
+
+  padding: 0 18px;
+
+  border:
+    1px solid
+    rgba(131, 72, 168, .15);
+
+  border-radius: 16px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(151, 86, 193, .94),
+      rgba(122, 73, 161, .96)
+    );
+
+  color: #fff;
+
+  box-shadow:
+    0 9px 22px rgba(119, 67, 153, .18),
+    inset 0 1px 0 rgba(255,255,255,.2);
+
+  font: inherit;
+  font-size: 12px;
+  font-weight: 760;
+
+  cursor: pointer;
+
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+
+
+.hb-brain-chat-composer button:hover:not(:disabled) {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 12px 27px rgba(119, 67, 153, .23),
+    inset 0 1px 0 rgba(255,255,255,.24);
+}
+
+
+.hb-brain-chat-composer button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+
+.hb-brain-chat-composer button:disabled {
+  cursor: default;
+
+  opacity: .38;
+
+  box-shadow: none;
+}
+
+
+/* ----------------------------------------------------------
+   TABLETTE
+   ---------------------------------------------------------- */
+
+@media (max-width: 760px) {
+
+  .hb-global-decharge-shell.hb-brain-conversation {
+    width: 100vw;
+    height: 100dvh;
+
+    max-width: none;
+    max-height: none;
+
+    min-height: 0;
+
+    border: 0;
+    border-radius: 0;
+  }
+
+
+  .hb-brain-chat-head {
+    padding:
+      24px
+      62px
+      18px
+      20px;
+  }
+
+
+  .hb-brain-conversation .hb-global-decharge-close {
+    top: 17px;
+    right: 17px;
+  }
+
+
+  .hb-brain-chat-head h2 {
+    font-size: 27px;
+  }
+
+
+  .hb-brain-chat-messages {
+    padding:
+      24px
+      18px
+      26px;
+
+    gap: 18px;
+  }
+
+
+  .hb-brain-chat-message {
+    max-width: 88%;
+  }
+
+
+  .hb-brain-chat-composer {
+    padding:
+      12px
+      14px
+      calc(14px + env(safe-area-inset-bottom));
+  }
+
+
+  .hb-brain-chat-composer textarea {
+    min-height: 48px;
+
+    padding:
+      13px
+      14px;
+  }
+
+
+  .hb-brain-chat-composer button {
+    min-width: 76px;
+    height: 48px;
+
+    padding: 0 14px;
+  }
+
+}
+
+
+/* ----------------------------------------------------------
+   PETITS MOBILES
+   ---------------------------------------------------------- */
+
+@media (max-width: 430px) {
+
+  .hb-brain-chat-message {
+    max-width: 92%;
+  }
+
+
+  .hb-brain-chat-message p {
+    font-size: 13px;
+  }
+
+
+  .hb-brain-chat-composer {
+    gap: 8px;
+  }
+
+
+  .hb-brain-chat-composer button {
+    min-width: 68px;
+
+    padding: 0 11px;
+
+    font-size: 11px;
   }
 
 }

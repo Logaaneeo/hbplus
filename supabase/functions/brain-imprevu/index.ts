@@ -59,7 +59,10 @@ serve(async (req: Request) => {
 
     const corps = await resp.text()
     if (!resp.ok) {
-      console.log('brain-imprevu: Anthropic', resp.status, corps.slice(0, 300))
+      console.error(
+        'brain-imprevu: Anthropic',
+        resp.status
+      )
       return new Response(JSON.stringify({ erreur: `modèle ${resp.status}`, message: null, reporter: [] }), {
         status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })

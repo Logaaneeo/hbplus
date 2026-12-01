@@ -190,7 +190,7 @@
 }
 
 /* ============================================================
-   HB+ — DÉCHARGE DEPUIS LA BANQUE
+   HB+ - DÉCHARGE DEPUIS LA BANQUE
    Expérience plein écran temporaire
    ============================================================ */
 
@@ -279,7 +279,7 @@
 
 
 /* ============================================================
-   HB+ — DÉCHARGE DEPUIS LA BANQUE
+   HB+ - DÉCHARGE DEPUIS LA BANQUE
    Expérience plein écran temporaire
    ============================================================ */
 
@@ -368,7 +368,7 @@
 
 
 /* ============================================================
-   HB+ — DÉCHARGE INTÉGRÉE À LA BANQUE
+   HB+ - DÉCHARGE INTÉGRÉE À LA BANQUE
    ============================================================ */
 
 .hb-decharge-overlay {
@@ -472,7 +472,7 @@
 
 
 /* ============================================================
-   HB+ — DÉCHARGE INTÉGRÉE À LA BANQUE
+   HB+ - DÉCHARGE INTÉGRÉE À LA BANQUE
    ============================================================ */
 
 .hb-decharge-overlay {
@@ -575,7 +575,7 @@
 
 
 /* ============================================================
-   HB+ — DÉCHARGE EN POP-UP VERRE
+   HB+ - DÉCHARGE EN POP-UP VERRE
    ============================================================ */
 
 .hb-decharge-overlay {
@@ -795,7 +795,7 @@
 
 
 /* ============================================================
-   HB+ — DÉCHARGE EN POP-UP VERRE DANS LA BANQUE
+   HB+ - DÉCHARGE EN POP-UP VERRE DANS LA BANQUE
    ============================================================ */
 
 .hb-decharge-overlay {
@@ -1035,12 +1035,12 @@
 
 
 /* ============================================================
-   HB+ — FIX POPUP DECHARGE
+   HB+ - FIX POPUP DECHARGE
    Le fond reste derrière, seul le rectangle est en verre
    ============================================================ */
 
 
-/* 1 — CALQUE ARRIERE : PAS DE BLUR */
+/* 1 - CALQUE ARRIERE : PAS DE BLUR */
 .hb-decharge-overlay {
   position: fixed !important;
   inset: 0 !important;
@@ -1059,7 +1059,7 @@
 }
 
 
-/* 2 — LE VRAI RECTANGLE */
+/* 2 - LE VRAI RECTANGLE */
 .hb-decharge-overlay .hb-decharge-tunnel-wrap {
   position: relative !important;
 
@@ -1098,7 +1098,7 @@
 }
 
 
-/* 3 — CONTENU NET AU-DESSUS DU VERRE */
+/* 3 - CONTENU NET AU-DESSUS DU VERRE */
 .hb-decharge-overlay .hb-decharge-tunnel {
   position: relative !important;
   z-index: 2 !important;
@@ -1118,7 +1118,7 @@
 }
 
 
-/* 4 — SLIDES */
+/* 4 - SLIDES */
 .hb-decharge-overlay .hb-decharge-slide {
   position: relative !important;
   z-index: 3 !important;
@@ -1146,7 +1146,7 @@
  */
 
 
-/* 5 — FOND NEURAL DANS LE RECTANGLE */
+/* 5 - FOND NEURAL DANS LE RECTANGLE */
 .hb-decharge-overlay .hb-decharge-tunnel-wrap > canvas,
 .hb-decharge-overlay .hb-decharge-tunnel-wrap > svg {
   position: absolute !important;
@@ -1160,7 +1160,7 @@
 }
 
 
-/* 6 — TOUT LE CONTENU TEXTUEL RESTE NET */
+/* 6 - TOUT LE CONTENU TEXTUEL RESTE NET */
 .hb-decharge-overlay .hb-decharge-slide-inner,
 .hb-decharge-overlay .hb-decharge-hero,
 .hb-decharge-overlay .hb-decharge-paper,
@@ -1173,7 +1173,7 @@
 }
 
 
-/* 7 — CROIX DANS LE RECTANGLE */
+/* 7 - CROIX DANS LE RECTANGLE */
 .hb-decharge-overlay-close {
   position: fixed !important;
 
@@ -1255,7 +1255,7 @@
 
 
 /* ============================================================
-   HB+ — FIX POPUP DECHARGE
+   HB+ - FIX POPUP DECHARGE
    1 ETAPE = 1 ECRAN
    ============================================================ */
 
@@ -1392,7 +1392,7 @@
 
 
 /* ============================================================
-   HB+ — POPUP DECHARGE
+   HB+ - POPUP DECHARGE
    FIX DIMENSIONS + BOUTONS CLIQUABLES
    ============================================================ */
 
@@ -1628,7 +1628,7 @@
 
 
 /* ============================================================
-   HB+ — DECHARGE EN MODE POPUP
+   HB+ - DECHARGE EN MODE POPUP
    FIX OVERLAYS INTERNES + PROGRESSION
    ============================================================ */
 
@@ -1858,7 +1858,7 @@
 
 
 /* ============================================================
-   HB+ — FIX FINAL DECHARGE MODALE
+   HB+ - FIX FINAL DECHARGE MODALE
    Loader + sous-popups
    ============================================================ */
 
@@ -1989,7 +1989,7 @@
 
 
 /* ============================================================
-   HB+ — DECHARGE POPUP
+   HB+ - DECHARGE POPUP
    ARCHITECTURE FINALE : TOUT RESTE DANS LE RECTANGLE
    ============================================================ */
 
@@ -2422,7 +2422,7 @@
 
 }
 /* ============================================================
-   HB+ — PROGRESSION DECHARGE
+   HB+ - PROGRESSION DECHARGE
    Source de vérité finale
    ============================================================ */
 
@@ -2495,7 +2495,7 @@
 }
 
 /* ============================================================
-   HB+ — POPUP DECHARGE
+   HB+ - POPUP DECHARGE
    CORRECTION STRUCTURELLE FINALE
    ============================================================ */
 
@@ -2916,7 +2916,7 @@
 
 
 /* ============================================================
-   HB+ — BOUTON DECHARGER
+   HB+ - BOUTON DECHARGER
    Violet + verre + coins arrondis
    ============================================================ */
 
@@ -3001,7 +3001,7 @@
 
 
 /* ============================================================
-   HB+ — BOUTON DECHARGER
+   HB+ - BOUTON DECHARGER
    Même violet que le reste de la Banque
    ============================================================ */
 
@@ -3045,7 +3045,7 @@
 
 
 /* ============================================================
-   HB+ — BIBLIOTHEQUE VIDE V2
+   HB+ - BIBLIOTHEQUE VIDE V2
    ============================================================ */
 
 /* Plus d'espace sous le bouton Retour */
@@ -3179,7 +3179,7 @@
 
 
 /* ============================================================
-   HB+ — BIBLIOTHEQUE
+   HB+ - BIBLIOTHEQUE
    ALIGNEMENT RETOUR + FILTRES
    ============================================================ */
 
@@ -3334,7 +3334,7 @@
 
 
 /* ============================================================
-   HB+ — POSITION RETOUR A LA BANQUE
+   HB+ - POSITION RETOUR A LA BANQUE
    Référence = toute la bibliothèque
    ============================================================ */
 
@@ -3362,7 +3362,7 @@
 
 
 /* ============================================================
-   HB+ — POSITION HEADER BIBLIOTHEQUE
+   HB+ - POSITION HEADER BIBLIOTHEQUE
    Retour + titre + sous-titre
    ============================================================ */
 

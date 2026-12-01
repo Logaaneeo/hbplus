@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import NetworkSketch from '../../components/sketches/Network.jsx'
 import { Button, Card, EmptyState, PageHeader } from '../../components/ui/index.js'
 import { supabase } from '../../services/supabase/client.js'
+import { creerContact } from '../../services/contactService.js'
+import { clearCRMNewFlagForContact } from '../crm/crmService.js'
+import ContactFormSheet from './ContactFormSheet.jsx'
 const CATEGORIES = [
   { id: 'Tous', label: 'Tous', color: 'var(--hb-text-strong)', bg: 'var(--hb-surface-soft)' },
   { id: 'Professionnel', label: 'Professionnel', color: '#0E7C7B', bg: '#E0F5F4' },
@@ -24,63 +27,6 @@ function getInitials(contact) {
 
 function nowLabel() {
   return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-}
-
-function ContactFormSheet({ open, onClose, onCreate, nouveauContact, setNouveauContact, creation }) {
-  if (!open) return null
-  return (
-    <div className="hb-network-overlay">
-      <div className="hb-contact-sheet">
-        <div className="hb-contact-sheet-head">
-          <div>
-            <p className="hb-kicker">Création</p>
-            <h2 className="hb-type-t3">Nouveau contact</h2>
-          </div>
-          <button type="button" onClick={onClose}>×</button>
-        </div>
-        <div className="hb-contact-form">
-          <div className="hb-contact-form-grid">
-            <label>
-              Prénom
-              <input value={nouveauContact.prenom} onChange={(e) => setNouveauContact((c) => ({ ...c, prenom: e.target.value }))} placeholder="Prénom" autoFocus />
-            </label>
-            <label>
-              Nom
-              <input value={nouveauContact.nom} onChange={(e) => setNouveauContact((c) => ({ ...c, nom: e.target.value }))} placeholder="Nom" />
-            </label>
-          </div>
-          <label>
-            Catégorie
-            <select value={nouveauContact.categorie} onChange={(e) => setNouveauContact((c) => ({ ...c, categorie: e.target.value }))}>
-              {CATEGORIES.filter((item) => item.id !== 'Tous').map((cat) => (
-                <option key={cat.id} value={cat.id}>{cat.label}</option>
-              ))}
-            </select>
-          </label>
-          <div className="hb-contact-form-grid">
-            <label>
-              Email
-              <input type="email" value={nouveauContact.email} onChange={(e) => setNouveauContact((c) => ({ ...c, email: e.target.value }))} placeholder="email@exemple.fr" />
-            </label>
-            <label>
-              Téléphone
-              <input value={nouveauContact.telephone} onChange={(e) => setNouveauContact((c) => ({ ...c, telephone: e.target.value }))} placeholder="06..." />
-            </label>
-          </div>
-          <label>
-            Notes
-            <textarea value={nouveauContact.notes} onChange={(e) => setNouveauContact((c) => ({ ...c, notes: e.target.value }))} placeholder="Contexte, relation, prochaine relance..." rows={4} />
-          </label>
-        </div>
-        <div className="hb-contact-sheet-actions">
-          <Button variant="ghost" onClick={onClose}>Annuler</Button>
-          <Button variant="primary" onClick={onCreate} disabled={!nouveauContact.prenom.trim() || creation}>
-            {creation ? 'Création...' : 'Créer le contact'}
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
 }
 
 function FicheContact({ contactInitial, projets, onRetour, onUpdated, onDeleted, onOuvrirFicheContact, onFermerFicheContact }) {
@@ -116,16 +62,43 @@ function FicheContact({ contactInitial, projets, onRetour, onUpdated, onDeleted,
       notes: nextContact.notes,
       derniere_prise_contact: nextContact.derniere_prise_contact || null,
     }).eq('id', nextContact.id)
-    if (error) { console.error('Erreur sauvegarde contact :', error) }
-    else { setLastSaved(nowLabel()); onUpdated?.(nextContact) }
+    if (error) {
+      console.error('Erreur sauvegarde contact :', error)
+      setSaving(false)
+      return false
+    }
+
+    setLastSaved(nowLabel())
+    onUpdated?.(nextContact)
     setSaving(false)
+    return true
   }
 
   async function markContacted() {
     const timestamp = new Date().toISOString()
     const next = { ...contact, derniere_prise_contact: timestamp }
+
     setContact(next)
-    await saveContact(next)
+
+    const saved = await saveContact(next)
+
+    if (!saved) {
+      setContact(contact)
+      return
+    }
+
+    await clearCRMNewFlagForContact(contact.id)
+
+    try {
+      window.dispatchEvent(
+        new CustomEvent('hb:crm:update', {
+          detail: {
+            type: 'contacted',
+            contactId: contact.id,
+          },
+        })
+      )
+    } catch {}
   }
 
   async function deleteContact() {
@@ -619,7 +592,9 @@ function sauvegarderBrouillonNouveauContact(
 export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheContact }) {
   const [contacts, setContacts] = useState([])
   const [projets, setProjets] = useState([])
+  const [crmRelations, setCrmRelations] = useState([])
   const [selectedCategory, setSelectedCategory] = useState('Tous')
+  const [selectedCommercialStatus, setSelectedCommercialStatus] = useState('Tous')
   const [query, setQuery] = useState('')
   const [selectedContact, setSelectedContact] = useState(null)
   const [projectContactsOpen, setProjectContactsOpen] = useState(false)
@@ -661,14 +636,22 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
   async function loadAll() {
     if (!user?.id) return
     setLoading(true)
-    const [{ data: contactData, error: contactError }, { data: projectData, error: projectError }] = await Promise.all([
+    const [
+      { data: contactData, error: contactError },
+      { data: projectData, error: projectError },
+      { data: crmRelationData, error: crmRelationError },
+    ] = await Promise.all([
       supabase.from('contacts').select('*').eq('utilisateur_id', user.id).order('prenom', { ascending: true }),
       supabase.from('projets').select('id, nom, statut, archive').eq('utilisateur_id', user.id).eq('archive', false).neq('statut', 'Terminé').order('nom', { ascending: true }),
+      supabase.from('crm_relations').select('id, contact_id, statut_relation, qualification').eq('utilisateur_id', user.id),
     ])
     if (contactError) console.error('Erreur contacts :', contactError)
     if (projectError) console.error('Erreur projets :', projectError)
+    if (crmRelationError) console.error('Erreur relations CRM :', crmRelationError)
+
     const contactsCharges = contactData || []
     setContacts(contactsCharges)
+    setCrmRelations(crmRelationData || [])
 
     const contactIdSauve = lireContactOuvert(user?.id)
 
@@ -702,42 +685,47 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
 
   async function createContact() {
     if (!nouveauContact.prenom.trim()) return
+
     setCreation(true)
-    const { data, error } = await supabase.from('contacts').insert({
-      utilisateur_id: user.id,
-      prenom: nouveauContact.prenom.trim(),
-      nom: nouveauContact.nom.trim(),
-      categorie: nouveauContact.categorie,
-      email: nouveauContact.email.trim(),
-      telephone: nouveauContact.telephone.trim(),
-      notes: nouveauContact.notes.trim(),
-    }).select().single()
-    if (error) { console.error('Erreur création contact :', error); setCreation(false); return }
-    setContacts((current) => [...current, data])
 
-    setNouveauContact({
-      prenom: '',
-      nom: '',
-      categorie: 'Professionnel',
-      email: '',
-      telephone: '',
-      notes: '',
-    })
+    try {
+      const data = await creerContact(nouveauContact)
 
-    sauvegarderBrouillonNouveauContact(
-      user?.id,
-      {
+      setContacts((current) => [
+        ...current,
+        data,
+      ])
+
+      setNouveauContact({
         prenom: '',
         nom: '',
         categorie: 'Professionnel',
         email: '',
         telephone: '',
         notes: '',
-      }
-    )
+      })
 
-    setSheetOpen(false)
-    setCreation(false)
+      sauvegarderBrouillonNouveauContact(
+        user?.id,
+        {
+          prenom: '',
+          nom: '',
+          categorie: 'Professionnel',
+          email: '',
+          telephone: '',
+          notes: '',
+        }
+      )
+
+      setSheetOpen(false)
+    } catch (error) {
+      console.error(
+        'Erreur création contact :',
+        error
+      )
+    } finally {
+      setCreation(false)
+    }
   }
 
   const counts = useMemo(() => {
@@ -748,15 +736,86 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
     return base
   }, [contacts])
 
+  const commercialRelationByContact = useMemo(
+    () =>
+      new Map(
+        crmRelations.map((relation) => [
+          String(relation.contact_id),
+          relation,
+        ])
+      ),
+    [crmRelations]
+  )
+
+  const commercialCounts = useMemo(() => {
+    let prospects = 0
+    let clients = 0
+    let autres = 0
+
+    contacts.forEach((contact) => {
+      const relation =
+        commercialRelationByContact.get(String(contact.id))
+
+      if (relation?.statut_relation === 'client') {
+        clients += 1
+      } else {
+        autres += 1
+
+        if (relation) {
+          prospects += 1
+        }
+      }
+    })
+
+    return {
+      Tous: contacts.length,
+      Prospects: prospects,
+      Clients: clients,
+      'Autres contacts': autres,
+    }
+  }, [contacts, commercialRelationByContact])
+
   const filteredContacts = useMemo(() => {
     const normalized = query.trim().toLowerCase()
+
     return contacts.filter((contact) => {
-      const matchCategory = selectedCategory === 'Tous' || contact.categorie === selectedCategory
-      const fullText = `${contact.prenom || ''} ${contact.nom || ''} ${contact.email || ''}`.toLowerCase()
-      const matchQuery = !normalized || fullText.includes(normalized)
-      return matchCategory && matchQuery
+      const matchCategory =
+        selectedCategory === 'Tous' ||
+        contact.categorie === selectedCategory
+
+      const relation =
+        commercialRelationByContact.get(String(contact.id))
+
+      let matchCommercial = true
+
+      if (selectedCommercialStatus === 'Clients') {
+        matchCommercial =
+          relation?.statut_relation === 'client'
+      } else if (selectedCommercialStatus === 'Autres contacts') {
+        matchCommercial =
+          !relation || relation.statut_relation !== 'client'
+      }
+
+      const fullText =
+        `${contact.prenom || ''} ${contact.nom || ''} ${contact.email || ''}`
+          .toLowerCase()
+
+      const matchQuery =
+        !normalized || fullText.includes(normalized)
+
+      return (
+        matchCategory &&
+        matchCommercial &&
+        matchQuery
+      )
     })
-  }, [contacts, selectedCategory, query])
+  }, [
+    contacts,
+    selectedCategory,
+    selectedCommercialStatus,
+    query,
+    commercialRelationByContact,
+  ])
 
   /*
    * ==========================================================
@@ -878,22 +937,54 @@ export default function ReseauPage({ user, onOuvrirFicheContact, onFermerFicheCo
       </section>
 
       <section className="hb-network-toolbar">
-        <div className="hb-network-filters">
-          {CATEGORIES.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              className={selectedCategory === category.id ? 'is-active' : ''}
-              onClick={() => setSelectedCategory(category.id)}
-              style={{ '--category-color': category.color, '--category-bg': category.bg }}
+        <div className="hb-network-filter-stack">
+          <div className="hb-network-filters">
+            {CATEGORIES.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                className={selectedCategory === category.id ? 'is-active' : ''}
+                onClick={() => setSelectedCategory(category.id)}
+                style={{
+                  '--category-color': category.color,
+                  '--category-bg': category.bg,
+                }}
+              >
+                <span>{category.label}</span>
+                <strong>{counts[category.id] || 0}</strong>
+              </button>
+            ))}
+          </div>
+
+          <div className="hb-network-commercial-select">
+            <select
+              value={selectedCommercialStatus}
+              onChange={(e) =>
+                setSelectedCommercialStatus(e.target.value)
+              }
+              aria-label="Filtrer les contacts"
             >
-              <span>{category.label}</span>
-              <strong>{counts[category.id] || 0}</strong>
-            </button>
-          ))}
+              <option value="Tous">
+                Tous les contacts
+              </option>
+
+              <option value="Clients">
+                Clients ({commercialCounts.Clients || 0})
+              </option>
+
+              <option value="Autres contacts">
+                Autres contacts ({commercialCounts['Autres contacts'] || 0})
+              </option>
+            </select>
+          </div>
         </div>
+
         <div className="hb-network-search">
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher..." />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Rechercher..."
+          />
         </div>
       </section>
 

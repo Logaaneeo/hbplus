@@ -18,7 +18,7 @@ import {
 
 /*
  * ============================================================
- * HB+ — MOTEUR CENTRAL DE PROGRESSION PROJET
+ * HB+ - MOTEUR CENTRAL DE PROGRESSION PROJET
  * ============================================================
  *
  * SOURCE DE VÉRITÉ
@@ -473,7 +473,7 @@ export async function synchroniserProjetsPourIdee(
 
 /*
  * ============================================================
- * HB+ — MUTATIONS ACTION ↔ PROJET
+ * HB+ - MUTATIONS ACTION ↔ PROJET
  * ============================================================
  *
  * Ces fonctions deviennent la porte d'entrée métier lorsqu'une

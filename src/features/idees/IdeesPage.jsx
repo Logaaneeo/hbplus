@@ -67,7 +67,6 @@ export default function IdeesPage({
   user,
   onNavigate,
   ideeOuverte = null,
-  onUpgradeRequired,
 }) {
   const [idees, setIdees] = useState([])
   const [dechargeOpen, setDechargeOpen] = useState(false)
@@ -453,7 +452,6 @@ export default function IdeesPage({
         onDeleted={(id) => {
           setIdees((current) => current.filter((idee) => idee.id !== id))
         }}
-        onUpgradeRequired={onUpgradeRequired}
       />
     )
   }
@@ -833,7 +831,6 @@ export default function IdeesPage({
               user={user}
               onFinish={terminerDechargeOverlay}
               onNavigate={onNavigate}
-              onUpgradeRequired={onUpgradeRequired}
             />
 
           </div>

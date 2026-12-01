@@ -66,7 +66,10 @@ serve(async (req: Request) => {
     const corpsTexte = await resp.text()
     if (!resp.ok) {
       // Log serveur discret pour le diagnostic ; on ne renvoie rien de sensible au front.
-      console.log('brain-comprendre: Anthropic', resp.status, corpsTexte.slice(0, 300))
+      console.error(
+        'brain-comprendre: Anthropic',
+        resp.status
+      )
       return new Response(JSON.stringify({ erreur: `modèle ${resp.status}`, analyse: null }), {
         status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })

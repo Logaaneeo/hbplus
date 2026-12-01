@@ -514,28 +514,36 @@ function ProjetDetail({
 
     const confirmation =
       window.confirm(
-        `Supprimer définitivement « ${nom} » ?\n\nCette action est irréversible.`
+        `Supprimer définitivement « ${nom} » ?
+
+Cette action est irréversible.`
       )
 
     if (!confirmation) return
 
     try {
-      const supprime =
-        await supprimerProjet(
-          user.id,
-          projet.id
-        )
+      console.log(
+        '[HB+] Suppression depuis ProjetDetail :',
+        projet.id
+      )
 
-      if (!supprime) {
-        console.error(
-          '[HB+] Suppression du projet impossible.'
-        )
-        return
-      }
+      await supprimerProjet(
+        user.id,
+        projet.id
+      )
 
-      // Retour à la liste après suppression.
-      onMiseAJour?.()
+      /*
+       * On sort d'abord du projet supprimé.
+       * Sinon projetSelectionne garde l'ancien objet
+       * pendant le rechargement.
+       */
       onRetour?.()
+
+      await onMiseAJour?.()
+
+      console.log(
+        '[HB+] Projet supprimé et liste rechargée'
+      )
 
     } catch (error) {
       console.error(
@@ -544,7 +552,9 @@ function ProjetDetail({
       )
 
       window.alert(
-        'Le projet n’a pas pu être supprimé.'
+        `Le projet n’a pas pu être supprimé.
+
+${error?.message || 'Erreur inconnue'}`
       )
     }
   }
@@ -1418,7 +1428,7 @@ function ProjetDetail({
         tache.id,
         {
           raison_sortie:
-            'Priorité terminée depuis le projet — place libérée dans le TOP 3 actif.',
+            'Priorité terminée depuis le projet - place libérée dans le TOP 3 actif.',
         }
       )
     }
@@ -4005,7 +4015,7 @@ function sauvegarderNavigationProjet(
   }
 }
 
-export default function ProjetsPage({ user, projetOuvert }) {
+export default function ProjetsPage({ user, projetOuvert, onNavigate }) {
   const [projets, setProjets] = useState([])
   const [contacts, setContacts] = useState([])
   const [objectifsEntreprise, setObjectifsEntreprise] = useState([])
@@ -4069,26 +4079,67 @@ export default function ProjetsPage({ user, projetOuvert }) {
   }, [])
 
   useEffect(() => {
-    if (!projetOuvert) return
+    if (
+      !projetOuvert ||
+      !initialisationTerminee
+    ) {
+      return
+    }
 
-    const synchroniserProjetOuvert = () => {
-      setProjetSelectionne(projetOuvert)
+    const idDemande =
+      Number(projetOuvert?.id)
+
+    const projetValide =
+      projets.find(
+        (item) =>
+          Number(item?.id) === idDemande
+      )
+
+    /*
+     * IMPORTANT :
+     * Un objet "idée" ne doit jamais pouvoir être
+     * interprété comme un projet.
+     */
+    if (!projetValide) {
+      console.error(
+        '[HB+] Objet rejeté : ce n’est pas un projet valide :',
+        projetOuvert
+      )
+
+      setProjetSelectionne(null)
       setIdeeProjetOuverte(null)
 
       sauvegarderNavigationProjet(
         user?.id,
-        projetOuvert.id,
+        null,
         null
       )
+
+      /*
+       * Le projet demandé n'existe pas dans la liste réelle.
+       * On reste simplement sur la liste des projets.
+       */
+      return
     }
 
-    const timer = window.setTimeout(
-      synchroniserProjetOuvert,
-      0
+    setProjetSelectionne(
+      projetValide
     )
 
-    return () => window.clearTimeout(timer)
-  }, [projetOuvert, user?.id])
+    setIdeeProjetOuverte(null)
+
+    sauvegarderNavigationProjet(
+      user?.id,
+      projetValide.id,
+      null
+    )
+
+  }, [
+    projetOuvert,
+    projets,
+    initialisationTerminee,
+    user?.id,
+  ])
 
   async function chargerProjets() {
     setChargement(true)
@@ -4147,24 +4198,57 @@ export default function ProjetsPage({ user, projetOuvert }) {
   )
 
   function descendreDansProjet(projet) {
-    if (timerAscenseur.current) clearTimeout(timerAscenseur.current)
+    const idDemande =
+      Number(projet?.id)
+
+    const projetValide =
+      projets.find(
+        (item) =>
+          Number(item?.id) === idDemande
+      )
+
+    if (!projetValide) {
+      console.error(
+        '[HB+] Ouverture refusée : projet inexistant :',
+        projet
+      )
+
+      return
+    }
+
+    if (timerAscenseur.current) {
+      clearTimeout(
+        timerAscenseur.current
+      )
+    }
 
     setPhaseAscenseur('descente')
 
-    timerAscenseur.current = setTimeout(() => {
-      setProjetSelectionne(projet)
-      setIdeeProjetOuverte(null)
+    timerAscenseur.current =
+      setTimeout(() => {
+        setProjetSelectionne(
+          projetValide
+        )
 
-      sauvegarderNavigationProjet(
-        user?.id,
-        projet.id,
-        null
-      )
+        setIdeeProjetOuverte(null)
 
-      setPhaseAscenseur('idle')
-      timerAscenseur.current = null
-      window.scrollTo(0, 0)
-    }, 320)
+        sauvegarderNavigationProjet(
+          user?.id,
+          projetValide.id,
+          null
+        )
+
+        onNavigate?.(
+          'projets',
+          projetValide
+        )
+
+        setPhaseAscenseur('idle')
+        timerAscenseur.current =
+          null
+
+        window.scrollTo(0, 0)
+      }, 320)
   }
 
   function remonterAuxProjets() {
@@ -4182,6 +4266,8 @@ export default function ProjetsPage({ user, projetOuvert }) {
         null
       )
 
+      onNavigate?.('projets')
+
       setPhaseAscenseur('idle')
       timerAscenseur.current = null
       window.scrollTo(0, 0)
@@ -4189,37 +4275,114 @@ export default function ProjetsPage({ user, projetOuvert }) {
   }
 
   async function creerNouveauProjet() {
-    if (!nouveauProjet.nom.trim()) return
+    const nom =
+      nouveauProjet.nom.trim()
+
+    if (!nom || creation) return
+
     setCreation(true)
 
-    const payload = {
-      utilisateur_id: user.id,
-      nom: nouveauProjet.nom.trim(),
-      description: nouveauProjet.description.trim(),
-      emoji: '🎯',
-      deadline: nouveauProjet.deadline || null,
-      statut: 'En cours',
-      progression: 0,
-      archive: false,
-      impact: Number(nouveauProjet.impact) || IMPACT_PAR_DEFAUT,
+    try {
+      const payload = {
+        utilisateur_id: user.id,
+        nom,
+        description:
+          nouveauProjet.description?.trim() || '',
+        emoji: '🎯',
+        deadline:
+          nouveauProjet.deadline || null,
+        statut: 'En cours',
+        progression: 0,
+        archive: false,
+        impact:
+          Number(nouveauProjet.impact) ||
+          IMPACT_PAR_DEFAUT,
+      }
+
+      console.log(
+        '[HB+] Création projet :',
+        payload
+      )
+
+      let cree
+
+      try {
+        cree =
+          await creerProjet(payload)
+      } catch (error) {
+        /*
+         * Compatibilité avec une ancienne base
+         * sans colonne impact.
+         */
+        const message =
+          String(
+            error?.message ||
+            error?.details ||
+            ''
+          ).toLowerCase()
+
+        if (
+          message.includes('impact') &&
+          message.includes('column')
+        ) {
+          const sansImpact = {
+            ...payload,
+          }
+
+          delete sansImpact.impact
+
+          cree =
+            await creerProjet(
+              sansImpact
+            )
+        } else {
+          throw error
+        }
+      }
+
+      if (!cree?.id) {
+        throw new Error(
+          'Supabase n’a retourné aucun projet.'
+        )
+      }
+
+      await chargerProjets()
+
+      setNouveauProjet({
+        nom: '',
+        description: '',
+        deadline: '',
+        impact:
+          IMPACT_PAR_DEFAUT,
+      })
+
+      setAfficherFormulaire(false)
+
+      console.log(
+        '[HB+] Création terminée :',
+        cree.id
+      )
+
+    } catch (error) {
+      console.error(
+        '[HB+] Création projet impossible :',
+        error
+      )
+
+      if (
+        error?.message !==
+        'HB_DEMO_PROJECT_LIMIT'
+      ) {
+        window.alert(
+          `Impossible de créer le projet.
+
+${error?.message || 'Erreur inconnue'}`
+        )
+      }
+
+    } finally {
+      setCreation(false)
     }
-
-    let cree = await creerProjet(payload)
-    if (!cree) {
-      // Filet de sécurité : la colonne `impact` n'existe peut-être pas
-      // encore côté Supabase (voir IMPACT_PAR_DEFAUT en tête de fichier).
-      // On retente sans plutôt que de bloquer la création du projet.
-      const sansImpact = { ...payload }
-      delete sansImpact.impact
-      cree = await creerProjet(sansImpact)
-      if (!cree) console.error('Création du projet impossible, même sans `impact`.')
-    }
-
-    setNouveauProjet({ nom: '', description: '', deadline: '', impact: IMPACT_PAR_DEFAUT })
-    setAfficherFormulaire(false)
-    setCreation(false)
-
-    await chargerProjets()
   }
 
   if (!initialisationTerminee) {
@@ -4327,6 +4490,8 @@ export default function ProjetsPage({ user, projetOuvert }) {
         }}
 
         projets={avecScore}
+
+        onNavigate={onNavigate}
 
         objectifs={objectifsEntreprise}
 
@@ -4652,7 +4817,7 @@ const CSS = `
 
 
 /* ============================================================
-   HB+ — FICHE PROJET VISUELLE V2
+   HB+ - FICHE PROJET VISUELLE V2
    Prototype carte visuelle
    ============================================================ */
 
@@ -5923,7 +6088,7 @@ const CSS = `
 
 
 /* ============================================================
-   HB+ — METRICS BANDEAU CHEVAUCHEMENT
+   HB+ - METRICS BANDEAU CHEVAUCHEMENT
    ============================================================ */
 
 .hb-project-v2-hero {
@@ -6178,7 +6343,7 @@ const CSS = `
 
 
 /* ============================================================
-   HB+ — HEADER PROJET COMPACT V3
+   HB+ - HEADER PROJET COMPACT V3
    Header réduit + bandeau remonté
    ============================================================ */
 
@@ -6388,7 +6553,7 @@ const CSS = `
 
 
 /* ============================================================
-   HB+ — OBJECTIF INTERACTIF V2
+   HB+ - OBJECTIF INTERACTIF V2
    ============================================================ */
 
 .hb-project-v2-roadmap-objective {
@@ -6699,7 +6864,7 @@ const CSS = `
 
 
 /* ============================================================
-   HB+ — OBJECTIF INLINE DANS CHEMIN
+   HB+ - OBJECTIF INLINE DANS CHEMIN
    ============================================================ */
 
 .hb-project-v2-roadmap-title {
@@ -6865,7 +7030,7 @@ const CSS = `
 
 
 /* ============================================================
-   HB+ — NEXT STEPS + ACTIVITY V1
+   HB+ - NEXT STEPS + ACTIVITY V1
    ============================================================ */
 
 .hb-project-v2-next-list {
@@ -7186,7 +7351,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — PROJECT DESKTOP FULL WIDTH
+   HB+ - PROJECT DESKTOP FULL WIDTH
    La fiche projet exploite réellement l'écran desktop.
    ============================================================ */
 
@@ -7462,7 +7627,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — VERTICAL PROJECT ROADMAP V1
+   HB+ - VERTICAL PROJECT ROADMAP V1
    ============================================================ */
 
 
@@ -7938,7 +8103,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — PROJECT WORKSPACE HORIZONTAL V2
+   HB+ - PROJECT WORKSPACE HORIZONTAL V2
    ============================================================ */
 
 
@@ -8717,7 +8882,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — CUSTOM PROJECT PATH
+   HB+ - CUSTOM PROJECT PATH
    ============================================================ */
 
 .hb-project-v2-roadmap-step {
@@ -9035,7 +9200,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — FICHE PROJET
+   HB+ - FICHE PROJET
    HEADER PLUS COMPACT + TÂCHES PLUS LISIBLES
    ============================================================ */
 
@@ -9097,7 +9262,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — HEADER TEAM FIX FINAL
+   HB+ - HEADER TEAM FIX FINAL
    ============================================================ */
 
 
@@ -9368,7 +9533,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — HEADER CONTENT UP
+   HB+ - HEADER CONTENT UP
    Remonte titre + description + statut/échéance/étapes
    ============================================================ */
 
@@ -9474,7 +9639,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — HEADER REALLY UP
+   HB+ - HEADER REALLY UP
    ============================================================ */
 
 /* On remonte réellement le contenu principal */
@@ -9499,7 +9664,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — PROJECT HEADER ACTIONS FINAL
+   HB+ - PROJECT HEADER ACTIONS FINAL
    ============================================================ */
 
 
@@ -9675,7 +9840,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — HEADER ROUND ACTIONS UNIFORM
+   HB+ - HEADER ROUND ACTIONS UNIFORM
    ============================================================ */
 
 .hb-project-v2-actions {
@@ -9885,7 +10050,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — PAPERCLIP CLEAN FINAL
+   HB+ - PAPERCLIP CLEAN FINAL
    ============================================================ */
 
 /* Supprime définitivement l'ancien trombone emoji */
@@ -9936,7 +10101,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — ROADMAP CONTENUE DANS LA LARGEUR DE PAGE
+   HB+ - ROADMAP CONTENUE DANS LA LARGEUR DE PAGE
    ============================================================ */
 
 /*
@@ -10106,7 +10271,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — ROADMAP CONTENUE DANS LA LARGEUR DE PAGE
+   HB+ - ROADMAP CONTENUE DANS LA LARGEUR DE PAGE
    ============================================================ */
 
 /*
@@ -10275,7 +10440,7 @@ button.hb-project-v2-next-row:hover
 }
 
 /* ============================================================
-   HB+ — PROJECT ROADMAP / TIMELINE HORIZONTALE FINAL V2
+   HB+ - PROJECT ROADMAP / TIMELINE HORIZONTALE FINAL V2
    ============================================================ */
 
 /*
@@ -10892,7 +11057,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — PROJECT PATH V4
+   HB+ - PROJECT PATH V4
    ROADMAP CHRONOLOGIQUE HORIZONTALE
    ============================================================ */
 
@@ -11738,9 +11903,9 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — FICHE PROJET · PROTOTYPE 2
+   HB+ - FICHE PROJET · PROTOTYPE 2
    CARTE IMMERSIVE
-   Couche visuelle uniquement — logique métier inchangée
+   Couche visuelle uniquement - logique métier inchangée
    ============================================================ */
 
 
@@ -12054,7 +12219,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   ROADMAP — GRANDE CARTE BLANCHE
+   ROADMAP - GRANDE CARTE BLANCHE
    ============================================================ */
 
 .hb-project-v2-workspace-side {
@@ -12667,7 +12832,7 @@ button.hb-project-v2-next-row:hover
 
 
 /* ============================================================
-   HB+ — AJOUT ACTION PROJET
+   HB+ - AJOUT ACTION PROJET
    ============================================================ */
 
 .hb-project-action-create {

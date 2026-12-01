@@ -235,7 +235,7 @@ export default function HelpAssistantBubble({
         }
       }
 
-      const reponse =
+      const decisionAssistant =
         await demanderAssistantBrain({
           question: texte,
 
@@ -244,8 +244,6 @@ export default function HelpAssistantBubble({
           contexte: {
             page:
               pageActuelle,
-
-            prenom,
 
             date:
               new Date()
@@ -257,6 +255,8 @@ export default function HelpAssistantBubble({
           },
         })
 
+      const reponse =
+        decisionAssistant?.reponse || ''
 
       setConversation(
         (prev) => [
@@ -320,38 +320,20 @@ export default function HelpAssistantBubble({
   /* ==========================================================
      SUPPORT / IDEE / BUG
      ========================================================== */
-
-  const EMAIL_SUPPORT =
-    'Logane.consulting@gmail.com'
-
-
-  function ouvrirEmailSupport(type, payload) {
+  async function envoyerAssistance(type, payload) {
 
     const labels = {
       support: 'SAV',
-      idee: 'IDÉE',
-      bug: 'BUG',
+      idee: 'Idée',
+      bug: 'Bug',
     }
 
     const label =
-      labels[type] || 'ASSISTANCE'
+      labels[type] || 'Assistance'
 
-    const sujetMail =
-      `[HB+ ${label}] ${payload.sujet}`
-
-    const lignes = [
-      `Bonjour,`,
-      ``,
-      `Voici ma demande concernant HB+.`,
-      ``,
-      `Type : ${label}`,
-      `Page : ${payload.page || pageActuelle}`,
-      `Compte : ${user?.email || 'Non renseigné'}`,
-      ``,
-      `Sujet :`,
-      payload.sujet || '',
-      ``,
-      `Message :`,
+    const parties = [
+      `Sujet : ${payload.sujet || ''}`,
+      '',
       payload.message || '',
     ]
 
@@ -359,9 +341,9 @@ export default function HelpAssistantBubble({
       type === 'bug' &&
       payload.metadata?.attendu
     ) {
-      lignes.push(
-        ``,
-        `Comportement attendu :`,
+      parties.push(
+        '',
+        'Comportement attendu :',
         payload.metadata.attendu
       )
     }
@@ -370,27 +352,62 @@ export default function HelpAssistantBubble({
       type === 'bug' &&
       payload.metadata?.url
     ) {
-      lignes.push(
-        ``,
-        `Page concernée :`,
+      parties.push(
+        '',
+        'URL :',
         payload.metadata.url
       )
     }
 
-    lignes.push(
-      ``,
-      `Merci.`
-    )
+    if (
+      type === 'bug' &&
+      payload.metadata?.user_agent
+    ) {
+      parties.push(
+        '',
+        'Navigateur / appareil :',
+        payload.metadata.user_agent
+      )
+    }
 
-    const body =
-      lignes.join('\n')
+    const {
+      data,
+      error,
+    } =
+      await supabase.functions.invoke(
+        'send-feedback',
+        {
+          body: {
+            type: label,
 
-    const mailto =
-      `mailto:${EMAIL_SUPPORT}` +
-      `?subject=${encodeURIComponent(sujetMail)}` +
-      `&body=${encodeURIComponent(body)}`
+            message:
+              parties.join('\n'),
 
-    window.location.href = mailto
+            page:
+              payload.page ||
+              pageActuelle ||
+              'HB+',
+
+            utilisateur_email:
+              payload.email ||
+              user?.email ||
+              'Non renseigné',
+          },
+        }
+      )
+
+    if (error) {
+      throw error
+    }
+
+    if (data?.success === false) {
+      throw new Error(
+        data?.error ||
+        "L'email d'assistance n'a pas pu être envoyé."
+      )
+    }
+
+    return data
   }
 
 
@@ -555,13 +572,10 @@ export default function HelpAssistantBubble({
 
 
       /*
-       * La demande reste enregistrée dans Supabase.
-       * On prépare également un email vers le SAV HB+.
+       * La demande est enregistrée dans Supabase,
+       * puis envoyée directement au SAV HB+.
        */
-      ouvrirEmailSupport(
-        type,
-        payload
-      )
+      await envoyerAssistance(type, payload)
 
 
       setMerciType(type)

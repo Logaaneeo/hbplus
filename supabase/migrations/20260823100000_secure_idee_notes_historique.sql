@@ -14,12 +14,9 @@
 
 alter table public.idee_notes
 enable row level security;
-
-
 drop policy if exists
 "idee_notes_select_own"
 on public.idee_notes;
-
 create policy
 "idee_notes_select_own"
 on public.idee_notes
@@ -28,12 +25,9 @@ to authenticated
 using (
   utilisateur_id = auth.uid()
 );
-
-
 drop policy if exists
 "idee_notes_insert_own"
 on public.idee_notes;
-
 create policy
 "idee_notes_insert_own"
 on public.idee_notes
@@ -42,12 +36,9 @@ to authenticated
 with check (
   utilisateur_id = auth.uid()
 );
-
-
 drop policy if exists
 "idee_notes_update_own"
 on public.idee_notes;
-
 create policy
 "idee_notes_update_own"
 on public.idee_notes
@@ -59,12 +50,9 @@ using (
 with check (
   utilisateur_id = auth.uid()
 );
-
-
 drop policy if exists
 "idee_notes_delete_own"
 on public.idee_notes;
-
 create policy
 "idee_notes_delete_own"
 on public.idee_notes
@@ -73,25 +61,18 @@ to authenticated
 using (
   utilisateur_id = auth.uid()
 );
-
-
 grant select, insert, update, delete
 on table public.idee_notes
 to authenticated;
-
-
 -- ------------------------------------------------------------
 -- IDEE_HISTORIQUE
 -- ------------------------------------------------------------
 
 alter table public.idee_historique
 enable row level security;
-
-
 drop policy if exists
 "idee_historique_select_own"
 on public.idee_historique;
-
 create policy
 "idee_historique_select_own"
 on public.idee_historique
@@ -100,12 +81,9 @@ to authenticated
 using (
   utilisateur_id = auth.uid()
 );
-
-
 drop policy if exists
 "idee_historique_insert_own"
 on public.idee_historique;
-
 create policy
 "idee_historique_insert_own"
 on public.idee_historique
@@ -114,12 +92,9 @@ to authenticated
 with check (
   utilisateur_id = auth.uid()
 );
-
-
 drop policy if exists
 "idee_historique_update_own"
 on public.idee_historique;
-
 create policy
 "idee_historique_update_own"
 on public.idee_historique
@@ -131,12 +106,9 @@ using (
 with check (
   utilisateur_id = auth.uid()
 );
-
-
 drop policy if exists
 "idee_historique_delete_own"
 on public.idee_historique;
-
 create policy
 "idee_historique_delete_own"
 on public.idee_historique
@@ -145,8 +117,6 @@ to authenticated
 using (
   utilisateur_id = auth.uid()
 );
-
-
 grant select, insert, update, delete
 on table public.idee_historique
 to authenticated;

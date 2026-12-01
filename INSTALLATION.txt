@@ -1,0 +1,13 @@
+HB+ QA AGENT — INSTALLATION
+
+1. Copie le contenu de ce dossier à la racine de ton projet HB+.
+2. Dans le Terminal, à la racine de HB+ :
+   node install-qa.mjs
+   npm install
+   npx playwright install chromium
+3. Lance :
+   npm run test:hbplus
+4. Rapport :
+   npm run qa:report
+
+IMPORTANT : le build n'a pas pu être revalidé dans l'environnement Linux de génération parce que le ZIP fourni contient des node_modules macOS et il manque donc le binding natif Linux de Rolldown. Ce n'est pas un verdict d'échec de HB+. Sur ton Mac, `npm install` remettra les dépendances natives adaptées.

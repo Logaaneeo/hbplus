@@ -21,45 +21,45 @@
   --hb-shadow-float: 0 18px 50px rgba(28, 24, 18, 0.08);
 
   /* =========================================================
-     HB+ — SYSTÈME TYPOGRAPHIQUE
+     HB+ - SYSTÈME TYPOGRAPHIQUE
      ========================================================= */
 
-  /* T1 — Hero / grandes phrases */
+  /* T1 - Hero / grandes phrases */
   --hb-font-t1:
     "DM Serif Display",
     Georgia,
     "Times New Roman",
     serif;
 
-  /* T2 — Titres de page */
+  /* T2 - Titres de page */
   --hb-font-t2:
     "Manrope",
     Inter,
     system-ui,
     sans-serif;
 
-  /* T3 — Titres de modules */
+  /* T3 - Titres de modules */
   --hb-font-t3:
     "Instrument Serif",
     Georgia,
     "Times New Roman",
     serif;
 
-  /* T4 — Titres de cartes */
+  /* T4 - Titres de cartes */
   --hb-font-t4:
     "Manrope",
     Inter,
     system-ui,
     sans-serif;
 
-  /* T5 — Kickers / eyebrows / labels */
+  /* T5 - Kickers / eyebrows / labels */
   --hb-font-t5:
     "Space Grotesk",
     Inter,
     system-ui,
     sans-serif;
 
-  /* T6 à T10 — interface et lecture */
+  /* T6 à T10 - interface et lecture */
   --hb-font-body:
     "Inter",
     system-ui,

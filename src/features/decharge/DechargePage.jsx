@@ -1,8 +1,10 @@
+import { lierIdeeEtSynchroniserProjet } from '../../services/projectProgressService.js'
 import { useEffect, useRef, useState } from 'react'
 import {
   sauvegarderIdee,
   sauvegarderMemoireBrain,
   getProjets,
+  modifierTop3AvecHistorique,
 } from '../../db.js'
 import { analyserTexte, scoreSur10 } from '../../utils/scoring5S.js'
 import BrainSketch from '../../components/sketches/Brain.jsx'
@@ -13,7 +15,17 @@ import { creerDecision } from '../../services/hbplusIntelligence.js'
 import DecisionFlow from '../decisions/DecisionFlow.jsx'
 import EventSuggestionModal from '../planning/EventSuggestionModal.jsx'
 import { analyserDechargeAvecBrain } from '../../services/brain/dechargeService.js'
-
+import {
+  routerElementCommercialDepuisDecharge,
+  resolveCommercialCalendarConflict,
+} from '../../services/commercialOrchestrationService.js'
+import {
+  addCRMInteraction,
+} from '../crm/crmService.js'
+import MobileDechargeView from '../mobile/MobileDechargeView.jsx'
+import {
+  consommerDechargeDemoAnonyme,
+} from '../../services/anonymousDemoService.js'
 const STORAGE_KEY = 'hbplus_decharge_session'
 
 const TYPES = [
@@ -280,7 +292,12 @@ function TopCard({
 
 
 // ── Page principale ──────────────────────────────────────────────
-export default function DechargePage({ user, onFinish, onNavigate }) {
+export default function DechargePage({
+  user,
+  onFinish,
+  onNavigate,
+  mobile = false,
+}) {
   const prenom = user?.user_metadata?.prenom || user?.email?.split('@')[0] || 'toi'
 
   const [etape, setEtape] = useState(1)
@@ -307,6 +324,20 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
       return null
     }
   })
+
+  /*
+   * Identité persistante de cette Décharge.
+   *
+   * Elle reste stable pendant toute la capture, y compris
+   * après une reprise depuis localStorage.
+   *
+   * Elle servira ensuite à donner une provenance durable
+   * aux objets métier créés depuis cette Décharge.
+   */
+  const captureIdRef = useRef(
+    sessionSauvee?.captureId ||
+    crypto.randomUUID()
+  )
 
   const [showReprise, setShowReprise] = useState(
     () => Boolean(sessionSauvee)
@@ -355,6 +386,16 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
   const informationsDetecteesAvantTunnelRef = useRef([])
 
   /*
+   * Éléments commerciaux détectés dès l'entrée.
+   *
+   * Ils ne doivent pas être absorbés par les circuits
+   * génériques (événement, information, décision, etc.).
+   *
+   * Décharge → Brain → CRM
+   */
+  const commerciauxDetectesAvantTunnelRef = useRef([])
+
+  /*
    * Événements détectés dès l'entrée de la Décharge.
    *
    * Ils sont volontairement hors :
@@ -367,6 +408,151 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
     evenementsDetectesAvantTunnel,
     setEvenementsDetectesAvantTunnel,
   ] = useState([])
+
+  const [
+    resultatsCommerciaux,
+    setResultatsCommerciaux,
+  ] = useState([])
+
+  /*
+   * Rendez-vous commercial suspendu lorsque son créneau
+   * chevauche déjà un élément du Planning.
+   */
+  const [
+    calendarConflictActive,
+    setCalendarConflictActive,
+  ] = useState(null)
+
+  const [
+    calendarConflictQueue,
+    setCalendarConflictQueue,
+  ] = useState([])
+
+  const [
+    calendarConflictDraft,
+    setCalendarConflictDraft,
+  ] = useState({
+    date: '',
+    time: '',
+  })
+
+  const [
+    calendarConflictSaving,
+    setCalendarConflictSaving,
+  ] = useState(false)
+
+  const [
+    calendarConflictError,
+    setCalendarConflictError,
+  ] = useState(null)
+
+  /*
+   * Une pensée utilisateur peut produire plusieurs faits Brain
+   * et donc plusieurs opérations métier.
+   *
+   * L'orchestration conserve tous ces résultats.
+   * L'interface, elle, restitue une seule carte par pensée
+   * originale afin de respecter :
+   *
+   * 1 pensée déchargée = 1 résultat visible.
+   */
+  const resultatsCommerciauxVisibles =
+    Array.from(
+      resultatsCommerciaux.reduce(
+        (groupes, resultat) => {
+          const cle =
+            String(
+              resultat?.texte ||
+              ''
+            )
+              .trim()
+              .toLocaleLowerCase(
+                'fr-FR'
+              ) ||
+            `commercial-${groupes.size}`
+
+          const existant =
+            groupes.get(cle)
+
+          if (!existant) {
+            groupes.set(
+              cle,
+              resultat
+            )
+
+            return groupes
+          }
+
+          groupes.set(
+            cle,
+            {
+              ...existant,
+
+              contactName:
+                existant.contactName ||
+                resultat.contactName ||
+                null,
+
+              prestation:
+                existant.prestation ||
+                resultat.prestation ||
+                null,
+
+              montant:
+                existant.montant ||
+                resultat.montant ||
+                null,
+
+              qualification:
+                existant.qualification ||
+                resultat.qualification ||
+                null,
+
+              date:
+                existant.date ||
+                resultat.date ||
+                null,
+
+              heure:
+                existant.heure ||
+                resultat.heure ||
+                null,
+
+              meeting:
+                existant.meeting ||
+                resultat.meeting ||
+                null,
+
+              calendarConflict:
+                Boolean(
+                  existant.calendarConflict ||
+                  resultat.calendarConflict
+                ),
+
+              calendarConflicts: [
+                ...(
+                  existant.calendarConflicts ||
+                  []
+                ),
+                ...(
+                  resultat.calendarConflicts ||
+                  []
+                ),
+              ],
+
+              pendingMeeting:
+                existant.pendingMeeting ||
+                resultat.pendingMeeting ||
+                null,
+            }
+          )
+
+          return groupes
+        },
+        new Map()
+      )
+      .values()
+    )
 
   // ── Séquence de soulagement avant le CTA (étape Sélectionner) ──
   // settling : les cartes finissent leur montée, silence
@@ -510,7 +696,14 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
   }
 
   function saveSession(payload) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...payload, updatedAt: new Date().toISOString() }))
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...payload,
+        captureId: captureIdRef.current,
+        updatedAt: new Date().toISOString(),
+      })
+    )
   }
 
   function updateText(value) { setTexte(value); saveSession({ etape: 1, texte: value }) }
@@ -524,21 +717,25 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
   function abandonnerSession() {
     localStorage.removeItem(STORAGE_KEY)
+    captureIdRef.current = crypto.randomUUID()
     setTexte(''); setSessionSauvee(null); setShowReprise(false)
   }
 
   async function analyserEtape1() {
     if (!texte.trim()) return
 
+
     setSaving(true)
 
     try {
+
       /*
        * Base locale :
        * sert uniquement de filet de sécurité.
        */
       const baseIdeas =
         createIdeasFromText(texte)
+
 
       let analysesBrain = null
 
@@ -598,7 +795,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
                 })
               ),
           })
-      } catch (error) {
+} catch (error) {
         console.warn(
           '[HB+] Brain indisponible à l’entrée de la Décharge :',
           error
@@ -631,34 +828,214 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
       const preoccupationsTrouvees = []
       const informationsTrouvees = []
 
+      /*
+       * Nouvelle Décharge :
+       * on repart avec un buffer commercial vide.
+       */
+      commerciauxDetectesAvantTunnelRef.current = []
+      setResultatsCommerciaux([])
+
       baseIdeas.forEach(
         (idea, index) => {
-          const brain =
-            trouverAnalyseBrain(
-              idea,
-              analysesBrain,
-              index
+          /*
+           * Une pensée peut désormais contenir plusieurs faits
+           * autonomes compris par Brain.
+           *
+           * Exemple :
+           * - faire un devis ;
+           * - rendez-vous demain à 14h.
+           *
+           * Tous les éléments Brain correspondant à la pensée
+           * doivent traverser le routeur. Aucun fait ne doit être
+           * perdu simplement parce qu'il partage la même phrase.
+           */
+          const cible =
+            normaliserPourCorrespondance(
+              idea.texte
             )
 
-          if (!brain) {
+          /*
+           * Chaque fait Brain conserve son index dans la réponse
+           * originale.
+           *
+           * Cet index n'est pas une identité métier globale.
+           * Associé à captureId + sourceThoughtId, il permet en
+           * revanche d'identifier durablement deux faits distincts
+           * issus de la même analyse de Décharge.
+           */
+          const analysesCorrespondantes =
+            Array.isArray(analysesBrain)
+              ? analysesBrain
+                  .map(
+                    (
+                      analyse,
+                      brainElementIndex
+                    ) => ({
+                      brain:
+                        analyse,
+                      brainElementIndex,
+                    })
+                  )
+                  .filter(
+                    ({
+                      brain: analyse,
+                    }) => {
+                      const original =
+                        analyse?.texte_original ||
+                        analyse?.texte ||
+                        ''
+
+                      return (
+                        normaliserPourCorrespondance(
+                          original
+                        ) === cible
+                      )
+                    }
+                  )
+              : []
+
+          /*
+           * Compatibilité avec l'ancien contrat Brain :
+           * si aucune correspondance textuelle n'est disponible,
+           * on conserve le fallback historique.
+           */
+          const analyseFallback =
+            analysesCorrespondantes.length === 0
+              ? trouverAnalyseBrain(
+                  idea,
+                  analysesBrain,
+                  index
+                )
+              : null
+
+          const fallbackBrainElementIndex =
+            analyseFallback &&
+            Array.isArray(analysesBrain)
+              ? analysesBrain.indexOf(
+                  analyseFallback
+                )
+              : -1
+
+          const analysesPourIdea =
+            analysesCorrespondantes.length > 0
+              ? analysesCorrespondantes
+              : analyseFallback
+                ? [
+                    {
+                      brain:
+                        analyseFallback,
+                      brainElementIndex:
+                        fallbackBrainElementIndex >= 0
+                          ? fallbackBrainElementIndex
+                          : index,
+                    },
+                  ]
+                : []
+
+          if (analysesPourIdea.length === 0) {
             ideesPourTunnel.push(idea)
             return
           }
 
+          analysesPourIdea.forEach(({
+            brain,
+            brainElementIndex,
+          }) => {
           const typeBrain =
             String(brain.type || '')
               .toLowerCase()
               .trim()
 
+
           /*
            * ==================================================
-           * INFORMATION — MÉMOIRE BRAIN
+           * PRIORITÉ COMMERCIALE
+           * ==================================================
+           *
+           * Une information commerciale appartient d'abord
+           * au CRM, quelle que soit sa forme linguistique :
+           * événement, information, décision, tâche, etc.
+           *
+           * Elle est conservée temporairement ici puis
+           * exécutée lors de la validation finale.
+           *
+           * Elle ne doit donc PAS entrer directement dans :
+           * - Planning
+           * - Banque à idées
+           * - TOP 3
+           * - Mémoire informationnelle
+           */
+          if (
+            brain?.commercial_detecte === true
+          ) {
+            const sphere =
+              sphereHBDepuisBrain(
+                brain.sphere
+              )
+
+            commerciauxDetectesAvantTunnelRef.current.push({
+              /*
+               * Tous les faits Brain issus de cette même pensée
+               * partagent l'identité de l'idea source.
+               *
+               * Cette identité ne sert qu'à corréler les opérations
+               * pendant CETTE exécution de Décharge.
+               */
+              sourceThoughtId:
+                idea.id,
+
+              /*
+               * Identité du fait dans la réponse Brain originale.
+               * Elle sera combinée avec l'identité persistante
+               * de la Décharge avant toute écriture crm_actions.
+               */
+              brainElementIndex,
+
+              idea: {
+                ...idea,
+
+                sphere,
+
+                _destinationBrain:
+                  'commercial',
+
+                _brainType:
+                  typeBrain || null,
+
+                _brainDate:
+                  brain.date ||
+                  null,
+
+                _brainHeure:
+                  brain.heure ||
+                  null,
+
+                _brainDeadline:
+                  brain.deadline ||
+                  null,
+
+                _brain:
+                  brain,
+              },
+
+              brain,
+            })
+
+            return
+          }
+
+          /*
+           * ==================================================
+           * INFORMATION - MÉMOIRE BRAIN
            * ==================================================
            *
            * Une information est utile à retenir,
            * mais n'est ni une idée ni une tâche.
            */
-          if (typeBrain === 'information') {
+          if (
+            typeBrain === 'information' &&
+            brain?.commercial_detecte !== true
+          ) {
             const sphere =
               sphereHBDepuisBrain(
                 brain.sphere
@@ -682,7 +1059,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
           /*
            * ==================================================
-           * PRÉOCCUPATION — SOMMEIL
+           * PRÉOCCUPATION - SOMMEIL
            * ==================================================
            *
            * Les préoccupations auront leur propre module.
@@ -936,8 +1313,362 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
               brain.deadline ||
               null,
           })
+          })
         }
       )
+
+      /*
+       * ==================================================
+       * EXÉCUTION COMMERCIALE IMMÉDIATE
+       * ==================================================
+       *
+       * Les éléments commerciaux ont déjà été identifiés
+       * par Brain pendant le classement ci-dessus.
+       *
+       * On les exécute maintenant, AVANT l'écran Séparer.
+       *
+       * Résultat :
+       * - l'utilisatrice voit immédiatement ce que Brain
+       *   a réellement pris en charge ;
+       * - le CRM reste la source de vérité commerciale ;
+       * - aucun élément CRM traité ne rentre dans le TOP 3 ;
+       * - si le CRM ne peut pas résoudre l'élément,
+       *   celui-ci revient dans le tunnel classique afin
+       *   de ne jamais perdre une pensée.
+       */
+      const resultatsCommerciauxTrouves = []
+      const commerciauxNonResolus = []
+      const conflitsCalendrierTrouves = []
+
+      /*
+       * Corrélation éphémère :
+       *
+       * sourceThoughtId → opportunityId
+       *
+       * Elle permet à plusieurs faits Brain issus d'une même
+       * pensée de converger vers la même affaire SANS considérer
+       * que toutes les affaires d'un même contact sont identiques.
+       *
+       * Cette Map disparaît à la fin de cette exécution.
+       */
+      const opportunitesParPensee =
+        new Map()
+
+      for (
+        const elementCommercial
+        of commerciauxDetectesAvantTunnelRef.current
+      ) {
+        const idea =
+          elementCommercial?.idea
+
+        if (!idea) continue
+
+        const sourceThoughtId =
+          elementCommercial?.sourceThoughtId ??
+          idea?.id ??
+          null
+
+        const correlatedOpportunityId =
+          sourceThoughtId != null
+            ? (
+                opportunitesParPensee.get(
+                  sourceThoughtId
+                ) || null
+              )
+            : null
+
+        /*
+         * Provenance durable de la pensée Décharge.
+         *
+         * Plusieurs faits Brain peuvent partager sourceId,
+         * mais chaque fait possède sa propre clé idempotente.
+         */
+        const commercialSourceId =
+          sourceThoughtId != null
+            ? `${captureIdRef.current}:${sourceThoughtId}`
+            : null
+
+        const brainElementIndex =
+          Number.isInteger(
+            elementCommercial?.brainElementIndex
+          )
+            ? elementCommercial.brainElementIndex
+            : null
+
+        const actionIdempotencyKey =
+          commercialSourceId != null &&
+          brainElementIndex != null
+            ? [
+                'decharge',
+                'crm-action',
+                commercialSourceId,
+                brainElementIndex,
+              ].join(':')
+            : null
+
+        let handled = false
+
+        try {
+          const resultatCommercial =
+            await routerElementCommercialDepuisDecharge({
+              idea,
+              utilisateurId: user.id,
+
+              /*
+               * Une opportunité corrélée n'existe que si un fait
+               * précédent de CETTE pensée l'a déjà créée/résolue.
+               */
+              correlatedOpportunityId,
+
+              /*
+               * Identité technique du fait Brain.
+               *
+               * Le routeur ne décide pas de cette identité :
+               * il la reçoit de la Décharge et la transmet au
+               * registre crm_actions si une action explicite
+               * doit réellement être persistée.
+               */
+              sourceType:
+                'decharge',
+
+              sourceId:
+                commercialSourceId,
+
+              actionIdempotencyKey,
+            })
+
+          if (
+            resultatCommercial?.handled === true &&
+            sourceThoughtId != null &&
+            resultatCommercial?.opportunity?.id
+          ) {
+            opportunitesParPensee.set(
+              sourceThoughtId,
+              resultatCommercial.opportunity.id
+            )
+          }
+
+handled =
+            resultatCommercial?.handled === true
+
+          if (handled) {
+            const opportunityId =
+              resultatCommercial?.opportunity?.id ||
+              correlatedOpportunityId ||
+              null
+
+            if (
+              opportunityId &&
+              sourceThoughtId != null
+            ) {
+              await addCRMInteraction(
+                opportunityId,
+                {
+                  type: 'decharge',
+                  channel: 'Brain',
+                  summary:
+                    idea?.texte ||
+                    '',
+                  sourceType:
+                    'decharge',
+                  sourceId:
+                    `${captureIdRef.current}:${sourceThoughtId}`,
+                }
+              )
+            }
+
+            const conflictId =
+              resultatCommercial?.calendarConflict
+                ? [
+                    resultatCommercial
+                      ?.pendingMeeting
+                      ?.opportunityId,
+                    resultatCommercial
+                      ?.pendingMeeting
+                      ?.date,
+                    resultatCommercial
+                      ?.pendingMeeting
+                      ?.time,
+                  ]
+                    .filter(Boolean)
+                    .join('-')
+                : null
+
+            const resultatPourUI = {
+              texte:
+                idea?.texte ||
+                '',
+
+              contactName:
+                idea?._brain?.contact_name ||
+                resultatCommercial?.contactName ||
+                null,
+
+              qualification:
+                resultatCommercial?.qualification ||
+                resultatCommercial?.opportunity?.qualification ||
+                idea?._brain?.qualification_suggeree ||
+                null,
+
+              prestation:
+                resultatCommercial?.opportunity?.prestation ||
+                idea?._brain?.prestation_commerciale ||
+                null,
+
+              montant:
+                resultatCommercial?.opportunity?.montant ??
+                idea?._brain?.montant_commercial ??
+                null,
+
+              date:
+                idea?._brain?.date ||
+                idea?._brain?.date_evenement ||
+                idea?._brainDate ||
+                null,
+
+              heure:
+                idea?._brain?.heure ||
+                idea?._brainHeure ||
+                null,
+
+              calendarConflict:
+                resultatCommercial
+                  ?.calendarConflict === true,
+
+              calendarConflicts:
+                resultatCommercial
+                  ?.calendarConflicts ||
+                [],
+
+              pendingMeeting:
+                resultatCommercial
+                  ?.pendingMeeting ||
+                null,
+
+              meeting:
+                resultatCommercial
+                  ?.meeting ||
+                null,
+
+              conflictId,
+            }
+
+            resultatsCommerciauxTrouves.push(
+              resultatPourUI
+            )
+
+            if (
+              resultatPourUI.calendarConflict &&
+              resultatPourUI.pendingMeeting
+            ) {
+              conflitsCalendrierTrouves.push(
+                resultatPourUI
+              )
+            }
+
+            console.info(
+              '[HB+] Décharge routée vers le CRM',
+              {
+                relationId:
+                  resultatCommercial
+                    ?.relation?.id ||
+                  null,
+
+                qualification:
+                  resultatCommercial
+                    ?.qualification ||
+                  null,
+
+                created:
+                  resultatCommercial
+                    ?.created === true,
+              }
+            )
+          } else {
+            console.info(
+              '[HB+] Élément commercial non routé',
+              {
+                reason:
+                  resultatCommercial
+                    ?.reason ||
+                  'inconnu',
+
+                contactName:
+                  resultatCommercial
+                    ?.contactName ||
+                  null,
+              }
+            )
+          }
+        } catch (error) {
+          console.warn(
+            '[HB+] Routage CRM impossible - retour dans le flux HB+ :',
+            error
+          )
+        }
+
+        if (!handled) {
+          commerciauxNonResolus.push({
+            ...idea,
+
+            _destinationBrain:
+              'commercial_non_resolu',
+          })
+        }
+      }
+
+      /*
+       * Un élément commercial non résolu redevient visible
+       * dans Séparer. Brain ne prétend jamais l'avoir traité.
+       */
+      if (
+        commerciauxNonResolus.length > 0
+      ) {
+        ideesPourTunnel.push(
+          ...commerciauxNonResolus
+        )
+      }
+
+      /*
+       * Une seule mise à jour React :
+       * les cartes sont disponibles dès le rendu de l'étape 2.
+       */
+      setResultatsCommerciaux(
+        resultatsCommerciauxTrouves
+      )
+
+      if (
+        conflitsCalendrierTrouves.length > 0
+      ) {
+        const [
+          premierConflit,
+          ...autresConflits
+        ] = conflitsCalendrierTrouves
+
+        setCalendarConflictActive(
+          premierConflit
+        )
+
+        setCalendarConflictQueue(
+          autresConflits
+        )
+
+        setCalendarConflictDraft({
+          date:
+            premierConflit
+              ?.pendingMeeting
+              ?.date ||
+            '',
+          time:
+            premierConflit
+              ?.pendingMeeting
+              ?.time ||
+            '',
+        })
+
+        setCalendarConflictError(null)
+      }
+
 
       /*
        * Ces décisions sont volontairement hors
@@ -1019,6 +1750,189 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
     }
   }
 
+  function passerConflitCalendrierSuivant() {
+    const [
+      prochain,
+      ...reste
+    ] = calendarConflictQueue
+
+    if (!prochain) {
+      setCalendarConflictActive(null)
+      setCalendarConflictQueue([])
+
+      setCalendarConflictDraft({
+        date: '',
+        time: '',
+      })
+
+      setCalendarConflictError(null)
+
+      return
+    }
+
+    setCalendarConflictActive(
+      prochain
+    )
+
+    setCalendarConflictQueue(
+      reste
+    )
+
+    setCalendarConflictDraft({
+      date:
+        prochain
+          ?.pendingMeeting
+          ?.date ||
+        '',
+      time:
+        prochain
+          ?.pendingMeeting
+          ?.time ||
+        '',
+    })
+
+    setCalendarConflictError(null)
+  }
+
+
+  async function resoudreConflitCalendrier({
+    force = false,
+  } = {}) {
+    const pending =
+      calendarConflictActive
+        ?.pendingMeeting
+
+    if (!pending?.opportunityId) {
+      return
+    }
+
+    const date =
+      calendarConflictDraft.date ||
+      pending.date
+
+    const time =
+      calendarConflictDraft.time ||
+      null
+
+    if (!date) {
+      setCalendarConflictError(
+        'Choisis une date.'
+      )
+      return
+    }
+
+    setCalendarConflictSaving(true)
+    setCalendarConflictError(null)
+
+    try {
+      const resolution =
+        await resolveCommercialCalendarConflict({
+          opportunityId:
+            pending.opportunityId,
+
+          date,
+          time,
+
+          title:
+            pending.title,
+
+          durationMinutes:
+            pending.durationMinutes ||
+            60,
+
+          force,
+        })
+
+      if (
+        resolution?.calendarConflict
+      ) {
+        setCalendarConflictActive(
+          (current) => ({
+            ...current,
+
+            calendarConflict:
+              true,
+
+            calendarConflicts:
+              resolution
+                .calendarConflicts ||
+              [],
+
+            pendingMeeting:
+              resolution
+                .pendingMeeting ||
+              pending,
+          })
+        )
+
+        setCalendarConflictError(
+          'Ce nouveau créneau chevauche encore un élément de ton agenda.'
+        )
+
+        return
+      }
+
+      setResultatsCommerciaux(
+        (current) =>
+          current.map(
+            (resultat) => {
+              if (
+                resultat.conflictId !==
+                calendarConflictActive
+                  ?.conflictId
+              ) {
+                return resultat
+              }
+
+              return {
+                ...resultat,
+
+                calendarConflict:
+                  false,
+
+                calendarConflicts:
+                  [],
+
+                pendingMeeting:
+                  null,
+
+                meeting:
+                  resolution
+                    ?.meeting ||
+                  null,
+
+                date:
+                  resolution
+                    ?.meeting
+                    ?.date ||
+                  date,
+
+                heure:
+                  resolution
+                    ?.meeting
+                    ?.heure ||
+                  time,
+              }
+            }
+          )
+      )
+
+      passerConflitCalendrierSuivant()
+    } catch (error) {
+      console.error(
+        '[HB+] Arbitrage calendrier impossible',
+        error
+      )
+
+      setCalendarConflictError(
+        'Impossible d’enregistrer ce rendez-vous pour le moment.'
+      )
+    } finally {
+      setCalendarConflictSaving(false)
+    }
+  }
+
+
   // ── Changement de type : conserve la logique, ajoute la respiration silencieuse ──
   function changerType(id, type) {
     const nextIdeas = idees.map((idea) => (idea.id === id ? { ...idea, type } : idea))
@@ -1052,7 +1966,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
   // et par le bouton « Laisser HB+ recalculer mes priorités » en modification.
   /*
    * ==========================================================
-   * TOP 3 — SCORING DE LA DÉCHARGE
+   * TOP 3 - SCORING DE LA DÉCHARGE
    * ==========================================================
    *
    * Brain comprend.
@@ -1153,6 +2067,21 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
 
   async function scorerEtape2() {
+
+    /*
+     * Décharge 100 % prise en charge par Brain :
+     * aucun élément cognitif ne reste à prioriser.
+     *
+     * On termine donc directement le flux normal
+     * sans fabriquer un TOP 3 vide.
+     */
+    if (
+      idees.length === 0 &&
+      resultatsCommerciaux.length > 0
+    ) {
+      await stocker([])
+      return
+    }
 
     const ideesEnrichies =
       idees.map((idea) => {
@@ -1356,12 +2285,53 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
     if (saving) return
 
+    /*
+     * La limite de 2 Décharges concerne
+     * uniquement l'utilisateur anonyme.
+     *
+     * Une utilisatrice inscrite n'est
+     * jamais limitée ici.
+     */
+    if (user?.is_anonymous) {
+
+      try {
+
+        const autorisee =
+          await consommerDechargeDemoAnonyme()
+
+        if (!autorisee) {
+
+          window.dispatchEvent(
+            new CustomEvent(
+              'hb:demo-signup-request'
+            )
+          )
+
+          return
+        }
+
+      } catch (error) {
+
+        console.error(
+          '[HB+] Limite Décharge démo :',
+          error
+        )
+
+        window.alert(
+          "Impossible de valider la Décharge pour le moment."
+        )
+
+        return
+      }
+    }
+
     await stocker(idees)
   }
 
 
   function terminerDecharge() {
     localStorage.removeItem(STORAGE_KEY)
+    captureIdRef.current = crypto.randomUUID()
 
     setDecisionActive(null)
     setDecisionQueue([])
@@ -1369,10 +2339,10 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
     setEventQueue([])
     setFinDechargeEnAttente(false)
 
-    if (onFinish) {
-      onFinish()
-    } else if (onNavigate) {
+    if (onNavigate) {
       onNavigate('dashboard')
+    } else if (onFinish) {
+      onFinish()
     }
   }
 
@@ -1553,6 +2523,47 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
     )
   }
 
+  function confirmerProjetPourIdee(ideaId) {
+    setIdees((currentIdeas) =>
+      currentIdeas.map((idea) => {
+        if (idea.id !== ideaId) {
+          return idea
+        }
+
+        const brain = idea?._brain || {}
+
+        const projectId =
+          brain.project_relation === 'projet_existant' &&
+          Number(brain.project_confidence || 0) >= 0.72
+            ? brain.project_id
+            : null
+
+        if (projectId == null) {
+          return idea
+        }
+
+        return {
+          ...idea,
+          projet_id_confirme: projectId,
+        }
+      })
+    )
+  }
+
+  function retirerProjetPourIdee(ideaId) {
+    setIdees((currentIdeas) =>
+      currentIdeas.map((idea) =>
+        idea.id === ideaId
+          ? {
+              ...idea,
+              projet_id_confirme: null,
+            }
+          : idea
+      )
+    )
+  }
+
+
   async function stocker(ideesSource = null) {
     const source =
       Array.isArray(ideesSource)
@@ -1567,7 +2578,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
     try {
       /*
        * ========================================================
-       * STOCKAGE — RÉUTILISATION DE L'ANALYSE BRAIN
+       * STOCKAGE - RÉUTILISATION DE L'ANALYSE BRAIN
        * ========================================================
        *
        * Chaque pensée a déjà été analysée une seule fois
@@ -1868,6 +2879,13 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
        * - a_surveiller
        */
 
+      /*
+       * Les éléments commerciaux ont déjà été exécutés
+       * immédiatement après l'analyse Brain.
+       *
+       * Ils ne sont volontairement PAS retraités ici.
+       */
+
       // ── Mémoire Brain : informations ─────────────────────────
       for (
         const information
@@ -1926,8 +2944,18 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
       }
 
       // ── Flux HB+ classique ─────────────────────────────────
+      /*
+       * Correspondance entre l'ID temporaire utilisé
+       * pendant la Décharge et l'ID réel créé par Supabase.
+       *
+       * Indispensable pour synchroniser le TOP 3 après stockage.
+       */
+      const idsSupabaseParIdDecharge =
+        new Map()
+
       for (const idea of ideesNormales) {
-        await sauvegarderIdee({
+        const ideeCreee =
+          await sauvegarderIdee({
           utilisateur_id: user.id,
           texte: idea.texte,
           type: idea.type,
@@ -2029,6 +3057,97 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
             .slice(0, 10),
         })
 
+        const ligneCreee =
+          Array.isArray(ideeCreee)
+            ? ideeCreee[0]
+            : ideeCreee
+
+        if (
+          ligneCreee?.id != null &&
+          idea?.id != null
+        ) {
+          idsSupabaseParIdDecharge.set(
+            String(idea.id),
+            ligneCreee.id
+          )
+
+          /*
+           * ====================================================
+           * PROJET - LIAISON OFFICIELLE
+           * ====================================================
+           *
+           * Brain peut proposer un projet existant.
+           * L'utilisatrice doit l'avoir explicitement confirmé
+           * pendant la Décharge.
+           *
+           * La source de vérité HB+ est idees_projets :
+           * on passe donc par le service métier central afin de
+           * conserver la synchronisation du Projet.
+           */
+          if (idea.projet_id_confirme != null) {
+            const lienProjet =
+              await lierIdeeEtSynchroniserProjet(
+                ligneCreee.id,
+                idea.projet_id_confirme
+              )
+
+            if (!lienProjet) {
+              console.error(
+                '[HB+] Idée créée mais rattachement au projet impossible :',
+                {
+                  ideeId: ligneCreee.id,
+                  projetId: idea.projet_id_confirme,
+                }
+              )
+            }
+          }
+        }
+
+      }
+
+      /*
+       * ========================================================
+       * TOP 3 - SYNCHRONISATION APRES DECHARGE
+       * ========================================================
+       *
+       * selectedIds contient encore les IDs temporaires
+       * utilisés pendant le tunnel.
+       *
+       * On les traduit en véritables IDs Supabase puis on
+       * utilise LA fonction métier commune desktop/mobile.
+       */
+      const top3IdsSupabase =
+        selectedIds
+          .map((id) =>
+            idsSupabaseParIdDecharge.get(
+              String(id)
+            )
+          )
+          .filter(Boolean)
+          .slice(0, 3)
+
+      if (top3IdsSupabase.length > 0) {
+        const top3Result =
+          await modifierTop3AvecHistorique(
+            user.id,
+            top3IdsSupabase,
+            {
+              origine:
+                'decharge',
+              raison_entree:
+                'Priorité sélectionnée après une Décharge HB+.',
+              raison_sortie:
+                'TOP 3 recalculé après une nouvelle Décharge.',
+            }
+          )
+
+        if (top3Result !== null) {
+          window.dispatchEvent(
+            new CustomEvent(
+              'hb:top3-updated'
+            )
+          )
+        }
       }
 
       // ── Décisions ──────────────────────────────────────────
@@ -2061,7 +3180,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
             /*
        * ========================================================
-       * TOP 3 — CYCLE DE FOCUS
+       * TOP 3 - CYCLE DE FOCUS
        * ========================================================
        *
        * La Décharge n'est plus propriétaire du TOP 3.
@@ -2111,7 +3230,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
       /*
        * ========================================================
-       * FIN DE DÉCHARGE — ÉCRAN DE CLÔTURE
+       * FIN DE DÉCHARGE - ÉCRAN DE CLÔTURE
        * ========================================================
        *
        * Après stockage complet, on affiche l'étape 4.
@@ -2159,6 +3278,113 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
     [...autoTop3Ids]
       .sort()
       .join(',')
+  /*
+   * ==========================================================
+   * MOBILE / PWA
+   * ==========================================================
+   *
+   * Même moteur métier que le desktop.
+   * Seul le rendu change.
+   */
+  if (mobile) {
+    return (
+      <>
+        {saving && <BrainLoader />}
+
+        {showReprise && (
+          <div className="hbm-dc-overlay">
+            <div className="hbm-dc-resume">
+              <span className="hbm-dc-kicker">
+                Session en cours
+              </span>
+
+              <h2>
+                {prenom}, tu avais commencé
+                une décharge.
+              </h2>
+
+              <p>
+                Reprends là où tu t’étais arrêtée
+                ou repars de zéro.
+              </p>
+
+              <div className="hbm-dc-resume-actions">
+                <button
+                  type="button"
+                  className="hbm-dc-primary"
+                  onClick={reprendreSession}
+                >
+                  Reprendre
+                </button>
+
+                <button
+                  type="button"
+                  className="hbm-dc-secondary"
+                  onClick={abandonnerSession}
+                >
+                  Repartir de zéro
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <MobileDechargeView
+          prenom={prenom}
+          etape={etape}
+
+          texte={texte}
+          texteInterim={texteInterim}
+          nbPensees={nbPensees}
+          updateText={updateText}
+
+          microSupporte={microSupporte}
+          microActif={microActif}
+          toggleMicro={toggleMicro}
+          erreurMicro={erreurMicro}
+
+          analyserEtape1={analyserEtape1}
+          saving={saving}
+
+          idees={idees}
+          changerType={changerType}
+          changerSphere={changerSphere}
+          scorerEtape2={scorerEtape2}
+
+          selectedIds={selectedIds}
+          toggleSelection={toggleSelection}
+          revenirTop3HB={revenirTop3HB}
+          top3={top3}
+
+          validerTop3={validerTop3}
+          terminerDecharge={terminerDecharge}
+        />
+
+        {decisionActive && (
+          <DecisionFlow
+            user={user}
+            decision={decisionActive}
+            onClose={passerDecisionSuivante}
+            onDone={passerDecisionSuivante}
+          />
+        )}
+
+        {eventActive && (
+          <EventSuggestionModal
+            user={user}
+            suggestion={eventActive}
+            sphere={
+              eventActive.sphere ||
+              'pro'
+            }
+            onCreated={() => {}}
+            onClose={passerEvenementSuivant}
+          />
+        )}
+      </>
+    )
+  }
+
   return (
     <>
       {saving && <BrainLoader />}
@@ -2180,7 +3406,13 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
 
 
-      <div className="hb-decharge-tunnel-wrap">
+      <div
+        className={`hb-decharge-tunnel-wrap ${
+          mobile
+            ? 'hb-decharge-is-mobile'
+            : ''
+        }`}
+      >
         <NeuralBackground etape={etape} />
 
         <div className="hb-decharge-tunnel">
@@ -2244,7 +3476,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
             </div>
           </section>
 
-          {/* ── ÉTAPE 2 : Séparer — AVANT / APRÈS ── */}
+          {/* ── ÉTAPE 2 : Séparer - AVANT / APRÈS ── */}
           <section
             className={`hb-decharge-slide ${
               etape === 2 ? 'is-active' : ''
@@ -2256,15 +3488,26 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
               <div className="hb-decharge-slide-header hb-sep-header">
                 <p className="hb-kicker">
-                  Séparer
+                  {idees.length === 0 &&
+                  resultatsCommerciaux.length > 0
+                    ? 'Brain'
+                    : 'Séparer'}
                 </p>
 
                 <h2 className="hb-type-t3">
-                  HB+ vient de remettre de l’ordre.
+                  {idees.length === 0 &&
+                  resultatsCommerciaux.length > 0
+                    ? 'Brain a pris le relais.'
+                    : 'HB+ vient de remettre de l’ordre.'}
                 </h2>
 
                 <p>
-                  Tu avais tout en tête. Maintenant, chaque pensée a sa place.
+                  {idees.length === 0 &&
+                  resultatsCommerciaux.length > 0
+                    ? 'Tu l’as déchargé. Brain a reconnu ce qu’il pouvait gérer et l’a envoyé au bon endroit.'
+                    : resultatsCommerciaux.length > 0
+                      ? 'Tu avais tout en tête. Brain a séparé ce qui reste à toi de ce qu’il a déjà pris en charge.'
+                      : 'Tu avais tout en tête. Maintenant, chaque pensée a sa place.'}
                 </p>
               </div>
 
@@ -2272,7 +3515,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
               <div className="hb-sep-story">
 
                 {/* ==============================================
-                    AVANT — représentation de la décharge brute
+                    AVANT - représentation de la décharge brute
                     ============================================== */}
 
                 <aside
@@ -2289,7 +3532,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
                   <div className="hb-sep-before-cloud">
                     <div className="hb-sep-before-thread" />
 
-                    {idees
+                    {createIdeasFromText(texte)
                       .slice(0, 7)
                       .map((idea, index) => (
                         <div
@@ -2303,7 +3546,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
                         </div>
                       ))}
 
-                    {!idees.length && (
+                    {!texte.trim() && (
                       <div className="hb-sep-before-empty">
                         Tes pensées étaient encore toutes ensemble.
                       </div>
@@ -2335,7 +3578,7 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
 
                 {/* ==============================================
-                    APRÈS — vraie zone interactive
+                    APRÈS - vraie zone interactive
                     ============================================== */}
 
                 <div
@@ -2556,19 +3799,55 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
                                           idea?._brain?.project_confidence ||
                                           0
                                         ) >= 0.72 && (
-                                          <span
-                                            className="hb-sep-project-tag is-existing"
-                                            title={
-                                              idea?._brain?.project_reason ||
-                                              ''
-                                            }
-                                          >
-                                            Projet probable ·{' '}
-                                            {
-                                              idea?._brain?.project_title ||
-                                              'Projet existant'
-                                            }
-                                          </span>
+                                          idea?.projet_id_confirme != null ? (
+                                            <button
+                                              type="button"
+                                              className="hb-sep-project-tag is-existing is-confirmed"
+                                              title="Cliquer pour retirer le rattachement"
+                                              draggable={false}
+                                              onPointerDown={(e) =>
+                                                e.stopPropagation()
+                                              }
+                                              onClick={(e) => {
+                                                e.stopPropagation()
+                                                retirerProjetPourIdee(
+                                                  idea.id
+                                                )
+                                              }}
+                                            >
+                                              ✓{' '}
+                                              {
+                                                idea?._brain?.project_title ||
+                                                'Projet existant'
+                                              }
+                                            </button>
+                                          ) : (
+                                            <button
+                                              type="button"
+                                              className="hb-sep-project-tag is-existing"
+                                              title={
+                                                idea?._brain?.project_reason ||
+                                                'Associer cette pensée au projet'
+                                              }
+                                              draggable={false}
+                                              onPointerDown={(e) =>
+                                                e.stopPropagation()
+                                              }
+                                              onClick={(e) => {
+                                                e.stopPropagation()
+                                                confirmerProjetPourIdee(
+                                                  idea.id
+                                                )
+                                              }}
+                                            >
+                                              Associer à «{' '}
+                                              {
+                                                idea?._brain?.project_title ||
+                                                'Projet existant'
+                                              }
+                                              {' '}»
+                                            </button>
+                                          )
                                         )}
 
                                       {idea?._brain?.project_relation ===
@@ -2639,6 +3918,160 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
                       )
                     })}
 
+
+                    {resultatsCommerciaux.length > 0 && (
+                      <div
+                        className="hb-sep-col hb-sep-col-brain"
+                      >
+                        <div
+                          className="hb-sep-nebula"
+                        />
+
+                        <div
+                          className="hb-sep-ring"
+                        />
+
+                        <div className="hb-sep-col-header">
+
+                          <div
+                            className="hb-sep-col-label"
+                            style={{
+                              color:
+                                'var(--hb-accent, #7a24b8)',
+                            }}
+                          >
+                            Pris en charge par Brain
+                          </div>
+
+                          <div className="hb-sep-col-count">
+                            {sepCountLabel(
+                              resultatsCommerciauxVisibles.length
+                            )}
+                          </div>
+
+                        </div>
+
+
+                        <div className="hb-sep-col-body">
+
+                          {resultatsCommerciauxVisibles.map(
+                            (resultat, index) => {
+
+                              const qualificationLabel =
+                                ({
+                                  a_contacter:
+                                    'À prospecter',
+
+                                  prospecter:
+                                    'À prospecter',
+
+                                  devis:
+                                    'Devis',
+
+                                  a_relancer:
+                                    'À relancer',
+
+                                  a_planifier:
+                                    'À planifier',
+
+                                  planifie:
+                                    'Planifié',
+
+                                  termine:
+                                    'Terminé',
+
+                                  archive:
+                                    'Archivé',
+                                })[
+                                  resultat.qualification
+                                ] ||
+                                resultat.qualification ||
+                                'CRM'
+
+                              const montantLabel =
+                                resultat.montant != null &&
+                                Number(
+                                  resultat.montant
+                                ) > 0
+                                  ? Number(
+                                      resultat.montant
+                                    ).toLocaleString(
+                                      'fr-FR',
+                                      {
+                                        style:
+                                          'currency',
+                                        currency:
+                                          'EUR',
+                                        maximumFractionDigits:
+                                          2,
+                                      }
+                                    )
+                                  : null
+
+                              const titre =
+                                [
+                                  resultat.contactName,
+                                  resultat.prestation,
+                                  montantLabel,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ') ||
+                                resultat.texte ||
+                                'Élément commercial'
+
+                              return (
+                                <div
+                                  key={`brain-commercial-${index}`}
+                                  className="hb-sep-card"
+                                >
+                                  <span
+                                    className="hb-sep-card-dot"
+                                    style={{
+                                      background:
+                                        'var(--hb-accent, #7a24b8)',
+                                    }}
+                                  />
+
+                                  <div className="hb-sep-card-content">
+
+                                    <span className="hb-sep-card-text">
+                                      {titre}
+                                    </span>
+
+                                    <span className="hb-sep-project-tag is-existing">
+                                      CRM →{' '}
+                                      {
+                                        qualificationLabel
+                                      }
+                                    </span>
+
+                                    {(resultat.date ||
+                                      resultat.heure) && (
+                                      <span className="hb-sep-card-text">
+                                        {[
+                                          resultat.date,
+                                          resultat.heure,
+                                        ]
+                                          .filter(
+                                            Boolean
+                                          )
+                                          .join(
+                                            ' · '
+                                          )}
+                                      </span>
+                                    )}
+
+                                  </div>
+
+                                </div>
+                              )
+                            }
+                          )}
+
+                        </div>
+                      </div>
+                    )}
+
                   </div>
                 </div>
 
@@ -2649,10 +4082,17 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
                 <span>✦</span>
 
                 <p>
-                  Une pensée n’est pas au bon endroit ?
-                  <strong>
-                    {' '}Glisse-la simplement.
-                  </strong>
+                  {idees.length === 0 &&
+                  resultatsCommerciaux.length > 0
+                    ? 'Brain a déjà pris en charge tout ce qu’il pouvait exécuter ici.'
+                    : (
+                      <>
+                        Une pensée n’est pas au bon endroit ?
+                        <strong>
+                          {' '}Glisse-la simplement.
+                        </strong>
+                      </>
+                    )}
                 </p>
               </div>
 
@@ -2674,7 +4114,10 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
                 variant="primary"
                 onClick={scorerEtape2}
               >
-                Continuer vers la suite →
+                {idees.length === 0 &&
+                resultatsCommerciaux.length > 0
+                  ? 'Terminer ma décharge →'
+                  : 'Continuer vers la suite →'}
               </Button>
 
             </div>
@@ -2912,12 +4355,18 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
                   }
                   disabled={
                     saving ||
-                    selectedIds.length === 0
+                    (
+                      selectedIds.length === 0 &&
+                      resultatsCommerciaux.length === 0
+                    )
                   }
                 >
                   {saving
                     ? 'Enregistrement...'
-                    : 'Valider mon TOP 3 →'}
+                    : selectedIds.length === 0 &&
+                      resultatsCommerciaux.length > 0
+                      ? 'Terminer ma décharge →'
+                      : 'Valider mon TOP 3 →'}
                 </Button>
 
 
@@ -2962,8 +4411,99 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
               <p className="hb-kicker">Clarté obtenue</p>
               <h1 className="hb-type-t1">{prenom}, ton esprit est libéré.</h1>
               <p className="hb-success-sub">
-                {ideesGardees.length} pensée{ideesGardees.length > 1 ? 's' : ''} stockée{ideesGardees.length > 1 ? 's' : ''} · Tu sais maintenant où concentrer ton énergie.
+                {resultatsCommerciaux.length > 0
+                  ? `Brain a pris le relais sur ${resultatsCommerciauxVisibles.length} élément${resultatsCommerciauxVisibles.length > 1 ? 's' : ''}.`
+                  : `${ideesGardees.length} pensée${ideesGardees.length > 1 ? 's' : ''} stockée${ideesGardees.length > 1 ? 's' : ''} · Tu sais maintenant où concentrer ton énergie.`}
               </p>
+
+              {resultatsCommerciaux.length > 0 && (
+                <div
+                  style={{
+                    width: 'min(620px, 100%)',
+                    margin: '24px auto 8px',
+                    display: 'grid',
+                    gap: '12px',
+                    textAlign: 'left',
+                  }}
+                >
+                  {resultatsCommerciauxVisibles.map(
+                    (resultat, index) => {
+                      const montant =
+                        Number(resultat.montant || 0) > 0
+                          ? new Intl.NumberFormat(
+                              'fr-FR',
+                              {
+                                style: 'currency',
+                                currency: 'EUR',
+                                maximumFractionDigits: 0,
+                              }
+                            ).format(
+                              Number(resultat.montant)
+                            )
+                          : null
+
+                      const qualificationLabels = {
+                        a_contacter: 'À prospecter',
+                        prospecter: 'À prospecter',
+                        devis: 'Devis',
+                        a_relancer: 'À relancer',
+                        a_planifier: 'À planifier',
+                        planifie: 'Planifié',
+                        termine: 'Terminé',
+                        archive: 'Archivé',
+                      }
+
+                      const titre = [
+                        resultat.contactName,
+                        resultat.prestation,
+                        montant,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')
+
+                      return (
+                        <article
+                          key={`${resultat.texte}-${index}`}
+                          style={{
+                            padding: '16px 18px',
+                            borderRadius: '18px',
+                            border:
+                              '1px solid rgba(122, 36, 184, .14)',
+                            background:
+                              'rgba(122, 36, 184, .055)',
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontWeight: 700,
+                              lineHeight: 1.35,
+                            }}
+                          >
+                            {titre || resultat.texte}
+                          </div>
+
+                          <div
+                            style={{
+                              marginTop: '7px',
+                              fontSize: '.82rem',
+                              fontWeight: 800,
+                              color:
+                                'var(--hb-accent, #7a24b8)',
+                            }}
+                          >
+                            CRM →{' '}
+                            {qualificationLabels[
+                              resultat.qualification
+                            ] ||
+                              resultat.qualification ||
+                              'Mis à jour'}
+                          </div>
+                        </article>
+                      )
+                    }
+                  )}
+                </div>
+              )}
 
               <div className="hb-success-actions">
                 <Button variant="primary" onClick={() => { if (onFinish) { onFinish() } else if (onNavigate) { onNavigate('dashboard') } }}>
@@ -2975,6 +4515,261 @@ export default function DechargePage({ user, onFinish, onNavigate }) {
 
         </div>
       
+      {calendarConflictActive && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Conflit dans le planning"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1200,
+            display: 'grid',
+            placeItems: 'center',
+            padding: '24px',
+            background:
+              'rgba(24, 16, 32, .42)',
+            backdropFilter:
+              'blur(8px)',
+          }}
+        >
+          <div
+            style={{
+              width:
+                'min(500px, 100%)',
+              borderRadius:
+                '24px',
+              padding:
+                '24px',
+              background:
+                'rgba(255,255,255,.98)',
+              boxShadow:
+                '0 24px 80px rgba(31,18,42,.22)',
+              border:
+                '1px solid rgba(122,36,184,.12)',
+            }}
+          >
+            <p
+              style={{
+                margin: '0 0 8px',
+                fontSize: '.78rem',
+                fontWeight: 800,
+                letterSpacing: '.08em',
+                textTransform: 'uppercase',
+                color:
+                  'var(--hb-accent, #7a24b8)',
+              }}
+            >
+              Planning
+            </p>
+
+            <h2
+              style={{
+                margin: '0 0 10px',
+                fontSize: '1.35rem',
+                lineHeight: 1.25,
+              }}
+            >
+              Tu as déjà quelque chose dans ton agenda à ce moment-là.
+            </h2>
+
+            <p
+              style={{
+                margin: '0 0 20px',
+                opacity: .72,
+                lineHeight: 1.5,
+              }}
+            >
+              Garde ce créneau si c’est volontaire,
+              ou choisis-en un autre.
+            </p>
+
+            {calendarConflictActive
+              .calendarConflicts
+              ?.length > 0 && (
+                <div
+                  style={{
+                    display: 'grid',
+                    gap: '8px',
+                    marginBottom: '18px',
+                  }}
+                >
+                  {calendarConflictActive
+                    .calendarConflicts
+                    .slice(0, 3)
+                    .map((conflict) => (
+                      <div
+                        key={conflict.id}
+                        style={{
+                          padding: '11px 13px',
+                          borderRadius: '12px',
+                          background:
+                            'rgba(122,36,184,.06)',
+                          fontSize: '.88rem',
+                        }}
+                      >
+                        <strong>
+                          {String(
+                            conflict.heure ||
+                            ''
+                          ).slice(0, 5) ||
+                            'Horaire non précisé'}
+                        </strong>
+
+                        {' · '}
+
+                        {conflict.titre ||
+                          'Événement'}
+                      </div>
+                    ))}
+                </div>
+              )}
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns:
+                  '1fr 1fr',
+                gap: '12px',
+                marginBottom: '16px',
+              }}
+            >
+              <label
+                style={{
+                  display: 'grid',
+                  gap: '6px',
+                  fontSize: '.82rem',
+                  fontWeight: 700,
+                }}
+              >
+                Date
+
+                <input
+                  type="date"
+                  value={
+                    calendarConflictDraft.date
+                  }
+                  onChange={(event) =>
+                    setCalendarConflictDraft(
+                      (current) => ({
+                        ...current,
+                        date:
+                          event.target.value,
+                      })
+                    )
+                  }
+                  style={{
+                    minHeight: '44px',
+                    borderRadius: '12px',
+                    border:
+                      '1px solid rgba(31,18,42,.14)',
+                    padding: '0 12px',
+                    font: 'inherit',
+                  }}
+                />
+              </label>
+
+              <label
+                style={{
+                  display: 'grid',
+                  gap: '6px',
+                  fontSize: '.82rem',
+                  fontWeight: 700,
+                }}
+              >
+                Heure
+
+                <input
+                  type="time"
+                  value={
+                    calendarConflictDraft.time
+                  }
+                  onChange={(event) =>
+                    setCalendarConflictDraft(
+                      (current) => ({
+                        ...current,
+                        time:
+                          event.target.value,
+                      })
+                    )
+                  }
+                  style={{
+                    minHeight: '44px',
+                    borderRadius: '12px',
+                    border:
+                      '1px solid rgba(31,18,42,.14)',
+                    padding: '0 12px',
+                    font: 'inherit',
+                  }}
+                />
+              </label>
+            </div>
+
+            {calendarConflictError && (
+              <p
+                style={{
+                  margin: '0 0 14px',
+                  fontSize: '.85rem',
+                  fontWeight: 700,
+                }}
+              >
+                {calendarConflictError}
+              </p>
+            )}
+
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '10px',
+                justifyContent: 'flex-end',
+              }}
+            >
+              <button
+                type="button"
+                disabled={
+                  calendarConflictSaving
+                }
+                onClick={() =>
+                  resoudreConflitCalendrier({
+                    force: true,
+                  })
+                }
+                style={{
+                  minHeight: '44px',
+                  padding: '0 16px',
+                  borderRadius: '12px',
+                  border:
+                    '1px solid rgba(122,36,184,.18)',
+                  background: 'transparent',
+                  font: 'inherit',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                }}
+              >
+                Je sais
+              </button>
+
+              <Button
+                variant="primary"
+                disabled={
+                  calendarConflictSaving
+                }
+                onClick={() =>
+                  resoudreConflitCalendrier({
+                    force: false,
+                  })
+                }
+              >
+                {calendarConflictSaving
+                  ? 'Enregistrement...'
+                  : 'Modifier'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {decisionActive && (
         <DecisionFlow
           user={user}

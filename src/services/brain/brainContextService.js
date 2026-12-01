@@ -45,6 +45,36 @@ function joursAvant(date) {
   )
 }
 
+function nettoyerObjectifEntreprise(objectif) {
+  return {
+    id:
+      objectif?.id ?? null,
+
+    titre:
+      objectif?.titre ||
+      objectif?.nom ||
+      objectif?.objectif ||
+      '',
+
+    description:
+      objectif?.description ||
+      null,
+
+    statut:
+      objectif?.statut ||
+      null,
+
+    principal:
+      objectif?.principal === true,
+
+    deadline:
+      objectif?.deadline ||
+      objectif?.date_cible ||
+      null,
+  }
+}
+
+
 function nettoyerIdee(idee) {
   return {
     id: idee.id,
@@ -94,13 +124,25 @@ function nettoyerProjet(
   projet,
   elements = []
 ) {
+  /*
+   * MINIMISATION DONNEES BRAIN
+   *
+   * Brain n'a pas besoin de recevoir l'intégralité
+   * de l'historique opérationnel d'un projet.
+   *
+   * On conserve uniquement les éléments actifs
+   * et on limite leur nombre.
+   */
   const elementsPropres =
-    (elements || []).map(nettoyerIdee)
+    (elements || [])
+      .filter(
+        (item) => !estTermine(item)
+      )
+      .map(nettoyerIdee)
+      .slice(0, 15)
 
   const actifs =
-    elementsPropres.filter(
-      (item) => !estTermine(item)
-    )
+    elementsPropres
 
   const bloques =
     actifs.filter(estEnAttente)
@@ -328,10 +370,18 @@ export async function construireContexteBrain(
           .slice(0, 12),
 
       objectif_principal:
-        objectifPrincipal,
+        objectifPrincipal
+          ? nettoyerObjectifEntreprise(
+              objectifPrincipal
+            )
+          : null,
 
       objectifs_entreprise:
-        objectifsActifs,
+        objectifsActifs
+          .map(
+            nettoyerObjectifEntreprise
+          )
+          .slice(0, 10),
 
       en_attente:
         enAttente,

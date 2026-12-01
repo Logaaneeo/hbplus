@@ -1,10 +1,10 @@
 /* ============================================================
-   HB+ — SYSTÈME TYPOGRAPHIQUE GLOBAL
+   HB+ - SYSTÈME TYPOGRAPHIQUE GLOBAL
    ============================================================ */
 
 
 /* ============================================================
-   BASE — T8
+   BASE - T8
    Texte courant
    ============================================================ */
 
@@ -36,7 +36,7 @@ p {
 
 
 /* ============================================================
-   T1 — HERO
+   T1 - HERO
    DM Serif Display
 
    Exemple :
@@ -69,7 +69,7 @@ h1 {
 
 
 /* ============================================================
-   T2 — TITRE DE PAGE
+   T2 - TITRE DE PAGE
    Manrope
 
    Usage volontaire via :
@@ -87,7 +87,7 @@ h1 {
 
 
 /* ============================================================
-   T3 — TITRE DE MODULE
+   T3 - TITRE DE MODULE
    Instrument Serif
 
    h2 par défaut dans HB+
@@ -104,7 +104,7 @@ h2,
 
 
 /* ============================================================
-   T4 — TITRE DE CARTE
+   T4 - TITRE DE CARTE
    Manrope
 
    h3 par défaut
@@ -122,7 +122,7 @@ h4,
 
 
 /* ============================================================
-   T5 — KICKER / EYEBROW / LABEL
+   T5 - KICKER / EYEBROW / LABEL
    Space Grotesk
    ============================================================ */
 
@@ -155,7 +155,7 @@ h4,
 
 
 /* ============================================================
-   T6 — SOUS-TITRES / INTRODUCTIONS
+   T6 - SOUS-TITRES / INTRODUCTIONS
    Inter Regular
    ============================================================ */
 
@@ -170,7 +170,7 @@ h4,
 
 
 /* ============================================================
-   T7 — ACTIONS / TÂCHES / PRIORITÉS
+   T7 - ACTIONS / TÂCHES / PRIORITÉS
    Inter SemiBold
    ============================================================ */
 
@@ -184,7 +184,7 @@ h4,
 
 
 /* ============================================================
-   T8 — TEXTE COURANT
+   T8 - TEXTE COURANT
    Inter Regular
    ============================================================ */
 
@@ -196,7 +196,7 @@ h4,
 
 
 /* ============================================================
-   T9 — MÉTADONNÉES
+   T9 - MÉTADONNÉES
    Inter Medium
    ============================================================ */
 
@@ -210,7 +210,7 @@ small,
 
 
 /* ============================================================
-   T10 — UI
+   T10 - UI
    Boutons / navigation / champs
    ============================================================ */
 
@@ -242,5 +242,79 @@ select,
 .hb-type-t9,
 .hb-type-t10 {
   font-family: var(--hb-font-body) !important;
+}
+
+/* HB+ - LIGHT MODE ONLY */
+/*
+   HB+ possède une identité visuelle claire.
+   Le système d'exploitation ne doit jamais
+   convertir automatiquement l'interface en sombre.
+*/
+
+:root {
+  color-scheme: light only;
+}
+
+html {
+  color-scheme: light only;
+  background-color: #f8f7f4;
+}
+
+body,
+#root {
+  background-color: var(--hb-bg, #f8f7f4);
+}
+
+/*
+   Lisibilité HB+
+   On détend très légèrement le texte courant.
+   Les composants qui possèdent leur propre
+   letter-spacing continuent de le contrôler.
+*/
+
+body {
+  letter-spacing: 0.01em;
+}
+
+p,
+li,
+input,
+textarea,
+select,
+button {
+  letter-spacing: 0.01em;
+}
+
+/*
+   Les titres HB+ étaient volontairement très serrés.
+   On conserve leur personnalité tout en leur
+   donnant légèrement plus d'air.
+*/
+
+h1 {
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  letter-spacing: -0.01em;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  letter-spacing: 0;
+}
+
+/*
+   Empêche Safari / iOS d'assombrir automatiquement
+   les contrôles de formulaire.
+*/
+
+input,
+textarea,
+select,
+button {
+  color-scheme: light only;
 }
 

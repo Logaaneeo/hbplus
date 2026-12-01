@@ -1,0 +1,2228 @@
+[
+  {
+    "severity": "MEDIUM",
+    "file": "src/app/Router.jsx",
+    "line": 66,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/app/Router.jsx",
+    "line": 87,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/app/Router.jsx",
+    "line": 191,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/app/Router.jsx",
+    "line": 422,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/app/Router.jsx",
+    "line": 445,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/app/Router.jsx",
+    "line": 559,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/app/Router.jsx",
+    "line": 603,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/app/Router.jsx",
+    "line": 723,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/app/Router.jsx",
+    "line": 898,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/app/Router.jsx",
+    "line": 919,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 14,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 42,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 64,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 81,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 93,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 107,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 120,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 329,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 388,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 421,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 500,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 532,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 544,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 656,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 715,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 771,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 853,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 991,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1020,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1046,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1096,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1118,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1135,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1192,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1245,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1266,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1282,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1303,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1338,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1346,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1359,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1395,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1432,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1485,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1629,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1658,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1668,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1696,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1719,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1750,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1791,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1818,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1868,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1882,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1950,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1966,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 1999,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2031,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2057,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2077,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2112,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2130,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2143,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2155,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2162,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2172,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2182,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2188,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2289,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2325,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2350,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2396,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2419,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2432,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2467,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2486,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2515,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2531,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2548,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2557,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2563,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2577,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2591,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2611,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2638,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2672,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2693,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2710,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2716,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2726,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2743,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2762,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2780,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2805,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2822,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2846,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2885,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2913,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2933,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2957,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 2988,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 3025,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 3068,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/db.js",
+    "line": 3156,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/auth/DemoConvertPage.jsx",
+    "line": 87,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/auth/DemoConvertPage.jsx",
+    "line": 140,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/briefing/BriefingPage.jsx",
+    "line": 271,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/briefing/BriefingPage.jsx",
+    "line": 479,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/cloture/CloturePage.jsx",
+    "line": 106,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/cloture/CloturePage.jsx",
+    "line": 270,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/cloture/CloturePage.jsx",
+    "line": 410,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/cloture/CloturePage.jsx",
+    "line": 419,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 778,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 809,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 839,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 922,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 1382,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 1439,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 1497,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 1576,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 1689,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 1742,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 1808,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 1871,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 1942,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 1988,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 2052,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 2178,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 2244,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 2287,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 2329,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 2369,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 2750,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 2816,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 2850,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 2930,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3038,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3051,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3237,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3401,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3488,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3505,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3516,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3538,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3680,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3748,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 3869,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 4015,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 4042,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 4049,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 4115,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 5010,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 5066,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 5139,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 5190,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 5392,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 5489,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 5572,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 5809,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 5845,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6023,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6092,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6202,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6338,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6417,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6534,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6611,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6717,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6778,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6848,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 6954,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 7386,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 7549,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 7724,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 7865,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 8154,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 8323,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 8417,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 8528,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 8647,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 10037,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 10103,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 10383,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 10406,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/crm/CrmPage.jsx",
+    "line": 10584,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/dashboard/DashboardPage.jsx",
+    "line": 187,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/dashboard/DashboardPage.jsx",
+    "line": 759,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/dashboard/DashboardPage.jsx",
+    "line": 799,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/dashboard/DashboardPage.jsx",
+    "line": 982,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/dashboard/HelpAssistantBubble.jsx",
+    "line": 97,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/dashboard/HelpAssistantBubble.jsx",
+    "line": 231,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/dashboard/HelpAssistantBubble.jsx",
+    "line": 284,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/dashboard/HelpAssistantBubble.jsx",
+    "line": 293,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/dashboard/HelpAssistantBubble.jsx",
+    "line": 602,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/dashboard/WaitingDecisionCarousel.jsx",
+    "line": 399,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/decharge/DechargePage.jsx",
+    "line": 92,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/decharge/DechargePage.jsx",
+    "line": 1922,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/decharge/DechargePage.jsx",
+    "line": 2315,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/decharge/DechargePage.jsx",
+    "line": 3095,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/decharge/DechargePage.jsx",
+    "line": 3243,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/decharge/useMentalDump.js",
+    "line": 24,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/entreprise/MonEntreprisePage.jsx",
+    "line": 438,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 68,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 87,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 118,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 132,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 155,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 334,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 370,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 386,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 401,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 439,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 453,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/FicheIdeeHB.jsx",
+    "line": 519,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/IdeesPage.jsx",
+    "line": 113,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/IdeesPage.jsx",
+    "line": 151,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/IdeesPage.jsx",
+    "line": 221,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/IdeesPage.jsx",
+    "line": 222,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/IdeesPage.jsx",
+    "line": 223,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/IdeesPage.jsx",
+    "line": 303,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/IdeesPage.jsx",
+    "line": 315,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/idees/IdeesPage.jsx",
+    "line": 338,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 193,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 215,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 268,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 653,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 1174,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 1392,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 1502,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 1519,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 1979,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 2000,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 2279,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileApp.jsx",
+    "line": 2321,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileHelpPanel.jsx",
+    "line": 307,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/mobile/MobileHelpPanel.jsx",
+    "line": 494,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/onboarding/OnboardingExperience.jsx",
+    "line": 168,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/planning/PlanningPage.jsx",
+    "line": 221,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/planning/PlanningPage.jsx",
+    "line": 259,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "LOW",
+    "file": "src/features/planning/PlanningPage.jsx",
+    "line": 146,
+    "message": "Dette explicite TODO/FIXME"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/premium/PremiumPage.jsx",
+    "line": 65,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 163,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 197,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 215,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 250,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 549,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 649,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 683,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 704,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 845,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 1303,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 1314,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 1361,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 1392,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 1496,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 1539,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 1893,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 1909,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 1971,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 4011,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 4104,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 4211,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/projets/ProjetsPage.jsx",
+    "line": 4360,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/public/QuoteResponsePage.jsx",
+    "line": 138,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/public/QuoteResponsePage.jsx",
+    "line": 217,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 66,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 139,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 153,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 510,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 524,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 544,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 585,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 648,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 649,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 650,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/reseau/ReseauPage.jsx",
+    "line": 722,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/DocumentTemplatesSettings.jsx",
+    "line": 276,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/DocumentTemplatesSettings.jsx",
+    "line": 288,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/DocumentTemplatesSettings.jsx",
+    "line": 963,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/DocumentTemplatesSettings.jsx",
+    "line": 1337,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/DocumentTemplatesSettings.jsx",
+    "line": 1348,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/DocumentTemplatesSettings.jsx",
+    "line": 1428,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/DocumentTemplatesSettings.jsx",
+    "line": 1627,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/DocumentTemplatesSettings.jsx",
+    "line": 1684,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/DocumentTemplatesSettings.jsx",
+    "line": 1772,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/EmailTemplatesSettings.jsx",
+    "line": 186,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/EmailTemplatesSettings.jsx",
+    "line": 274,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/EmailTemplatesSettings.jsx",
+    "line": 287,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/EmailTemplatesSettings.jsx",
+    "line": 386,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/EmailTemplatesSettings.jsx",
+    "line": 477,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/EmailTemplatesSettings.jsx",
+    "line": 535,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/EmailTemplatesSettings.jsx",
+    "line": 837,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/EmailTemplatesSettings.jsx",
+    "line": 899,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/EmailTemplatesSettings.jsx",
+    "line": 975,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 269,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 311,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 351,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 402,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 446,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 480,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 523,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 558,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 616,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 687,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 753,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 807,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 868,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 926,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 1031,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 1107,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/features/settings/SettingsPage.jsx",
+    "line": 1182,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/anonymousDemoService.js",
+    "line": 13,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/assistantService.js",
+    "line": 40,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/assistantService.js",
+    "line": 50,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/assistantService.js",
+    "line": 56,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/assistantService.js",
+    "line": 82,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/brainContextService.js",
+    "line": 396,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/briefingService.js",
+    "line": 20,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/briefingService.js",
+    "line": 29,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/briefingService.js",
+    "line": 35,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/briefingService.js",
+    "line": 68,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/briefingService.js",
+    "line": 96,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/briefingService.js",
+    "line": 123,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/clotureService.js",
+    "line": 29,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/clotureService.js",
+    "line": 77,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/continuiteService.js",
+    "line": 38,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/continuiteService.js",
+    "line": 76,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/crmNextActionOrchestrator.js",
+    "line": 490,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/crmNextActionService.js",
+    "line": 550,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/crmNextActionService.js",
+    "line": 643,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/crmNextActionService.js",
+    "line": 878,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/crmNextActionService.js",
+    "line": 985,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/dechargeService.js",
+    "line": 154,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/dechargeService.js",
+    "line": 164,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/dechargeService.js",
+    "line": 192,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/decisionService.js",
+    "line": 77,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/decisionService.js",
+    "line": 87,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/decisionService.js",
+    "line": 157,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/imprevuService.js",
+    "line": 24,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/projectPathService.js",
+    "line": 161,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/projectPathService.js",
+    "line": 172,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brain/projectPathService.js",
+    "line": 238,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brainPreparedActionService.js",
+    "line": 182,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brainPreparedActionService.js",
+    "line": 293,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brainPreparedActionService.js",
+    "line": 377,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brainPreparedActionService.js",
+    "line": 414,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/brainPreparedActionService.js",
+    "line": 465,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/commercialDocumentService.js",
+    "line": 1113,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/commercialDocumentService.js",
+    "line": 1511,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/commercialIntelligenceService.js",
+    "line": 147,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/commercialIntelligenceService.js",
+    "line": 382,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/commercialOrchestrationService.js",
+    "line": 177,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/crmProjectService.js",
+    "line": 35,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/crmProjectService.js",
+    "line": 76,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/crmProjectService.js",
+    "line": 121,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/crmProjectService.js",
+    "line": 197,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/crmProjectService.js",
+    "line": 264,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/demoTrial.js",
+    "line": 32,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/hbplusIntelligence.js",
+    "line": 33,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/hbplusIntelligence.js",
+    "line": 50,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/hbplusIntelligence.js",
+    "line": 79,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/hbplusIntelligence.js",
+    "line": 109,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/hbplusIntelligence.js",
+    "line": 127,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/projectProgressService.js",
+    "line": 362,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/stripe.js",
+    "line": 113,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/subscriptionService.js",
+    "line": 35,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/supabase/auth.js",
+    "line": 37,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/supabase/auth.js",
+    "line": 54,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/trialUsage.js",
+    "line": 14,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/services/waitlist.js",
+    "line": 13,
+    "message": "Chemin d’erreur runtime à couvrir"
+  },
+  {
+    "severity": "MEDIUM",
+    "file": "src/sw.js",
+    "line": 84,
+    "message": "Chemin d’erreur runtime à couvrir"
+  }
+]

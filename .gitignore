@@ -44,3 +44,4 @@ _backups/
 
 # Broken development snapshots
 *.BROKEN-*
+.env.qa

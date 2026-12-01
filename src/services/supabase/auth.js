@@ -56,3 +56,76 @@ export async function enregistrerProfilOnboarding(metadata) {
   }
   return data?.user ?? null
 }
+
+
+
+export async function connecterAnonymement() {
+  const {
+    data,
+    error,
+  } =
+    await supabase.auth
+      .signInAnonymously({
+        options: {
+          data: {
+            hb_demo: true,
+          },
+        },
+      })
+
+  if (error) {
+    throw error
+  }
+
+  return data.user
+}
+
+
+export async function commencerConversionDemo({
+  email,
+  prenom,
+  nom,
+}) {
+  const {
+    data,
+    error,
+  } =
+    await supabase.auth.updateUser({
+      email,
+
+      data: {
+        prenom,
+        nom,
+        demo_conversion_pending: true,
+      },
+    })
+
+  if (error) {
+    throw error
+  }
+
+  return data?.user ?? null
+}
+
+
+export async function finaliserConversionDemo(
+  password
+) {
+  const {
+    data,
+    error,
+  } =
+    await supabase.auth.updateUser({
+      password,
+
+      data: {
+        demo_conversion_pending: false,
+      },
+    })
+
+  if (error) {
+    throw error
+  }
+
+  return data?.user ?? null
+}

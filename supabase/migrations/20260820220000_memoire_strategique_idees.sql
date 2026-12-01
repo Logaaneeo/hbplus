@@ -14,7 +14,6 @@ alter table public.idees
   add column if not exists score_strategique numeric default 0,
   add column if not exists raison_strategique text,
   add column if not exists analyse_strategique_at timestamptz;
-
 do $$
 begin
   if not exists (
@@ -35,15 +34,12 @@ begin
       );
   end if;
 end $$;
-
 create index if not exists idx_idees_attention_at
   on public.idees(attention_at)
   where archive = false;
-
 create index if not exists idx_idees_statut_attention
   on public.idees(statut_attention)
   where archive = false;
-
 create index if not exists idx_idees_score_strategique
   on public.idees(score_strategique desc)
   where archive = false;

@@ -165,7 +165,7 @@
 
 
 /* ============================================================
-   HB+ — SIDEBAR AUTOMATIQUE AU SURVOL
+   HB+ - SIDEBAR AUTOMATIQUE AU SURVOL
    ============================================================ */
 
 /*
@@ -357,7 +357,7 @@
 }
 
 
-/* HB+ — identité sidebar */
+/* HB+ - identité sidebar */
 .hb-sidebar .hb-logo-mark {
   background: var(--hb-accent, #aa3bff);
   border-color: var(--hb-accent, #aa3bff);

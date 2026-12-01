@@ -1,121 +1,265 @@
-import { useEffect, useState } from "react";
-import "../../styles/pages/premium.css";
-import { lancementOuvert } from "../../lib/access.js";
-import { estInscrit, rejoindreListeAttente } from "../../services/waitlist.js";
+import { useState } from 'react'
+import { supabase } from '../../services/supabase/client.js'
+import LegalModal, {
+  HB_LEGAL_VERSION,
+} from '../../components/legal/LegalModal.jsx'
 
-export default function PremiumPage({ user, onNavigate, onCheckout }) {
-  const ouvert = lancementOuvert();
+export default function PremiumPage({
+  abonnement,
+  onCheckout,
+  onNavigate,
+  user,
+}) {
+  const [checkoutEnCours, setCheckoutEnCours] = useState(false)
+  const [conditionsAcceptees, setConditionsAcceptees] = useState(false)
+  const [legalOpen, setLegalOpen] = useState(null)
+  const [erreur, setErreur] = useState('')
 
-  const [inscrit, setInscrit] = useState(false);
-  const [envoi, setEnvoi] = useState(false);
+  const dejaPremium =
+    abonnement?.plan === 'pro' &&
+    ['active', 'trialing'].includes(
+      String(abonnement?.statut || '').toLowerCase()
+    )
 
-  useEffect(() => {
-    if (ouvert) return;
-    let actif = true;
-    estInscrit(user).then((v) => { if (actif) setInscrit(v); });
-    return () => { actif = false; };
-  }, [user, ouvert]);
+  async function enregistrerAcceptation() {
+    if (!user?.id) {
+      throw new Error('Utilisateur non connecté.')
+    }
 
-  async function rejoindre() {
-    setEnvoi(true);
+    const { error } =
+      await supabase
+        .from('legal_acceptances')
+        .upsert(
+          {
+            utilisateur_id: user.id,
+            document_type: 'cgv',
+            version: HB_LEGAL_VERSION,
+            contexte: 'premium_checkout',
+            accepted_at: new Date().toISOString(),
+          },
+          {
+            onConflict: 'utilisateur_id,document_type,version',
+          }
+        )
+
+    if (error) throw error
+  }
+
+  async function lancerCheckout() {
+    if (checkoutEnCours || dejaPremium) return
+
+    if (!conditionsAcceptees) {
+      setErreur(
+        'Lis et accepte les CGV et les CGU pour continuer avec HB+.'
+      )
+      return
+    }
+
+    setErreur('')
+    setCheckoutEnCours(true)
+
     try {
-      await rejoindreListeAttente(user);
-      setInscrit(true);
-    } catch (e) {
-      console.error(e);
-      alert("Impossible de t'inscrire pour le moment. Réessaie dans un instant.");
+      await enregistrerAcceptation()
+      await onCheckout?.()
+    } catch (error) {
+      console.error('[HB+] Acceptation / Checkout :', error)
+      setErreur(
+        "Impossible d'enregistrer ton acceptation pour le moment."
+      )
     } finally {
-      setEnvoi(false);
+      setCheckoutEnCours(false)
     }
   }
 
   return (
-    <main className="discover-hb">
-      <section className="discover-hb__container">
-        <span className="discover-hb__badge">HB+ Premium</span>
-
-        <div className="discover-hb__hero">
-          <h1 className="discover-hb__title hb-type-t1">
-            Transformez vos meilleures idées en projets concrets.
-          </h1>
-
-          <p className="discover-hb__text">
-            Vous avez retrouvé de la clarté avec la décharge mentale. HB+ vous aide maintenant à structurer, suivre et faire avancer vos idées.
-          </p>
-
-          <div className="discover-hb__grid">
-            <div className="discover-hb__card">
-              <div className="discover-hb__card-title">Top 3 guidé</div>
-              <div className="discover-hb__card-text">Identifiez ce qui mérite vraiment votre attention.</div>
-            </div>
-
-            <div className="discover-hb__card">
-              <div className="discover-hb__card-title">Projets</div>
-              <div className="discover-hb__card-text">Transformez une idée claire en projet structuré.</div>
-            </div>
-
-            <div className="discover-hb__card">
-              <div className="discover-hb__card-title">Planning</div>
-              <div className="discover-hb__card-text">Posez vos priorités dans le temps, sans surcharge.</div>
-            </div>
-
-            <div className="discover-hb__card">
-              <div className="discover-hb__card-title">Réseau</div>
-              <div className="discover-hb__card-text">Identifiez les personnes qui peuvent vous aider.</div>
-            </div>
+    <>
+      <div
+        className="hb-trial-welcome-overlay"
+        role="presentation"
+        style={{
+          position: 'absolute',
+          minHeight: '100%',
+        }}
+      >
+        <section
+          className="hb-trial-welcome"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="hb-premium-title"
+        >
+          <div className="hb-trial-welcome-mark">
+            HB+
           </div>
 
-          {ouvert ? (
-            // ── À partir du 7 septembre : le vrai paywall Stripe ──
+          <span className="hb-trial-welcome-kicker">
+            HB+ PRO
+          </span>
+
+          <h2 id="hb-premium-title">
+            Ton essai est terminé.
+          </h2>
+
+          <p>
+            Tes données sont toujours là. Continue avec HB+
+            pour retrouver ton CRM, tes relances et Brain
+            exactement là où tu les as laissés.
+          </p>
+
+          <div className="hb-trial-welcome-highlight">
+            <strong>14,99 € TTC / mois</strong>
+            <span>
+              Sans engagement · Résiliable à tout moment
+            </span>
+          </div>
+
+          {dejaPremium ? (
             <>
-              <div className="discover-hb__price">
-                <span className="discover-hb__amount">12€</span>
-                <span className="discover-hb__period">/ mois</span>
+              <div
+                style={{
+                  marginBottom: 14,
+                  padding: '12px 14px',
+                  borderRadius: 14,
+                  background: 'rgba(103,185,143,.10)',
+                  color: '#397b5a',
+                  fontFamily: 'var(--hb-font-ui)',
+                  fontSize: 12,
+                  fontWeight: 800,
+                }}
+              >
+                Ton abonnement HB+ PRO est actif.
               </div>
 
-              <div className="discover-hb__actions">
-                <button className="discover-hb__primary" onClick={() => onCheckout?.()} type="button">
-                  Débloquer HB+
-                </button>
-                <button className="discover-hb__secondary" onClick={() => onNavigate?.('decharge')} type="button">
-                  Retour à la décharge
-                </button>
-              </div>
+              <button
+                type="button"
+                className="hb-trial-welcome-button"
+                onClick={() => onNavigate?.('dashboard')}
+              >
+                Retourner dans HB+
+              </button>
             </>
           ) : (
-            // ── Avant le 7 septembre : liste d'attente ──
             <>
-              <div className="discover-hb__price">
-                <span className="discover-hb__period">Ouverture le 7 septembre</span>
-              </div>
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 10,
+                  margin: '0 0 15px',
+                  padding: '0 4px',
+                  color: 'var(--hb-text, #6b6375)',
+                  fontFamily: 'var(--hb-font-body)',
+                  fontSize: 11,
+                  lineHeight: 1.55,
+                  textAlign: 'left',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={conditionsAcceptees}
+                  onChange={(event) => {
+                    setConditionsAcceptees(event.target.checked)
+                    setErreur('')
+                  }}
+                  style={{
+                    flex: '0 0 auto',
+                    marginTop: 2,
+                    accentColor: 'var(--hb-accent, #aa3bff)',
+                  }}
+                />
 
-              <div className="discover-hb__actions">
-                {inscrit ? (
-                  <div
-                    className="discover-hb__confirm"
-                    style={{ fontWeight: 600, color: 'var(--hb-accent, #aa3bff)' }}
-                  >
-                    ✓ Tu es sur la liste · on te prévient le 7 septembre.
-                  </div>
-                ) : (
+                <span>
+                  J’ai lu et j’accepte les{' '}
                   <button
-                    className="discover-hb__primary"
-                    onClick={rejoindre}
                     type="button"
-                    disabled={envoi}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      setLegalOpen('cgv')
+                    }}
+                    style={{
+                      border: 0,
+                      padding: 0,
+                      background: 'transparent',
+                      color: 'var(--hb-accent, #aa3bff)',
+                      textDecoration: 'underline',
+                      cursor: 'pointer',
+                      font: 'inherit',
+                      fontWeight: 800,
+                    }}
                   >
-                    {envoi ? 'Un instant…' : 'Être prévenu·e le 7 septembre'}
+                    CGV
+                  </button>{' '}
+                  et les{' '}
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.preventDefault()
+                      setLegalOpen('cgu')
+                    }}
+                    style={{
+                      border: 0,
+                      padding: 0,
+                      background: 'transparent',
+                      color: 'var(--hb-accent, #aa3bff)',
+                      textDecoration: 'underline',
+                      cursor: 'pointer',
+                      font: 'inherit',
+                      fontWeight: 800,
+                    }}
+                  >
+                    CGU
                   </button>
-                )}
+                  .
+                </span>
+              </label>
 
-                <button className="discover-hb__secondary" onClick={() => onNavigate?.('decharge')} type="button">
-                  Retour à la décharge
-                </button>
-              </div>
+              {erreur && (
+                <p
+                  role="alert"
+                  style={{
+                    maxWidth: 'none',
+                    margin: '0 0 12px',
+                    padding: '10px 12px',
+                    borderRadius: 12,
+                    background: 'rgba(179,38,95,.07)',
+                    color: '#b3265f',
+                    fontSize: 11,
+                    fontWeight: 750,
+                    textAlign: 'left',
+                  }}
+                >
+                  {erreur}
+                </p>
+              )}
+
+              <button
+                type="button"
+                className="hb-trial-welcome-button"
+                disabled={checkoutEnCours}
+                onClick={lancerCheckout}
+                style={{
+                  opacity: checkoutEnCours ? 0.7 : 1,
+                  cursor: checkoutEnCours ? 'wait' : 'pointer',
+                }}
+              >
+                {checkoutEnCours
+                  ? 'Ouverture du paiement...'
+                  : 'Continuer avec HB+'}
+              </button>
             </>
           )}
-        </div>
-      </section>
-    </main>
-  );
+
+          <small>
+            Paiement sécurisé via Stripe.
+          </small>
+        </section>
+      </div>
+
+      {legalOpen && (
+        <LegalModal
+          type={legalOpen}
+          onClose={() => setLegalOpen(null)}
+        />
+      )}
+    </>
+  )
 }

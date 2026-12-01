@@ -169,6 +169,81 @@ export function bonusTemporel(
 // attention à cet élément aujourd'hui.
 // ------------------------------------------------------------
 
+function bonusProjetParent(
+  idee,
+  maintenant = new Date()
+) {
+  const projet = idee?.projet_contexte
+
+  if (!projet) return 0
+
+  if (
+    projet.archive === true ||
+    ['terminé', 'terminée'].includes(
+      String(projet.statut || '').toLowerCase()
+    )
+  ) {
+    return 0
+  }
+
+  let bonus = 0
+
+  /*
+   * IMPACT DU PROJET
+   *
+   * Le projet influence l'action sans écraser
+   * les signaux propres de l'action.
+   */
+  const impactProjet =
+    Number(projet.impact) || 0
+
+  if (impactProjet >= 5) {
+    bonus += 12
+  } else if (impactProjet >= 4) {
+    bonus += 8
+  } else if (impactProjet >= 3) {
+    bonus += 4
+  }
+
+  /*
+   * PRESSION TEMPORELLE DU PROJET
+   */
+  const joursProjet =
+    joursAvant(
+      projet.deadline,
+      maintenant
+    )
+
+  if (joursProjet !== null) {
+    if (joursProjet <= 0) {
+      bonus += 20
+    } else if (joursProjet <= 3) {
+      bonus += 16
+    } else if (joursProjet <= 7) {
+      bonus += 12
+    } else if (joursProjet <= 14) {
+      bonus += 7
+    } else if (joursProjet <= 30) {
+      bonus += 3
+    }
+  }
+
+  /*
+   * PROJET PROCHE DE LA FIN
+   */
+  const progression =
+    Number(projet.progression) || 0
+
+  if (progression >= 90) {
+    bonus += 6
+  } else if (progression >= 75) {
+    bonus += 3
+  }
+
+  return bonus
+}
+
+
 export function calculerScoreStrategique(
   idee,
   maintenant = new Date()
@@ -195,12 +270,19 @@ export function calculerScoreStrategique(
         ? 2
         : 0
 
+  const bonusProjet =
+    bonusProjetParent(
+      idee,
+      maintenant
+    )
+
   return Math.round(
     scoreActuel +
     bonusTemps +
     urgence * 2 +
     impact +
-    bonusConfiance
+    bonusConfiance +
+    bonusProjet
   )
 }
 
@@ -223,6 +305,40 @@ export function expliquerAttention(
 
   const jours =
     joursAvant(attentionAt, maintenant)
+
+  const projet =
+    idee?.projet_contexte
+
+  const joursProjet =
+    projet?.deadline
+      ? joursAvant(
+          projet.deadline,
+          maintenant
+        )
+      : null
+
+  /*
+   * Le contexte projet peut expliquer pourquoi une action
+   * mérite davantage d'attention.
+   */
+  if (
+    projet &&
+    joursProjet !== null &&
+    joursProjet <= 7
+  ) {
+    return `Cette action fait avancer « ${
+      projet.nom || 'un projet important'
+    } », dont l’échéance est proche.`
+  }
+
+  if (
+    projet &&
+    Number(projet.impact || 0) >= 4
+  ) {
+    return `Cette action contribue à « ${
+      projet.nom || 'un projet important'
+    } », actuellement stratégique.`
+  }
 
   if (statut === 'urgent') {
     return "Cette action est arrivée dans sa fenêtre d'action."

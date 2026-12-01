@@ -70,6 +70,30 @@
   overflow-x: auto;
 }
 
+.hb-network-filter-stack {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.hb-network-commercial-select {
+  display: flex;
+  align-items: center;
+}
+
+.hb-network-commercial-select select {
+  min-height: 38px;
+  border: 1px solid var(--hb-border);
+  border-radius: 12px;
+  background: var(--hb-surface);
+  color: var(--hb-text);
+  padding: 8px 34px 8px 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .hb-network-filters button {
   border: 1px solid var(--hb-border);
   border-radius: 999px;
@@ -620,7 +644,7 @@
 }
 
 /* ============================================================
-   HB+ — CONTACTS LIES AUX PROJETS
+   HB+ - CONTACTS LIES AUX PROJETS
    ============================================================ */
 
 
@@ -927,7 +951,7 @@
 }
 
 
-/* HB+ — chiffre Liés aux projets uniquement */
+/* HB+ - chiffre Liés aux projets uniquement */
 .hb-network-stats .hb-contact-stat-project-link {
   display: block !important;
 
@@ -965,7 +989,7 @@
 }
 
 /* ============================================================
-   HB+ — FICHE CONTACT RELATIONNELLE 2026
+   HB+ - FICHE CONTACT RELATIONNELLE 2026
    La personne et la mémoire avant l'administration.
    ============================================================ */
 
@@ -1522,7 +1546,7 @@
 
 
 /* ============================================================
-   HB+ — EMAIL / TELEPHONE EDITABLES DANS LE HEADER
+   HB+ - EMAIL / TELEPHONE EDITABLES DANS LE HEADER
    ============================================================ */
 
 .hb-rel-inline-contact {
@@ -1600,7 +1624,7 @@
 
 
 /* ============================================================
-   HB+ — MODAL CRÉATION CONTACT CENTRÉE
+   HB+ - MODAL CRÉATION CONTACT CENTRÉE
    ============================================================ */
 
 @keyframes hb-contact-modal-in {

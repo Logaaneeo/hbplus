@@ -1,3 +1,4 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 
 const corsHeaders = {
@@ -60,6 +61,70 @@ Deno.serve(async (req) => {
 
 
   try {
+
+    /*
+     * ============================================================
+     * AUTHENTIFICATION HB+
+     * ============================================================
+     *
+     * Les fonctions Brain utilisent une clé Anthropic serveur.
+     * Aucun appel anonyme ne doit pouvoir consommer cette ressource.
+     */
+
+    const authHeader =
+      req.headers.get('Authorization')
+
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({
+          erreur: 'Non authentifié',
+        }),
+        {
+          status: 401,
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+          },
+        }
+      )
+    }
+
+    const supabaseAuth =
+      createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_ANON_KEY')!,
+        {
+          global: {
+            headers: {
+              Authorization:
+                authHeader,
+            },
+          },
+        }
+      )
+
+    const {
+      data: { user },
+      error: authError,
+    } =
+      await supabaseAuth.auth.getUser()
+
+    if (authError || !user) {
+      return new Response(
+        JSON.stringify({
+          erreur: 'Non authentifié',
+        }),
+        {
+          status: 401,
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+          },
+        }
+      )
+    }
+
+
 
     const {
       projet,
@@ -723,8 +788,7 @@ Tu dois retourner UNIQUEMENT du JSON valide :
 
       console.error(
         "[brain-project-path] Anthropic :",
-        response.status,
-        details
+        response.status
       )
 
       throw new Error(
@@ -857,7 +921,25 @@ Tu dois retourner UNIQUEMENT du JSON valide :
         : []
 
 
-    if (!etapes.length) {
+    /*
+     * ========================================================
+     * CLARIFICATION BRAIN
+     * ========================================================
+     *
+     * Brain peut légitimement ne générer aucune étape
+     * lorsqu'une information structurante manque.
+     *
+     * Dans ce cas, ce n'est PAS une erreur serveur :
+     * la clarification constitue elle-même une réponse
+     * exploitable pour HB+.
+     */
+    const clarificationDemandee =
+      parsed?.clarification?.besoin === true
+
+    if (
+      !etapes.length &&
+      !clarificationDemandee
+    ) {
       throw new Error(
         "Brain n'a généré aucune étape exploitable"
       )
@@ -1013,7 +1095,9 @@ Tu dois retourner UNIQUEMENT du JSON valide :
 
     console.error(
       "[brain-project-path]",
-      error
+      error instanceof Error
+        ? error.message
+        : "Erreur serveur"
     )
 
 

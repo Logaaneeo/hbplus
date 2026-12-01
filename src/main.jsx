@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client'
 
 import App from './app/App.jsx'
 import { initTheme } from './lib/theme.js'
+import { supabase } from './services/supabase/client.js'
 
 import './styles/foundation/reset.css'
 import './styles/foundation/tokens.css'
@@ -26,6 +27,7 @@ import './styles/pages/dev.css'
 import './styles/pages/auth.css'
 import './styles/pages/auth-glass.css'
 import './styles/pages/onboarding.css'
+import './styles/pages/trial-welcome.css'
 import './styles/pages/decharge.css'
 import './styles/pages/top3-flip.css'
 import './styles/pages/top3-scores.css'
@@ -63,3 +65,6 @@ import './styles/pages/incubateur.css'
 import './styles/pages/idees-liste.css'
 import './styles/pages/bibliotheque.css'
 import './styles/utilities/typography-system.css'
+
+
+

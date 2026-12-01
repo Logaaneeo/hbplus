@@ -163,7 +163,7 @@
 
 
 /* ==========================================================
-   HB+ — LIENS JURIDIQUES DISCRETS
+   HB+ - LIENS JURIDIQUES DISCRETS
    ========================================================== */
 
 /* Base commune */
@@ -183,7 +183,7 @@
 }
 
 
-/* Vrais liens visuellement — aucun look bouton */
+/* Vrais liens visuellement - aucun look bouton */
 .hb-legal-link,
 button.hb-legal-link {
   appearance: none !important;
@@ -347,7 +347,7 @@ button.hb-legal-link:hover {
 
 
 /* ==========================================================
-   HB+ — LOGIN RECENTRÉ
+   HB+ - LOGIN RECENTRÉ
    Le juridique ne participe plus au centrage du contenu.
    ========================================================== */
 

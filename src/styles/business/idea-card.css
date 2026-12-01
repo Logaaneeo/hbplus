@@ -770,7 +770,7 @@
 }
 
 
-/* ---------- Banque d'idées HB+ V2.2 — ascenseur + bibliothèque ---------- */
+/* ---------- Banque d'idées HB+ V2.2 - ascenseur + bibliothèque ---------- */
 
 .hb-ideas-v2-layout {
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -1041,7 +1041,7 @@
 }
 
 
-/* ---------- Banque d'idées HB+ V2.3 — centrage + compact ---------- */
+/* ---------- Banque d'idées HB+ V2.3 - centrage + compact ---------- */
 
 .hb-ideas-page,
 .hb-ideas-v2 {
@@ -1270,7 +1270,7 @@
 }
 
 
-/* ---------- HB+ V2.4 — Bandeau de réassurance horizontal restauré ---------- */
+/* ---------- HB+ V2.4 - Bandeau de réassurance horizontal restauré ---------- */
 
 .hb-ideas-safety-card {
   width: 100%;
@@ -1373,7 +1373,7 @@
 }
 
 
-/* ---------- HB+ V2.5 — Banque à idées en deux temps ---------- */
+/* ---------- HB+ V2.5 - Banque à idées en deux temps ---------- */
 
 .hb-ideas-v2:not(.is-library-open) {
   min-height: calc(100vh - 72px);
@@ -1428,10 +1428,10 @@
   }
 }
 
-/* ===== Overrides V2.7 — Bibliothèque compacte ===== */
+/* ===== Overrides V2.7 - Bibliothèque compacte ===== */
 
 /* ==========================================================
-   HB+ V2.7 — Bibliothèque compacte (2 colonnes)
+   HB+ V2.7 - Bibliothèque compacte (2 colonnes)
    À ajouter À LA FIN de ton fichier CSS existant.
    ========================================================== */
 
@@ -1533,7 +1533,7 @@
 
 
 /* ==========================================================
-   HB+ V2.8 — Banque d'idées en deux vraies pages
+   HB+ V2.8 - Banque d'idées en deux vraies pages
    Page 1 : réassurance
    Page 2 : bibliothèque
    ========================================================== */
@@ -1682,7 +1682,7 @@
 }
 
 /* ==========================================================
-   HB+ — Fiche idée V6
+   HB+ - Fiche idée V6
    Score pédagogique + contexte à côté de la description
    ========================================================== */
 

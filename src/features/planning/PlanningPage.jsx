@@ -735,6 +735,36 @@ export default function PlanningPage({ user }) {
                             const heure =
                               normalizeHeure(event.heure)
 
+                            /*
+                             * CHEVAUCHEMENTS :
+                             * plusieurs événements qui commencent
+                             * exactement au même moment doivent
+                             * rester tous visibles.
+                             *
+                             * Ils se partagent horizontalement
+                             * la largeur du créneau.
+                             */
+                            const simultaneousEvents =
+                              eventsAtHour.filter(
+                                (candidate) =>
+                                  normalizeHeure(
+                                    candidate.heure
+                                  ) === heure
+                              )
+
+                            const simultaneousIndex =
+                              simultaneousEvents.findIndex(
+                                (candidate) =>
+                                  String(candidate.id) ===
+                                  String(event.id)
+                              )
+
+                            const simultaneousCount =
+                              Math.max(
+                                1,
+                                simultaneousEvents.length
+                              )
+
                             const minute =
                               Number(
                                 heure.slice(3, 5)
@@ -777,6 +807,10 @@ export default function PlanningPage({ user }) {
                                     `${top}%`,
                                   '--hb-event-height':
                                     `${height}px`,
+                                  '--hb-event-column-count':
+                                    simultaneousCount,
+                                  '--hb-event-column-index':
+                                    simultaneousIndex,
                                 }}
                                 role="button"
                                 tabIndex={0}
@@ -927,9 +961,6 @@ export default function PlanningPage({ user }) {
                             style={{ background: tag.color }}
                           />
                           {tag.label}
-                          {event.source === 'google'
-                            ? ' · Google Calendar'
-                            : ''}
                         </small>
                       </span>
                     </button>

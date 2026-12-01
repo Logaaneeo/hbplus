@@ -1105,7 +1105,7 @@ function Echelle({
           <div className="hb-cloture-gauge-center">
 
             <strong>
-              {value || '—'}
+              {value || '-'}
             </strong>
 
             <small>

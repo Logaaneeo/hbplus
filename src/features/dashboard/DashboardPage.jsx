@@ -11,12 +11,12 @@ import {
   getProjets,
   getEvenements,
   getIdees,
+  getMemoiresBrain,
   enrichirIdeesAvecProjet,
   getOrUpdateStreak,
   verifierDechargeAujourdhui,
   initialiserHistoriqueTop3Jour,
   getContextesDeVie,
-  getClotureJour,
 } from '../../db.js'
 
 import { useContexteActuel } from '../../utils/useContexteActuel.js'
@@ -31,9 +31,24 @@ import {
 
 
 import {
+  repartirMemoiresActives,
+} from '../../services/brain/memoryWakeService.js'
+
+import {
   mettreAJourIdeeEtSynchroniserProjet,
   terminerIdeeEtSynchroniserProjet,
 } from '../../services/projectProgressService.js'
+import {
+  loadCRM,
+} from '../crm/crmService.js'
+import {
+  buildBrainLevel3Signals,
+  groupBrainLevel3Signals,
+} from '../../services/brainDelegationSignalService.js'
+import {
+  getPreparedActions,
+  BRAIN_PREPARED_ACTION_STATUSES,
+} from '../../services/brainPreparedActionService.js'
 const ACC_ENT = [139, 123, 240] // violet · Entreprise
 const ACC_FAM = [226, 109, 143] // rose · Famille
 
@@ -107,11 +122,23 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
   const [projets, setProjets] = useState([])
   const [evenements, setEvenements] = useState([])
   const [idees, setIdees] = useState([])
+  const [memoiresActives, setMemoiresActives] = useState({
+    rappels: [],
+    propositionsAction: [],
+  })
   const [contextes, setContextes] = useState([])
   const [streak, setStreak] = useState(0)
   const [aFaitDecharge, setAFaitDecharge] = useState(false)
   const [chargement, setChargement] = useState(true)
-  const [clotureJour, setClotureJour] = useState(null)
+  const [brainPreparedActions, setBrainPreparedActions] =
+    useState([])
+
+  const [brainLevel3Groups, setBrainLevel3Groups] =
+    useState({
+      attention: [],
+      watching: [],
+      upcoming: [],
+    })
 
   const [continuiteBrain, setContinuiteBrain] =
     useState(null)
@@ -139,24 +166,79 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
         pj,
         ev,
         id,
+        memoiresBrain,
         sc,
         decharge,
         cx,
-        cloture,
+        crm,
+        preparedActions,
       ] = await Promise.all([
         getTop3(user.id),
         getProjets(user.id),
         getEvenements(user.id),
         getIdees(user.id),
+        getMemoiresBrain(user.id),
         getOrUpdateStreak(user.id),
         verifierDechargeAujourdhui(user.id),
         getContextesDeVie(user.id),
-        getClotureJour(user.id),
+        /*
+         * Le CRM ne doit jamais empêcher
+         * le Dashboard principal de charger.
+         *
+         * En cas d'indisponibilité commerciale,
+         * le cockpit reste utilisable et la carte
+         * Commercial reste simplement vide.
+         */
+        loadCRM().catch((error) => {
+          console.error(
+            '[HB+ Dashboard] Chargement CRM impossible :',
+            error
+          )
+
+          return null
+        }),
+
+        getPreparedActions({
+          utilisateurId: user.id,
+          statuses: [
+            BRAIN_PREPARED_ACTION_STATUSES.PREPARED,
+            BRAIN_PREPARED_ACTION_STATUSES.APPROVED,
+            BRAIN_PREPARED_ACTION_STATUSES.EXECUTING,
+            BRAIN_PREPARED_ACTION_STATUSES.FAILED,
+          ],
+          source: 'brain_level_2',
+        }).catch((error) => {
+          console.error(
+            '[HB+ Dashboard] Chargement actions Brain impossible :',
+            error
+          )
+
+          return []
+        }),
       ])
 
       setTop3(t3 || [])
       setProjets(pj || [])
       setEvenements(ev || [])
+
+      /*
+       * ========================================================
+       * MÉMOIRE BRAIN - RÉVEIL
+       * ========================================================
+       *
+       * Une mémoire n'est ni une tâche ni une priorité.
+       * Lorsqu'attention_at est arrivé, le moteur central décide
+       * uniquement si elle doit revenir comme rappel discret ou
+       * comme proposition d'action.
+       *
+       * Aucune tâche et aucun TOP 3 ne sont créés ici.
+       */
+      setMemoiresActives(
+        repartirMemoiresActives(
+          memoiresBrain || [],
+          new Date()
+        )
+      )
 
       /*
        * Au premier chargement de la journée,
@@ -248,7 +330,7 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
 
       /*
        * ========================================================
-       * TOP 3 — AUCUNE RECONSTRUCTION AUTOMATIQUE
+       * TOP 3 - AUCUNE RECONSTRUCTION AUTOMATIQUE
        * ========================================================
        *
        * Le TOP 3 actif est une décision de cycle.
@@ -265,7 +347,41 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
       setStreak(sc || 0)
       setAFaitDecharge(Boolean(decharge))
       setContextes(cx || [])
-      setClotureJour(cloture || null)
+      /*
+       * Le Dashboard consomme exactement les mêmes moteurs
+       * Brain CRM que l'espace CRM.
+       *
+       * Aucune règle commerciale spécifique n'est définie ici.
+       */
+      setBrainPreparedActions(preparedActions || [])
+
+      if (crm) {
+        const brainSignals =
+          buildBrainLevel3Signals({
+            commercialRecords:
+              crm.commercialRecords || [],
+            contacts:
+              crm.contacts || [],
+            quotes:
+              crm.quotes || [],
+            invoices:
+              crm.invoices || [],
+            meetings:
+              crm.meetings || [],
+          })
+
+        setBrainLevel3Groups(
+          groupBrainLevel3Signals(
+            brainSignals
+          )
+        )
+      } else {
+        setBrainLevel3Groups({
+          attention: [],
+          watching: [],
+          upcoming: [],
+        })
+      }
     } finally {
       if (initial) {
         setChargement(false)
@@ -295,6 +411,7 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
       'contextes_de_vie',
       'decisions',
       'top3_journalier',
+      'crm_actions',
     ]
   )
 
@@ -734,7 +851,7 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
 
   /*
    * ==========================================================
-   * NOUVEAU CYCLE — CONTINUER À PRODUIRE
+   * NOUVEAU CYCLE - CONTINUER À PRODUIRE
    * ==========================================================
    *
    * V1 :
@@ -997,7 +1114,7 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
         idee.id,
         {
           raison_sortie:
-            'Priorité terminée depuis le Dashboard — place libérée dans le TOP 3 actif.',
+            'Priorité terminée depuis le Dashboard - place libérée dans le TOP 3 actif.',
         }
       )
     } else {
@@ -1016,7 +1133,7 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
 
     /*
      * ========================================================
-     * FIN D'UNE PRIORITÉ — MOTEUR DE CYCLE
+     * FIN D'UNE PRIORITÉ - MOTEUR DE CYCLE
      * ========================================================
      *
      * Une place libérée n'est jamais remplie automatiquement.
@@ -1124,10 +1241,6 @@ const [selectedPlanningDay, setSelectedPlanningDay] = useState(
         String(b.heure || b.start_time || '')
       )
     )
-
-  const doitProposerCloture =
-  journeeTerminee === true &&
-  clotureJour?.statut !== 'cloturee'
 return (
     <main className="hb-dash">
       <div
@@ -1153,7 +1266,7 @@ return (
 
 
         {/* ==================================================
-            LE FIL — intégré directement au Dashboard
+            LE FIL - intégré directement au Dashboard
             ================================================== */}
         <section className="hb-dashboard-fil">
 
@@ -1171,132 +1284,9 @@ return (
 
             <div className="hb-dashboard-fil-track">
 
-              {[0, 1].map((copy) => (
-
-                <div
-                  key={copy}
-                  className="hb-dashboard-fil-group"
-                  aria-hidden={copy === 1 ? 'true' : undefined}
-                >
-
-                  {/* TOP 3 */}
-                  <button
-                    type="button"
-                    className="hb-dashboard-fil-item"
-                    onClick={() =>
-                      document
-                        .querySelector('.hb-dash-top3-card')
-                        ?.scrollIntoView({
-                          behavior: 'smooth',
-                          block: 'center',
-                        })
-                    }
-                  >
-                    <i />
-                    <b>TOP 3</b>
-                    <span>
-                      {completees}/{top3.length || 3} priorité
-                      {completees > 1 ? 's' : ''} terminée
-                      {completees > 1 ? 's' : ''}
-                    </span>
-                  </button>
-
-
-                  {/* ATTENTES */}
-                  <button
-                    type="button"
-                    className="hb-dashboard-fil-item"
-                    onClick={() =>
-                      document
-                        .querySelector('.hb-wait-decision')
-                        ?.scrollIntoView({
-                          behavior: 'smooth',
-                          block: 'center',
-                        })
-                    }
-                  >
-                    <i />
-                    <b>EN ATTENTE</b>
-                    <span>
-                      {enAttente.length} élément
-                      {enAttente.length > 1 ? 's' : ''} à surveiller
-                    </span>
-                  </button>
-
-
-                  {/* PROJETS */}
-                  <button
-                    type="button"
-                    className="hb-dashboard-fil-item"
-                    onClick={() => onNavigate('projets')}
-                  >
-                    <i />
-                    <b>PROJETS</b>
-                    <span>
-                      {projets.filter(
-                        (projet) =>
-                          !projet.archive &&
-                          String(projet.statut || '').toLowerCase() !== 'terminé'
-                      ).length} projet
-                      {projets.filter(
-                        (projet) =>
-                          !projet.archive &&
-                          String(projet.statut || '').toLowerCase() !== 'terminé'
-                      ).length > 1 ? 's' : ''} actif
-                      {projets.filter(
-                        (projet) =>
-                          !projet.archive &&
-                          String(projet.statut || '').toLowerCase() !== 'terminé'
-                      ).length > 1 ? 's' : ''}
-                    </span>
-                  </button>
-
-
-                  {/* AGENDA */}
-                  <button
-                    type="button"
-                    className="hb-dashboard-fil-item"
-                    onClick={() => onNavigate('planning')}
-                  >
-                    <i />
-                    <b>AGENDA</b>
-                    <span>
-                      {evenements.length} événement
-                      {evenements.length > 1 ? 's' : ''} enregistré
-                      {evenements.length > 1 ? 's' : ''}
-                    </span>
-                  </button>
-
-
-                  {/* RYTHME */}
-                  {prochaineBascule && (
-                    <div className="hb-dashboard-fil-item is-static">
-                      <i />
-                      <b>RYTHME</b>
-                      <span>
-                        Prochaine transition dans{' '}
-                        {Math.max(
-                          1,
-                          Math.round(Number(prochaineBascule.mins || 0))
-                        )} min
-                      </span>
-                    </div>
-                  )}
-
-
-                  {/* MESSAGE HB+ */}
-                  <div className="hb-dashboard-fil-item is-static">
-                    <i />
-                    <b>HB+</b>
-                    <span>
-                      Tu n’as pas besoin de tout garder en tête.
-                      HB+ tient le fil.
-                    </span>
-                  </div>
-
-                </div>
-
-              ))}
+              {/* HB+ CRM FOCUS -
+                  Bloc "EN ATTENTE" mis en sommeil.
+              */}
 
             </div>
 
@@ -1324,17 +1314,42 @@ return (
               </p>
             </div>
 
-            {streak > 0 && (
+            <div className="hb-dash-hero-actions">
               <button
                 type="button"
-                className={`hb-dash-streak hb-dash-streak--hero ${!aFaitDecharge ? 'is-live' : 'is-safe'}`}
-                onClick={() => (aFaitDecharge ? onNavigate('parcours') : onNavigate('decharge'))}
+                className="hb-dash-opportunity"
+                onClick={() => {
+                  sessionStorage.setItem(
+                    'hbplus:crm:new-opportunity',
+                    '1'
+                  )
+                  onNavigate('crm')
+                }}
               >
-                {aFaitDecharge
-                  ? `${streak} jour${streak > 1 ? 's' : ''} d’avancée`
-                  : `${streak} jour${streak > 1 ? 's' : ''} · série à garder`}
+                + Opportunité
               </button>
-            )}
+
+              {streak > 0 && (
+                <button
+                  type="button"
+                  className={`hb-dash-streak hb-dash-streak--hero ${!aFaitDecharge ? 'is-live' : 'is-safe'}`}
+                  onClick={() => {
+                    if (aFaitDecharge) {
+                      onNavigate('parcours')
+                      return
+                    }
+
+                    window.dispatchEvent(
+                      new CustomEvent('hb:ouvrir-brain')
+                    )
+                  }}
+                >
+                  {aFaitDecharge
+                    ? `${streak} jour${streak > 1 ? 's' : ''} d’avancée`
+                    : `${streak} jour${streak > 1 ? 's' : ''} · série à garder`}
+                </button>
+              )}
+            </div>
           </div>
         </header>
 
@@ -1490,59 +1505,63 @@ return (
 
           {/* Colonne gauche : les priorités */}
 
-
-
-
-
-
-
-                {/* ── Clôture réelle de la journée ── */}
-        {doitProposerCloture && (
-          <section className="hb-dash-reprise hb-dash-reprise--end-day">
-            <div>
-              <span className="hb-dash-reprise-eyebrow">
-                Fin de journée
-              </span>
-
-              <strong>
-                Ta journée peut rester ici.
-              </strong>
-
-              <p>
-                Fais le point en quelques minutes et laisse
-                HB+ garder le relais pour demain.
-              </p>
-            </div>
-
-            <div className="hb-dash-reprise-actions">
-              <button
-                type="button"
-                className="hb-dash-btn-primary"
-                onClick={() => onNavigate('cloture')}
-              >
-                Fermer ma journée
-              </button>
-            </div>
-          </section>
-        )}
-
         {/* ── Cockpit principal : 3 cartes ── */}
         <div className="hb-dash-cockpit">
 
-          {/* ── Choses en attente ── */}
-          <div className="hb-dash-cockpit-cell hb-dash-cockpit-cell--waiting">
-            <WaitingDecisionCarousel
-              user={user}
-              enAttente={enAttenteTest}
-              projets={projets}
-              top3={top3}
-              idees={idees}
-              evenements={evenements}
-              onNavigate={onNavigate}
-              onRefresh={() => chargerDashboard()}
-            />
-          </div>
+          {/* HB+ CRM FOCUS -
+              Ancien bloc "En attente" mis en sommeil.
+          */}
 
+          {(memoiresActives.rappels.length > 0 ||
+            memoiresActives.propositionsAction.length > 0) && (
+            <section className="hb-dash-top3-card">
+              <div className="hb-dash-top3-card-head">
+                <div>
+                  <p className="hb-dash-top3-kicker">
+                    Brain te rappelle
+                  </p>
+                  <h2>À garder en tête</h2>
+                </div>
+
+                <span className="hb-dash-top3-count">
+                  {memoiresActives.rappels.length +
+                    memoiresActives.propositionsAction.length}
+                </span>
+              </div>
+
+              <div className="hb-dash-top3-list">
+                {[
+                  ...memoiresActives.propositionsAction,
+                  ...memoiresActives.rappels,
+                ]
+                  .slice(0, 3)
+                  .map((memoire) => (
+                    <div
+                      key={memoire.id}
+                      className="hb-dash-top3-item"
+                    >
+                      <span className="hb-dash-top3-number">
+                        {memoire.action_reveil === 'proposer_action'
+                          ? '→'
+                          : '•'}
+                      </span>
+
+                      <span className="hb-dash-top3-content">
+                        <strong>
+                          {memoire.texte}
+                        </strong>
+
+                        <span>
+                          {memoire.action_reveil === 'proposer_action'
+                            ? 'Ce sujet peut maintenant demander une action.'
+                            : 'Tu voulais que HB+ te le remette en tête maintenant.'}
+                        </span>
+                      </span>
+                    </div>
+                  ))}
+              </div>
+            </section>
+          )}
 
           {/* ── TOP 3 ── */}
           <section className="hb-dash-top3-card">
@@ -1579,9 +1598,13 @@ return (
 
                 <button
                   type="button"
-                  onClick={() => onNavigate('decharge')}
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent('hb:ouvrir-brain')
+                    )
+                  }
                 >
-                  Faire une décharge
+                  Parler à Brain
                 </button>
               </div>
 
@@ -1682,7 +1705,6 @@ return (
                           className="is-primary"
                           onClick={() => {
                             setContinuiteBrain(null)
-                            onNavigate('cloture')
                           }}
                         >
                           Terminer ma journée
@@ -1732,7 +1754,6 @@ return (
                           className="is-primary"
                           onClick={() => {
                             setContinuiteBrain(null)
-                            onNavigate('cloture')
                           }}
                         >
                           Terminer ma journée
@@ -1794,7 +1815,6 @@ return (
                           className="is-primary"
                           onClick={() => {
                             setContinuiteBrain(null)
-                            onNavigate('cloture')
                           }}
                         >
                           Terminer ma journée
@@ -1825,6 +1845,249 @@ return (
 
           </section>
 
+
+
+          {/* Brain CRM */}
+          <section className="hb-dash-commercial-card hb-dash-brain-card">
+
+            <div className="hb-dash-commercial-head">
+              <div>
+                <p className="hb-dash-commercial-kicker">
+                  BRAIN
+                </p>
+
+                <h2>
+                  Je garde le fil et je prépare ce qui peut l’être.
+                </h2>
+
+                <small className="hb-dash-brain-mode">
+                  informe · prépare
+                </small>
+              </div>
+
+              <button
+                type="button"
+                className="hb-dash-commercial-open"
+                onClick={() =>
+                  window.dispatchEvent(
+                    new CustomEvent('hb:ouvrir-brain')
+                  )
+                }
+              >
+                Parler à Brain →
+              </button>
+            </div>
+
+            <div className="hb-dash-brain-groups">
+
+              <div className="hb-dash-brain-group">
+                <span className="hb-dash-brain-label">
+                  À VALIDER
+                </span>
+
+                {brainPreparedActions.length > 0 ? (
+                  brainPreparedActions
+                    .slice(0, 5)
+                    .map(action => (
+                      <button
+                        key={action.id}
+                        type="button"
+                        className="hb-dash-commercial-item is-important"
+                        onClick={() =>
+                          onNavigate(
+                            'crm',
+                            action.opportunityId != null
+                              ? {
+                                  opportunityId:
+                                    action.opportunityId,
+                                }
+                              : undefined
+                          )
+                        }
+                      >
+                        <span className="hb-dash-commercial-copy">
+                          <strong>
+                            {action.title}
+                          </strong>
+
+                          <small>
+                            {action.rationale ||
+                              'Brain a préparé cette action. Aucune action externe n’a encore été exécutée.'}
+                          </small>
+                        </span>
+                      </button>
+                    ))
+                ) : (
+                  <div className="hb-dash-commercial-empty">
+                    <strong>
+                      Rien à valider pour le moment.
+                    </strong>
+
+                    <span>
+                      Brain n’a actuellement aucune action préparée en attente de ta validation.
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="hb-dash-brain-group">
+                <span className="hb-dash-brain-label">
+                  À TON ATTENTION
+                </span>
+
+                {brainLevel3Groups.attention.length > 0 ? (
+                  brainLevel3Groups.attention
+                    .slice(0, 5)
+                    .map(signal => (
+                      <button
+                        key={signal.id}
+                        type="button"
+                        className="hb-dash-commercial-item is-important"
+                        onClick={() =>
+                          onNavigate(
+                            'crm',
+                            signal.opportunityId != null
+                              ? {
+                                  opportunityId:
+                                    signal.opportunityId,
+                                }
+                              : undefined
+                          )
+                        }
+                      >
+                        <span className="hb-dash-commercial-copy">
+                          <strong>
+                            {signal.title}
+                          </strong>
+
+                          <small>
+                            {signal.message}
+                          </small>
+                        </span>
+                      </button>
+                    ))
+                ) : (
+                  <div className="hb-dash-commercial-empty">
+                    <strong>
+                      Rien ne demande ton attention immédiate.
+                    </strong>
+
+                    <span>
+                      Aucun signal prioritaire n’est détecté dans l’état actuel du CRM.
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="hb-dash-brain-group">
+                <span className="hb-dash-brain-label">
+                  JE SURVEILLE
+                </span>
+
+                {brainLevel3Groups.watching.length > 0 ? (
+                  brainLevel3Groups.watching
+                    .slice(0, 5)
+                    .map(signal => (
+                      <button
+                        key={signal.id}
+                        type="button"
+                        className="hb-dash-commercial-item"
+                        onClick={() =>
+                          onNavigate(
+                            'crm',
+                            signal.opportunityId != null
+                              ? {
+                                  opportunityId:
+                                    signal.opportunityId,
+                                }
+                              : undefined
+                          )
+                        }
+                      >
+                        <span className="hb-dash-commercial-copy">
+                          <strong>
+                            {signal.title}
+                          </strong>
+
+                          <small>
+                            {signal.message}
+                          </small>
+                        </span>
+                      </button>
+                    ))
+                ) : (
+                  <div className="hb-dash-commercial-empty">
+                    <strong>
+                      Rien à surveiller pour le moment.
+                    </strong>
+
+                    <span>
+                      Aucun devis ou paiement en attente n’est actuellement signalé.
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="hb-dash-brain-group">
+                <span className="hb-dash-brain-label">
+                  À VENIR
+                </span>
+
+                {brainLevel3Groups.upcoming.length > 0 ? (
+                  brainLevel3Groups.upcoming
+                    .slice(0, 5)
+                    .map(signal => (
+                      <button
+                        key={signal.id}
+                        type="button"
+                        className="hb-dash-commercial-item"
+                        onClick={() =>
+                          onNavigate(
+                            'crm',
+                            signal.opportunityId != null
+                              ? {
+                                  opportunityId:
+                                    signal.opportunityId,
+                                }
+                              : undefined
+                          )
+                        }
+                      >
+                        <span className="hb-dash-commercial-copy">
+                          <strong>
+                            {signal.title}
+                          </strong>
+
+                          <small>
+                            {signal.message}
+                          </small>
+                        </span>
+                      </button>
+                    ))
+                ) : (
+                  <div className="hb-dash-commercial-empty">
+                    <strong>
+                      Rien de particulier à venir.
+                    </strong>
+
+                    <span>
+                      Aucun rendez-vous ou prochaine action future n’est détecté.
+                    </span>
+                  </div>
+                )}
+              </div>
+
+            </div>
+
+            <button
+              type="button"
+              className="hb-dash-commercial-open hb-dash-brain-crm-open"
+              onClick={() => onNavigate('crm')}
+            >
+              Voir tout le CRM →
+            </button>
+
+          </section>
 
 
           {/* ── Agenda Dashboard ── */}

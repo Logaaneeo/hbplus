@@ -42,12 +42,11 @@ function scoreProjet(project) {
 
 
 function GoalBand({
+  top3 = [],
   projets = [],
   onOpenProject,
 }) {
   const [projetsOpen, setProjetsOpen] = useState(false)
-
-  const top3 = projets.slice(0, 3)
 
   function ouvrirProjet(projet) {
     setProjetsOpen(false)
@@ -184,7 +183,7 @@ function GoalBand({
 
               <div>
                 <span className="me5-kicker">
-                  MON ENTREPRISE
+                  MES PROJETS CLIENTS
                 </span>
 
                 <h2 className="hb-type-t3">
@@ -192,9 +191,9 @@ function GoalBand({
                 </h2>
 
                 <p>
-                  {projets.length} projet
-                  {projets.length > 1 ? 's' : ''} actif
-                  {projets.length > 1 ? 's' : ''}
+                  {top3.length} projet
+                  {top3.length > 1 ? 's' : ''} actif
+                  {top3.length > 1 ? 's' : ''}
                 </p>
               </div>
 
@@ -295,9 +294,7 @@ function GoalBand({
 }
 
 
-function ReconsiderPanel({
-  user,
-}) {
+function ReconsiderPanel({ user, top3Actuel, setTop3Actuel }) {
   const [
     elements,
     setElements,
@@ -313,10 +310,6 @@ function ReconsiderPanel({
     setRemplacement,
   ] = useState(null)
 
-  const [
-    top3Actuel,
-    setTop3Actuel,
-  ] = useState([])
 
 
   /*
@@ -807,7 +800,7 @@ function ReconsiderPanel({
 
           <div>
             <span className="me5-kicker">
-              MON ENTREPRISE
+              MES PROJETS CLIENTS
             </span>
 
             <h2 className="hb-type-t3">
@@ -1089,90 +1082,7 @@ function EmailsPanel({
 
   return (
     <>
-      <section className="me5-panel me5-list-panel">
-        <div className="me5-panel-head">
-          <div>
-            <span className="me5-kicker">
-              DÉCISIONS
-            </span>
-
-            <h2 className="hb-type-t3">À traiter</h2>
-          </div>
-
-          <span className="me5-count">
-            {items.length}
-          </span>
-        </div>
-
-        <div className="me5-list">
-          {items.length ? (
-            items
-              .slice(0, 6)
-              .map((item, index) => {
-                return (
-                  <button
-                    type="button"
-                    className="me5-list-row"
-                    key={item.id || index}
-
-                    onClick={() => {
-                      setDecisionActive(item)
-                    }}
-                  >
-                    <span
-                      className="me5-status-dot is-live" 
-                    />
-
-                    <div>
-                      <strong>
-                        {item.question ||
-                          'Décision à prendre'}
-                      </strong>
-
-                      <small>
-                        {item.projet_id
-                          ? 'Décision · projet'
-                          : (
-                              item.statut === 'reportee'
-                                ? 'Décision reportée'
-                                : 'Décision à trancher'
-                            )}
-                      </small>
-                    </div>
-
-                    <b>
-                      Décider →
-                    </b>
-                  </button>
-                )
-              })
-          ) : (
-            <div className="me5-empty">
-              <strong>
-                Rien à traiter.
-              </strong>
-
-              <small>
-                Les décisions professionnelles qui demandent ton attention apparaîtront ici.
-              </small>
-            </div>
-          )}
-        </div>
-
-        <button
-          type="button"
-          className="me5-bottom-action"
-        >
-          {decisions.length
-            ? `${decisions.length} décision${
-                decisions.length > 1 ? 's' : ''
-              } ouverte${
-                decisions.length > 1 ? 's' : ''
-              }`
-            : 'Aucune décision en attente'}
-        </button>
-      </section>
-
+      
       {decisionActive && (
         <DecisionFlow
           user={user}
@@ -1196,65 +1106,39 @@ function EmailsPanel({
 
 
 function VisionPlaceholder() {
-  return (
-    <section
-      className="me5-panel me5-vision-placeholder"
-      aria-label="Ma vision"
-    >
-      <div className="me5-panel-head">
-
-        <div>
-          <span className="me5-kicker">
-            DIRECTION
-          </span>
-
-          <h2 className="hb-type-t3">
-            Ma vision
-          </h2>
-        </div>
-
-        <span
-          className="me5-vision-placeholder-icon"
-          aria-hidden="true"
-        >
-          ✦
-        </span>
-
-      </div>
-
-      <div className="me5-vision-placeholder-body">
-
-        <span className="me5-vision-placeholder-status">
-          Bientôt
-        </span>
-
-        <strong>
-          Construis la vision de ton entreprise.
-        </strong>
-
-        <p>
-          Objectifs, direction et vision long terme
-          seront réunis ici.
-        </p>
-
-      </div>
-
-      <div className="me5-vision-placeholder-footer">
-        En cours de développement
-      </div>
-
-    </section>
-  )
+  // Fonction conservée mais masquée dans Mes projets clients.
+  return null
 }
 
 
 export default function MonEntreprisePage({
-  user,
+user,
   entreprise = {},
   projets = [],
+  onNavigate,
   onOpenProject,
   onCreateProject,
 }) {
+
+  // ==========================================================
+  // TOP 3 CENTRAL - source unique de vérité
+  // ==========================================================
+
+  const [
+    top3Actuel,
+    setTop3Actuel,
+  ] = useState([])
+
+
+  // ==========================================================
+  // SOURCE UNIQUE DU TOP 3
+  // ==========================================================
+  // Le TOP 3 provient de la source centrale top3_journalier.
+  // Cette même donnée est utilisée par GoalBand et
+  // ReconsiderPanel.
+
+
+
 
   const actifs = useMemo(
     () =>
@@ -1269,6 +1153,88 @@ export default function MonEntreprisePage({
         .sort((a, b) => scoreProjet(b) - scoreProjet(a)),
     [projets]
   )
+
+  const projetsInternes = useMemo(
+    () =>
+      actifs.filter(
+        projet =>
+          projet?.crm_opportunite_id == null
+      ),
+    [actifs]
+  )
+
+  const projetsClients = useMemo(
+    () =>
+      actifs.filter(
+        projet =>
+          projet?.crm_opportunite_id != null
+      ),
+    [actifs]
+  )
+
+  const [opportunitesParId, setOpportunitesParId] =
+    useState({})
+
+  useEffect(() => {
+    let actif = true
+
+    async function chargerOpportunitesProjets() {
+      const ids = [
+        ...new Set(
+          projetsClients
+            .map(
+              projet =>
+                projet?.crm_opportunite_id
+            )
+            .filter(
+              id => id != null
+            )
+        ),
+      ]
+
+      if (!ids.length) {
+        if (actif) {
+          setOpportunitesParId({})
+        }
+        return
+      }
+
+      const { data, error } =
+        await supabase
+          .from('crm_opportunites')
+          .select(
+            'id, prestation, qualification'
+          )
+          .in('id', ids)
+
+      if (error) {
+        console.error(
+          '[HB+] Chargement opportunités projets clients :',
+          error
+        )
+        return
+      }
+
+      if (!actif) return
+
+      setOpportunitesParId(
+        Object.fromEntries(
+          (data || []).map(
+            opportunite => [
+              String(opportunite.id),
+              opportunite,
+            ]
+          )
+        )
+      )
+    }
+
+    chargerOpportunitesProjets()
+
+    return () => {
+      actif = false
+    }
+  }, [projetsClients])
 
   const avgProgress = actifs.length
     ? Math.round(
@@ -1285,12 +1251,12 @@ export default function MonEntreprisePage({
 
         <header className="me5-hero">
           <div className="me5-hero-left">
-            <span className="me5-kicker">MON ENTREPRISE</span>
+            <span className="me5-kicker">MES PROJETS CLIENTS</span>
 
             <h1 className="hb-type-t2">
               {entreprise?.nom ||
                 entreprise?.raison_sociale ||
-                'Mon entreprise'}
+                'Mes projets clients'}
             </h1>
 
 
@@ -1331,15 +1297,154 @@ export default function MonEntreprisePage({
           </div>
         </header>
 
-        <GoalBand
-          projets={actifs}
-          onOpenProject={onOpenProject}
-        />
+        {/* HB+ CRM FOCUS -
+            Ancien GoalBand des projets internes mis en sommeil.
+        */}
+
+        <section className="me5-project-spaces">
+          {/* HB+ CRM FOCUS -
+              Ancienne colonne PILOTAGE / projets internes mise en sommeil.
+          */}
+
+          <div className="me5-project-space is-client">
+            <div className="me5-project-space-head">
+              <div>
+                <span className="me5-kicker">
+                  CLIENTS
+                </span>
+
+                <h2 className="hb-type-t3">
+                  Mes projets clients
+                </h2>
+
+                <p>
+                  Les missions créées depuis
+                  tes opportunités CRM.
+                </p>
+              </div>
+
+              <span className="me5-client-project-count">
+                {projetsClients.length}
+              </span>
+            </div>
+
+            <div className="me5-client-project-table-wrap">
+              {projetsClients.length ? (
+                <table className="me5-client-project-table">
+                  <thead>
+                    <tr>
+                      <th>N° opportunité</th>
+                      <th>Opportunité</th>
+                      <th>Projet client</th>
+                      <th>Avancement</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {projetsClients.map(
+                      (projet, index) => {
+                        const progression = clamp(
+                          projet?.progression ||
+                            projet?.progress
+                        )
+
+                        const opportunityId =
+                          projet?.crm_opportunite_id
+
+                        const opportunite =
+                          opportunitesParId[
+                            String(opportunityId)
+                          ]
+
+                        const nomOpportunite =
+                          opportunite?.prestation ||
+                          'Opportunité commerciale'
+
+                        return (
+                          <tr
+                            key={
+                              projet.id ||
+                              `client-${index}`
+                            }
+                          >
+                            <td>
+                              <button
+                                type="button"
+                                className="me5-opportunity-link"
+                                onClick={() =>
+                                  onNavigate?.(
+                                    'crm',
+                                    {
+                                      opportunityId,
+                                    }
+                                  )
+                                }
+                              >
+                                #{opportunityId}
+                              </button>
+                            </td>
+
+                            <td>
+                              <strong className="me5-opportunity-name">
+                                {nomOpportunite}
+                              </strong>
+                            </td>
+
+                            <td>
+                              <button
+                                type="button"
+                                className="me5-project-name-link"
+                                onClick={() =>
+                                  onOpenProject?.(
+                                    projet
+                                  )
+                                }
+                              >
+                                {labelProjet(projet)}
+                              </button>
+                            </td>
+
+                            <td>
+                              <div className="me5-table-progress">
+                                <span>
+                                  <i
+                                    style={{
+                                      width:
+                                        `${progression}%`,
+                                    }}
+                                  />
+                                </span>
+
+                                <strong>
+                                  {progression} %
+                                </strong>
+                              </div>
+                            </td>
+                          </tr>
+                        )
+                      }
+                    )}
+                  </tbody>
+                </table>
+              ) : (
+                <div className="me5-business-project-empty">
+                  <strong>
+                    Aucun projet client actif.
+                  </strong>
+
+                  <p>
+                    Les projets créés depuis
+                    tes opportunités CRM
+                    apparaîtront ici.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
 
         <section className="me5-main-grid">
-          <ReconsiderPanel
-            user={user}
-          />
+          {/* HB+ CRM FOCUS - À reconsidérer mis en sommeil */}
 
           <EmailsPanel
             user={user}

@@ -1130,7 +1130,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
    Même structure, hiérarchie visuelle plus claire.
    ─────────────────────────────────────────────────────────── */
 
-/* HEADER — blanc/verre très léger */
+/* HEADER - blanc/verre très léger */
 .hb-dash-hero{
   background:
     linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.62)),
@@ -1159,7 +1159,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   border-top:1px solid rgba(35,29,51,.065);
 }
 
-/* PASSAGE DE RELAIS — vert pâle calme */
+/* PASSAGE DE RELAIS - vert pâle calme */
 .hb-dash-reprise--transition{
   border:1px solid rgba(91,126,76,.10);
   background:
@@ -1186,7 +1186,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   color:#56734a;
 }
 
-/* TOP 3 — même largeur, mais zone d'attention clairement identifiable */
+/* TOP 3 - même largeur, mais zone d'attention clairement identifiable */
 .hb-dash-focus{
   min-height:auto;
   overflow:visible;
@@ -1265,7 +1265,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   background:#b45cff;
 }
 
-/* EN ATTENTE — neutre, secondaire */
+/* EN ATTENTE - neutre, secondaire */
 .hb-dash-waiting{
   background:rgba(255,255,255,.80);
   border:1px solid rgba(35,29,51,.055);
@@ -1278,7 +1278,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   background:rgba(247,246,249,.72);
 }
 
-/* CAPTURE RAPIDE — plus légère que "En attente" */
+/* CAPTURE RAPIDE - plus légère que "En attente" */
 .hb-dash-decharge--compact{
   background:rgba(255,255,255,.72);
   border:1px solid rgba(35,29,51,.05);
@@ -1484,7 +1484,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   }
 }
 /* =========================================================
-   HB+ — TIMELINE PROPORTIONNELLE
+   HB+ - TIMELINE PROPORTIONNELLE
    ========================================================= */
 
 .hb-daypath-scale {
@@ -1729,7 +1729,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   white-space: nowrap;
 }
 /* =========================================================
-   HB+ · TIMELINE VERTICALE — MA JOURNÉE
+   HB+ · TIMELINE VERTICALE - MA JOURNÉE
    ========================================================= */
 
 .hb-day-agenda-card {
@@ -2038,7 +2038,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   font-size: 10px;
 }
 /* =========================================================
-   HB+ — TOP 3 FLOTTANT SOUS LE HEADER
+   HB+ - TOP 3 FLOTTANT SOUS LE HEADER
    ========================================================= */
 
 .hb-dash-focus {
@@ -2222,7 +2222,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   }
 }
 /* =========================================================
-   HB+ — TOP 3 BANDEAU FLOTTANT
+   HB+ - TOP 3 BANDEAU FLOTTANT
    ========================================================= */
 
 .hb-dash-focus {
@@ -2466,7 +2466,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   }
 }
 /* =========================================================
-   HB+ — LAYOUT FINAL EN COURS
+   HB+ - LAYOUT FINAL EN COURS
    TOP 3 bandeau + timeline gauche
    ========================================================= */
 
@@ -2748,7 +2748,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   min-height: 260px !important;
 }
 /* =========================================================
-   HB+ — 3 CARRÉS HARMONISÉS
+   HB+ - 3 CARRÉS HARMONISÉS
    Timeline / En attente / Là où tu t'es arrêtée
    ========================================================= */
 
@@ -2777,7 +2777,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ─────────────────────────────
-   1 — MA JOURNÉE
+   1 - MA JOURNÉE
    ───────────────────────────── */
 
 .hb-day-agenda-card {
@@ -2795,7 +2795,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ─────────────────────────────
-   2 — EN ATTENTE
+   2 - EN ATTENTE
    ───────────────────────────── */
 
 .hb-wait-decision {
@@ -2815,7 +2815,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ─────────────────────────────
-   3 — LÀ OÙ TU T'ES ARRÊTÉE
+   3 - LÀ OÙ TU T'ES ARRÊTÉE
    ───────────────────────────── */
 
 .hb-dash-resume-card {
@@ -3073,7 +3073,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ V4 — Dashboard final
+   HB+ V4 - Dashboard final
    Timeline = grand bandeau horizontal
    TOP 3 = carte compacte
    ============================================================ */
@@ -3516,7 +3516,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 }
 
 /* =========================================================
-   HB+ — TIMELINE SIMPLE
+   HB+ - TIMELINE SIMPLE
    ========================================================= */
 
 .hb-dash-dayline {
@@ -3688,7 +3688,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 }
 
 /* =========================================================
-   HB+ — TIMELINE EN BANDEAU À CHEVAL SUR LE HEADER
+   HB+ - TIMELINE EN BANDEAU À CHEVAL SUR LE HEADER
    ========================================================= */
 
 /* Le hero doit laisser dépasser le bandeau */
@@ -3864,7 +3864,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* =========================================================
-   HB+ — TIMELINE AJUSTÉE À LA LARGEUR DU BANDEAU
+   HB+ - TIMELINE AJUSTÉE À LA LARGEUR DU BANDEAU
    ========================================================= */
 
 /* Bandeau large */
@@ -3923,7 +3923,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* =========================================================
-   HB+ — TIMELINE CONTENUE DANS LE BANDEAU
+   HB+ - TIMELINE CONTENUE DANS LE BANDEAU
    ========================================================= */
 
 /*
@@ -3963,7 +3963,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 }
 
 
-/* MOBILE — un peu plus de largeur utile */
+/* MOBILE - un peu plus de largeur utile */
 
 @media (max-width: 760px) {
   .hb-dash-timeline-line {
@@ -3974,7 +3974,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* =========================================================
-   HB+ — TIMELINE BANDEAU · VERSION PROPRE
+   HB+ - TIMELINE BANDEAU · VERSION PROPRE
    ========================================================= */
 
 .hb-dash-dayline {
@@ -4326,7 +4326,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* =========================================================
-   HB+ — TIMELINE · AJUSTEMENT VISUEL FINAL
+   HB+ - TIMELINE · AJUSTEMENT VISUEL FINAL
    ========================================================= */
 
 /* Bandeau */
@@ -4518,7 +4518,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* =========================================================
-   HB+ — FIL DE TA JOURNÉE
+   HB+ - FIL DE TA JOURNÉE
    Référence Workmom
    ========================================================= */
 
@@ -4916,7 +4916,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* =========================================================
-   HB+ — Frise plus courte dans le bandeau
+   HB+ - Frise plus courte dans le bandeau
    ========================================================= */
 
 .hb-dash-timeline-inner {
@@ -4934,7 +4934,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — TIMELINE
+   HB+ - TIMELINE
    GABARIT EXACT DE L'ANCIEN TOP 3
    ============================================================ */
 
@@ -5042,7 +5042,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — TIMELINE
+   HB+ - TIMELINE
    Ligne plus courte dans le bandeau
    ============================================================ */
 
@@ -5081,7 +5081,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 }
 
 
-/* HB+ — Timeline encore plus courte */
+/* HB+ - Timeline encore plus courte */
 .hb-dash-dayline--workmom .hb-wm-timeline-line {
   left: 110px !important;
   right: 110px !important;
@@ -5113,7 +5113,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — TIMELINE 520PX — RÉGLAGE CONTENU INTERNE
+   HB+ - TIMELINE 520PX - RÉGLAGE CONTENU INTERNE
    ============================================================ */
 
 /* Conteneur intérieur */
@@ -5216,7 +5216,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — TIMELINE V1
+   HB+ - TIMELINE V1
    Repères importants
    ============================================================ */
 
@@ -5252,7 +5252,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — DAYBAND
+   HB+ - DAYBAND
    NOUVELLE TIMELINE DASHBOARD
    SOURCE UNIQUE
    ============================================================ */
@@ -5615,7 +5615,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — COCKPIT 3 CARTES
+   HB+ - COCKPIT 3 CARTES
    ============================================================ */
 
 .hb-dash-cockpit {
@@ -5642,7 +5642,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   TOP 3 — CARTE PRINCIPALE
+   TOP 3 - CARTE PRINCIPALE
    ============================================================ */
 
 .hb-dash-top3-card {
@@ -6126,7 +6126,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 }
 
 /* ============================================================
-   HB+ — AGENDA DASHBOARD
+   HB+ - AGENDA DASHBOARD
    JOURS INTERACTIFS
    ============================================================ */
 
@@ -6158,7 +6158,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 }
 
 /* ============================================================
-   HB+ — AGENDA DASHBOARD
+   HB+ - AGENDA DASHBOARD
    CARTE CARRÉE
    ============================================================ */
 
@@ -6551,7 +6551,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 }
 
 /* ============================================================
-   HB+ — ALIGNEMENT CARTE "CHOSES EN ATTENTE"
+   HB+ - ALIGNEMENT CARTE "CHOSES EN ATTENTE"
    Même gabarit que TOP 3 + Agenda
    ============================================================ */
 
@@ -6593,7 +6593,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   }
 }
 /* ============================================================
-   HB+ — ALIGNEMENT "CHOSES EN ATTENTE"
+   HB+ - ALIGNEMENT "CHOSES EN ATTENTE"
    Même gabarit que TOP 3 + Agenda
    ============================================================ */
 
@@ -6674,7 +6674,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   }
 }
 /* ============================================================
-   HB+ — NOUVELLE HIERARCHIE DASHBOARD
+   HB+ - NOUVELLE HIERARCHIE DASHBOARD
    Fil > Hero > Timeline > Cockpit
    ============================================================ */
 
@@ -6699,7 +6699,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 }
 
 /* ============================================================
-   HB+ — LE FIL > HEADER > TIMELINE
+   HB+ - LE FIL > HEADER > TIMELINE
    ============================================================ */
 
 .hb-dash-shell > .hb-dash-hero {
@@ -6730,7 +6730,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — LE FIL
+   HB+ - LE FIL
    VERSION DIRECTEMENT INTEGREE AU DASHBOARD
    ============================================================ */
 
@@ -7041,7 +7041,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — POSITION DEFINITIVE DU FIL
+   HB+ - POSITION DEFINITIVE DU FIL
    ============================================================ */
 
 /*
@@ -7111,7 +7111,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — LE FIL V2
+   HB+ - LE FIL V2
    Même univers visuel que le TOP 3
    ============================================================ */
 
@@ -7385,7 +7385,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — LE FIL
+   HB+ - LE FIL
    Correction lisibilité texte
    ============================================================ */
 
@@ -7436,7 +7436,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — LE FIL : TOUS LES TEXTES EN NOIR
+   HB+ - LE FIL : TOUS LES TEXTES EN NOIR
    ============================================================ */
 
 .hb-dashboard-fil,
@@ -7466,7 +7466,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — DASHBOARD
+   HB+ - DASHBOARD
    Remonter les 3 cartes sous la timeline
    ============================================================ */
 
@@ -7488,12 +7488,12 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — DASHBOARD
+   HB+ - DASHBOARD
    COMPACTAGE FINAL DU PREMIER ECRAN
    ============================================================ */
 
 
-/* 1. LE FIL — légèrement plus haut */
+/* 1. LE FIL - légèrement plus haut */
 .hb-dash-shell > .hb-dashboard-fil {
   top: 20px !important;
 }
@@ -7505,7 +7505,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 }
 
 
-/* 3. HEADER — moins haut */
+/* 3. HEADER - moins haut */
 .hb-dash-shell > .hb-dash-hero {
   min-height: 230px !important;
   height: 230px !important;
@@ -7517,7 +7517,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 }
 
 
-/* 4. TIMELINE — remonte avec le header */
+/* 4. TIMELINE - remonte avec le header */
 .hb-dash-dayline--workmom {
   margin-top: -72px !important;
   margin-bottom: 22px !important;
@@ -7569,7 +7569,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — TIMELINE COMPACTE + IMPREVU
+   HB+ - TIMELINE COMPACTE + IMPREVU
    ============================================================ */
 
 
@@ -7720,7 +7720,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — AJUSTEMENT DASHBOARD
+   HB+ - AJUSTEMENT DASHBOARD
    Timeline + imprévu + cockpit
    ============================================================ */
 
@@ -7889,7 +7889,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — TIMELINE
+   HB+ - TIMELINE
    Ligne plus large dans le bandeau
    ============================================================ */
 
@@ -7931,7 +7931,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — TIMELINE
+   HB+ - TIMELINE
    Textes des repères AU-DESSUS de la ligne
    ============================================================ */
 
@@ -7970,7 +7970,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — TIMELINE
+   HB+ - TIMELINE
    "Tu es ici" AU-DESSUS du point
    ============================================================ */
 
@@ -7997,7 +7997,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — TIMELINE
+   HB+ - TIMELINE
    UNIQUEMENT "TU ES ICI" AU-DESSUS DU POINT
    ============================================================ */
 
@@ -8024,7 +8024,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* =========================================================
-   HB+ — POP-UP PASSAGE DE RELAIS
+   HB+ - POP-UP PASSAGE DE RELAIS
    ========================================================= */
 
 .hb-relay-popup {
@@ -8144,7 +8144,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — PASSAGE DE RELAIS DASHBOARD
+   HB+ - PASSAGE DE RELAIS DASHBOARD
    Pop-up flottant verre violet
    ============================================================ */
 
@@ -8350,7 +8350,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — PASSAGE DE RELAIS
+   HB+ - PASSAGE DE RELAIS
    MODAL CENTREE + ARRIERE-PLAN FLOUTE
    ============================================================ */
 
@@ -8587,7 +8587,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — POPUP BRAIN / CONTINUITÉ TOP 3
+   HB+ - POPUP BRAIN / CONTINUITÉ TOP 3
    ============================================================ */
 
 .hb-brain-top3-overlay {
@@ -8825,7 +8825,7 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
 
 
 /* ============================================================
-   HB+ — BRAIN TOP 3
+   HB+ - BRAIN TOP 3
    Correction affichage dans le Dashboard
    Brain reste visible SANS flouter l'interface.
    ============================================================ */
@@ -8861,5 +8861,868 @@ button.hb-dash-reprise:hover{background:rgba(255,255,255,.66)}
   box-sizing: border-box !important;
 
   transform: none !important;
+}
+
+
+
+/* ==========================================================
+   DASHBOARD - ATTENTION COMMERCIALE
+   ========================================================== */
+
+.hb-dash-commercial-card {
+  border:
+    1px solid
+    rgba(17, 24, 39, 0.08);
+  border-radius: 24px;
+  background:
+    rgba(255, 255, 255, 0.86);
+  padding: 22px;
+  box-shadow:
+    0 18px 45px
+    rgba(17, 24, 39, 0.06);
+}
+
+.hb-dash-commercial-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.hb-dash-commercial-kicker {
+  margin: 0 0 5px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(17, 24, 39, 0.5);
+}
+
+.hb-dash-commercial-head h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.15;
+  color: #111827;
+}
+
+.hb-dash-commercial-open {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6d5bd0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hb-dash-commercial-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.hb-dash-commercial-summary strong {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.hb-dash-commercial-summary span {
+  font-size: 13px;
+  color: rgba(17, 24, 39, 0.66);
+}
+
+.hb-dash-commercial-summary small {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 800;
+  color: #b42318;
+}
+
+.hb-dash-commercial-list {
+  display: grid;
+  gap: 8px;
+}
+
+.hb-dash-commercial-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns:
+    auto minmax(0, 1fr) auto;
+  gap: 11px;
+  align-items: center;
+
+  border:
+    1px solid
+    rgba(17, 24, 39, 0.07);
+  border-radius: 15px;
+  background:
+    rgba(248, 250, 252, 0.82);
+
+  padding: 12px 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hb-dash-commercial-item:hover {
+  transform: translateY(-1px);
+}
+
+.hb-dash-commercial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #d97706;
+}
+
+.hb-dash-commercial-item.is-critical
+.hb-dash-commercial-dot {
+  background: #d92d20;
+}
+
+.hb-dash-commercial-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.hb-dash-commercial-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #111827;
+}
+
+.hb-dash-commercial-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: rgba(17, 24, 39, 0.58);
+}
+
+.hb-dash-commercial-arrow {
+  font-size: 16px;
+  color: rgba(17, 24, 39, 0.35);
+}
+
+.hb-dash-commercial-more {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 12px 0 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  color: #6d5bd0;
+  cursor: pointer;
+}
+
+.hb-dash-commercial-empty {
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+
+  border:
+    1px dashed
+    rgba(17, 24, 39, 0.1);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.hb-dash-commercial-empty strong {
+  font-size: 14px;
+  color: #111827;
+}
+
+.hb-dash-commercial-empty span {
+  font-size: 12px;
+  color: rgba(17, 24, 39, 0.56);
+}
+
+@media (max-width: 700px) {
+  .hb-dash-commercial-card {
+    padding: 18px;
+    border-radius: 20px;
+  }
+
+  .hb-dash-commercial-head {
+    gap: 12px;
+  }
+
+  .hb-dash-commercial-head h2 {
+    font-size: 18px;
+  }
+
+  .hb-dash-commercial-copy strong,
+  .hb-dash-commercial-copy small {
+    white-space: normal;
+  }
+}
+
+
+/* ============================================================
+   HB+ CRM FOCUS - COCKPIT
+   Brain CRM | TOP 3 | Agenda
+   TOP 3 = centre visuel
+   ============================================================ */
+
+@media (min-width: 1101px) {
+
+  .hb-dash-cockpit {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(320px, 1fr)
+      minmax(0, 1fr) !important;
+  }
+
+  .hb-dash-cockpit > .hb-dash-commercial-card {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .hb-dash-cockpit > .hb-dash-top3-card {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .hb-dash-cockpit > .hb-dash-agenda-card {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+}
+
+/* Dashboard Brain CRM */
+.hb-dash-brain-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.hb-dash-brain-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hb-dash-brain-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+@media (max-width: 760px) {
+  .hb-dash-brain-groups {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================
+   DASHBOARD BRAIN CRM
+   ========================================================== */
+
+.hb-dash-brain-mode {
+  display: block;
+  margin-top: 6px;
+  opacity: .62;
+  font-size: 12px;
+}
+
+.hb-dash-brain-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.hb-dash-brain-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.hb-dash-brain-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.hb-dash-brain-crm-open {
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  .hb-dash-brain-groups {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================
+   DASHBOARD COCKPIT
+   Brain + Planning alignés sur le langage visuel CRM
+   Présentation uniquement
+   ========================================================== */
+
+
+/* ---------- BRAIN ---------- */
+
+.hb-dash-brain-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  border: 1px solid var(--hb-border);
+  border-radius: 20px;
+  background: var(--hb-surface);
+  box-shadow: var(--hb-shadow-soft);
+  padding: 23px;
+}
+
+.hb-dash-brain-card .hb-dash-commercial-head {
+  margin-bottom: 8px;
+}
+
+.hb-dash-brain-card .hb-dash-commercial-kicker {
+  margin: 0 0 6px;
+
+  font-family: var(--hb-font-t5);
+  font-size: .58rem;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: .12em;
+
+  color: var(--hb-text-muted);
+}
+
+.hb-dash-brain-card .hb-dash-commercial-head h2 {
+  margin: 6px 0 0;
+
+  color: var(--hb-text-strong);
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+
+.hb-dash-brain-card .hb-dash-brain-mode {
+  display: inline-flex;
+  align-items: center;
+
+  margin-top: 10px;
+  padding: 0 9px;
+  height: 27px;
+
+  border: 1px solid var(--hb-border);
+  border-radius: 999px;
+
+  background: var(--hb-surface-soft);
+
+  color: var(--hb-text-muted);
+  opacity: 1;
+
+  font-size: 11px;
+  line-height: 1;
+}
+
+
+/* Le CRM affiche Brain verticalement.
+   Même structure sur le Dashboard. */
+
+.hb-dash-brain-card .hb-dash-brain-groups {
+  display: block;
+  margin-top: 0;
+}
+
+.hb-dash-brain-card .hb-dash-brain-group {
+  display: block;
+  min-width: 0;
+
+  padding: 15px 0 0;
+  margin-top: 15px;
+
+  border-top: 1px solid var(--hb-border);
+}
+
+.hb-dash-brain-card .hb-dash-brain-group:first-child {
+  margin-top: 4px;
+}
+
+.hb-dash-brain-card .hb-dash-brain-label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  font-family: var(--hb-font-t5);
+  font-size: .58rem;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: .12em;
+
+  color: var(--hb-text-muted);
+}
+
+
+/* Items Brain identiques au principe CRM */
+
+.hb-dash-brain-card .hb-dash-commercial-item,
+.hb-dash-brain-card .hb-dash-commercial-empty {
+  width: 100%;
+  min-height: 0;
+
+  display: block;
+
+  margin: 0 0 6px;
+  padding: 10px 11px;
+
+  border: 1px solid transparent;
+  border-radius: 14px;
+
+  background: var(--hb-surface-soft);
+
+  text-align: left;
+  color: var(--hb-text);
+  font: inherit;
+}
+
+.hb-dash-brain-card button.hb-dash-commercial-item {
+  cursor: pointer;
+
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.hb-dash-brain-card button.hb-dash-commercial-item:hover {
+  transform: translateY(-1px);
+  border-color: var(--hb-accent-border);
+  background: var(--hb-surface);
+}
+
+.hb-dash-brain-card .hb-dash-commercial-item.is-important {
+  border-left: 2px solid var(--hb-accent);
+}
+
+.hb-dash-brain-card .hb-dash-commercial-copy {
+  display: block;
+  min-width: 0;
+}
+
+.hb-dash-brain-card .hb-dash-commercial-copy strong,
+.hb-dash-brain-card .hb-dash-commercial-copy small,
+.hb-dash-brain-card .hb-dash-commercial-empty strong,
+.hb-dash-brain-card .hb-dash-commercial-empty span {
+  display: block;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.hb-dash-brain-card .hb-dash-commercial-copy strong,
+.hb-dash-brain-card .hb-dash-commercial-empty strong {
+  color: var(--hb-text-strong);
+  font-size: .78rem;
+  line-height: 1.35;
+}
+
+.hb-dash-brain-card .hb-dash-commercial-copy small,
+.hb-dash-brain-card .hb-dash-commercial-empty span {
+  margin-top: 3px;
+
+  color: var(--hb-text-muted);
+  font-size: .7rem;
+  line-height: 1.45;
+}
+
+.hb-dash-brain-card .hb-dash-commercial-open {
+  color: var(--hb-accent);
+}
+
+.hb-dash-brain-card .hb-dash-brain-crm-open {
+  align-self: flex-start;
+  margin-top: 14px;
+}
+
+
+/* ---------- PLANNING ---------- */
+
+.hb-dash-agenda-card {
+  aspect-ratio: auto;
+
+  min-width: 0;
+  min-height: 100%;
+
+  padding: 23px;
+
+  border: 1px solid var(--hb-border);
+  border-radius: 20px;
+
+  background: var(--hb-surface);
+
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+
+  box-shadow: var(--hb-shadow-soft);
+}
+
+.hb-dash-agenda-head {
+  margin-bottom: 18px;
+}
+
+.hb-dash-agenda-kicker {
+  margin: 0 0 6px;
+
+  font-family: var(--hb-font-t5);
+  font-size: .58rem;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: .12em;
+
+  color: var(--hb-text-muted);
+}
+
+.hb-dash-agenda-head h2 {
+  margin: 6px 0 0;
+
+  color: var(--hb-text-strong);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+
+.hb-dash-agenda-open {
+  color: var(--hb-accent);
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hb-dash-agenda-days {
+  gap: 5px;
+
+  padding: 15px 0;
+  margin: 0;
+
+  border-top: 1px solid var(--hb-border);
+  border-bottom: 1px solid var(--hb-border);
+}
+
+.hb-dash-agenda-day {
+  border-radius: 12px;
+}
+
+.hb-dash-agenda-day:hover {
+  background: var(--hb-surface-soft);
+}
+
+.hb-dash-agenda-day.is-selected {
+  border-color: var(--hb-accent-border);
+  background: var(--hb-accent-soft);
+}
+
+.hb-dash-agenda-content {
+  padding-top: 15px;
+}
+
+.hb-dash-agenda-selected-date {
+  margin-bottom: 8px;
+
+  font-family: var(--hb-font-t5);
+  font-size: .58rem;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+
+  color: var(--hb-text-muted);
+}
+
+.hb-dash-agenda-event,
+.hb-dash-agenda-empty {
+  border-color: transparent;
+  border-radius: 14px;
+  background: var(--hb-surface-soft);
+}
+
+.hb-dash-agenda-add {
+  margin-top: 12px;
+
+  border-color: var(--hb-accent-border);
+  border-radius: 12px;
+
+  background: var(--hb-accent-soft);
+  color: var(--hb-accent);
+}
+
+
+/* ---------- RESPONSIVE ---------- */
+
+@media (max-width: 1100px) {
+  .hb-dash-agenda-card {
+    min-height: 390px;
+  }
+}
+
+@media (max-width: 700px) {
+  .hb-dash-brain-card,
+  .hb-dash-agenda-card {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .hb-dash-brain-card .hb-dash-commercial-head h2,
+  .hb-dash-agenda-head h2 {
+    font-size: 18px;
+  }
+}
+
+
+/* ==========================================================
+   DASHBOARD COCKPIT
+   Position : Planning | TOP 3 | Brain
+   ========================================================== */
+
+@media (min-width: 1101px) {
+
+  .hb-dash-cockpit > .hb-dash-agenda-card {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+
+  .hb-dash-cockpit > .hb-dash-top3-card {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+
+  .hb-dash-cockpit > .hb-dash-commercial-card {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+  }
+
+}
+
+
+/* ==========================================================
+   DASHBOARD HEADER COMPACT
+   Objectif : libérer de la hauteur pour le cockpit
+   ========================================================== */
+
+/* LE FIL vide : format compact */
+.hb-dashboard-fil {
+  min-height: 0 !important;
+  height: 32px !important;
+  margin-bottom: 8px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.hb-dashboard-fil-brand {
+  min-height: 32px !important;
+}
+
+.hb-dashboard-fil-window {
+  min-height: 0 !important;
+  height: 32px !important;
+}
+
+.hb-dashboard-fil-track {
+  min-height: 0 !important;
+}
+
+
+/* Hero beaucoup plus compact */
+.hb-dash-hero {
+  min-height: 0 !important;
+  height: auto !important;
+
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+
+  margin-top: 0 !important;
+  margin-bottom: 10px !important;
+}
+
+.hb-dash-hero-main {
+  min-height: 0 !important;
+
+  display: flex;
+  align-items: center !important;
+  justify-content: space-between;
+
+  gap: 18px;
+}
+
+
+/* Texte */
+.hb-dash-hero-copy {
+  display: grid;
+  gap: 2px !important;
+}
+
+.hb-dash-hero-kicker {
+  margin: 0 0 2px !important;
+
+  font-size: 9px !important;
+  line-height: 1 !important;
+}
+
+.hb-dash-hero .hb-type-t1 {
+  margin: 0 !important;
+
+  font-size: clamp(25px, 2.5vw, 34px) !important;
+  line-height: 1.02 !important;
+}
+
+.hb-dash-hero-date {
+  margin: 3px 0 0 !important;
+
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+
+.hb-dash-hero-message {
+  margin: 3px 0 0 !important;
+
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+}
+
+
+/* Actions compactes */
+.hb-dash-hero-actions {
+  align-self: center !important;
+
+  gap: 7px !important;
+}
+
+.hb-dash-opportunity,
+.hb-dash-streak--hero {
+  min-height: 32px !important;
+  height: 32px !important;
+
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+
+  font-size: 11px !important;
+}
+
+
+/* Timeline plus proche du hero */
+.hb-dayband-row {
+  margin-top: 0 !important;
+}
+
+.hb-dayband {
+  margin-top: 0 !important;
+}
+
+
+/* Mobile */
+@media (max-width: 700px) {
+
+  .hb-dash-hero {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+
+  .hb-dash-hero-main {
+    align-items: flex-start !important;
+    gap: 10px;
+  }
+
+  .hb-dash-hero .hb-type-t1 {
+    font-size: 26px !important;
+  }
+
+  .hb-dash-hero-message {
+    font-size: 11px !important;
+  }
+}
+
+
+/* ==========================================================
+   DASHBOARD TOP 3
+   Alignement visuel avec Planning + Brain
+   ========================================================== */
+
+.hb-dash-top3-card {
+  min-width: 0 !important;
+  min-height: 100% !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+
+  padding: 23px !important;
+
+  border: 1px solid var(--hb-border) !important;
+  border-radius: 20px !important;
+
+  background: var(--hb-surface) !important;
+
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+
+  box-shadow: var(--hb-shadow-soft) !important;
+
+  box-sizing: border-box !important;
+}
+
+/* Les 3 cartes prennent exactement la même hauteur */
+@media (min-width: 1101px) {
+
+  .hb-dash-cockpit {
+    align-items: stretch !important;
+  }
+
+  .hb-dash-cockpit > .hb-dash-agenda-card,
+  .hb-dash-cockpit > .hb-dash-top3-card,
+  .hb-dash-cockpit > .hb-dash-brain-card {
+    height: 100% !important;
+    min-height: 0 !important;
+    align-self: stretch !important;
+  }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+
+  .hb-dash-top3-card {
+    padding: 18px !important;
+    border-radius: 18px !important;
+  }
+}
+
+
+/* ==========================================================
+   DASHBOARD TIMELINE
+   Rapprochement du header
+   ========================================================== */
+
+.hb-dash-hero {
+  margin-bottom: 2px !important;
+}
+
+.hb-dayband-row {
+  margin-top: -6px !important;
+  padding-top: 0 !important;
+}
+
+.hb-dayband {
+  margin-top: 0 !important;
 }
 

@@ -1061,7 +1061,7 @@
 
 
 /* ============================================================
-   HB+ — MA VISION · PLACEHOLDER V1
+   HB+ - MA VISION · PLACEHOLDER V1
    ============================================================ */
 
 .me5-vision-placeholder {
@@ -1221,7 +1221,7 @@
 
 
 /* ============================================================
-   HB+ — TOP 3 PROJETS / BANDEAU ENTREPRISE
+   HB+ - TOP 3 PROJETS / BANDEAU ENTREPRISE
    ============================================================ */
 
 .me5-top3-band {
@@ -1545,7 +1545,7 @@
 
 
 /* ============================================================
-   HB+ — VOIR TOUS LES PROJETS
+   HB+ - VOIR TOUS LES PROJETS
    ============================================================ */
 
 
@@ -1982,7 +1982,7 @@
 
 
 /* ============================================================
-   HB+ — CTA VOIR LES PROJETS PLUS VISIBLE
+   HB+ - CTA VOIR LES PROJETS PLUS VISIBLE
    ============================================================ */
 
 .me5-top3-see-all {
@@ -2038,7 +2038,7 @@
 
 
 /* ============================================================
-   HB+ — LISTE TOUS LES PROJETS
+   HB+ - LISTE TOUS LES PROJETS
    ============================================================ */
 
 .me5-top3-see-all {
@@ -2360,7 +2360,7 @@
 
 
 /* ============================================================
-   HB+ — EN UN COUP D'ŒIL
+   HB+ - EN UN COUP D'ŒIL
    ============================================================ */
 
 .me5-overview-panel {
@@ -2567,7 +2567,7 @@
 
 
 /* ============================================================
-   HB+ — EN UN COUP D'ŒIL
+   HB+ - EN UN COUP D'ŒIL
    ============================================================ */
 
 .me5-overview-panel {
@@ -2775,7 +2775,7 @@
 
 
 /* ============================================================
-   HB+ — EN UN COUP D'ŒIL · RADAR V2
+   HB+ - EN UN COUP D'ŒIL · RADAR V2
    ============================================================ */
 
 .me5-overview-radar {
@@ -3241,7 +3241,7 @@
 
 
 /* ============================================================
-   HB+ — À RECONSIDÉRER
+   HB+ - À RECONSIDÉRER
    ============================================================ */
 
 .me5-reconsider {
@@ -3858,3 +3858,419 @@
 
 }
 
+
+/* ==========================================================
+   HB+ - MON ENTREPRISE
+   PROJETS INTERNES / PROJETS CLIENTS
+   ========================================================== */
+
+.me5-project-spaces {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 22px 0;
+}
+
+.me5-project-space {
+  min-width: 0;
+  padding: 22px;
+  border:
+    1px solid rgba(73,57,77,.08);
+  border-radius: 24px;
+  background:
+    rgba(255,255,255,.72);
+  box-shadow:
+    0 18px 50px rgba(54,35,62,.06);
+}
+
+.me5-project-space.is-client {
+  border-color:
+    rgba(166,80,195,.14);
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.82),
+      rgba(166,80,195,.045)
+    );
+}
+
+.me5-project-space-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.me5-project-space-head h2 {
+  margin: 5px 0 4px;
+  color: #403744;
+}
+
+.me5-project-space-head p {
+  margin: 0;
+  color: rgba(73,57,77,.58);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.me5-project-space-head > button {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border:
+    1px solid rgba(166,80,195,.13);
+  border-radius: 12px;
+  background:
+    rgba(166,80,195,.06);
+  color: #9144aa;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.me5-client-project-count {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 11px;
+  background:
+    rgba(166,80,195,.08);
+  color: #9144aa;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.me5-project-space-list {
+  display: grid;
+  gap: 8px;
+}
+
+.me5-business-project-card {
+  width: 100%;
+  display: grid;
+  grid-template-columns:
+    36px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 70px;
+  padding: 11px 12px;
+  border:
+    1px solid rgba(73,57,77,.07);
+  border-radius: 15px;
+  background:
+    rgba(255,255,255,.72);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform .16s ease,
+    border-color .16s ease,
+    background .16s ease;
+}
+
+.me5-business-project-card:hover {
+  transform: translateY(-1px);
+  border-color:
+    rgba(166,80,195,.18);
+  background: #fff;
+}
+
+.me5-business-project-card.is-client {
+  border-color:
+    rgba(166,80,195,.10);
+}
+
+.me5-business-project-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background:
+    rgba(166,80,195,.07);
+  font-size: 16px;
+}
+
+.me5-business-project-copy {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.me5-business-project-copy > strong {
+  overflow: hidden;
+  color: #493c4d;
+  font-size: 12px;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.me5-business-project-copy > small {
+  color: rgba(73,57,77,.52);
+  font-size: 9px;
+}
+
+.me5-business-project-progress {
+  display: grid;
+  grid-template-columns:
+    minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.me5-business-project-progress > i {
+  overflow: hidden;
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background:
+    rgba(73,57,77,.08);
+}
+
+.me5-business-project-progress > i > b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  color: #a650c3;
+}
+
+.me5-business-project-progress > small {
+  color: rgba(73,57,77,.50);
+  font-size: 8px;
+  font-weight: 750;
+}
+
+.me5-business-project-arrow {
+  color: rgba(155,70,184,.72);
+  font-size: 16px;
+}
+
+.me5-business-project-empty {
+  min-height: 88px;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 16px;
+  border:
+    1px dashed rgba(73,57,77,.12);
+  border-radius: 15px;
+}
+
+.me5-business-project-empty strong {
+  color: #493c4d;
+  font-size: 11px;
+}
+
+.me5-business-project-empty p {
+  margin: 0;
+  color: rgba(73,57,77,.50);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .me5-project-spaces {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .me5-project-space {
+    padding: 16px;
+    border-radius: 19px;
+  }
+
+  .me5-project-space-head {
+    gap: 10px;
+  }
+
+  .me5-project-space-head > button {
+    padding: 8px 9px;
+  }
+}
+
+
+/* ==========================================================
+   HB+ - TABLEAU PROJETS CLIENTS CRM
+   ========================================================== */
+
+.me5-client-project-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.me5-client-project-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.me5-client-project-table th {
+  padding: 14px 18px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.me5-client-project-table td {
+  padding: 18px;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.me5-client-project-table tbody tr {
+  transition:
+    background 160ms ease;
+}
+
+.me5-client-project-table tbody tr:hover {
+  background: rgba(124, 58, 237, 0.035);
+}
+
+.me5-client-project-table th:nth-child(1),
+.me5-client-project-table td:nth-child(1) {
+  width: 150px;
+}
+
+.me5-client-project-table th:nth-child(4),
+.me5-client-project-table td:nth-child(4) {
+  width: 220px;
+}
+
+.me5-opportunity-link,
+.me5-project-name-link {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.me5-opportunity-link {
+  font-weight: 800;
+  color: #6d4aff;
+}
+
+.me5-opportunity-link:hover {
+  text-decoration: underline;
+}
+
+.me5-opportunity-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.me5-project-name-link {
+  font-size: 14px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.me5-project-name-link:hover {
+  text-decoration: underline;
+}
+
+.me5-table-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.me5-table-progress > span {
+  display: block;
+  flex: 1;
+  min-width: 80px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.me5-table-progress > span > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
+
+.me5-table-progress strong {
+  min-width: 42px;
+  font-size: 12px;
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .me5-client-project-table {
+    min-width: 720px;
+  }
+}
+
+
+/* ==========================================================
+   HB+ - PROJETS CLIENTS PLEINE LARGEUR
+   ========================================================== */
+
+.me5-project-spaces {
+  display: block !important;
+  width: 100% !important;
+}
+
+.me5-project-space.is-client {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+
+.me5-client-project-table-wrap {
+  width: 100% !important;
+}
+
+.me5-client-project-table {
+  width: 100% !important;
+  table-layout: auto !important;
+}
+
+.me5-client-project-table th:nth-child(1),
+.me5-client-project-table td:nth-child(1) {
+  width: 14%;
+}
+
+.me5-client-project-table th:nth-child(2),
+.me5-client-project-table td:nth-child(2) {
+  width: 30%;
+}
+
+.me5-client-project-table th:nth-child(3),
+.me5-client-project-table td:nth-child(3) {
+  width: 32%;
+}
+
+.me5-client-project-table th:nth-child(4),
+.me5-client-project-table td:nth-child(4) {
+  width: 24%;
+}
+
+@media (min-width: 1100px) {
+  .me5-project-space.is-client {
+    padding: 28px 30px;
+  }
+
+  .me5-client-project-table th {
+    padding: 16px 20px;
+  }
+
+  .me5-client-project-table td {
+    padding: 20px;
+  }
+}

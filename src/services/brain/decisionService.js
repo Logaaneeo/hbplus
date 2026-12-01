@@ -90,7 +90,7 @@ export async function analyserDecision({
           )
         }
       } catch {
-        /* Réponse d'erreur non lisible — on conserve le fallback prévu. */
+        /* Réponse d'erreur non lisible - on conserve le fallback prévu. */
       }
 
       return fallbackAnalyse(question)

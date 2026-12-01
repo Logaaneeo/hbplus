@@ -243,7 +243,7 @@ export default function CheckInPage({
                 <div className="hb-morning-gauge-center">
 
                   <strong>
-                    {humeur || '—'}
+                    {humeur || '-'}
                   </strong>
 
                   <small>
@@ -334,7 +334,7 @@ export default function CheckInPage({
                 <div className="hb-morning-gauge-center">
 
                   <strong>
-                    {chargeMentale || '—'}
+                    {chargeMentale || '-'}
                   </strong>
 
                   <small>
@@ -422,7 +422,7 @@ export default function CheckInPage({
                 <div className="hb-morning-gauge-center">
 
                   <strong>
-                    {energie || '—'}
+                    {energie || '-'}
                   </strong>
 
                   <small>

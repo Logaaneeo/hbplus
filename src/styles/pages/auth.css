@@ -216,3 +216,369 @@ transform: translateY(0) rotate(-1deg);
 transform: translateY(-10px) rotate(1deg);
 }
 }
+
+/* ============================================================
+   HB+ - AUTH MOBILE / PWA
+   ============================================================ */
+
+.hb-auth-page,
+.hb-auth-page * {
+  box-sizing: border-box;
+}
+
+.hb-auth-page {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ============================================================
+   TABLETTE / MOBILE
+   ============================================================ */
+
+@media (max-width: 880px) {
+
+  .hb-auth-page {
+    display: block;
+    height: auto;
+    min-height: 100dvh;
+
+    padding:
+      max(20px, env(safe-area-inset-top))
+      max(18px, env(safe-area-inset-right))
+      calc(28px + env(safe-area-inset-bottom))
+      max(18px, env(safe-area-inset-left));
+
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .hb-auth-shell {
+    width: 100%;
+    max-width: 520px;
+
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 22px;
+  }
+
+  /* ----------------------------------------------------------
+     HERO MOBILE
+     ---------------------------------------------------------- */
+
+  .hb-auth-visual {
+    width: 100%;
+    max-width: none;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+
+    margin: 0;
+    padding: 8px 6px 0;
+  }
+
+  .hb-auth-brain {
+    width: min(52vw, 190px);
+    height: auto;
+
+    margin: 0 auto 12px;
+
+    stroke-width: 2.4;
+    opacity: 0.96;
+
+    animation:
+      hb-auth-brain-float
+      5s ease-in-out infinite;
+  }
+
+  .hb-auth-visual .hb-kicker {
+    margin: 0 0 8px;
+  }
+
+  .hb-auth-visual h1 {
+    width: 100%;
+    max-width: 420px;
+
+    margin: 0;
+
+    font-size: clamp(30px, 8vw, 44px);
+    line-height: .98;
+    letter-spacing: -0.055em;
+  }
+
+  .hb-auth-visual p:not(.hb-kicker) {
+    width: 100%;
+    max-width: 390px;
+
+    margin: 14px auto 0;
+
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* ----------------------------------------------------------
+     CARD
+     ---------------------------------------------------------- */
+
+  .hb-auth-card {
+    width: 100%;
+    max-width: 100%;
+
+    gap: 18px;
+
+    margin: 0;
+
+    padding: 20px;
+
+    border-radius: 24px;
+  }
+
+  .hb-auth-card h2 {
+    margin-top: 5px;
+
+    font-size: clamp(25px, 7vw, 31px);
+    line-height: 1.05;
+  }
+
+  /* ----------------------------------------------------------
+     TABS
+     ---------------------------------------------------------- */
+
+  .hb-auth-tabs {
+    width: 100%;
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+
+    padding: 5px;
+  }
+
+  .hb-auth-tabs button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+
+    padding: 9px 8px;
+
+    font-size: 14px;
+  }
+
+  /* ----------------------------------------------------------
+     FORM
+     ---------------------------------------------------------- */
+
+  .hb-auth-card label {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .hb-auth-card input {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+
+    padding: 13px 14px;
+
+    /*
+     * Important iOS :
+     * évite le zoom Safari au focus.
+     */
+    font-size: 16px;
+  }
+
+  .hb-auth-name-grid {
+    width: 100%;
+
+    grid-template-columns: 1fr;
+
+    gap: 14px;
+  }
+
+  .hb-password-field {
+    width: 100%;
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      48px;
+
+    gap: 8px;
+  }
+
+  .hb-password-field button {
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+
+    padding: 0;
+
+    display: grid;
+    place-items: center;
+  }
+
+  .hb-password-field button svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .hb-auth-card > .hb-button {
+    width: 100%;
+    min-height: 50px;
+  }
+
+  /* ----------------------------------------------------------
+     LEGAL
+     ---------------------------------------------------------- */
+
+  .hb-auth-legal {
+    position: relative;
+
+    width: 100%;
+    max-width: 520px;
+
+    margin: 18px auto 0;
+
+    padding:
+      0
+      4px
+      env(safe-area-inset-bottom);
+  }
+
+  .hb-legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px 7px;
+
+    text-align: center;
+  }
+
+  .hb-legal-link {
+    min-height: 32px;
+
+    padding: 4px 2px;
+
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  /* ----------------------------------------------------------
+     BACKGROUND
+     ---------------------------------------------------------- */
+
+  .hb-auth-bg span {
+    width: 230px;
+    height: 230px;
+
+    filter: blur(55px);
+  }
+
+  .hb-auth-bg span:nth-child(1) {
+    top: -70px;
+    left: -90px;
+  }
+
+  .hb-auth-bg span:nth-child(2) {
+    right: -100px;
+    bottom: 18%;
+  }
+
+  .hb-auth-bg span:nth-child(3) {
+    left: 20%;
+    bottom: -100px;
+  }
+}
+
+/* ============================================================
+   PETITS TELEPHONES
+   ============================================================ */
+
+@media (max-width: 390px) {
+
+  .hb-auth-page {
+    padding-left:
+      max(14px, env(safe-area-inset-left));
+
+    padding-right:
+      max(14px, env(safe-area-inset-right));
+  }
+
+  .hb-auth-shell {
+    gap: 18px;
+  }
+
+  .hb-auth-visual {
+    padding-top: 2px;
+  }
+
+  .hb-auth-brain {
+    width: min(46vw, 160px);
+    margin-bottom: 9px;
+  }
+
+  .hb-auth-visual h1 {
+    font-size: clamp(28px, 8.6vw, 36px);
+  }
+
+  .hb-auth-visual p:not(.hb-kicker) {
+    margin-top: 11px;
+    font-size: 13px;
+  }
+
+  .hb-auth-card {
+    padding: 17px;
+    border-radius: 21px;
+  }
+}
+
+/* ============================================================
+   TELEPHONES COURTS
+   ============================================================ */
+
+@media (max-width: 560px) and (max-height: 720px) {
+
+  .hb-auth-visual p:not(.hb-kicker) {
+    display: none;
+  }
+
+  .hb-auth-brain {
+    width: 125px;
+    margin-bottom: 6px;
+  }
+
+  .hb-auth-visual h1 {
+    font-size: 29px;
+  }
+
+  .hb-auth-shell {
+    gap: 14px;
+  }
+
+  .hb-auth-card {
+    gap: 14px;
+  }
+}
+
+/* ============================================================
+   ACCESSIBILITE
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .hb-auth-page *,
+  .hb-auth-page *::before,
+  .hb-auth-page *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
