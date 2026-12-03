@@ -75,7 +75,8 @@ create table if not exists public.of_apprenants (
   telephone text,
   entreprise text,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (id, organisation_id)
 );
 
 create table if not exists public.of_inscriptions (
@@ -89,7 +90,11 @@ create table if not exists public.of_inscriptions (
   financeur text,
   date_inscription timestamptz not null default now(),
   created_at timestamptz not null default now(),
-  unique (session_id, apprenant_id)
+  unique (session_id, apprenant_id),
+  foreign key (session_id, organisation_id)
+    references public.of_sessions(id, organisation_id) on delete cascade,
+  foreign key (apprenant_id, organisation_id)
+    references public.of_apprenants(id, organisation_id) on delete restrict
 );
 
 create index if not exists of_membres_user_idx on public.of_organisation_membres(user_id, statut);
@@ -298,5 +303,7 @@ grant select, insert, update, delete on public.of_formations to authenticated;
 grant select, insert, update, delete on public.of_sessions to authenticated;
 grant select, insert, update, delete on public.of_apprenants to authenticated;
 grant select, insert, update, delete on public.of_inscriptions to authenticated;
+revoke all on function public.of_is_member(uuid) from public, anon;
+revoke all on function public.of_has_role(uuid, text[]) from public, anon;
 grant execute on function public.of_is_member(uuid) to authenticated;
 grant execute on function public.of_has_role(uuid, text[]) to authenticated;
