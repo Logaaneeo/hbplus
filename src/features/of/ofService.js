@@ -295,11 +295,18 @@ export async function loadOFLearnerDossier(opportuniteId, contactId, entreprise 
 
   let learnerId = linksResult.data?.find(item => item.apprenant_id)?.apprenant_id || null
   if (!learnerId && contactId) {
-    const learner = await createOFApprenant(organisationId, {
-      contact_id: contactId,
-      entreprise,
-    })
-    learnerId = learner.id
+    const existingLearner = await supabase.from('of_apprenants').select('id')
+      .eq('organisation_id', organisationId).eq('contact_id', contactId).maybeSingle()
+    if (existingLearner.error) throw existingLearner.error
+    if (existingLearner.data?.id) {
+      learnerId = existingLearner.data.id
+    } else {
+      const learner = await createOFApprenant(organisationId, {
+        contact_id: contactId,
+        entreprise,
+      })
+      learnerId = learner.id
+    }
     await linkOFDossierToLearner(organisationId, dossier.id, learnerId)
   }
 
