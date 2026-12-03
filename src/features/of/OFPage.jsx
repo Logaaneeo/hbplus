@@ -57,6 +57,7 @@ export default function OFPage({ user }) {
     sessions: [],
     apprenants: [],
     contacts: [],
+    auditEvents: [],
     inscriptions: [],
     dossiers: [],
   })
@@ -273,6 +274,14 @@ export default function OFPage({ user }) {
                     ))}
                   </div>
                 )}
+                <div className="of-audit-panel">
+                  <div className="of-panel-head"><div><span className="of-eyebrow">TRAÇABILITÉ</span><h3>Journal des événements récents</h3><p>Historique technique des créations, modifications et suppressions de dossiers et d’apprenants.</p></div></div>
+                  {(workspace.auditEvents || []).length === 0 ? <p className="of-form-hint">Aucun événement enregistré pour le moment.</p> : (
+                    <div className="of-audit-list">
+                      {workspace.auditEvents.map(event => <div className="of-audit-row" key={event.id}><strong>{event.entity_table.replaceAll('_', ' ')}</strong><span>{event.action === 'INSERT' ? 'Création' : event.action === 'UPDATE' ? 'Modification' : 'Suppression'}</span><small>{new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(event.occurred_at))}</small></div>)}
+                    </div>
+                  )}
+                </div>
               </section>
             )}
 
