@@ -7,6 +7,7 @@ import {
   loadOFWorkspace,
   uploadOFDossierDocument,
   getOFDossierDocumentUrl,
+  linkOFDossierToLearner,
 } from './ofService.js'
 import '../../styles/pages/of.css'
 
@@ -73,6 +74,7 @@ export default function OFPage({ user }) {
   const [selectedLearner, setSelectedLearner] = useState(null)
   const [documentCategory, setDocumentCategory] = useState('preuve')
   const [uploadingDocument, setUploadingDocument] = useState(false)
+  const [dossierToLink, setDossierToLink] = useState('')
   const [form, setForm] = useState({})
 
   async function refresh() {
@@ -287,6 +289,10 @@ export default function OFPage({ user }) {
             <section className="of-file-section">
               <div className="of-file-section-head"><div><h3>Parcours de formation</h3><p>Formations à venir, en cours et terminées.</p></div></div>
               {inscriptions.filter(item => item.apprenant_id === selectedLearner.id).length === 0 ? <p className="of-form-hint">Aucune inscription enregistrée.</p> : <div className="of-session-list">{inscriptions.filter(item => item.apprenant_id === selectedLearner.id).map(item => { const session = sessions.find(row => row.id === item.session_id); const formation = session && formations.find(row => row.id === session.formation_id); return <article className="of-session-row" key={item.id}><div className="of-session-date"><strong>{session?.date_debut ? new Date(session.date_debut + 'T12:00:00').getDate() : '—'}</strong><span>{session?.date_debut ? new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(new Date(session.date_debut + 'T12:00:00')) : 'Session'}</span></div><div className="of-session-main"><h3>{formation?.intitule || 'Formation'}</h3><p>{session ? formatDate(session.date_debut) + (session.date_fin ? ' – ' + formatDate(session.date_fin) : '') : 'Dates à définir'} · {item.financeur || 'Financement non précisé'}</p></div><div className="of-session-actions"><span className="of-status">{item.statut.replaceAll('_',' ')}</span></div></article>})}</div>}
+            </section>
+            <section className="of-file-section">
+              <div className="of-file-section-head"><div><h3>Dossiers issus des devis acceptés</h3><p>Rattache les dossiers commerciaux à cette personne lorsqu’elle est bien bénéficiaire de la formation.</p></div></div>
+              {(() => { const linkedIds = (workspace.dossierBeneficiaries || []).filter(item => item.apprenant_id === selectedLearner.id).map(item => item.dossier_id); const linked = dossiers.filter(item => linkedIds.includes(item.id)); const available = dossiers.filter(item => !linkedIds.includes(item.id)); return <><div className="of-document-list">{linked.map(item => <div className="of-document-row" key={item.id}><div><strong>{item.numero_devis || 'Devis accepté'}</strong><small>Accepté le {item.accepte_at ? new Intl.DateTimeFormat('fr-FR',{dateStyle:'long'}).format(new Date(item.accepte_at)) : '—'} · {formatPrice(item.devis_snapshot?.montant_ttc)} TTC</small></div><span className="of-status">{item.statut.replaceAll('_',' ')}</span></div>)}</div>{available.length > 0 && <div className="of-document-upload"><select value={dossierToLink} onChange={event => setDossierToLink(event.target.value)}><option value="">Sélectionner un devis accepté</option>{available.map(item => <option key={item.id} value={item.id}>{item.numero_devis || item.id.slice(0,8)} · {item.payeur_snapshot?.entreprise || item.devis_snapshot?.client_snapshot?.nom || 'Client'} · {formatPrice(item.devis_snapshot?.montant_ttc)}</option>)}</select><button type="button" className="of-button of-button-primary" disabled={!dossierToLink} onClick={async () => { try { await linkOFDossierToLearner(organisation.id, dossierToLink, selectedLearner.id); setDossierToLink(''); await refresh() } catch (linkError) { setError(linkError.message || 'Impossible de rattacher le dossier.') } }}>Rattacher au dossier apprenant</button></div>}</> })()}
             </section>
             <section className="of-file-section">
               <div className="of-file-section-head"><div><h3>Facturation et règlements</h3><p>Documents financiers issus du CRM, sans duplication.</p></div></div>
