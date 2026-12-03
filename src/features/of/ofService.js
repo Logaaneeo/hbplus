@@ -35,7 +35,7 @@ export async function loadOFWorkspace() {
   const organisation = await getOFOrganisation()
   const organisationId = organisation.id
 
-  const [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents, relations, invoices, payments, dossierDocuments] = await Promise.all([
+  const [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents, relations, invoices, payments, dossierDocuments, dossierBeneficiaries] = await Promise.all([
     supabase.from('of_formations').select('*')
       .eq('organisation_id', organisationId)
       .order('created_at', { ascending: false }),
@@ -62,9 +62,10 @@ export async function loadOFWorkspace() {
     supabase.from('crm_factures').select('*').eq('utilisateur_id', (await getOFUser()).id).order('created_at', { ascending: false }),
     supabase.from('crm_facture_paiements').select('*').eq('utilisateur_id', (await getOFUser()).id).order('date_paiement', { ascending: false }),
     supabase.from('of_dossier_documents').select('*').eq('organisation_id', organisationId).order('created_at', { ascending: false }),
+    supabase.from('of_dossier_beneficiaires').select('*').eq('organisation_id', organisationId),
   ])
 
-  const firstError = [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents, relations, invoices, payments, dossierDocuments]
+  const firstError = [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents, relations, invoices, payments, dossierDocuments, dossierBeneficiaries]
     .find(result => result.error)?.error
   if (firstError) throw firstError
 
@@ -80,6 +81,7 @@ export async function loadOFWorkspace() {
     invoices: invoices.data || [],
     invoicePayments: payments.data || [],
     dossierDocuments: dossierDocuments.data || [],
+    dossierBeneficiaries: dossierBeneficiaries.data || [],
     relationByContactId: Object.fromEntries((relations.data || []).map(item => [String(item.contact_id), item])),
   }
 }
@@ -196,6 +198,15 @@ export async function getOFDossierDocumentUrl(path) {
   const result = await supabase.storage.from('documents-projets').createSignedUrl(path, 300)
   if (result.error) throw result.error
   return result.data.signedUrl
+}
+
+
+export async function linkOFDossierToLearner(organisationId, dossierId, apprenantId) {
+  const existing = await supabase.from('of_dossier_beneficiaires').select('id').eq('organisation_id', organisationId).eq('dossier_id', dossierId).eq('apprenant_id', apprenantId).maybeSingle()
+  if (existing.error) throw existing.error
+  if (existing.data) return existing.data
+  const result = await supabase.from('of_dossier_beneficiaires').insert({ organisation_id: organisationId, dossier_id: dossierId, apprenant_id: apprenantId, statut: 'a_valider' }).select('*').single()
+  return throwIfError(result)
 }
 
 export { OF_ROLES }
