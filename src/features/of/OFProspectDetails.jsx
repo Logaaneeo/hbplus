@@ -3,6 +3,17 @@ import { loadOFProspectDetails, saveOFProspectDetails } from './ofService.js'
 
 const EMPTY = {
   origine_contact: 'manual',
+  type_client: 'particulier',
+  date_naissance: '',
+  adresse: '',
+  code_postal: '',
+  ville: '',
+  pays: 'France',
+  raison_sociale: '',
+  siret: '',
+  payeur_nom: '',
+  payeur_email: '',
+  payeur_adresse: '',
   date_demande: new Date().toISOString().slice(0, 10),
   formation_souhaitee: '',
   objectifs: '',
@@ -107,10 +118,18 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
           {notice && <div className="of-alert of-alert-success" role="status">{notice}</div>}
 
           <section className="of-prospect-section">
-            <div className="of-prospect-section-title"><span>01</span><div><h3>Origine et demande</h3><p>Identifier comment le prospect est arrivé et ce qu’il recherche.</p></div></div>
+            <div className="of-prospect-section-title"><span>01</span><div><h3>Identité, coordonnées et demande</h3><p>Les données d’identité complémentaires restent facultatives et sont collectées selon le contexte de contractualisation.</p></div></div>
             <div className="of-prospect-grid">
+              <label>Type de prospect<select value={form.type_client || 'particulier'} onChange={event => update('type_client', event.target.value)}><option value="particulier">Particulier</option><option value="entreprise">Entreprise</option></select></label>
               <label>Origine du contact<select value={form.origine_contact || 'manual'} onChange={event => update('origine_contact', event.target.value)}>{ORIGINS.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
               <label>Date de la demande<input type="date" value={form.date_demande || ''} onChange={event => update('date_demande', event.target.value)} /></label>
+              <label>Nom / raison sociale<input value={form.raison_sociale || ''} onChange={event => update('raison_sociale', event.target.value)} placeholder="Si entreprise ou structure" /></label>
+              <label>SIRET<input value={form.siret || ''} onChange={event => update('siret', event.target.value)} placeholder="Si nécessaire" /></label>
+              <label>Date de naissance<input type="date" value={form.date_naissance || ''} onChange={event => update('date_naissance', event.target.value)} /></label>
+              <label>Adresse<input value={form.adresse || ''} onChange={event => update('adresse', event.target.value)} /></label>
+              <label>Code postal<input value={form.code_postal || ''} onChange={event => update('code_postal', event.target.value)} /></label>
+              <label>Ville<input value={form.ville || ''} onChange={event => update('ville', event.target.value)} /></label>
+              <label>Pays<input value={form.pays || ''} onChange={event => update('pays', event.target.value)} /></label>
               <label className="is-wide">Formation souhaitée<input value={form.formation_souhaitee || ''} onChange={event => update('formation_souhaitee', event.target.value)} placeholder="Intitulé ou besoin exprimé" /></label>
               <label className="is-wide">Objectifs exprimés<textarea rows="3" value={form.objectifs || ''} onChange={event => update('objectifs', event.target.value)} placeholder="Qu'attend le prospect de cette formation ?" /></label>
             </div>
@@ -142,6 +161,9 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
             <div className="of-prospect-grid">
               <label>Mode de financement<select value={form.financement_type || 'a_definir'} onChange={event => update('financement_type', event.target.value)}><option value="a_definir">À définir</option><option value="personnel">Autofinancement</option><option value="employeur">Employeur</option><option value="opco">OPCO</option><option value="cpf">CPF</option><option value="france_travail">France Travail</option><option value="autre">Autre</option></select></label>
               <label>Organisme financeur<input value={form.financeur || ''} onChange={event => update('financeur', event.target.value)} placeholder="Nom de l'OPCO ou de l'organisme" /></label>
+              <label>Nom du payeur<input value={form.payeur_nom || ''} onChange={event => update('payeur_nom', event.target.value)} /></label>
+              <label>E-mail du payeur<input type="email" value={form.payeur_email || ''} onChange={event => update('payeur_email', event.target.value)} /></label>
+              <label className="is-wide">Adresse de facturation du payeur<input value={form.payeur_adresse || ''} onChange={event => update('payeur_adresse', event.target.value)} /></label>
               <label>État du financement<select value={form.financement_statut || 'a_etudier'} onChange={event => update('financement_statut', event.target.value)}><option value="a_etudier">À étudier</option><option value="a_demander">À demander</option><option value="en_attente">En attente</option><option value="accepte">Accepté</option><option value="refuse">Refusé</option><option value="sans_objet">Sans objet</option></select></label>
             </div>
           </section>
