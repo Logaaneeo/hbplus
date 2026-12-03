@@ -96,3 +96,34 @@
 .of-audit-row strong{flex:1;text-transform:capitalize}
 .of-audit-row span,.of-audit-row small{color:var(--hb-text-muted)}
 @media(max-width:600px){.of-file-kpis{grid-template-columns:1fr 1fr}.of-document-upload{align-items:stretch;flex-direction:column}.of-document-upload select{max-width:none}.of-document-row{align-items:flex-start}}
+
+/* Dossier apprenant — hiérarchie visuelle alignée sur les fiches commerciales CRM */
+.of-learner-file{width:min(1180px,100%);max-height:94vh;padding:clamp(18px,2.6vw,32px);display:flex;flex-direction:column;gap:15px}
+.of-file-back{width:max-content;border:0;background:transparent;padding:0;color:var(--hb-text-muted);font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.of-file-back:hover{color:var(--hb-text-strong)}
+.of-file-header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:12px 0 20px;border-bottom:1px solid var(--hb-border)}
+.of-file-header h2{margin:8px 0 7px;font-size:clamp(27px,3vw,39px);line-height:1;letter-spacing:-.045em;font-weight:600}
+.of-file-header p{margin:0;color:var(--hb-text-muted);font-size:13px}
+.of-file-header-actions{display:flex;align-items:center;gap:12px}
+.of-file-header-actions .of-close{flex:0 0 auto}
+.of-person-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.of-person-strip>div{min-width:0;padding:12px 14px;border:1px solid var(--hb-border);border-radius:15px;background:var(--hb-surface)}
+.of-person-strip small{display:block;margin-bottom:6px;color:var(--hb-text-muted);font-size:9px;font-weight:850;letter-spacing:.08em}
+.of-person-strip strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--hb-text-strong);font-size:12px}
+.of-file-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--hb-border);margin-top:2px}
+.of-file-tabs button{appearance:none;white-space:nowrap;border:0;border-bottom:2px solid transparent;background:transparent;padding:12px 14px;color:var(--hb-text-muted);font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.of-file-tabs button.active{color:var(--hb-text-strong);border-color:var(--hb-text-strong)}
+.of-file-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 4px}
+.of-file-kpis article{padding:16px 18px;border:1px solid var(--hb-border);border-radius:17px;background:var(--hb-surface);box-shadow:var(--hb-shadow-soft)}
+.of-file-kpis span{display:block;color:var(--hb-text-muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.of-file-kpis strong{display:block;margin-top:7px;font-size:27px;letter-spacing:-.04em}
+.of-learner-file .of-file-section{border:1px solid var(--hb-border);border-radius:19px;background:var(--hb-surface);padding:19px;margin:0}
+.of-learner-file .of-file-section-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.of-learner-file .of-file-section-head h3{margin:0 0 5px;font-size:17px;letter-spacing:-.02em}
+.of-learner-file .of-file-section-head p{margin:0;color:var(--hb-text-muted);font-size:11px}
+.of-learner-file .of-session-list{margin-top:12px}
+.of-learner-file .of-table-wrap{border:1px solid var(--hb-border);border-radius:13px}
+.of-learner-file .of-table th,.of-learner-file .of-table td{padding:12px 10px}
+.of-learner-file .of-audit-row:last-child,.of-learner-file .of-document-row:last-child{border-bottom:0}
+@media(max-width:760px){.of-person-strip{grid-template-columns:1fr 1fr}.of-file-header{align-items:flex-start}.of-file-kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.of-file-header{flex-direction:column;align-items:flex-start}.of-file-header-actions{width:100%;justify-content:space-between}.of-learner-file{padding:16px}.of-person-strip{grid-template-columns:1fr}.of-file-kpis{grid-template-columns:1fr 1fr}.of-file-tabs button{padding:11px 10px}}
