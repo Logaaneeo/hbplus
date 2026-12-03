@@ -273,3 +273,14 @@
 .of-learner-invoices article>div:last-child{text-align:right}
 .of-learner-invoices strong{font-size:11px;color:var(--hb-text-strong)}
 .of-learner-invoices small{font-size:10px;color:var(--hb-text-muted)}
+
+.of-learner-internal-note{padding:13px 15px;margin-bottom:12px;border-left:3px solid var(--hb-accent);background:var(--hb-surface-soft)}
+.of-learner-internal-note strong{font-size:11px;color:var(--hb-text-strong)}
+.of-learner-internal-note p{margin:5px 0 0;color:var(--hb-text-muted);font-size:11px;line-height:1.55;white-space:pre-wrap}
+.of-learner-history{display:grid;gap:0}
+.of-learner-history article{display:grid;grid-template-columns:170px 1fr;gap:5px 14px;padding:12px 0;border-bottom:1px solid var(--hb-border)}
+.of-learner-history article:last-child{border-bottom:0}
+.of-learner-history time{grid-row:span 2;color:var(--hb-text-muted);font-size:10px}
+.of-learner-history strong{color:var(--hb-text-strong);font-size:11px}
+.of-learner-history p{margin:0;color:var(--hb-text-muted);font-size:10px;line-height:1.5}
+@media(max-width:700px){.of-learner-history article{grid-template-columns:1fr}.of-learner-history time{grid-row:auto}}
