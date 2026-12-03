@@ -139,7 +139,7 @@ export default function OFPage({ user, onNavigate }) {
           <div>
             <span className="of-eyebrow">ESPACE ORGANISME DE FORMATION</span>
             <h1>{organisation?.nom || 'Mon organisme de formation'}</h1>
-            <p>Le pilotage commercial, administratif et pédagogique de votre activité de formation.</p>
+            <p>La prospection, la qualification des demandes et la préparation commerciale de vos formations.</p>
           </div>
           <div className="of-header-actions">
             <span className="of-role">{organisation?.role?.replaceAll('_', ' ') || 'Chargement'}</span>
