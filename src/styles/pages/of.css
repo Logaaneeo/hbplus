@@ -266,3 +266,10 @@
 .of-learner-prospect-history summary{cursor:pointer;color:var(--hb-text-strong);font-size:12px;font-weight:800}
 .of-learner-prospect-history .of-prospect-form{margin-top:16px}
 @media(max-width:700px){.of-learner-dossier-banner{align-items:flex-start;flex-direction:column}.of-learner-dossier-total{text-align:left}.of-learner-dossier-grid{grid-template-columns:1fr}.of-learner-wide{grid-column:auto}.of-learner-enrollment,.of-learner-upload{align-items:stretch;flex-direction:column}.of-learner-upload select{width:100%}.of-learner-finance{grid-template-columns:110px 1fr}.of-learner-lines>div{flex-direction:column;gap:5px}.of-learner-lines span{text-align:left}}
+
+.of-learner-invoices{display:grid;gap:8px;margin-top:13px}
+.of-learner-invoices article{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:12px 13px;border:1px solid var(--hb-border);border-radius:10px;background:var(--hb-surface-soft)}
+.of-learner-invoices article>div{display:grid;gap:4px}
+.of-learner-invoices article>div:last-child{text-align:right}
+.of-learner-invoices strong{font-size:11px;color:var(--hb-text-strong)}
+.of-learner-invoices small{font-size:10px;color:var(--hb-text-muted)}
