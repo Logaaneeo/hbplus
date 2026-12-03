@@ -284,3 +284,132 @@ La fiche centralise :
 Les factures ne sont jamais dupliquées dans le domaine OF. Le lien financier passe par la relation CRM de la fiche personne. Un devis accepté crée un dossier administratif payeur ; le rattachement au bénéficiaire est une action explicite afin de ne pas confondre payeur et apprenant.
 
 La table `of_dossier_documents` conserve les métadonnées des preuves et les fichiers sont stockés dans le bucket privé `documents-projets`, sous un chemin isolé par utilisateur et apprenant.
+
+
+## 13. Décision produit — espace commercial OF et fiche prospect avant formation
+
+### Périmètre
+
+La présente tranche concerne exclusivement le parcours **avant-formation**. Elle ne modifie pas encore le suivi pédagogique, les émargements, les évaluations, les accès LMS ni le dossier apprenant post-inscription.
+
+L'espace commercial OF regroupe toutes les entrées entrantes, quelle que soit leur origine :
+- formulaire du site internet ;
+- demande d'information ou de devis ;
+- e-mail ;
+- appel téléphonique ;
+- recommandation ou apporteur ;
+- prospection/saisie manuelle par un membre de l'organisme.
+
+Une entrée entrante doit être rattachée à une personne existante ou créer une nouvelle fiche contact. Elle doit ensuite pouvoir ouvrir une opportunité commerciale. Le contact est la personne canonique ; l'opportunité représente un projet de formation donné. Un même contact peut avoir plusieurs opportunités, par exemple pour plusieurs formations ou à des périodes différentes.
+
+### Tunnel commercial
+
+Le tunnel reprend le fonctionnement du CRM existant et ses qualifications, sans créer un second moteur de pipeline incompatible. Les étapes initiales proposées pour l'OF sont :
+1. Nouveau lead ;
+2. À contacter ;
+3. Contact établi ;
+4. Qualification du besoin ;
+5. Proposition/devis envoyé ;
+6. En attente de décision ;
+7. Gagnée / inscription à préparer ;
+8. Perdue.
+
+Les libellés et l'ordre doivent être configurables ou mappés proprement aux qualifications CRM existantes. Une perte doit conserver son motif et l'historique. Une opportunité gagnée ne crée pas automatiquement une inscription pédagogique : elle déclenche la préparation administrative et la vérification des bénéficiaires/session.
+
+### La fiche « Nouvelle opportunité » est la fiche prospect
+
+La création d'une opportunité doit permettre de créer ou sélectionner le contact et de saisir les informations utiles au traitement commercial et à la préparation d'une formation. La fiche est organisée en blocs :
+
+**A. Identité et coordonnées**
+- civilité (facultative), prénom, nom ;
+- nom de naissance / nom d'usage si nécessaire au document ou au contexte ;
+- date de naissance uniquement lorsqu'elle est nécessaire à la formation, au financeur ou au document concerné ;
+- e-mail, téléphone ;
+- adresse, complément, code postal, ville, pays ;
+- personne physique ou interlocuteur d'une entreprise ;
+- entreprise, fonction, SIRET et coordonnées de facturation si le prospect agit pour une personne morale.
+
+**B. Origine et suivi commercial**
+- origine du lead et canal d'entrée ;
+- date de réception ;
+- opportunité et formation(s) recherchée(s) ;
+- responsable commercial ;
+- qualification/étape du tunnel ;
+- besoin exprimé, contexte, objectifs et échéance souhaitée ;
+- interactions, e-mails, appels, rendez-vous et relances ;
+- historique des changements de statut et des affectations.
+
+**C. Projet de formation et qualification**
+- formation ou prestation souhaitée ;
+- objectifs professionnels exprimés ;
+- public/situation professionnelle ;
+- fonction, secteur, employeur lorsque pertinent ;
+- niveau initial, expérience et prérequis à vérifier ;
+- besoins d'adaptation ou accessibilité, collectés de façon proportionnée et avec accès restreint lorsque ces informations sont sensibles ;
+- disponibilité, contraintes et période souhaitée ;
+- modalité souhaitée (présentiel, distanciel, hybride, e-learning) ;
+- session envisagée, si elle existe déjà.
+
+**D. Financement et facturation**
+- mode de financement envisagé : personnel, employeur, OPCO, CPF, France Travail ou autre ;
+- organisme financeur et état de la demande ;
+- payeur identifié et coordonnées de facturation ;
+- montant estimé / devis associé ;
+- pièces de financement attendues et reçues.
+
+Le payeur, l'interlocuteur et le bénéficiaire doivent être des rôles distincts. Ils peuvent être la même personne, mais le système ne doit jamais le supposer. Pour une entreprise, le contact commercial peut être le payeur/interlocuteur tandis que les salariés formés sont des bénéficiaires distincts.
+
+**E. Documents**
+- documents reçus du prospect, avec catégorie, date de réception, version et statut de vérification ;
+- documents générés depuis des modèles (devis, programme, convention ou contrat selon le statut juridique du bénéficiaire et le mode de financement) ;
+- état du document : brouillon, généré, envoyé, signé/accepté, refusé, expiré ;
+- journal des envois et preuves de signature/acceptation lorsqu'elles existent.
+
+La liste des pièces obligatoires doit être pilotée par le contexte (B2B/B2C, financement, type de formation, bénéficiaire et document). Ne pas imposer systématiquement la date de naissance, des justificatifs ou des données non nécessaires à tous les prospects.
+
+### Actions depuis la fiche prospect
+
+Depuis la fiche, le membre autorisé doit pouvoir :
+- modifier l'étape du tunnel et le responsable ;
+- enregistrer un appel, un e-mail, une note ou un rendez-vous ;
+- programmer une relance ;
+- ajouter ou remplacer une formation dans le projet ;
+- rechercher et affecter une session existante, changer de session ou placer le prospect en attente ;
+- rattacher plusieurs bénéficiaires à une vente entreprise, sans les confondre avec le contact payeur ;
+- téléverser, classer, consulter et contrôler les pièces ;
+- générer un devis, un programme, une convention ou un contrat à partir des données connues ;
+- suivre les versions, envois, retours, signatures et pièces manquantes ;
+- gagner/perdre l'opportunité avec motif, sans supprimer son historique.
+
+Une affectation à une session doit vérifier la cohérence de la formation, la capacité et le statut de la session. Le déplacement d'une session doit conserver l'ancienne affectation dans l'historique.
+
+### Modèle de données et réutilisation
+
+- `contacts` reste la source canonique de l'identité et des coordonnées personnelles.
+- `crm_relations` reste la relation durable entre le contact et l'organisme.
+- `crm_opportunites` reste l'affaire commerciale et porte la qualification, le suivi et la prochaine action.
+- `crm_opportunite_lignes` porte les formations/prestations et quantités/prix proposés.
+- Les interactions, actions, devis, factures et paiements CRM existants sont réutilisés ; aucun doublon de facturation ne doit être créé dans OF.
+- Les informations propres au projet de formation, au financeur, au bénéficiaire et à la session doivent être stockées dans des structures OF liées à l'opportunité, après inventaire du schéma réel et définition des règles RLS.
+- Les documents OF doivent être liés à la personne et/ou à l'opportunité selon leur portée, avec stockage privé, métadonnées, versions et journal d'événements.
+- L'identifiant de l'opportunité doit être conservé tout au long du parcours. La fiche prospect ne doit pas être recréée au passage vers la préparation administrative.
+
+### Règles de conformité et de traçabilité
+
+1. La collecte est limitée aux informations nécessaires à la qualification, à la contractualisation, au financement et à la formation.
+2. Les champs obligatoires sont conditionnels au contexte ; leur règle doit être explicite et testable.
+3. Les informations sensibles relatives à l'adaptation ou au handicap ne sont pas exposées dans les vues commerciales générales ; elles nécessitent une collecte proportionnée et des droits d'accès dédiés.
+4. Chaque modification importante, changement d'étape, affectation/désaffectation, document généré/envoyé/signé et changement de responsable est horodaté avec auteur et origine.
+5. Les documents générés conservent leur version et leur instantané de données ; une modification ultérieure de la fiche ne réécrit pas un document déjà envoyé ou signé.
+6. La perte ou l'archivage d'une opportunité ne supprime ni le contact ni les interactions et documents historiques.
+7. Les migrations restent additives et limitées à l'environnement HB+ de développement. Aucune suppression de données ou migration destructive n'est autorisée dans cette tranche.
+
+### Ordre d'implémentation
+
+1. Inventorier les formulaires, fonctions, qualifications, tables et documents du CRM existant qui peuvent être réutilisés.
+2. Définir les champs OF spécifiques et leurs règles conditionnelles, puis leur modèle de données et RLS.
+3. Construire l'espace d'entrée des leads et le pipeline commercial OF.
+4. Construire la fiche prospect/opportunité et ses sections.
+5. Ajouter l'affectation à une session et le suivi des bénéficiaires.
+6. Brancher la gestion documentaire et la génération de documents sur les modèles existants.
+7. Tester les parcours particulier, entreprise avec plusieurs bénéficiaires, financement externe, changement de session, opportunité perdue et prospect déjà présent dans le CRM.
