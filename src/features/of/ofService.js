@@ -34,55 +34,20 @@ export async function getOFOrganisation() {
 export async function loadOFWorkspace() {
   const organisation = await getOFOrganisation()
   const organisationId = organisation.id
-
-  const [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents, relations, invoices, payments, dossierDocuments, dossierBeneficiaries] = await Promise.all([
+  const [formations, sessions] = await Promise.all([
     supabase.from('of_formations').select('*')
       .eq('organisation_id', organisationId)
       .order('created_at', { ascending: false }),
     supabase.from('of_sessions').select('*')
       .eq('organisation_id', organisationId)
       .order('date_debut', { ascending: true, nullsFirst: false }),
-    supabase.from('of_apprenants').select('*, contact:contacts(id, prenom, nom, email, telephone)')
-      .eq('organisation_id', organisationId)
-      .order('nom', { ascending: true }),
-    supabase.from('of_inscriptions').select('*')
-      .eq('organisation_id', organisationId)
-      .order('date_inscription', { ascending: false }),
-    supabase.from('of_dossiers').select('*')
-      .eq('organisation_id', organisationId)
-      .order('accepte_at', { ascending: false }),
-    supabase.from('contacts').select('id, prenom, nom, email, telephone, categorie')
-      .eq('utilisateur_id', (await getOFUser()).id)
-      .order('nom', { ascending: true }),
-    supabase.from('of_audit_events').select('id, entity_table, entity_id, action, actor_user_id, occurred_at')
-      .eq('organisation_id', organisationId)
-      .order('occurred_at', { ascending: false })
-      .limit(100),
-    supabase.from('crm_relations').select('id, contact_id, entreprise').eq('utilisateur_id', (await getOFUser()).id),
-    supabase.from('crm_factures').select('*').eq('utilisateur_id', (await getOFUser()).id).order('created_at', { ascending: false }),
-    supabase.from('crm_facture_paiements').select('*').eq('utilisateur_id', (await getOFUser()).id).order('date_paiement', { ascending: false }),
-    supabase.from('of_dossier_documents').select('*').eq('organisation_id', organisationId).order('created_at', { ascending: false }),
-    supabase.from('of_dossier_beneficiaires').select('*').eq('organisation_id', organisationId),
   ])
-
-  const firstError = [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents, relations, invoices, payments, dossierDocuments, dossierBeneficiaries]
-    .find(result => result.error)?.error
-  if (firstError) throw firstError
-
+  const error = [formations, sessions].find(result => result.error)?.error
+  if (error) throw error
   return {
     organisation,
     formations: formations.data || [],
     sessions: sessions.data || [],
-    apprenants: (apprenants.data || []).map(item => ({ ...item, prenom: (item.contact && item.contact.prenom) || item.prenom, nom: (item.contact && item.contact.nom) || item.nom, email: (item.contact && item.contact.email) || item.email, telephone: (item.contact && item.contact.telephone) || item.telephone })),
-    contacts: contacts.data || [],
-    auditEvents: auditEvents.data || [],
-    inscriptions: inscriptions.data || [],
-    dossiers: dossiers.data || [],
-    invoices: invoices.data || [],
-    invoicePayments: payments.data || [],
-    dossierDocuments: dossierDocuments.data || [],
-    dossierBeneficiaries: dossierBeneficiaries.data || [],
-    relationByContactId: Object.fromEntries((relations.data || []).map(item => [String(item.contact_id), item])),
   }
 }
 
