@@ -72,7 +72,12 @@ export async function loadOFWorkspace() {
   return {
     organisation,
     formations: formations.data || [],
-    sessions: sessions.data || [],
+    sessions: (sessions.data || []).map(session => {
+      const enrolled = (inscriptions.data || []).filter(item => item.session_id === session.id).length
+      const prospects = (assignedProspects.data || []).filter(item => item.session_id === session.id && item.opportunite_id !== opportuniteId).length
+      const placesPrises = enrolled + prospects
+      return { ...session, places_prises: placesPrises, places_restantes: session.capacite == null ? null : Math.max(0, session.capacite - placesPrises) }
+    }),
     apprenants: (apprenants.data || []).map(item => ({ ...item, prenom: (item.contact && item.contact.prenom) || item.prenom, nom: (item.contact && item.contact.nom) || item.nom, email: (item.contact && item.contact.email) || item.email, telephone: (item.contact && item.contact.telephone) || item.telephone })),
     contacts: contacts.data || [],
     auditEvents: auditEvents.data || [],
@@ -214,7 +219,7 @@ export { OF_ROLES }
 
 export async function loadOFProspectDetails(opportuniteId) {
   const [organisation, user] = await Promise.all([getOFOrganisation(), getOFUser()])
-  const [details, sessions, interactions] = await Promise.all([
+  const [details, sessions, interactions, inscriptions, assignedProspects] = await Promise.all([
     supabase.from('of_opportunite_details').select('*')
       .eq('organisation_id', organisation.id)
       .eq('opportunite_id', opportuniteId)
@@ -229,8 +234,14 @@ export async function loadOFProspectDetails(opportuniteId) {
       .eq('type', 'creation')
       .order('interaction_at', { ascending: false })
       .limit(1),
+    supabase.from('of_inscriptions').select('session_id, statut')
+      .eq('organisation_id', organisation.id)
+      .neq('statut', 'annulee'),
+    supabase.from('of_opportunite_details').select('session_id, opportunite_id')
+      .eq('organisation_id', organisation.id)
+      .not('session_id', 'is', null),
   ])
-  const error = [details, sessions, interactions].find(item => item.error)?.error
+  const error = [details, sessions, interactions, inscriptions, assignedProspects].find(item => item.error)?.error
   if (error) throw error
   const allowedOrigins = ['internet', 'email', 'telephone', 'recommandation', 'reseau', 'manual']
   const fallbackOrigin = allowedOrigins.includes(interactions.data?.[0]?.canal) ? interactions.data[0].canal : 'manual'
