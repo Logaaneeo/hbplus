@@ -14385,7 +14385,14 @@ Bien à vous,`,
         <>
           {workspaceMode !== 'of' && CommercialFile()}
           {workspaceMode === 'of' && (
-            <OFProspectDetails opportunityId={rec.id} contactId={rec.contactId} />
+            <OFProspectDetails
+              opportunityId={rec.id}
+              contactId={rec.contactId}
+              invoices={s.invoices.filter(item => String(item.recordId) === String(rec.id)).map(item => ({
+                ...item,
+                paymentState: getInvoicePaymentState(item),
+              }))}
+            />
           )}
         </>
       ) : (
