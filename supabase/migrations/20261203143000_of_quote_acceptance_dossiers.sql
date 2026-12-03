@@ -57,7 +57,7 @@ create table if not exists public.of_dossier_beneficiaires (
   foreign key (dossier_id, organisation_id)
     references public.of_dossiers(id, organisation_id) on delete cascade,
   foreign key (dossier_ligne_id, organisation_id)
-    references public.of_dossier_lignes(id, organisation_id) on delete set null,
+    references public.of_dossier_lignes(id, organisation_id) on delete restrict,
   foreign key (apprenant_id, organisation_id)
     references public.of_apprenants(id, organisation_id) on delete restrict,
   unique (dossier_id, dossier_ligne_id, apprenant_id)
