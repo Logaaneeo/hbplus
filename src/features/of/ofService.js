@@ -279,6 +279,8 @@ export async function loadOFLearnerDossier(opportuniteId, contactId, entreprise 
     .select('id, numero_devis, accepte_at, statut, payeur_snapshot, devis_snapshot, created_at')
     .eq('organisation_id', organisationId)
     .eq('opportunite_id', opportuniteId)
+    .order('accepte_at', { ascending: false })
+    .limit(1)
     .maybeSingle()
   if (dossierResult.error) throw dossierResult.error
   if (!dossierResult.data) return null
