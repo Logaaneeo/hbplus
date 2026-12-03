@@ -24,12 +24,14 @@ HB+ a besoin de deux variables d'environnement pour fonctionner :
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-Pour les rendre disponibles dans le Codespace, configure-les dans GitHub :
+Pour les rendre disponibles dans le Codespace, configure-les dans les paramètres de ton compte GitHub :
 
-1. Ouvre **Settings** du dépôt.
-2. Va dans **Secrets and variables > Codespaces**.
-3. Ajoute les deux secrets avec les noms exacts ci-dessus.
-4. Redémarre le Codespace pour que les variables soient chargées.
+1. Clique sur ta photo de profil, puis **Settings**.
+2. Dans **Code, planning, and automation**, ouvre **Codespaces**.
+3. Dans **Codespaces secrets**, clique sur **New secret**.
+4. Crée `VITE_SUPABASE_URL`, puis `VITE_SUPABASE_ANON_KEY`.
+5. Pour chaque secret, autorise l'accès au dépôt `Logaaneeo/hbplus`.
+6. Redémarre le Codespace après avoir ajouté les secrets pour qu'ils soient chargés.
 
 Tu peux aussi créer un fichier local `.env.local` à la racine du projet dans le Codespace. Ce fichier est ignoré par Git et ne sera pas envoyé dans le dépôt.
 
