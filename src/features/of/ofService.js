@@ -64,7 +64,7 @@ export async function loadOFWorkspace() {
   const organisation = await getOFOrganisation()
   const organisationId = organisation.id
 
-  const [formations, sessions, apprenants, inscriptions] = await Promise.all([
+  const [formations, sessions, apprenants, inscriptions, dossiers] = await Promise.all([
     supabase.from('of_formations').select('*')
       .eq('organisation_id', organisationId)
       .order('created_at', { ascending: false }),
@@ -77,9 +77,12 @@ export async function loadOFWorkspace() {
     supabase.from('of_inscriptions').select('*')
       .eq('organisation_id', organisationId)
       .order('date_inscription', { ascending: false }),
+    supabase.from('of_dossiers').select('*')
+      .eq('organisation_id', organisationId)
+      .order('accepte_at', { ascending: false }),
   ])
 
-  const firstError = [formations, sessions, apprenants, inscriptions]
+  const firstError = [formations, sessions, apprenants, inscriptions, dossiers]
     .find(result => result.error)?.error
   if (firstError) throw firstError
 
@@ -89,6 +92,7 @@ export async function loadOFWorkspace() {
     sessions: sessions.data || [],
     apprenants: apprenants.data || [],
     inscriptions: inscriptions.data || [],
+    dossiers: dossiers.data || [],
   }
 }
 
