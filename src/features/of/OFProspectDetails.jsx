@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadOFProspectDetails, saveOFProspectDetails, loadOFLearnerDossier, uploadOFDossierDocument, getOFDossierDocumentUrl, createOFInscription } from './ofService.js'
 
 const EMPTY = {
-  origine_contact: 'manual', type_client: 'particulier', date_naissance: '',
+  prenom: '', nom: '', origine_contact: 'manual', type_client: 'particulier', date_naissance: '',
   adresse: '', code_postal: '', ville: '', pays: 'France', raison_sociale: '',
   siret: '', payeur_nom: '', payeur_email: '', payeur_adresse: '',
   date_demande: new Date().toISOString().slice(0, 10), formation_souhaitee: '',
@@ -29,7 +29,7 @@ function SectionHeading({ number, title, description, status }) {
   </div>
 }
 
-export default function OFProspectDetails({ opportunityId, contactId, contact = null, invoices = [], history = [] }) {
+export default function OFProspectDetails({ opportunityId, contactId, invoices = [], history = [] }) {
   const [form, setForm] = useState(EMPTY)
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -150,13 +150,6 @@ export default function OFProspectDetails({ opportunityId, contactId, contact = 
     <header className="of-prospect-topbar">
       <div className="of-prospect-heading">
         <span className="of-eyebrow">ESPACE ORGANISME DE FORMATION</span>
-        <div className="of-prospect-contact-identity">
-          <div className="of-prospect-contact-avatar">{[contact?.firstName, contact?.lastName].filter(Boolean).map(value => value[0]).join('').toUpperCase() || 'P'}</div>
-          <div>
-            <strong>{[contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || 'Nom et prénom à renseigner dans la fiche contact CRM'}</strong>
-            <span>{contact?.email || 'E-mail non renseigné'}{contact?.phone ? ' · ' + contact.phone : ''}</span>
-          </div>
-        </div>
         <h2>Dossier prospect</h2>
         <p>La fiche prospect conserve toutes les informations commerciales. Le suivi apprenant vient s’y rattacher après acceptation du devis.</p>
       </div>
@@ -185,6 +178,8 @@ export default function OFProspectDetails({ opportunityId, contactId, contact = 
           <section className="of-prospect-card">
             <SectionHeading number="01" title="La demande" description="Identifier le demandeur, l’origine de la prise de contact et le besoin exprimé." status={completion.groups[0][1] ? 'Renseigné' : 'À renseigner'} />
             <div className="of-prospect-fields">
+              <Field label="Prénom"><input value={form.prenom || ''} onChange={e => update('prenom', e.target.value)} placeholder="Prénom du prospect" autoComplete="given-name" /></Field>
+              <Field label="Nom"><input value={form.nom || ''} onChange={e => update('nom', e.target.value)} placeholder="Nom du prospect" autoComplete="family-name" /></Field>
               <Field label="Nature du demandeur"><select value={form.type_client || 'particulier'} onChange={e => update('type_client', e.target.value)}><option value="particulier">Particulier</option><option value="entreprise">Entreprise / organisation</option></select></Field>
               <Field label="Origine de la demande"><select value={form.origine_contact || 'manual'} onChange={e => update('origine_contact', e.target.value)}>{ORIGINS.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
               <Field label="Date de réception"><input type="date" value={form.date_demande || ''} onChange={e => update('date_demande', e.target.value)} /></Field>
