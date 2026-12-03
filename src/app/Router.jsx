@@ -955,7 +955,7 @@ export default function Router() {
       )}
 
       {pageAffichee === 'of' && (
-        <OFPage user={user} />
+        <OFPage user={user} onNavigate={navigate} />
       )}
       {pageAffichee === 'crm' && (
         <CrmPage
