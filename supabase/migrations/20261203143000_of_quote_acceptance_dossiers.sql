@@ -131,6 +131,7 @@ as $$
 declare
   v_organisation_id uuid;
   v_dossier_id uuid;
+  v_dossier_created boolean := false;
   v_relation public.crm_relations%rowtype;
   v_line record;
 begin
@@ -197,9 +198,11 @@ begin
   on conflict (devis_id) do nothing
   returning id into v_dossier_id;
 
-  if v_dossier_id is null then
-    select id into v_dossier_id
-    from public.of_dossiers where devis_id = new.id;
+  v_dossier_created := v_dossier_id is not null;
+
+  if not v_dossier_created then
+    -- Une conversion déjà réalisée ne doit jamais recopier les lignes.
+    return new;
   end if;
 
   -- Instantané des lignes exactes du devis accepté.
