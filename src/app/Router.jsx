@@ -26,7 +26,6 @@ import IdeesPage from '../features/idees/IdeesPage.jsx'
 import DashboardPage from '../features/dashboard/DashboardPage.jsx'
 import PlanningPage from '../features/planning/PlanningPage.jsx'
 import ReseauPage from '../features/reseau/ReseauPage.jsx'
-import CrmPage from '../features/crm/CrmPage.jsx'
 import OFPage from '../features/of/OFPage.jsx'
 import QuoteResponsePage from '../features/public/QuoteResponsePage.jsx'
 import MonParcoursPage from '../features/parcours/MonParcoursPage.jsx'
@@ -954,18 +953,6 @@ export default function Router() {
 
       {pageAffichee === 'of' && (
         <OFPage user={user} onNavigate={navigate} initialOpportunityId={crmOpportunityOuverte} />
-      )}
-      {pageAffichee === 'crm' && (
-        <CrmPage
-          user={user}
-          onNavigate={navigate}
-          openNewOpportunity={
-            sessionStorage.getItem('hbplus:crm:new-opportunity') === '1'
-          }
-          initialOpportunityId={
-            crmOpportunityOuverte
-          }
-        />
       )}
       {pageAffichee === 'planning' && (
         <PlanningPage user={user} onNavigate={navigate} />
