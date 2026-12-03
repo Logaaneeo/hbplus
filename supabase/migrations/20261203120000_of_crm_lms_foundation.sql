@@ -42,7 +42,8 @@ create table if not exists public.of_formations (
   actif boolean not null default true,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (id, organisation_id)
 );
 
 create table if not exists public.of_sessions (
@@ -63,7 +64,10 @@ create table if not exists public.of_sessions (
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check (date_fin is null or date_debut is null or date_fin >= date_debut)
+  check (date_fin is null or date_debut is null or date_fin >= date_debut),
+  unique (id, organisation_id),
+  foreign key (formation_id, organisation_id)
+    references public.of_formations(id, organisation_id) on delete restrict
 );
 
 create table if not exists public.of_apprenants (
