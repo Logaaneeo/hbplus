@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { loadOFProspectDetails, saveOFProspectDetails } from './ofService.js'
+import { loadOFProspectDetails, saveOFProspectDetails, loadOFLearnerDossier, uploadOFDossierDocument, getOFDossierDocumentUrl, createOFInscription } from './ofService.js'
 
 const EMPTY = {
   origine_contact: 'manual', type_client: 'particulier', date_naissance: '',
@@ -37,17 +37,24 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [hasSaved, setHasSaved] = useState(false)
+  const [learnerDossier, setLearnerDossier] = useState(null)
+  const [dossierError, setDossierError] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [documentCategory, setDocumentCategory] = useState('autre')
+  const [enrolling, setEnrolling] = useState(false)
 
   useEffect(() => {
     let active = true
     setLoading(true)
     setError('')
     loadOFProspectDetails(opportunityId)
-      .then(({ details, sessions: availableSessions }) => {
+      .then(async ({ details, sessions: availableSessions }) => {
         if (!active) return
         setForm({ ...EMPTY, ...details, session_id: details.session_id || '' })
         setSessions(availableSessions)
         setHasSaved(Boolean(details.id))
+        const acceptedDossier = await loadOFLearnerDossier(opportunityId, contactId, details.raison_sociale || details.employeur || null)
+        if (active) setLearnerDossier(acceptedDossier)
       })
       .catch(err => { if (active) setError(err.message || 'Impossible de charger le dossier prospect.') })
       .finally(() => { if (active) setLoading(false) })
@@ -57,6 +64,55 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
   function update(name, value) {
     setForm(current => ({ ...current, [name]: value }))
     setNotice('')
+  }
+
+
+  async function refreshLearnerDossier() {
+    setLearnerDossier(await loadOFLearnerDossier(opportunityId, contactId, form.raison_sociale || form.employeur || null))
+  }
+
+  async function handleDocumentUpload(event) {
+    const file = event.target.files?.[0]
+    if (!file || !learnerDossier?.learner?.id) return
+    setUploading(true)
+    setDossierError('')
+    try {
+      await uploadOFDossierDocument(learnerDossier.organisationId, learnerDossier.learner.id, file, documentCategory)
+      await refreshLearnerDossier()
+      event.target.value = ''
+    } catch (err) {
+      setDossierError(err.message || 'Impossible d’ajouter ce document.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  async function openDossierDocument(path) {
+    try {
+      const url = await getOFDossierDocumentUrl(path)
+      window.open(url, '_blank', 'noopener,noreferrer')
+    } catch (err) {
+      setDossierError(err.message || 'Impossible d’ouvrir ce document.')
+    }
+  }
+
+  async function createPreEnrollment() {
+    if (!learnerDossier?.learner?.id || !form.session_id) return
+    setEnrolling(true)
+    setDossierError('')
+    try {
+      await createOFInscription(learnerDossier.organisationId, {
+        session_id: form.session_id,
+        apprenant_id: learnerDossier.learner.id,
+        financeur: form.financeur || form.payeur_nom || null,
+        statut: 'preinscrit',
+      })
+      await refreshLearnerDossier()
+    } catch (err) {
+      setDossierError(err.message || 'Impossible de créer la préinscription.')
+    } finally {
+      setEnrolling(false)
+    }
   }
 
   const selectedSession = sessions.find(item => item.id === form.session_id)
@@ -94,8 +150,8 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
     <header className="of-prospect-topbar">
       <div className="of-prospect-heading">
         <span className="of-eyebrow">ESPACE ORGANISME DE FORMATION</span>
-        <h2>Dossier prospect</h2>
-        <p>Qualifier la demande avant de confirmer une formation ou de constituer le dossier apprenant.</p>
+        <h2>{learnerDossier ? 'Dossier apprenant' : 'Dossier prospect'}</h2>
+        <p>{learnerDossier ? 'La demande acceptée devient le dossier de suivi administratif et pédagogique du bénéficiaire.' : 'Qualifier la demande avant de confirmer une formation ou de constituer le dossier apprenant.'}</p>
       </div>
       <div className="of-prospect-topbar-meta">
         <span className={hasSaved ? 'of-prospect-record-state is-saved' : 'of-prospect-record-state'}><i />{hasSaved ? 'Informations enregistrées' : 'Brouillon à compléter'}</span>
@@ -113,8 +169,53 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
     </div>
 
     {error && <div className="of-alert of-alert-error" role="alert">{error}</div>}
+    {dossierError && <div className="of-alert of-alert-error" role="alert">{dossierError}</div>}
     {notice && <div className="of-alert of-alert-success" role="status">{notice}</div>}
 
+    {learnerDossier ? (
+      <div className="of-learner-dossier">
+        <section className="of-learner-dossier-banner">
+          <div>
+            <span className="of-prospect-overline">DEVIS ACCEPTÉ · {learnerDossier.dossier.numero_devis || 'Référence non renseignée'}</span>
+            <h3>{learnerDossier.learner ? [learnerDossier.learner.prenom, learnerDossier.learner.nom].filter(Boolean).join(' ') : 'Bénéficiaire à identifier'}</h3>
+            <p>Ouvert le {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(learnerDossier.dossier.accepte_at))} · {learnerDossier.dossier.statut.replaceAll('_', ' ')}</p>
+          </div>
+          <div className="of-learner-dossier-total"><span>Montant du devis accepté</span><strong>{new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(learnerDossier.dossier.devis_snapshot?.montant_ttc || 0))}</strong></div>
+        </section>
+
+        <div className="of-learner-dossier-grid">
+          <section className="of-prospect-card">
+            <SectionHeading number="01" title="Bénéficiaire" description="Identité reliée au contact CRM d’origine." status={learnerDossier.learner ? 'Fiche créée' : 'À identifier'} />
+            {learnerDossier.learner ? <div className="of-learner-identity"><strong>{learnerDossier.learner.prenom} {learnerDossier.learner.nom}</strong><span>{learnerDossier.learner.email || 'E-mail non renseigné'}</span><span>{learnerDossier.learner.telephone || 'Téléphone non renseigné'}</span>{learnerDossier.learner.entreprise && <span>{learnerDossier.learner.entreprise}</span>}</div> : <p>Le contact doit être rattaché à un bénéficiaire pour ouvrir son suivi pédagogique.</p>}
+          </section>
+
+          <section className="of-prospect-card">
+            <SectionHeading number="02" title="Formation confirmée" description="Contenu repris du devis accepté." />
+            <div className="of-learner-lines">{learnerDossier.lines.length ? learnerDossier.lines.map(line => <div key={line.id}><strong>{line.description}</strong><span>{line.quantite} {line.unite || ''} · {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(line.montant_ttc || 0))} TTC</span></div>) : <p>Aucune ligne de devis disponible.</p>}</div>
+          </section>
+
+          <section className="of-prospect-card of-learner-wide">
+            <SectionHeading number="03" title="Suivi des formations" description="Préinscriptions, sessions en cours et formations terminées." status={learnerDossier.inscriptions.length ? learnerDossier.inscriptions.length + ' inscription(s)' : 'Aucune inscription'} />
+            {learnerDossier.inscriptions.length ? <div className="of-learner-lines">{learnerDossier.inscriptions.map(item => <div key={item.id}><strong>{item.session?.formation?.intitule || 'Formation'} · {item.session?.reference || 'Session'}</strong><span>{item.session?.date_debut || 'Dates à définir'}{item.session?.date_fin ? ' au ' + item.session.date_fin : ''} · {item.statut.replaceAll('_', ' ')}</span></div>)}</div> : <div className="of-learner-enrollment"><p>{form.session_id ? 'Une session est envisagée dans la qualification commerciale.' : 'Aucune session n’est encore affectée. Tu pourras inscrire le bénéficiaire dès qu’une session sera définie.'}</p>{form.session_id && learnerDossier.learner && <button type="button" className="of-button of-button-primary" disabled={enrolling} onClick={createPreEnrollment}>{enrolling ? 'Création…' : 'Créer la préinscription à la session sélectionnée'}</button>}</div>}
+          </section>
+
+          <section className="of-prospect-card of-learner-wide">
+            <SectionHeading number="04" title="Documents et preuves" description="Centraliser les pièces administratives et pédagogiques du bénéficiaire." status={learnerDossier.documents.length + ' document(s)'} />
+            <div className="of-learner-upload">
+              <select aria-label="Catégorie du document" value={documentCategory} onChange={event => setDocumentCategory(event.target.value)}><option value="convention">Convention</option><option value="contrat">Contrat</option><option value="programme">Programme</option><option value="justificatif">Justificatif</option><option value="evaluation">Évaluation</option><option value="emargement">Émargement</option><option value="attestation">Attestation</option><option value="autre">Autre document</option></select>
+              <label className="of-button of-button-secondary">{uploading ? 'Ajout en cours…' : '+ Ajouter un document'}<input type="file" hidden disabled={uploading || !learnerDossier.learner} onChange={handleDocumentUpload} /></label>
+            </div>
+            {learnerDossier.documents.length ? <div className="of-learner-documents">{learnerDossier.documents.map(doc => <button type="button" key={doc.id} onClick={() => openDossierDocument(doc.chemin_stockage)}><span><strong>{doc.nom_fichier}</strong><small>{doc.categorie.replaceAll('_', ' ')} · {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' }).format(new Date(doc.created_at))}</small></span><span>Ouvrir ↗</span></button>)}</div> : <p className="of-learner-empty">Aucun document ajouté pour le moment.</p>}
+          </section>
+
+          <section className="of-prospect-card of-learner-wide">
+            <SectionHeading number="05" title="Suivi administratif et financier" description="Le devis accepté constitue la pièce commerciale de référence." />
+            <div className="of-learner-finance"><span>Devis accepté</span><strong>{learnerDossier.dossier.numero_devis || 'Sans numéro'}</strong><span>Montant TTC</span><strong>{new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(learnerDossier.dossier.devis_snapshot?.montant_ttc || 0))}</strong><span>Payeur</span><strong>{learnerDossier.dossier.payeur_snapshot?.entreprise || learnerDossier.dossier.devis_snapshot?.client_snapshot?.nom || 'À préciser'}</strong></div>
+            <p className="of-learner-empty">Les factures et règlements seront ajoutés à ce suivi lorsqu’ils seront émis depuis la gestion commerciale.</p>
+          </section>
+        </div>
+      </div>
+    ) : (
     <form className="of-prospect-form" onSubmit={handleSubmit}>
       <div className="of-prospect-form-layout">
         <div className="of-prospect-main">
@@ -198,5 +299,6 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
         <button type="submit" className="of-button of-button-primary" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer le dossier prospect'}</button>
       </footer>
     </form>
+    )}
   </section>
 }
