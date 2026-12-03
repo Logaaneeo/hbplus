@@ -119,6 +119,9 @@ const COMMERCIAL_DOCUMENT_TYPE_LABELS = {
   commercial_proposal: 'Proposition commerciale',
   purchase_order: 'Bon de commande',
   custom: 'Autre document',
+  training_convention: 'Convention de formation',
+  training_contract: 'Contrat de formation',
+  training_program: 'Programme de formation',
 }
 
 const COMMERCIAL_DOCUMENT_STATUS_LABELS = {
