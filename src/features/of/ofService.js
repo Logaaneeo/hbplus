@@ -210,3 +210,72 @@ export async function linkOFDossierToLearner(organisationId, dossierId, apprenan
 }
 
 export { OF_ROLES }
+
+
+export async function loadOFProspectDetails(opportuniteId) {
+  const [organisation, user] = await Promise.all([getOFOrganisation(), getOFUser()])
+  const [details, sessions, interactions] = await Promise.all([
+    supabase.from('of_opportunite_details').select('*')
+      .eq('organisation_id', organisation.id)
+      .eq('opportunite_id', opportuniteId)
+      .maybeSingle(),
+    supabase.from('of_sessions').select('id, reference, formation_id, date_debut, date_fin, modalite, lieu, capacite, statut, formation:of_formations(intitule)')
+      .eq('organisation_id', organisation.id)
+      .in('statut', ['planifiee', 'ouverte', 'en_cours'])
+      .order('date_debut', { ascending: true, nullsFirst: false }),
+    supabase.from('crm_interactions').select('canal, interaction_at')
+      .eq('utilisateur_id', user.id)
+      .eq('opportunite_id', opportuniteId)
+      .eq('type', 'creation')
+      .order('interaction_at', { ascending: false })
+      .limit(1),
+  ])
+  const error = [details, sessions, interactions].find(item => item.error)?.error
+  if (error) throw error
+  const allowedOrigins = ['internet', 'email', 'telephone', 'recommandation', 'reseau', 'manual']
+  const fallbackOrigin = allowedOrigins.includes(interactions.data?.[0]?.canal) ? interactions.data[0].canal : 'manual'
+  return {
+    organisation,
+    details: details.data || {
+      opportunite_id: opportuniteId,
+      contact_id: null,
+      origine_contact: fallbackOrigin,
+      financement_type: 'a_definir',
+      financement_statut: 'a_etudier',
+      modalite_souhaitee: 'indifferent',
+    },
+    sessions: sessions.data || [],
+  }
+}
+
+export async function saveOFProspectDetails(values) {
+  const [organisation, user] = await Promise.all([getOFOrganisation(), getOFUser()])
+  const payload = {
+    organisation_id: organisation.id,
+    utilisateur_id: user.id,
+    opportunite_id: values.opportunite_id,
+    contact_id: values.contact_id,
+    origine_contact: values.origine_contact || 'manual',
+    date_demande: values.date_demande || new Date().toISOString().slice(0, 10),
+    formation_souhaitee: values.formation_souhaitee || null,
+    objectifs: values.objectifs || null,
+    statut_professionnel: values.statut_professionnel || null,
+    fonction: values.fonction || null,
+    employeur: values.employeur || null,
+    niveau_initial: values.niveau_initial || null,
+    prerequis_notes: values.prerequis_notes || null,
+    modalite_souhaitee: values.modalite_souhaitee || 'indifferent',
+    periode_souhaitee: values.periode_souhaitee || null,
+    financement_type: values.financement_type || 'a_definir',
+    financeur: values.financeur || null,
+    financement_statut: values.financement_statut || 'a_etudier',
+    payeur_snapshot: values.payeur_snapshot || {},
+    session_id: values.session_id || null,
+    notes: values.notes || null,
+  }
+  const result = await supabase.from('of_opportunite_details')
+    .upsert(payload, { onConflict: 'opportunite_id' })
+    .select('*')
+    .single()
+  return throwIfError(result)
+}
