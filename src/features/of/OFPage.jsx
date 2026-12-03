@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import CrmPage from '../crm/CrmPage.jsx'
 import {
   createOFApprenant,
   createOFFormation,
@@ -12,9 +13,9 @@ import {
 import '../../styles/pages/of.css'
 
 const TABS = [
+  ['commercial', 'Espace commercial'],
   ['formations', 'Catalogue de formations'],
   ['sessions', 'Sessions'],
-  ['apprenants', 'Apprenants'],
 ]
 
 const MODALITES = [
@@ -52,7 +53,7 @@ function EmptyState({ title, text, action, onAction }) {
   )
 }
 
-export default function OFPage({ user }) {
+export default function OFPage({ user, onNavigate }) {
   const [workspace, setWorkspace] = useState({
     organisation: null,
     formations: [],
@@ -63,7 +64,7 @@ export default function OFPage({ user }) {
     inscriptions: [],
     dossiers: [],
   })
-  const [tab, setTab] = useState('formations')
+  const [tab, setTab] = useState('commercial')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -190,12 +191,6 @@ export default function OFPage({ user }) {
         {error && <div className="of-alert of-alert-error" role="alert">{error}</div>}
         {notice && <div className="of-alert of-alert-success" role="status">{notice}</div>}
 
-        <section className="of-kpis">
-          <article><span>Formations actives</span><strong>{activeFormations.length}</strong><small>Dans votre catalogue</small></article>
-          <article><span>Sessions à venir</span><strong>{upcomingSessions.length}</strong><small>Programmées ou ouvertes</small></article>
-          <article><span>Apprenants</span><strong>{apprenants.length}</strong><small>Dans votre répertoire</small></article>
-          <article><span>Inscriptions</span><strong>{inscriptions.filter(item => item.statut !== 'annulee').length}</strong><small>Hors inscriptions annulées</small></article>
-        </section>
 
         <nav className="of-tabs" aria-label="Gestion de l’organisme">
           {TABS.map(([id, label]) => (
@@ -209,6 +204,18 @@ export default function OFPage({ user }) {
           <div className="of-loading">Chargement de votre espace…</div>
         ) : (
           <>
+            {tab === 'commercial' && (
+              <section className="of-commercial-workspace">
+                <CrmPage
+                  user={user}
+                  workspaceMode="of"
+                  onNavigate={(page, data) => {
+                    if (page !== 'crm') onNavigate?.(page, data)
+                  }}
+                />
+              </section>
+            )}
+
             {tab === 'formations' && (
               <section className="of-panel">
                 <div className="of-panel-head">
