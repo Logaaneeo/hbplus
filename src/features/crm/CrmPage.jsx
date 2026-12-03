@@ -1686,8 +1686,11 @@ export default function CrmPage({
    * rec    = opportunité sélectionnée
    * person = contact rattaché à la relation/opportunité
    */
+  const initialOpportunityHandled = useRef(false)
+
   useEffect(() => {
     if (
+      initialOpportunityHandled.current ||
       initialOpportunityId == null ||
       !s.commercialRecords.length
     ) {
@@ -1705,6 +1708,7 @@ export default function CrmPage({
       return
     }
 
+    initialOpportunityHandled.current = true
     setOpenId(target.id)
   }, [
     initialOpportunityId,
@@ -4460,8 +4464,15 @@ Bien à vous,`,
           <table className="crm-v5-table">
             <thead>
               <tr>
-                <th>N°</th>
-                <th>Contact</th>
+                <th>N° dossier</th>
+                {workspaceMode === 'of' ? (
+                  <>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                  </>
+                ) : (
+                  <th>Contact</th>
+                )}
                 <th>Coordonnée</th>
                 <th>Secteur</th>
                 <th>{workspaceMode === 'of' ? 'Formation souhaitée' : 'Prestation'}</th>
@@ -4536,15 +4547,37 @@ Bien à vous,`,
                       </div>
                     </td>
 
-                    <td className="crm-col-contact">
-                      <button
-                        className="crm-v5-contact"
-                        onClick={() => openOpportunity(r.id)}
-                      >
-                        {c?.firstName} {c?.lastName}
-                        <small>{r.company || c?.company}</small>
-                      </button>
-                    </td>
+                    {workspaceMode === 'of' ? (
+                      <>
+                        <td className="crm-col-contact">
+                          <button
+                            className="crm-v5-contact"
+                            onClick={() => openOpportunity(r.id)}
+                          >
+                            {c?.lastName || '—'}
+                            <small>{r.company || c?.company}</small>
+                          </button>
+                        </td>
+                        <td className="crm-col-contact">
+                          <button
+                            className="crm-v5-contact"
+                            onClick={() => openOpportunity(r.id)}
+                          >
+                            {c?.firstName || '—'}
+                          </button>
+                        </td>
+                      </>
+                    ) : (
+                      <td className="crm-col-contact">
+                        <button
+                          className="crm-v5-contact"
+                          onClick={() => openOpportunity(r.id)}
+                        >
+                          {c?.firstName} {c?.lastName}
+                          <small>{r.company || c?.company}</small>
+                        </button>
+                      </td>
+                    )}
 
                     <td className="crm-col-coordinate">
                       <button
