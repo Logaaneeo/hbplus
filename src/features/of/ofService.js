@@ -35,7 +35,7 @@ export async function loadOFWorkspace() {
   const organisation = await getOFOrganisation()
   const organisationId = organisation.id
 
-  const [formations, sessions, apprenants, inscriptions, dossiers] = await Promise.all([
+  const [formations, sessions, apprenants, inscriptions, dossiers, contacts] = await Promise.all([
     supabase.from('of_formations').select('*')
       .eq('organisation_id', organisationId)
       .order('created_at', { ascending: false }),
@@ -51,9 +51,12 @@ export async function loadOFWorkspace() {
     supabase.from('of_dossiers').select('*')
       .eq('organisation_id', organisationId)
       .order('accepte_at', { ascending: false }),
+    supabase.from('contacts').select('id, prenom, nom, email, telephone, categorie')
+      .eq('utilisateur_id', (await getOFUser()).id)
+      .order('nom', { ascending: true }),
   ])
 
-  const firstError = [formations, sessions, apprenants, inscriptions, dossiers]
+  const firstError = [formations, sessions, apprenants, inscriptions, dossiers, contacts]
     .find(result => result.error)?.error
   if (firstError) throw firstError
 
@@ -62,6 +65,7 @@ export async function loadOFWorkspace() {
     formations: formations.data || [],
     sessions: sessions.data || [],
     apprenants: apprenants.data || [],
+    contacts: contacts.data || [],
     inscriptions: inscriptions.data || [],
     dossiers: dossiers.data || [],
   }
@@ -106,12 +110,38 @@ export async function createOFSession(organisationId, values) {
 }
 
 export async function createOFApprenant(organisationId, values) {
+  const user = await getOFUser()
+  let contactId = values.contact_id || null
+  let person = null
+
+  if (contactId) {
+    const lookup = await supabase.from('contacts')
+      .select('id, prenom, nom, email, telephone')
+      .eq('id', contactId)
+      .eq('utilisateur_id', user.id)
+      .single()
+    person = throwIfError(lookup)
+  } else {
+    const createdContact = await supabase.from('contacts').insert({
+      utilisateur_id: user.id,
+      prenom: values.prenom.trim(),
+      nom: values.nom.trim(),
+      categorie: 'Professionnel',
+      email: values.email || '',
+      telephone: values.telephone || '',
+      notes: 'Contact créé depuis le répertoire des apprenants OF.',
+    }).select('id, prenom, nom, email, telephone').single()
+    person = throwIfError(createdContact)
+    contactId = person.id
+  }
+
   const result = await supabase.from('of_apprenants').insert({
     organisation_id: organisationId,
-    prenom: values.prenom.trim(),
-    nom: values.nom.trim(),
-    email: values.email || null,
-    telephone: values.telephone || null,
+    contact_id: contactId,
+    prenom: person.prenom,
+    nom: person.nom,
+    email: person.email || null,
+    telephone: person.telephone || null,
     entreprise: values.entreprise || null,
   }).select('*').single()
   return throwIfError(result)
