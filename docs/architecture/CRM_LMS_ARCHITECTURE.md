@@ -131,7 +131,22 @@ Aucune table métier de session, d'inscription, d'apprenant ou de LMS n'a été 
 - Exports et documents de suivi.
 - Vérification des obligations applicables à chaque processus de formation.
 
-## 8. Critères d'acceptation transverses
+## ## Décision métier validée — conversion après acceptation du devis
+
+**Déclencheur :** dès que le devis est accepté, HB+ déclenche la création ou la conversion du dossier apprenant pour chaque bénéficiaire identifié sur les lignes de formation concernées. La signature ultérieure d'un contrat ou d'une convention ne constitue pas le déclencheur de création du dossier ; elle reste une étape documentaire et administrative du dossier.
+
+Règles associées :
+
+- L'opportunité reste le dossier commercial de référence et conserve son historique, ses échanges, ses lignes, les versions/prix proposés et le devis accepté.
+- L'acceptation du devis fait passer le dossier dans le parcours administratif et déclenche la création des dossiers apprenants liés aux bénéficiaires connus.
+- Le client/payeur (personne physique ou morale), le contact commercial et le bénéficiaire/apprenant sont des rôles distincts. Ils peuvent correspondre à une même personne, mais ne doivent jamais être confondus par défaut.
+- Une opportunité peut concerner plusieurs formations ; chaque ligne de formation peut concerner plusieurs bénéficiaires.
+- Si les bénéficiaires ne sont pas encore connus au moment de l'acceptation, le dossier passe dans un état « bénéficiaires à compléter » et le gestionnaire peut les ajouter ensuite. L'acceptation du devis ne doit pas être bloquée pour cette seule raison.
+- Avant de créer un apprenant, rechercher une fiche existante dans le périmètre de l'organisme afin d'éviter les doublons ; proposer un rapprochement contrôlé en cas de correspondance incertaine.
+- La création du dossier apprenant ne signifie pas que l'inscription à une session est déjà réalisée : l'inscription reste une étape distincte, liée à une session lorsqu'elle est connue.
+- Le système doit conserver la preuve de l'acceptation du devis (statut, date et référence du devis accepté) et rendre la conversion traçable et idempotente pour éviter les créations en double lors d'une nouvelle tentative.
+
+8. Critères d'acceptation transverses
 
 - Un organisme ne peut jamais lire ou modifier les données d'un autre organisme.
 - Un membre ne peut effectuer que les actions permises par son rôle.
