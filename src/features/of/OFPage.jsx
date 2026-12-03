@@ -56,6 +56,7 @@ export default function OFPage({ user }) {
     formations: [],
     sessions: [],
     apprenants: [],
+    contacts: [],
     inscriptions: [],
     dossiers: [],
   })
@@ -85,7 +86,7 @@ export default function OFPage({ user }) {
     refresh()
   }, [user?.id])
 
-  const { organisation, formations, sessions, apprenants, inscriptions, dossiers } = workspace
+  const { organisation, formations, sessions, apprenants, contacts, inscriptions, dossiers } = workspace
   const activeFormations = formations.filter(item => item.actif)
   const upcomingSessions = sessions.filter(item =>
     item.date_debut && item.date_debut >= new Date().toISOString().slice(0, 10)
@@ -318,9 +319,19 @@ export default function OFPage({ user }) {
               )}
               {modal === 'apprenant' && (
                 <>
-                  <div className="of-form-grid"><label>Prénom<input name="prenom" value={form.prenom || ''} onChange={updateField} required /></label><label>Nom<input name="nom" value={form.nom || ''} onChange={updateField} required /></label></div>
-                  <label>Email<input name="email" type="email" value={form.email || ''} onChange={updateField} /></label>
-                  <div className="of-form-grid"><label>Téléphone<input name="telephone" value={form.telephone || ''} onChange={updateField} /></label><label>Entreprise<input name="entreprise" value={form.entreprise || ''} onChange={updateField} /></label></div>
+                  <label>Rattacher à un contact CRM existant
+                    <select name="contact_id" value={form.contact_id || ''} onChange={updateField}>
+                      <option value="">Créer une nouvelle fiche personne</option>
+                      {contacts.map(contact => <option key={contact.id} value={contact.id}>{contact.prenom} {contact.nom}{contact.email ? ' — ' + contact.email : ''}</option>)}
+                    </select>
+                  </label>
+                  {!form.contact_id && <>
+                    <div className="of-form-grid"><label>Prénom<input name="prenom" value={form.prenom || ''} onChange={updateField} required /></label><label>Nom<input name="nom" value={form.nom || ''} onChange={updateField} required /></label></div>
+                    <label>Email<input name="email" type="email" value={form.email || ''} onChange={updateField} /></label>
+                    <label>Téléphone<input name="telephone" value={form.telephone || ''} onChange={updateField} /></label>
+                  </>}
+                  {form.contact_id && <p className="of-form-hint">La fiche personne existante sera réutilisée. Aucune nouvelle identité ne sera créée.</p>}
+                  <label>Entreprise<input name="entreprise" value={form.entreprise || ''} onChange={updateField} /></label>
                 </>
               )}
               {modal === 'inscription' && (
