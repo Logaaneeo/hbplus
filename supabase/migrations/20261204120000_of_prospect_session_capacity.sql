@@ -61,8 +61,10 @@ begin
           where i.session_id = new.session_id and i.statut <> 'annulee')
         +
         (select count(*) from public.of_opportunite_details d
+          join public.crm_opportunites o on o.id = d.opportunite_id
           where d.session_id = new.session_id
-            and d.opportunite_id <> new.opportunite_id)
+            and d.opportunite_id <> new.opportunite_id
+            and o.qualification <> 'archive')
       into v_used;
 
       if coalesce(v_used, 0) >= v_capacity then
