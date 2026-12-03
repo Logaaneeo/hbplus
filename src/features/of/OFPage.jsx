@@ -228,7 +228,7 @@ export default function OFPage({ user, onNavigate }) {
                         <article className="of-session-row" key={session.id}>
                           <div className="of-session-date"><strong>{session.date_debut ? new Date(`${session.date_debut}T12:00:00`).getDate() : '—'}</strong><span>{session.date_debut ? new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(new Date(`${session.date_debut}T12:00:00`)) : 'Date à définir'}</span></div>
                           <div className="of-session-main"><span className="of-eyebrow">{session.reference || 'SESSION'}</span><h3>{formation?.intitule || 'Formation indisponible'}</h3><p>{formatDate(session.date_debut)}{session.date_fin ? ` – ${formatDate(session.date_fin)}` : ''} · {session.lieu || 'Lieu à définir'}</p><small>{session.formateur_nom || 'Formateur à désigner'} · {session.capacite ? `${session.capacite} places maximum` : 'Capacité libre'}</small></div>
-                          <div className="of-session-actions"><span className="of-status">{session.statut.replaceAll('_', ' ')}</span><button className="of-button of-button-soft" onClick={() => { setSelectedSession(session.id); openModal('inscription') }}>Gérer les inscriptions</button></div>
+                          <div className="of-session-actions"><span className="of-status">{session.statut.replaceAll('_', ' ')}</span></div>
                         </article>
                       )
                     })}
