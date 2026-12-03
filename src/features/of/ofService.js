@@ -184,7 +184,7 @@ export async function loadOFProspectDetails(opportuniteId) {
       .eq('organisation_id', organisation.id)
       .eq('opportunite_id', opportuniteId)
       .maybeSingle(),
-    supabase.from('of_sessions').select('id, reference, formation_id, date_debut, date_fin, modalite, lieu, capacite, statut, formation:of_formations(intitule)')
+    supabase.from('of_sessions').select('id, reference, formation_id, date_debut, date_fin, modalite, lieu, capacite, statut, formation:of_formations!of_sessions_formation_id_fkey(intitule)')
       .eq('organisation_id', organisation.id)
       .in('statut', ['planifiee', 'ouverte', 'en_cours'])
       .order('date_debut', { ascending: true, nullsFirst: false }),
