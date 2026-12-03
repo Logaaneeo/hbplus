@@ -197,7 +197,7 @@ export async function loadOFProspectDetails(opportuniteId) {
     supabase.from('of_inscriptions').select('session_id, statut')
       .eq('organisation_id', organisation.id)
       .neq('statut', 'annulee'),
-    supabase.from('of_opportunite_details').select('session_id, opportunite_id')
+    supabase.from('of_opportunite_details').select('session_id, opportunite_id, opportunity:crm_opportunites(qualification)')
       .eq('organisation_id', organisation.id)
       .not('session_id', 'is', null),
   ])
@@ -217,7 +217,7 @@ export async function loadOFProspectDetails(opportuniteId) {
     },
     sessions: (sessions.data || []).map(session => {
       const enrolled = (inscriptions.data || []).filter(item => item.session_id === session.id).length
-      const prospects = (assignedProspects.data || []).filter(item => item.session_id === session.id && item.opportunite_id !== opportuniteId).length
+      const prospects = (assignedProspects.data || []).filter(item => item.session_id === session.id && item.opportunite_id !== opportuniteId && item.opportunity?.qualification !== 'archive').length
       const placesPrises = enrolled + prospects
       return { ...session, places_prises: placesPrises, places_restantes: session.capacite == null ? null : Math.max(0, session.capacite - placesPrises) }
     }),
