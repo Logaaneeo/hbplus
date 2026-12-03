@@ -29,7 +29,7 @@ function SectionHeading({ number, title, description, status }) {
   </div>
 }
 
-export default function OFProspectDetails({ opportunityId, contactId, invoices = [] }) {
+export default function OFProspectDetails({ opportunityId, contactId, invoices = [], history = [] }) {
   const [form, setForm] = useState(EMPTY)
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -221,6 +221,12 @@ export default function OFProspectDetails({ opportunityId, contactId, invoices =
                 ))}
               </div>
             ) : <p className="of-learner-empty">Aucune facture émise ou en brouillon pour cette opportunité.</p>}
+          </section>
+
+          <section className="of-prospect-card of-learner-wide">
+            <SectionHeading number="06" title="Notes et historique" description="Conserver la chronologie commerciale et les éléments utiles au suivi du bénéficiaire." status={history.length + ' événement(s)'} />
+            {form.notes && <div className="of-learner-internal-note"><strong>Note de qualification</strong><p>{form.notes}</p></div>}
+            {history.length ? <div className="of-learner-history">{history.map(item => <article key={item.id}><time>{item.date ? new Date(item.date).toLocaleString('fr-FR') : 'Date non renseignée'}</time><strong>{item.title || 'Activité commerciale'}</strong>{item.detail && <p>{item.detail}</p>}</article>)}</div> : <p className="of-learner-empty">Aucune interaction commerciale enregistrée.</p>}
           </section>
         </div>
       </div>
