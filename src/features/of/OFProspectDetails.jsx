@@ -29,7 +29,7 @@ function SectionHeading({ number, title, description, status }) {
   </div>
 }
 
-export default function OFProspectDetails({ opportunityId, contactId, invoices = [], history = [] }) {
+export default function OFProspectDetails({ opportunityId, contactId, contact = null, invoices = [], history = [] }) {
   const [form, setForm] = useState(EMPTY)
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -150,6 +150,13 @@ export default function OFProspectDetails({ opportunityId, contactId, invoices =
     <header className="of-prospect-topbar">
       <div className="of-prospect-heading">
         <span className="of-eyebrow">ESPACE ORGANISME DE FORMATION</span>
+        <div className="of-prospect-contact-identity">
+          <div className="of-prospect-contact-avatar">{[contact?.firstName, contact?.lastName].filter(Boolean).map(value => value[0]).join('').toUpperCase() || 'P'}</div>
+          <div>
+            <strong>{[contact?.firstName, contact?.lastName].filter(Boolean).join(' ') || 'Nom et prénom à renseigner dans la fiche contact CRM'}</strong>
+            <span>{contact?.email || 'E-mail non renseigné'}{contact?.phone ? ' · ' + contact.phone : ''}</span>
+          </div>
+        </div>
         <h2>Dossier prospect</h2>
         <p>La fiche prospect conserve toutes les informations commerciales. Le suivi apprenant vient s’y rattacher après acceptation du devis.</p>
       </div>
