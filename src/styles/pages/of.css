@@ -160,3 +160,73 @@
 .crm-opportunity-lead-source{display:grid;gap:7px;margin:12px 0;color:var(--hb-text);font-size:12px;font-weight:750}
 .crm-opportunity-lead-source select{min-height:42px;border:1px solid var(--hb-border);border-radius:11px;padding:0 12px;background:var(--hb-surface-soft);color:var(--hb-text-strong)}
 @media(max-width:680px){.of-prospect-details-header,.of-prospect-form-footer{align-items:flex-start;flex-direction:column}.of-prospect-grid{grid-template-columns:1fr}.of-prospect-grid label.is-wide,.of-prospect-session-note{grid-column:auto}.of-commercial-workspace{margin:0}}
+
+/* Dossier prospect OF — hiérarchie et parcours de qualification */
+.of-prospect-details{margin:26px 0 48px;padding:clamp(18px,2.4vw,32px);border:1px solid var(--hb-border);border-radius:26px;background:var(--hb-bg);box-shadow:var(--hb-shadow-soft)}
+.of-prospect-topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:22px;border-bottom:1px solid var(--hb-border)}
+.of-prospect-heading h2{margin:7px 0 6px;font-size:clamp(25px,2.5vw,34px);line-height:1.05;letter-spacing:-.045em}
+.of-prospect-heading p{margin:0;color:var(--hb-text-muted);font-size:13px;line-height:1.55}
+.of-prospect-topbar-meta{display:grid;justify-items:end;gap:8px}
+.of-prospect-record-state{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--hb-border);border-radius:999px;background:var(--hb-surface);color:var(--hb-text-muted);font-size:11px;font-weight:800;white-space:nowrap}
+.of-prospect-record-state i,.of-prospect-progress-steps i,.of-prospect-aside li i{width:7px;height:7px;border-radius:50%;background:#c5c8ce}
+.of-prospect-record-state.is-saved i{background:#319765}
+.of-prospect-record-caption{color:var(--hb-text-muted);font-size:10px}
+.of-prospect-overview{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:12px;margin:18px 0 22px}
+.of-prospect-progress-card,.of-prospect-callout{padding:17px 19px;border:1px solid var(--hb-border);border-radius:17px;background:var(--hb-surface)}
+.of-prospect-progress-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.of-prospect-progress-head>div{display:grid;gap:4px}
+.of-prospect-overline{display:block;color:var(--hb-text-muted);font-size:9px;font-weight:900;letter-spacing:.11em}
+.of-prospect-progress-head strong{font-size:25px;line-height:1;letter-spacing:-.04em}
+.of-prospect-progress-head>span{color:var(--hb-text-muted);font-size:10px}
+.of-prospect-progress-track{height:6px;margin:14px 0 12px;border-radius:99px;background:var(--hb-surface-soft);overflow:hidden}
+.of-prospect-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--hb-accent);transition:width .2s ease}
+.of-prospect-progress-steps{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.of-prospect-progress-steps span{display:flex;align-items:center;gap:6px;color:var(--hb-text-muted);font-size:10px}
+.of-prospect-progress-steps span.is-complete{color:var(--hb-text-strong);font-weight:750}
+.of-prospect-progress-steps span.is-complete i,.of-prospect-aside-card li.is-done i{background:#319765}
+.of-prospect-callout{display:flex;align-items:flex-start;gap:12px;background:var(--hb-surface-soft)}
+.of-prospect-callout-icon{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid var(--hb-border);border-radius:50%;font-family:Georgia,serif;font-weight:700;color:var(--hb-text-muted)}
+.of-prospect-callout p{margin:0;color:var(--hb-text-muted);font-size:11px;line-height:1.6}
+.of-prospect-callout strong{color:var(--hb-text-strong)}
+.of-prospect-form-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;align-items:start;gap:16px}
+.of-prospect-main{display:grid;gap:14px;min-width:0}
+.of-prospect-card,.of-prospect-aside-card{padding:22px;border:1px solid var(--hb-border);border-radius:19px;background:var(--hb-surface)}
+.of-prospect-section-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:19px}
+.of-prospect-section-number{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:10px;background:var(--hb-accent-soft);color:var(--hb-accent);font-size:10px;font-weight:900}
+.of-prospect-section-copy{flex:1;min-width:0}
+.of-prospect-section-copy h3{margin:1px 0 5px;color:var(--hb-text-strong);font-size:16px;letter-spacing:-.02em}
+.of-prospect-section-copy p{margin:0;color:var(--hb-text-muted);font-size:11px;line-height:1.5}
+.of-prospect-section-status{padding:5px 8px;border:1px solid var(--hb-border);border-radius:999px;color:var(--hb-text-muted);font-size:9px;font-weight:800;white-space:nowrap}
+.of-prospect-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 13px}
+.of-prospect-field{display:grid;align-content:start;gap:7px;min-width:0;color:var(--hb-text)}
+.of-prospect-field.is-wide{grid-column:1/-1}
+.of-prospect-field-label{font-size:11px;font-weight:800}
+.of-prospect-field input,.of-prospect-field select,.of-prospect-field textarea{width:100%;min-width:0;min-height:42px;border:1px solid var(--hb-border);border-radius:10px;background:var(--hb-surface-soft);padding:10px 12px;color:var(--hb-text-strong);font:inherit;font-size:12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.of-prospect-field textarea{resize:vertical;line-height:1.5}
+.of-prospect-field input:focus,.of-prospect-field select:focus,.of-prospect-field textarea:focus{border-color:var(--hb-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--hb-accent) 13%,transparent)}
+.of-prospect-field-hint{color:var(--hb-text-muted);font-size:10px;line-height:1.4}
+.of-prospect-session-summary{grid-column:1/-1;display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid var(--hb-border);border-radius:12px;background:var(--hb-surface-soft)}
+.of-prospect-session-dot{flex:0 0 8px;height:8px;margin-top:5px;border-radius:50%;background:#319765}
+.of-prospect-session-summary strong{font-size:12px}
+.of-prospect-session-summary p{margin:4px 0;color:var(--hb-text);font-size:11px}
+.of-prospect-session-summary small{color:var(--hb-text-muted);font-size:10px}
+.of-prospect-finance-note{grid-column:1/-1;display:grid;gap:3px;padding:12px 14px;border-left:3px solid var(--hb-accent);background:var(--hb-surface-soft)}
+.of-prospect-finance-note strong{font-size:11px}
+.of-prospect-finance-note span{color:var(--hb-text-muted);font-size:10px}
+.of-prospect-aside{position:sticky;top:18px;display:grid;gap:12px}
+.of-prospect-aside-card{padding:18px}
+.of-prospect-aside-card h3{margin:8px 0 13px;font-size:15px;line-height:1.3;letter-spacing:-.02em}
+.of-prospect-aside-card ul{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.of-prospect-aside-card li{display:flex;align-items:center;gap:9px;color:var(--hb-text-muted);font-size:11px}
+.of-prospect-aside-card li.is-done{color:var(--hb-text-strong);font-weight:750}
+.of-prospect-aside-card p{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--hb-border);color:var(--hb-text-muted);font-size:10px;line-height:1.55}
+.of-prospect-aside-note{background:var(--hb-surface-soft)}
+.of-prospect-aside-note h3{margin-bottom:7px}
+.of-prospect-aside-note p{margin:0;padding:0;border:0}
+.of-prospect-form-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px;padding:17px 19px;border:1px solid var(--hb-border);border-radius:16px;background:var(--hb-surface)}
+.of-prospect-form-footer>div{display:grid;gap:4px}
+.of-prospect-form-footer strong{font-size:12px}
+.of-prospect-form-footer span{color:var(--hb-text-muted);font-size:10px}
+.of-prospect-loading{display:flex;align-items:center;justify-content:center;min-height:140px;color:var(--hb-text-muted);font-size:12px}
+@media(max-width:980px){.of-prospect-form-layout{grid-template-columns:minmax(0,1fr)}.of-prospect-aside{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.of-prospect-topbar{flex-direction:column}.of-prospect-topbar-meta{justify-items:start}.of-prospect-overview{grid-template-columns:1fr}.of-prospect-fields{grid-template-columns:1fr}.of-prospect-field.is-wide,.of-prospect-session-summary,.of-prospect-finance-note{grid-column:auto}.of-prospect-aside{grid-template-columns:1fr}.of-prospect-form-footer{align-items:stretch;flex-direction:column}.of-prospect-form-footer button{width:100%}}
