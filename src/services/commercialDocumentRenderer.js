@@ -36,6 +36,23 @@ export const COMMERCIAL_DOCUMENT_VARIABLES = Object.freeze([
   'projet_description',
   'projet_date_debut',
   'projet_deadline',
+  'formation_souhaitee',
+  'formation_objectifs',
+  'beneficiaire_statut_professionnel',
+  'beneficiaire_fonction',
+  'beneficiaire_employeur',
+  'formation_niveau_initial',
+  'formation_prerequis',
+  'formation_modalite',
+  'formation_periode',
+  'financement_type',
+  'financement_organisme',
+  'financement_statut',
+  'session_formation',
+  'session_reference',
+  'session_date_debut',
+  'session_date_fin',
+  'session_lieu',
 ])
 
 export function buildCommercialDocumentVariables({
@@ -43,6 +60,8 @@ export function buildCommercialDocumentVariables({
   client = {},
   commercial = {},
   project = null,
+  ofProspect = {},
+  ofSession = {},
 } = {}) {
   const sellerAddress =
     joinNonEmpty(
@@ -174,6 +193,24 @@ export function buildCommercialDocumentVariables({
       clean(
         project?.deadline
       ),
+
+    formation_souhaitee: clean(ofProspect.formation_souhaitee),
+    formation_objectifs: clean(ofProspect.objectifs),
+    beneficiaire_statut_professionnel: clean(ofProspect.statut_professionnel),
+    beneficiaire_fonction: clean(ofProspect.fonction),
+    beneficiaire_employeur: clean(ofProspect.employeur),
+    formation_niveau_initial: clean(ofProspect.niveau_initial),
+    formation_prerequis: clean(ofProspect.prerequis_notes),
+    formation_modalite: clean(ofProspect.modalite_souhaitee),
+    formation_periode: clean(ofProspect.periode_souhaitee),
+    financement_type: clean(ofProspect.financement_type),
+    financement_organisme: clean(ofProspect.financeur),
+    financement_statut: clean(ofProspect.financement_statut),
+    session_formation: clean(ofSession.formation?.intitule || ofProspect.formation_souhaitee),
+    session_reference: clean(ofSession.reference),
+    session_date_debut: clean(ofSession.date_debut),
+    session_date_fin: clean(ofSession.date_fin),
+    session_lieu: clean(ofSession.lieu),
   }
 }
 
