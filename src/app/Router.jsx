@@ -24,7 +24,6 @@ import DemoConvertPage from '../features/auth/DemoConvertPage.jsx'
 import DechargePage from '../features/decharge/DechargePage.jsx'
 import IdeesPage from '../features/idees/IdeesPage.jsx'
 import DashboardPage from '../features/dashboard/DashboardPage.jsx'
-import ProjetsPage from '../features/projets/ProjetsPage.jsx'
 import PlanningPage from '../features/planning/PlanningPage.jsx'
 import ReseauPage from '../features/reseau/ReseauPage.jsx'
 import CrmPage from '../features/crm/CrmPage.jsx'
@@ -72,10 +71,6 @@ function sauvegarderNavigation(userId, page, data = null) {
   try {
     const navigation = {
       page,
-      projet:
-        ['projets', 'projet'].includes(page) && data
-          ? data
-          : null,
       idee:
         page === 'idees' && data
           ? data
@@ -346,7 +341,6 @@ export default function Router() {
 
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState('login')
-  const [projetOuvert, setProjetOuvert] = useState(null)
   const [ideeOuverte, setIdeeOuverte] = useState(null)
   const [
     crmOpportunityOuverte,
@@ -478,18 +472,10 @@ export default function Router() {
           if (
             navigationSauvee?.page
           ) {
-            setCurrentPage(navigationSauvee.page)
-
-            if (
-              ['projets', 'projet'].includes(
-                navigationSauvee.page
-              ) &&
-              navigationSauvee.projet
-            ) {
-              setProjetOuvert(
-                navigationSauvee.projet
-              )
-            }
+            const pageSauvee = ['projets', 'projet'].includes(navigationSauvee.page)
+              ? 'dashboard'
+              : navigationSauvee.page
+            setCurrentPage(pageSauvee)
 
             if (
               navigationSauvee.page === 'idees' &&
@@ -642,7 +628,6 @@ export default function Router() {
         abonnement
       )
     ) {
-      setProjetOuvert(null)
       setIdeeOuverte(null)
       setCurrentPage('premium')
       sauvegarderNavigation(
@@ -651,24 +636,6 @@ export default function Router() {
       )
       window.scrollTo(0, 0)
       return
-    }
-
-    /*
-     * Deep link Projet.
-     *
-     * Contrat canonique :
-     *   navigate('projets', projet)
-     *
-     * 'projet' reste accepté temporairement pour compatibilité
-     * avec d'anciennes navigations HB+.
-     */
-    if (
-      ['projets', 'projet'].includes(page) &&
-      data
-    ) {
-      setProjetOuvert(data)
-    } else {
-      setProjetOuvert(null)
     }
 
     if (page === 'idees' && data) {
@@ -988,9 +955,6 @@ export default function Router() {
         <DashboardPage user={user} onNavigate={navigate} />
       )}
 
-      {pageAffichee === 'projets' && (
-        <ProjetsPage user={user} onNavigate={navigate} projetOuvert={projetOuvert} />
-      )}
       {pageAffichee === 'of' && (
         <OFPage user={user} />
       )}
