@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import CrmPage from '../crm/CrmPage.jsx'
 import {
-  createOFApprenant,
   createOFFormation,
-  createOFInscription,
   createOFSession,
   loadOFWorkspace,
   uploadOFDossierDocument,
@@ -58,10 +56,8 @@ export default function OFPage({ user, onNavigate }) {
     organisation: null,
     formations: [],
     sessions: [],
-    apprenants: [],
     contacts: [],
     auditEvents: [],
-    inscriptions: [],
     dossiers: [],
   })
   const [tab, setTab] = useState('commercial')
@@ -71,7 +67,6 @@ export default function OFPage({ user, onNavigate }) {
   const [notice, setNotice] = useState('')
   const [search, setSearch] = useState('')
   const [modal, setModal] = useState(null)
-  const [selectedSession, setSelectedSession] = useState(null)
   const [documentCategory, setDocumentCategory] = useState('preuve')
   const [uploadingDocument, setUploadingDocument] = useState(false)
   const [dossierToLink, setDossierToLink] = useState('')
@@ -93,7 +88,7 @@ export default function OFPage({ user, onNavigate }) {
     refresh()
   }, [user?.id])
 
-  const { organisation, formations, sessions, apprenants, contacts, inscriptions, dossiers } = workspace
+  const { organisation, formations, sessions } = workspace
   const activeFormations = formations.filter(item => item.actif)
   const upcomingSessions = sessions.filter(item =>
     item.date_debut && item.date_debut >= new Date().toISOString().slice(0, 10)
@@ -135,19 +130,6 @@ export default function OFPage({ user, onNavigate }) {
         await createOFSession(organisation.id, form)
         setNotice('Session créée.')
       }
-      if (modal === 'apprenant') {
-        if (!form.contact_id && (!form.prenom?.trim() || !form.nom?.trim())) throw new Error('Le prénom et le nom sont obligatoires.')
-        await createOFApprenant(organisation.id, form)
-        setNotice('Apprenant ajouté.')
-      }
-      if (modal === 'inscription') {
-        if (!form.apprenant_id) throw new Error('Sélectionne un apprenant.')
-        await createOFInscription(organisation.id, {
-          ...form,
-          session_id: selectedSession,
-        })
-        setNotice('Inscription enregistrée.')
-      }
       setModal(null)
       setForm({})
       await refresh()
@@ -163,11 +145,6 @@ export default function OFPage({ user, onNavigate }) {
     return formations.find(item => item.id === session.formation_id)
   }
 
-  function countInscrits(sessionId) {
-    return inscriptions.filter(item =>
-      item.session_id === sessionId && item.statut !== 'annulee'
-    ).length
-  }
 
   return (
     <main className="of-page">
@@ -250,7 +227,7 @@ export default function OFPage({ user, onNavigate }) {
                       return (
                         <article className="of-session-row" key={session.id}>
                           <div className="of-session-date"><strong>{session.date_debut ? new Date(`${session.date_debut}T12:00:00`).getDate() : '—'}</strong><span>{session.date_debut ? new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(new Date(`${session.date_debut}T12:00:00`)) : 'Date à définir'}</span></div>
-                          <div className="of-session-main"><span className="of-eyebrow">{session.reference || 'SESSION'}</span><h3>{formation?.intitule || 'Formation indisponible'}</h3><p>{formatDate(session.date_debut)}{session.date_fin ? ` – ${formatDate(session.date_fin)}` : ''} · {session.lieu || 'Lieu à définir'}</p><small>{session.formateur_nom || 'Formateur à désigner'} · {session.capacite ? `${countInscrits(session.id)} / ${session.capacite} places` : `${countInscrits(session.id)} inscrit(s)`}</small></div>
+                          <div className="of-session-main"><span className="of-eyebrow">{session.reference || 'SESSION'}</span><h3>{formation?.intitule || 'Formation indisponible'}</h3><p>{formatDate(session.date_debut)}{session.date_fin ? ` – ${formatDate(session.date_fin)}` : ''} · {session.lieu || 'Lieu à définir'}</p><small>{session.formateur_nom || 'Formateur à désigner'} · {session.capacite ? `${session.capacite} places maximum` : 'Capacité libre'}</small></div>
                           <div className="of-session-actions"><span className="of-status">{session.statut.replaceAll('_', ' ')}</span><button className="of-button of-button-soft" onClick={() => { setSelectedSession(session.id); openModal('inscription') }}>Gérer les inscriptions</button></div>
                         </article>
                       )
@@ -267,7 +244,7 @@ export default function OFPage({ user, onNavigate }) {
       {modal && (
         <div className="of-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setModal(null) }}>
           <section className="of-modal" role="dialog" aria-modal="true" aria-labelledby="of-modal-title">
-            <header><div><span className="of-eyebrow">ORGANISME DE FORMATION</span><h2 id="of-modal-title">{modal === 'formation' ? 'Nouvelle formation' : modal === 'session' ? 'Nouvelle session' : modal === 'apprenant' ? 'Nouvel apprenant' : 'Inscrire un apprenant'}</h2></div><button type="button" className="of-close" onClick={() => setModal(null)} aria-label="Fermer">×</button></header>
+            <header><div><span className="of-eyebrow">ORGANISME DE FORMATION</span><h2 id="of-modal-title">{modal === 'formation' ? 'Nouvelle formation' : 'Nouvelle session'}</h2></div><button type="button" className="of-close" onClick={() => setModal(null)} aria-label="Fermer">×</button></header>
             <form onSubmit={handleSave}>
               {modal === 'formation' && (
                 <>
@@ -285,32 +262,8 @@ export default function OFPage({ user, onNavigate }) {
                   <div className="of-form-grid"><label>Lieu / lien<input name="lieu" value={form.lieu || ''} onChange={updateField} /></label><label>Formateur<input name="formateur_nom" value={form.formateur_nom || ''} onChange={updateField} /></label></div>
                 </>
               )}
-              {modal === 'apprenant' && (
-                <>
-                  <label>Rattacher à un contact CRM existant
-                    <select name="contact_id" value={form.contact_id || ''} onChange={updateField}>
-                      <option value="">Créer une nouvelle fiche personne</option>
-                      {contacts.map(contact => <option key={contact.id} value={contact.id}>{contact.prenom} {contact.nom}{contact.email ? ' — ' + contact.email : ''}</option>)}
-                    </select>
-                  </label>
-                  {!form.contact_id && <>
-                    <div className="of-form-grid"><label>Prénom<input name="prenom" value={form.prenom || ''} onChange={updateField} required /></label><label>Nom<input name="nom" value={form.nom || ''} onChange={updateField} required /></label></div>
-                    <label>Email<input name="email" type="email" value={form.email || ''} onChange={updateField} /></label>
-                    <label>Téléphone<input name="telephone" value={form.telephone || ''} onChange={updateField} /></label>
-                  </>}
-                  {form.contact_id && <p className="of-form-hint">La fiche personne existante sera réutilisée. Aucune nouvelle identité ne sera créée.</p>}
-                  <label>Entreprise<input name="entreprise" value={form.entreprise || ''} onChange={updateField} /></label>
-                </>
-              )}
-              {modal === 'inscription' && (
-                <>
-                  <label>Apprenant<select name="apprenant_id" value={form.apprenant_id || ''} onChange={updateField} required><option value="">Sélectionner un apprenant</option>{apprenants.map(item => <option key={item.id} value={item.id}>{item.prenom} {item.nom}{item.entreprise ? ` — ${item.entreprise}` : ''}</option>)}</select></label>
-                  <div className="of-form-grid"><label>Prix HT (€)<input name="prix_ht" type="number" min="0" step="0.01" value={form.prix_ht || ''} onChange={updateField} /></label><label>Financeur<input name="financeur" value={form.financeur || ''} onChange={updateField} placeholder="Entreprise, OPCO, CPF…" /></label></div>
-                  {apprenants.length === 0 && <p className="of-form-hint">Ajoutez d’abord un apprenant dans le répertoire.</p>}
-                </>
-              )}
               {error && <div className="of-alert of-alert-error">{error}</div>}
-              <footer><button type="button" className="of-button of-button-soft" onClick={() => setModal(null)}>Annuler</button><button type="submit" className="of-button of-button-primary" disabled={saving || (modal === 'inscription' && !apprenants.length)}>{saving ? 'Enregistrement…' : 'Enregistrer'}</button></footer>
+              <footer><button type="button" className="of-button of-button-soft" onClick={() => setModal(null)}>Annuler</button><button type="submit" className="of-button of-button-primary" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</button></footer>
             </form>
           </section>
         </div>
