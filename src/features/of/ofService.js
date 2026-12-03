@@ -233,6 +233,8 @@ export async function saveOFProspectDetails(values) {
     contact_id: values.contact_id,
     origine_contact: values.origine_contact || 'manual',
     date_demande: values.date_demande || new Date().toISOString().slice(0, 10),
+    prenom: values.prenom?.trim() || null,
+    nom: values.nom?.trim() || null,
     type_client: values.type_client || null,
     date_naissance: values.date_naissance || null,
     adresse: values.adresse || null,
