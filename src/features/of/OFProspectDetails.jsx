@@ -29,7 +29,7 @@ function SectionHeading({ number, title, description, status }) {
   </div>
 }
 
-export default function OFProspectDetails({ opportunityId, contactId }) {
+export default function OFProspectDetails({ opportunityId, contactId, invoices = [] }) {
   const [form, setForm] = useState(EMPTY)
   const [sessions, setSessions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -211,7 +211,16 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
           <section className="of-prospect-card of-learner-wide">
             <SectionHeading number="05" title="Suivi administratif et financier" description="Le devis accepté constitue la pièce commerciale de référence." />
             <div className="of-learner-finance"><span>Devis accepté</span><strong>{learnerDossier.dossier.numero_devis || 'Sans numéro'}</strong><span>Montant TTC</span><strong>{new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(learnerDossier.dossier.devis_snapshot?.montant_ttc || 0))}</strong><span>Payeur</span><strong>{learnerDossier.dossier.payeur_snapshot?.entreprise || learnerDossier.dossier.devis_snapshot?.client_snapshot?.nom || 'À préciser'}</strong></div>
-            <p className="of-learner-empty">Les factures et règlements seront ajoutés à ce suivi lorsqu’ils seront émis depuis la gestion commerciale.</p>
+            {invoices.length ? (
+              <div className="of-learner-invoices">
+                {invoices.map(invoice => (
+                  <article key={invoice.id}>
+                    <div><strong>{invoice.number || 'Facture en brouillon'}</strong><small>{invoice.status === 'draft' ? 'Brouillon' : invoice.status === 'sent' ? 'Émise' : invoice.status === 'paid' ? 'Réglée' : invoice.status === 'late' ? 'En retard' : invoice.status || 'Statut non renseigné'}</small></div>
+                    <div><strong>{new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(invoice.totalTtc || invoice.montant_ttc || 0))}</strong><small>{invoice.paymentState?.label || 'Non acquittée'}{invoice.paymentState?.remainingAmount > 0 ? ' · Reste ' + new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(invoice.paymentState.remainingAmount) : ''}</small>{invoice.paymentState?.dueLabel && <small>{invoice.paymentState.dueLabel}</small>}</div>
+                  </article>
+                ))}
+              </div>
+            ) : <p className="of-learner-empty">Aucune facture émise ou en brouillon pour cette opportunité.</p>}
           </section>
         </div>
       </div>
