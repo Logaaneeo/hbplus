@@ -413,3 +413,24 @@ Une affectation à une session doit vérifier la cohérence de la formation, la 
 5. Ajouter l'affectation à une session et le suivi des bénéficiaires.
 6. Brancher la gestion documentaire et la génération de documents sur les modèles existants.
 7. Tester les parcours particulier, entreprise avec plusieurs bénéficiaires, financement externe, changement de session, opportunité perdue et prospect déjà présent dans le CRM.
+
+
+## 14. Implémentation — espace commercial OF et fiche prospect
+
+La première intégration du parcours pré-formation est livrée sur la branche de développement :
+
+- L'entrée « CRM » autonome est retirée de la navigation principale ; le CRM existant est affiché dans l'onglet « Espace commercial » de l'OF.
+- Les fonctionnalités commerciales existantes sont conservées : relations, opportunités, pipeline, interactions, relances, devis, factures et documents.
+- La création d'une opportunité OF peut commencer sans formation ni prestation déjà sélectionnée. La qualification peut donc précéder la définition exacte du besoin.
+- L'origine de la demande est enregistrée dans l'interaction initiale (site internet, e-mail, téléphone, recommandation, réseau ou saisie manuelle). Les leads entrants non saisis manuellement peuvent recevoir le signal NEW.
+- Le tunnel et les qualifications CRM existantes sont réutilisés ; aucune seconde table de pipeline n'est créée.
+- La fiche d'opportunité conserve la fiche contact CRM et affiche un bloc complémentaire de qualification OF.
+- `of_opportunite_details` porte les informations OF liées à l'opportunité : origine, date de demande, type de prospect, identité/adresse conditionnelles, formation souhaitée, objectifs, situation professionnelle, prérequis, modalité, période, financement, payeur et session envisagée.
+- Les données personnelles optionnelles (notamment date de naissance) ne doivent être collectées que lorsqu'elles sont nécessaires au dossier, au document ou au financement concerné.
+- L'affectation à une session reste une intention commerciale et ne crée pas une inscription pédagogique. La capacité de la session est vérifiée à l'enregistrement ; une session complète ou indisponible est refusée.
+- Les documents commerciaux et fichiers déjà rattachés à l'opportunité sont réutilisés. Les modèles peuvent être typés « convention de formation », « contrat de formation » ou « programme de formation ». Le moteur de documents expose les variables de prospect, financement et session pour composer ces modèles.
+- Le répertoire et les actions d'inscription apprenant ne sont plus affichés dans cette tranche pré-formation. Le catalogue et le planning des sessions restent accessibles.
+
+### Limite d'intégration connue
+
+L'origine « site internet » peut être enregistrée lorsqu'un collaborateur saisit une demande reçue sur le site. Le formulaire public autonome et son raccordement au site externe ne sont pas encore déployés : ils nécessitent une URL publique/token d'organisme, une protection anti-spam et un flux serveur sécurisé pour créer le contact, la relation, l'opportunité et le détail OF en une seule transaction. Ne pas présenter la collecte web comme automatisée tant que ce formulaire n'est pas activé.
