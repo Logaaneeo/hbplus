@@ -14350,7 +14350,7 @@ Bien à vous,`,
 
       {openId && rec && person ? (
         <>
-          {CommercialFile()}
+          {workspaceMode !== 'of' && CommercialFile()}
           {workspaceMode === 'of' && (
             <OFProspectDetails opportunityId={rec.id} contactId={rec.contactId} />
           )}
