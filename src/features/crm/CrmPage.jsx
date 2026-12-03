@@ -14392,6 +14392,11 @@ Bien à vous,`,
                 ...item,
                 paymentState: getInvoicePaymentState(item),
               }))}
+              history={history(rec.id).map(item => ({
+                id: item.id,
+                date: item.date,
+                ...humanizeCRMHistory(item),
+              }))}
             />
           )}
         </>
