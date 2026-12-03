@@ -140,6 +140,13 @@ export async function createOFApprenant(organisationId, values) {
     contactId = person.id
   }
 
+  const existing = await supabase.from('of_apprenants').select('id')
+    .eq('organisation_id', organisationId)
+    .eq('contact_id', contactId)
+    .maybeSingle()
+  if (existing.error) throw existing.error
+  if (existing.data) throw new Error('Ce contact est déjà enregistré comme apprenant dans votre organisme.')
+
   const result = await supabase.from('of_apprenants').insert({
     organisation_id: organisationId,
     contact_id: contactId,
