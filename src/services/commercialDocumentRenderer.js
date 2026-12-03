@@ -53,6 +53,16 @@ export const COMMERCIAL_DOCUMENT_VARIABLES = Object.freeze([
   'session_date_debut',
   'session_date_fin',
   'session_lieu',
+  'prospect_date_naissance',
+  'prospect_adresse',
+  'prospect_code_postal',
+  'prospect_ville',
+  'prospect_pays',
+  'prospect_raison_sociale',
+  'prospect_siret',
+  'payeur_nom',
+  'payeur_email',
+  'payeur_adresse',
 ])
 
 export function buildCommercialDocumentVariables({
@@ -211,6 +221,16 @@ export function buildCommercialDocumentVariables({
     session_date_debut: clean(ofSession.date_debut),
     session_date_fin: clean(ofSession.date_fin),
     session_lieu: clean(ofSession.lieu),
+    prospect_date_naissance: clean(ofProspect.date_naissance),
+    prospect_adresse: clean(ofProspect.adresse),
+    prospect_code_postal: clean(ofProspect.code_postal),
+    prospect_ville: clean(ofProspect.ville),
+    prospect_pays: clean(ofProspect.pays),
+    prospect_raison_sociale: clean(ofProspect.raison_sociale),
+    prospect_siret: clean(ofProspect.siret),
+    payeur_nom: clean(ofProspect.payeur_nom),
+    payeur_email: clean(ofProspect.payeur_email),
+    payeur_adresse: clean(ofProspect.payeur_adresse),
   }
 }
 
