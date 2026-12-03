@@ -495,6 +495,7 @@ export default function CrmPage({
   onNavigate,
   openNewOpportunity = false,
   initialOpportunityId = null,
+  workspaceMode = 'crm',
 }) {
   const [s, setS] = useState(EMPTY_CRM)
   const [
@@ -4655,7 +4656,7 @@ Bien à vous,`,
           <div>
             <span className="crm-kicker">CONTACTS</span>
             <h2>Une seule fiche par personne.</h2>
-            <p>Les mêmes contacts alimentent Mon Réseau et le CRM.</p>
+            <p>{workspaceMode === 'of' ? 'Une seule fiche personne pour chaque demande de formation et toutes ses opportunités.' : 'Les mêmes contacts alimentent Mon Réseau et le CRM.'}</p>
           </div>
         </div>
 
@@ -14273,9 +14274,9 @@ Bien à vous,`,
         <header className="crm-assistant-hero">
           <div>
             <span className="crm-kicker">
-              HB+ CRM · ASSISTANT COMMERCIAL
+              {workspaceMode === 'of' ? 'HB+ · COMMERCIAL OF' : 'HB+ CRM · ASSISTANT COMMERCIAL'}
             </span>
-            <h1>Ton business n’a pas besoin d’un CRM de plus.</h1>
+            <h1>{workspaceMode === 'of' ? 'Toutes vos demandes de formation, suivies au même endroit.' : 'Ton business n’a pas besoin d’un CRM de plus.'}</h1>
             <p>Chargement de ta mémoire commerciale…</p>
           </div>
         </header>
@@ -14311,7 +14312,7 @@ Bien à vous,`,
                 setOpportunityOpen(true)
               }}
             >
-              + Créer une opportunité
+              + Nouvelle opportunité
             </button>
 
             <Nav />
