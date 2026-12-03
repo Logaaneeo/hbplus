@@ -20,6 +20,7 @@ export const PAGES_PREMIUM = [
   'projets',
   'projet',
   'crm',
+  'of',
   'planning',
   'reseau',
   'parcours',
