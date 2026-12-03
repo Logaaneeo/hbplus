@@ -168,9 +168,7 @@ export default function OFPage({ user, onNavigate, initialOpportunityId = null }
                   user={user}
                   workspaceMode="of"
                   initialOpportunityId={initialOpportunityId}
-                  onNavigate={(page, data) => {
-                    if (page !== 'crm') onNavigate?.(page, data)
-                  }}
+                  onNavigate={(page, data) => onNavigate?.(page === 'crm' ? 'of' : page, data)}
                 />
               </section>
             )}
