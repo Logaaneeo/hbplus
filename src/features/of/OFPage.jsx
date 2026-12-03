@@ -137,7 +137,7 @@ export default function OFPage({ user }) {
         setNotice('Session créée.')
       }
       if (modal === 'apprenant') {
-        if (!form.prenom?.trim() || !form.nom?.trim()) throw new Error('Le prénom et le nom sont obligatoires.')
+        if (!form.contact_id && (!form.prenom?.trim() || !form.nom?.trim())) throw new Error('Le prénom et le nom sont obligatoires.')
         await createOFApprenant(organisation.id, form)
         setNotice('Apprenant ajouté.')
       }
