@@ -1,6 +1,5 @@
 import { pageAutorisee } from '../../lib/access.js'
 import GridSketch from '../sketches/Grid.jsx'
-import FolderSketch from '../sketches/Folder.jsx'
 import CalendarSketch from '../sketches/Calendar.jsx'
 import NetworkSketch from '../sketches/Network.jsx'
 import LogoutSketch from '../sketches/Logout.jsx'
@@ -11,12 +10,6 @@ const NAV_ITEMS = [
     id: 'dashboard',
     label: "Aujourd'hui",
     icon: GridSketch,
-    premium: true,
-  },
-  {
-    id: 'projets',
-    label: 'Mes projets clients',
-    icon: FolderSketch,
     premium: true,
   },
   {
