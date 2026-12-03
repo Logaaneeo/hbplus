@@ -76,7 +76,7 @@ function sauvegarderNavigation(userId, page, data = null) {
           ? data
           : null,
       opportunityId:
-        page === 'crm' && data?.opportunityId != null
+        ['crm', 'of'].includes(page) && data?.opportunityId != null
           ? data.opportunityId
           : null,
       updatedAt: new Date().toISOString(),
@@ -474,7 +474,7 @@ export default function Router() {
           ) {
             const pageSauvee = ['projets', 'projet'].includes(navigationSauvee.page)
               ? 'dashboard'
-              : navigationSauvee.page
+              : navigationSauvee.page === 'crm' ? 'of' : navigationSauvee.page
             setCurrentPage(pageSauvee)
 
             if (
@@ -487,7 +487,7 @@ export default function Router() {
             }
 
             if (
-              navigationSauvee.page === 'crm' &&
+              ['crm', 'of'].includes(navigationSauvee.page) &&
               navigationSauvee.opportunityId != null
             ) {
               setCrmOpportunityOuverte(
@@ -599,6 +599,7 @@ export default function Router() {
 
 
   function navigate(page, data = null) {
+    const destinationPage = page === 'crm' ? 'of' : page
 
     if (
       isAnonymousDemo &&
@@ -638,7 +639,7 @@ export default function Router() {
       return
     }
 
-    if (page === 'idees' && data) {
+    if (destinationPage === 'idees' && data) {
       setIdeeOuverte(data)
     } else {
       setIdeeOuverte(null)
@@ -662,8 +663,8 @@ export default function Router() {
       setCrmOpportunityOuverte(null)
     }
 
-    setCurrentPage(page)
-    sauvegarderNavigation(user?.id, page, data)
+    setCurrentPage(destinationPage)
+    sauvegarderNavigation(user?.id, destinationPage, data)
     window.scrollTo(0, 0)
   }
 
@@ -955,7 +956,7 @@ export default function Router() {
       )}
 
       {pageAffichee === 'of' && (
-        <OFPage user={user} onNavigate={navigate} />
+        <OFPage user={user} onNavigate={navigate} initialOpportunityId={crmOpportunityOuverte} />
       )}
       {pageAffichee === 'crm' && (
         <CrmPage
