@@ -2584,7 +2584,7 @@ Bien à vous,`,
                 : null,
 
             // Une création manuelle n'est pas un signal entrant.
-            markAsNew: false,
+            markAsNew: workspaceMode === 'of' && opportunityLeadSource !== 'manual',
           }
         )
         : await createCRMOpportunity(relation.id, {
@@ -4702,7 +4702,7 @@ Bien à vous,`,
             <div className="crm-v5-empty">
               <strong>Aucun contact pour le moment.</strong>
               <span>
-                Les contacts créés dans Mon Réseau apparaîtront également ici.
+                {workspaceMode === 'of' ? 'Les personnes associées à vos opportunités apparaîtront ici.' : 'Les contacts créés dans Mon Réseau apparaîtront également ici.'}
               </span>
             </div>
           )}
@@ -8931,7 +8931,7 @@ Bien à vous,`,
     }
 
     const commercialTabs = [
-      ['document', 'Documents commerciaux'],
+      ['document', workspaceMode === 'of' ? 'Documents et conventions' : 'Documents commerciaux'],
       ['invoice', 'Factures'],
       ['followup', 'Relances'],
     ]
@@ -14723,7 +14723,7 @@ Bien à vous,`,
 
               <div className="crm-v5-detail-grid">
                 <label>
-                Qualification
+                {workspaceMode === 'of' ? 'Étape du tunnel' : 'Qualification'}
                 <select
                   value={opportunityQualification}
                   onChange={e =>
