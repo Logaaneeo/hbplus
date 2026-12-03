@@ -14333,7 +14333,7 @@ Bien à vous,`,
   return (
     <div className="hb-crm-page crm-page crm-v5 crm-assistant">
       {openId == null && (
-        {workspaceMode === 'of' ? (
+        workspaceMode === 'of' ? (
           <div className="crm-of-toolbar">
             <button type="button" className="crm-of-brand-button" onClick={() => setSection('today')}>
               HB+ · COMMERCIAL OF
