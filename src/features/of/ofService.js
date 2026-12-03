@@ -266,3 +266,77 @@ export async function saveOFProspectDetails(values) {
     .single()
   return throwIfError(result)
 }
+
+
+/**
+ * Charge le dossier administratif créé par le trigger à l'acceptation du devis.
+ * La fiche apprenant réutilise le contact CRM d'origine : aucune seconde identité.
+ */
+export async function loadOFLearnerDossier(opportuniteId, contactId, entreprise = null) {
+  const organisation = await getOFOrganisation()
+  const organisationId = organisation.id
+  const dossierResult = await supabase.from('of_dossiers')
+    .select('id, numero_devis, accepte_at, statut, payeur_snapshot, devis_snapshot, created_at')
+    .eq('organisation_id', organisationId)
+    .eq('opportunite_id', opportuniteId)
+    .maybeSingle()
+  if (dossierResult.error) throw dossierResult.error
+  if (!dossierResult.data) return null
+
+  const dossier = dossierResult.data
+  const [linesResult, linksResult] = await Promise.all([
+    supabase.from('of_dossier_lignes').select('id, position, description, quantite, unite, montant_ht, montant_ttc')
+      .eq('organisation_id', organisationId).eq('dossier_id', dossier.id).order('position'),
+    supabase.from('of_dossier_beneficiaires').select('id, apprenant_id, statut')
+      .eq('organisation_id', organisationId).eq('dossier_id', dossier.id),
+  ])
+  if (linesResult.error) throw linesResult.error
+  if (linksResult.error) throw linksResult.error
+
+  let learnerId = linksResult.data?.find(item => item.apprenant_id)?.apprenant_id || null
+  if (!learnerId && contactId) {
+    const learner = await createOFApprenant(organisationId, {
+      contact_id: contactId,
+      entreprise,
+    })
+    learnerId = learner.id
+    await linkOFDossierToLearner(organisationId, dossier.id, learnerId)
+  }
+
+  let learner = null
+  let documents = []
+  let inscriptions = []
+  if (learnerId) {
+    const [learnerResult, docsResult, enrolmentsResult] = await Promise.all([
+      supabase.from('of_apprenants').select('id, contact_id, prenom, nom, email, telephone, entreprise')
+        .eq('organisation_id', organisationId).eq('id', learnerId).single(),
+      supabase.from('of_dossier_documents').select('id, categorie, nom_fichier, chemin_stockage, type_mime, taille_octets, created_at')
+        .eq('organisation_id', organisationId).eq('apprenant_id', learnerId).order('created_at', { ascending: false }),
+      supabase.from('of_inscriptions').select('id, session_id, statut, prix_ht, financeur, date_inscription')
+        .eq('organisation_id', organisationId).eq('apprenant_id', learnerId).order('date_inscription', { ascending: false }),
+    ])
+    const loadError = [learnerResult, docsResult, enrolmentsResult].find(item => item.error)?.error
+    if (loadError) throw loadError
+    learner = learnerResult.data
+    documents = docsResult.data || []
+    const enrolmentRows = enrolmentsResult.data || []
+    if (enrolmentRows.length) {
+      const sessionIds = [...new Set(enrolmentRows.map(item => item.session_id))]
+      const sessionsResult = await supabase.from('of_sessions')
+        .select('id, reference, formation_id, date_debut, date_fin, statut, formation:of_formations!of_sessions_formation_id_fkey(intitule)')
+        .eq('organisation_id', organisationId).in('id', sessionIds)
+      if (sessionsResult.error) throw sessionsResult.error
+      const sessionsById = new Map((sessionsResult.data || []).map(item => [item.id, item]))
+      inscriptions = enrolmentRows.map(item => ({ ...item, session: sessionsById.get(item.session_id) || null }))
+    }
+  }
+
+  return {
+    dossier,
+    lines: linesResult.data || [],
+    learner,
+    documents,
+    inscriptions,
+    beneficiaryLinks: linksResult.data || [],
+  }
+}
