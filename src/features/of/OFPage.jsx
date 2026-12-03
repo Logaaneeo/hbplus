@@ -112,7 +112,10 @@ export default function OFPage({ user }) {
 
   async function handleSave(event) {
     event.preventDefault()
-    if (!organisation) return
+    if (!organisation?.id) {
+      setError('Votre organisme de formation n’est pas encore chargé. Actualisez la page puis réessayez.')
+      return
+    }
     setSaving(true)
     setError('')
     setNotice('')
@@ -144,7 +147,8 @@ export default function OFPage({ user }) {
       setForm({})
       await refresh()
     } catch (saveError) {
-      setError(saveError.message || 'Enregistrement impossible.')
+      console.error('[HB+ OF] Échec de l’enregistrement :', saveError)
+      setError(saveError.message || saveError.details || saveError.hint || 'Enregistrement impossible. Vérifiez les champs et vos droits, puis réessayez.')
     } finally {
       setSaving(false)
     }
