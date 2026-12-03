@@ -230,3 +230,39 @@
 .of-prospect-loading{display:flex;align-items:center;justify-content:center;min-height:140px;color:var(--hb-text-muted);font-size:12px}
 @media(max-width:980px){.of-prospect-form-layout{grid-template-columns:minmax(0,1fr)}.of-prospect-aside{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.of-prospect-topbar{flex-direction:column}.of-prospect-topbar-meta{justify-items:start}.of-prospect-overview{grid-template-columns:1fr}.of-prospect-fields{grid-template-columns:1fr}.of-prospect-field.is-wide,.of-prospect-session-summary,.of-prospect-finance-note{grid-column:auto}.of-prospect-aside{grid-template-columns:1fr}.of-prospect-form-footer{align-items:stretch;flex-direction:column}.of-prospect-form-footer button{width:100%}}
+
+/* Dossier apprenant — continuité du dossier prospect après acceptation */
+.of-learner-dossier{display:grid;gap:16px;margin-top:18px}
+.of-learner-dossier-banner{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 24px;border:1px solid var(--hb-border);border-radius:19px;background:var(--hb-surface)}
+.of-learner-dossier-banner h3{margin:7px 0 5px;font-size:24px;letter-spacing:-.035em;color:var(--hb-text-strong)}
+.of-learner-dossier-banner p{margin:0;color:var(--hb-text-muted);font-size:11px}
+.of-learner-dossier-total{display:grid;gap:5px;text-align:right}
+.of-learner-dossier-total span{font-size:10px;color:var(--hb-text-muted)}
+.of-learner-dossier-total strong{font-size:21px;letter-spacing:-.03em}
+.of-learner-dossier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.of-learner-wide{grid-column:1/-1}
+.of-learner-identity{display:grid;gap:7px}
+.of-learner-identity strong{font-size:16px;color:var(--hb-text-strong)}
+.of-learner-identity span{font-size:11px;color:var(--hb-text-muted)}
+.of-learner-lines{display:grid;gap:0}
+.of-learner-lines>div{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:12px 0;border-bottom:1px solid var(--hb-border)}
+.of-learner-lines>div:last-child{border-bottom:0}
+.of-learner-lines strong{font-size:12px;color:var(--hb-text-strong)}
+.of-learner-lines span{font-size:10px;color:var(--hb-text-muted);text-align:right}
+.of-learner-enrollment{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.of-learner-enrollment p,.of-learner-empty{margin:0;color:var(--hb-text-muted);font-size:11px;line-height:1.55}
+.of-learner-upload{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.of-learner-upload select{min-height:38px;min-width:180px;padding:8px 10px;border:1px solid var(--hb-border);border-radius:9px;background:var(--hb-surface-soft);color:var(--hb-text);font-size:11px}
+.of-learner-upload label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.of-learner-documents{display:grid;gap:7px}
+.of-learner-documents button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:11px 13px;border:1px solid var(--hb-border);border-radius:10px;background:var(--hb-surface-soft);text-align:left;cursor:pointer}
+.of-learner-documents button>span:first-child{display:grid;gap:4px;min-width:0}
+.of-learner-documents strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--hb-text-strong)}
+.of-learner-documents small,.of-learner-documents button>span:last-child{font-size:10px;color:var(--hb-text-muted)}
+.of-learner-finance{display:grid;grid-template-columns:150px 1fr;gap:9px 16px;padding:14px;border-radius:12px;background:var(--hb-surface-soft)}
+.of-learner-finance span{font-size:10px;color:var(--hb-text-muted)}
+.of-learner-finance strong{font-size:11px;color:var(--hb-text-strong)}
+.of-learner-prospect-history{padding:15px 18px;border:1px solid var(--hb-border);border-radius:14px;background:var(--hb-surface)}
+.of-learner-prospect-history summary{cursor:pointer;color:var(--hb-text-strong);font-size:12px;font-weight:800}
+.of-learner-prospect-history .of-prospect-form{margin-top:16px}
+@media(max-width:700px){.of-learner-dossier-banner{align-items:flex-start;flex-direction:column}.of-learner-dossier-total{text-align:left}.of-learner-dossier-grid{grid-template-columns:1fr}.of-learner-wide{grid-column:auto}.of-learner-enrollment,.of-learner-upload{align-items:stretch;flex-direction:column}.of-learner-upload select{width:100%}.of-learner-finance{grid-template-columns:110px 1fr}.of-learner-lines>div{flex-direction:column;gap:5px}.of-learner-lines span{text-align:left}}
