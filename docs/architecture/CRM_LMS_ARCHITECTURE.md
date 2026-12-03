@@ -267,3 +267,20 @@ Aucune suppression ou migration destructive de `of_apprenants` ne doit être ré
 
 Cette décision fixe la cible fonctionnelle et technique. Elle ne déclenche pas à elle seule une migration de base ni une modification de production. Les prochaines modifications devront être livrées par étapes, avec tests sur l'environnement HB+ de développement, vérification RLS et tests de non-régression du CRM existant.
 
+
+
+## 12. Décision produit — dossier apprenant porté par la fiche personne
+
+Le dossier apprenant n'est pas un onglet ou une entité autonome à parcourir séparément. Il constitue la vue complète de la fiche personne lorsqu'elle est bénéficiaire d'une formation.
+
+La fiche centralise :
+- identité canonique issue de `contacts` et rattachement CRM ;
+- parcours des inscriptions et sessions (à venir, en cours, terminées, annulées/absences) ;
+- dossiers issus des devis acceptés, rattachés explicitement au bénéficiaire ;
+- factures et règlements issus des tables CRM existantes, avec reste à payer et état financier ;
+- pièces et preuves téléversées dans un stockage privé, classées par catégorie ;
+- historique d'audit des événements administratifs et pédagogiques.
+
+Les factures ne sont jamais dupliquées dans le domaine OF. Le lien financier passe par la relation CRM de la fiche personne. Un devis accepté crée un dossier administratif payeur ; le rattachement au bénéficiaire est une action explicite afin de ne pas confondre payeur et apprenant.
+
+La table `of_dossier_documents` conserve les métadonnées des preuves et les fichiers sont stockés dans le bucket privé `documents-projets`, sous un chemin isolé par utilisateur et apprenant.
