@@ -269,7 +269,7 @@ export default function OFPage({ user }) {
                   <EmptyState title="Aucun apprenant enregistré" text="Ajoutez vos premiers apprenants pour pouvoir les inscrire à une session." action="Ajouter un apprenant" onAction={() => openModal('apprenant')} />
                 ) : (
                   <div className="of-table-wrap"><table className="of-table"><thead><tr><th>Apprenant</th><th>Entreprise</th><th>Email</th><th>Téléphone</th><th>Inscriptions</th></tr></thead><tbody>
-                    {filteredApprenants.map(item => <tr key={item.id} className="of-clickable-row" onClick={() => setSelectedLearner(item); setLearnerTab('synthese')}><td><strong>{item.prenom} {item.nom}</strong><small className="of-row-hint">Ouvrir le dossier complet</small></td><td>{item.entreprise || '—'}</td><td>{item.email || '—'}</td><td>{item.telephone || '—'}</td><td>{inscriptions.filter(entry => entry.apprenant_id === item.id && entry.statut !== 'annulee').length}</td></tr>)}
+                    {filteredApprenants.map(item => <tr key={item.id} className="of-clickable-row" onClick={() => { setSelectedLearner(item); setLearnerTab('synthese') }}><td><strong>{item.prenom} {item.nom}</strong><small className="of-row-hint">Ouvrir le dossier complet</small></td><td>{item.entreprise || '—'}</td><td>{item.email || '—'}</td><td>{item.telephone || '—'}</td><td>{inscriptions.filter(entry => entry.apprenant_id === item.id && entry.statut !== 'annulee').length}</td></tr>)}
                   </tbody></table></div>
                 )}
               </section>
