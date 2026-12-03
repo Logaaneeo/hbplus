@@ -16,19 +16,22 @@ begin
     raise exception 'Authentification requise pour accéder à l’organisme de formation.';
   end if;
 
-  -- Prevent duplicate organisations when the page loads more than once.
   perform pg_advisory_xact_lock(hashtextextended(v_user_id::text, 0));
 
-  select o.*, m.role
-    into v_organisation, v_role
+  select o.* into v_organisation
   from public.of_organisation_membres m
   join public.of_organisations o on o.id = m.organisation_id
-  where m.user_id = v_user_id
-    and m.statut = 'actif'
+  where m.user_id = v_user_id and m.statut = 'actif'
   order by m.created_at asc
   limit 1;
 
   if found then
+    select m.role into v_role
+    from public.of_organisation_membres m
+    where m.organisation_id = v_organisation.id
+      and m.user_id = v_user_id
+      and m.statut = 'actif'
+    limit 1;
     return to_jsonb(v_organisation) || jsonb_build_object('role', v_role);
   end if;
 
