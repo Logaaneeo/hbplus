@@ -28,6 +28,7 @@ import ProjetsPage from '../features/projets/ProjetsPage.jsx'
 import PlanningPage from '../features/planning/PlanningPage.jsx'
 import ReseauPage from '../features/reseau/ReseauPage.jsx'
 import CrmPage from '../features/crm/CrmPage.jsx'
+import OFPage from '../features/of/OFPage.jsx'
 import QuoteResponsePage from '../features/public/QuoteResponsePage.jsx'
 import MonParcoursPage from '../features/parcours/MonParcoursPage.jsx'
 import SettingsPage from '../features/settings/SettingsPage.jsx'
@@ -989,6 +990,9 @@ export default function Router() {
 
       {pageAffichee === 'projets' && (
         <ProjetsPage user={user} onNavigate={navigate} projetOuvert={projetOuvert} />
+      )}
+      {pageAffichee === 'of' && (
+        <OFPage user={user} />
       )}
       {pageAffichee === 'crm' && (
         <CrmPage
