@@ -14316,7 +14316,7 @@ Bien à vous,`,
 
   if (loading) {
     return (
-      <div className="hb-crm-page crm-page crm-v5 crm-assistant">
+      <div className={`hb-crm-page crm-page crm-v5 crm-assistant ${workspaceMode === 'of' ? 'crm-of-mode' : ''}`}>
         <header className="crm-assistant-hero">
           <div>
             <span className="crm-kicker">
@@ -14333,25 +14333,15 @@ Bien à vous,`,
   return (
     <div className="hb-crm-page crm-page crm-v5 crm-assistant">
       {openId == null && (
-        <header className="crm-assistant-hero">
-          <div>
-            <span className="crm-kicker">
-              {workspaceMode === 'of' ? 'HB+ · COMMERCIAL OF' : 'HB+ CRM · ASSISTANT COMMERCIAL'}
-            </span>
-
-            <h1>
-              {workspaceMode === 'of' ? 'Toutes vos demandes de formation, suivies au même endroit.' : 'Ton business n’a pas besoin d’un CRM de plus.'}
-            </h1>
-
-            <p>
-              {workspaceMode === 'of' ? 'Centralisez les leads internet, les demandes reçues par e-mail ou téléphone et chaque opportunité de formation.' : 'Il a besoin que quelqu’un se souvienne, relance et te dise où mettre ton énergie.'}
-            </p>
-          </div>
-
-          <div className="crm-hero-actions">
+        {workspaceMode === 'of' ? (
+          <div className="crm-of-toolbar">
+            <button type="button" className="crm-of-brand-button" onClick={() => setSection('today')}>
+              HB+ · COMMERCIAL OF
+            </button>
+            <Nav />
             <button
               type="button"
-              className="crm-btn"
+              className="crm-btn crm-btn-primary crm-of-new-opportunity"
               onClick={() => {
                 resetOpportunity()
                 setOpportunityOpen(true)
@@ -14359,10 +14349,22 @@ Bien à vous,`,
             >
               + Nouvelle opportunité
             </button>
-
-            <Nav />
           </div>
-        </header>
+        ) : (
+          <header className="crm-assistant-hero">
+            <div>
+              <span className="crm-kicker">HB+ CRM · ASSISTANT COMMERCIAL</span>
+              <h1>Ton business n’a pas besoin d’un CRM de plus.</h1>
+              <p>Il a besoin que quelqu’un se souvienne, relance et te dise où mettre ton énergie.</p>
+            </div>
+            <div className="crm-hero-actions">
+              <button type="button" className="crm-btn" onClick={() => { resetOpportunity(); setOpportunityOpen(true) }}>
+                + Nouvelle opportunité
+              </button>
+              <Nav />
+            </div>
+          </header>
+        )}
       )}
 
       {loadError && (
