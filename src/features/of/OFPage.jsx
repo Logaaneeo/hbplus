@@ -279,7 +279,7 @@ export default function OFPage({ user }) {
       </div>
 
       {selectedLearner && (
-        <div className="of-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedLearner(null) }}>
+        <div className="of-learner-backdrop" role="presentation">
           <section className="of-modal of-learner-file" role="dialog" aria-modal="true" aria-labelledby="of-learner-title">
             <button type="button" className="of-file-back" onClick={() => setSelectedLearner(null)}>← Retour au répertoire des apprenants</button>
             <header className="of-file-header"><div><span className="of-eyebrow">FICHE PERSONNE · DOSSIER APPRENANT</span><h2 id="of-learner-title">{selectedLearner.prenom} {selectedLearner.nom}</h2><p>{selectedLearner.entreprise || 'Particulier'} · {selectedLearner.email || 'Email non renseigné'}</p></div><div className="of-file-header-actions"><span className="of-status is-active">Apprenant</span><button type="button" className="of-close" onClick={() => setSelectedLearner(null)} aria-label="Fermer">×</button></div></header>
