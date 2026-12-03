@@ -332,6 +332,7 @@ export async function loadOFLearnerDossier(opportuniteId, contactId, entreprise 
   }
 
   return {
+    organisationId,
     dossier,
     lines: linesResult.data || [],
     learner,
