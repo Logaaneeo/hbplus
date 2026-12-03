@@ -392,6 +392,15 @@ const TYPE_LABELS = {
 
   [COMMERCIAL_DOCUMENT_TYPES.CUSTOM]:
     'Document personnalisé',
+
+  [COMMERCIAL_DOCUMENT_TYPES.TRAINING_CONVENTION]:
+    'Convention de formation',
+
+  [COMMERCIAL_DOCUMENT_TYPES.TRAINING_CONTRACT]:
+    'Contrat de formation',
+
+  [COMMERCIAL_DOCUMENT_TYPES.TRAINING_PROGRAM]:
+    'Programme de formation',
 }
 
 
