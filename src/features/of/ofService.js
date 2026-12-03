@@ -72,12 +72,7 @@ export async function loadOFWorkspace() {
   return {
     organisation,
     formations: formations.data || [],
-    sessions: (sessions.data || []).map(session => {
-      const enrolled = (inscriptions.data || []).filter(item => item.session_id === session.id).length
-      const prospects = (assignedProspects.data || []).filter(item => item.session_id === session.id && item.opportunite_id !== opportuniteId).length
-      const placesPrises = enrolled + prospects
-      return { ...session, places_prises: placesPrises, places_restantes: session.capacite == null ? null : Math.max(0, session.capacite - placesPrises) }
-    }),
+    sessions: sessions.data || [],
     apprenants: (apprenants.data || []).map(item => ({ ...item, prenom: (item.contact && item.contact.prenom) || item.prenom, nom: (item.contact && item.contact.nom) || item.nom, email: (item.contact && item.contact.email) || item.email, telephone: (item.contact && item.contact.telephone) || item.telephone })),
     contacts: contacts.data || [],
     auditEvents: auditEvents.data || [],
@@ -255,7 +250,12 @@ export async function loadOFProspectDetails(opportuniteId) {
       financement_statut: 'a_etudier',
       modalite_souhaitee: 'indifferent',
     },
-    sessions: sessions.data || [],
+    sessions: (sessions.data || []).map(session => {
+      const enrolled = (inscriptions.data || []).filter(item => item.session_id === session.id).length
+      const prospects = (assignedProspects.data || []).filter(item => item.session_id === session.id && item.opportunite_id !== opportuniteId).length
+      const placesPrises = enrolled + prospects
+      return { ...session, places_prises: placesPrises, places_restantes: session.capacite == null ? null : Math.max(0, session.capacite - placesPrises) }
+    }),
   }
 }
 
