@@ -1,44 +1,33 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { loadOFProspectDetails, saveOFProspectDetails } from './ofService.js'
 
 const EMPTY = {
-  origine_contact: 'manual',
-  type_client: 'particulier',
-  date_naissance: '',
-  adresse: '',
-  code_postal: '',
-  ville: '',
-  pays: 'France',
-  raison_sociale: '',
-  siret: '',
-  payeur_nom: '',
-  payeur_email: '',
-  payeur_adresse: '',
-  date_demande: new Date().toISOString().slice(0, 10),
-  formation_souhaitee: '',
-  objectifs: '',
-  statut_professionnel: '',
-  fonction: '',
-  employeur: '',
-  niveau_initial: '',
-  prerequis_notes: '',
-  modalite_souhaitee: 'indifferent',
-  periode_souhaitee: '',
-  financement_type: 'a_definir',
-  financeur: '',
-  financement_statut: 'a_etudier',
-  session_id: '',
-  notes: '',
+  origine_contact: 'manual', type_client: 'particulier', date_naissance: '',
+  adresse: '', code_postal: '', ville: '', pays: 'France', raison_sociale: '',
+  siret: '', payeur_nom: '', payeur_email: '', payeur_adresse: '',
+  date_demande: new Date().toISOString().slice(0, 10), formation_souhaitee: '',
+  objectifs: '', statut_professionnel: '', fonction: '', employeur: '',
+  niveau_initial: '', prerequis_notes: '', modalite_souhaitee: 'indifferent',
+  periode_souhaitee: '', financement_type: 'a_definir', financeur: '',
+  financement_statut: 'a_etudier', session_id: '', notes: '',
 }
+const ORIGINS = [['internet','Site internet'],['email','E-mail'],['telephone','Téléphone'],['recommandation','Recommandation'],['reseau','Réseau'],['manual','Saisie manuelle']]
+const FINANCING = { a_definir:'À définir', personnel:'Autofinancement', employeur:'Employeur', opco:'OPCO', cpf:'CPF', france_travail:'France Travail', autre:'Autre' }
+const FINANCING_STATUS = { a_etudier:'À étudier', a_demander:'À demander', en_attente:'En attente', accepte:'Accepté', refuse:'Refusé', sans_objet:'Sans objet' }
 
-const ORIGINS = [
-  ['internet', 'Site internet'],
-  ['email', 'E-mail'],
-  ['telephone', 'Téléphone'],
-  ['recommandation', 'Recommandation'],
-  ['reseau', 'Réseau'],
-  ['manual', 'Saisie manuelle'],
-]
+function Field({ label, hint, wide = false, children }) {
+  return <label className={wide ? 'of-prospect-field is-wide' : 'of-prospect-field'}>
+    <span className="of-prospect-field-label">{label}</span>{children}
+    {hint && <small className="of-prospect-field-hint">{hint}</small>}
+  </label>
+}
+function SectionHeading({ number, title, description, status }) {
+  return <div className="of-prospect-section-heading">
+    <span className="of-prospect-section-number">{number}</span>
+    <div className="of-prospect-section-copy"><h3>{title}</h3><p>{description}</p></div>
+    {status && <span className="of-prospect-section-status">{status}</span>}
+  </div>
+}
 
 export default function OFProspectDetails({ opportunityId, contactId }) {
   const [form, setForm] = useState(EMPTY)
@@ -52,6 +41,7 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
   useEffect(() => {
     let active = true
     setLoading(true)
+    setError('')
     loadOFProspectDetails(opportunityId)
       .then(({ details, sessions: availableSessions }) => {
         if (!active) return
@@ -59,18 +49,27 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
         setSessions(availableSessions)
         setHasSaved(Boolean(details.id))
       })
-      .catch(loadError => {
-        if (active) setError(loadError.message || 'Impossible de charger les informations OF du prospect.')
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+      .catch(err => { if (active) setError(err.message || 'Impossible de charger le dossier prospect.') })
+      .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [opportunityId])
 
   function update(name, value) {
     setForm(current => ({ ...current, [name]: value }))
+    setNotice('')
   }
+
+  const selectedSession = sessions.find(item => item.id === form.session_id)
+  const completion = useMemo(() => {
+    const groups = [
+      ['Demande', Boolean(form.date_demande && form.formation_souhaitee)],
+      ['Profil', Boolean(form.statut_professionnel || form.fonction || form.niveau_initial)],
+      ['Organisation', Boolean(form.modalite_souhaitee !== 'indifferent' || form.periode_souhaitee || form.session_id)],
+      ['Financement', Boolean(form.financement_type !== 'a_definir' || form.financeur || form.payeur_nom)],
+    ]
+    const done = groups.filter(([, complete]) => complete).length
+    return { groups, done, percent: Math.round(done / groups.length * 100) }
+  }, [form])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -78,107 +77,126 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
       setError('Cette opportunité doit être rattachée à une fiche contact avant de compléter son dossier prospect OF.')
       return
     }
-    setSaving(true)
-    setError('')
-    setNotice('')
+    setSaving(true); setError(''); setNotice('')
     try {
-      const saved = await saveOFProspectDetails({
-        ...form,
-        opportunite_id: opportunityId,
-        contact_id: contactId,
-      })
+      const saved = await saveOFProspectDetails({ ...form, opportunite_id: opportunityId, contact_id: contactId })
       setForm({ ...EMPTY, ...saved, session_id: saved.session_id || '' })
       setHasSaved(true)
-      setNotice('Les informations du prospect OF ont été enregistrées.')
-    } catch (saveError) {
-      setError(saveError.message || 'Enregistrement impossible. Vérifiez vos droits et les informations saisies.')
-    } finally {
-      setSaving(false)
-    }
+      setNotice('Dossier prospect enregistré. Les informations restent rattachées à cette opportunité.')
+    } catch (err) {
+      setError(err.message || 'Enregistrement impossible. Vérifiez vos droits et les informations saisies.')
+    } finally { setSaving(false) }
   }
 
-  const selectedSession = sessions.find(item => item.id === form.session_id)
+  if (loading) return <section className="of-prospect-details"><div className="of-prospect-loading">Chargement du dossier prospect…</div></section>
 
-  return (
-    <section className="of-prospect-details">
-      <header className="of-prospect-details-header">
-        <div>
-          <span className="of-eyebrow">DOSSIER PROSPECT · ORGANISME DE FORMATION</span>
-          <h2>Qualification et préparation de la formation</h2>
-          <p>Les informations propres au parcours OF sont rattachées à cette opportunité CRM, sans créer une seconde fiche personne.</p>
+  return <section className="of-prospect-details">
+    <header className="of-prospect-topbar">
+      <div className="of-prospect-heading">
+        <span className="of-eyebrow">ESPACE ORGANISME DE FORMATION</span>
+        <h2>Dossier prospect</h2>
+        <p>Qualifier la demande avant de confirmer une formation ou de constituer le dossier apprenant.</p>
+      </div>
+      <div className="of-prospect-topbar-meta">
+        <span className={hasSaved ? 'of-prospect-record-state is-saved' : 'of-prospect-record-state'}><i />{hasSaved ? 'Informations enregistrées' : 'Brouillon à compléter'}</span>
+        <span className="of-prospect-record-caption">Opportunité CRM #{opportunityId}</span>
+      </div>
+    </header>
+
+    <div className="of-prospect-overview">
+      <div className="of-prospect-progress-card">
+        <div className="of-prospect-progress-head"><div><span className="of-prospect-overline">NIVEAU DE QUALIFICATION</span><strong>{completion.percent}%</strong></div><span>{completion.done} étape(s) renseignée(s) sur 4</span></div>
+        <div className="of-prospect-progress-track"><span style={{ width: completion.percent + '%' }} /></div>
+        <div className="of-prospect-progress-steps">{completion.groups.map(([label, complete]) => <span key={label} className={complete ? 'is-complete' : ''}><i />{label}</span>)}</div>
+      </div>
+      <div className="of-prospect-callout"><span className="of-prospect-callout-icon">i</span><p><strong>À cette étape, la personne reste un prospect.</strong> L’affectation à une session est indicative. La validation commerciale et les étapes administratives déclencheront ensuite le parcours apprenant.</p></div>
+    </div>
+
+    {error && <div className="of-alert of-alert-error" role="alert">{error}</div>}
+    {notice && <div className="of-alert of-alert-success" role="status">{notice}</div>}
+
+    <form className="of-prospect-form" onSubmit={handleSubmit}>
+      <div className="of-prospect-form-layout">
+        <div className="of-prospect-main">
+          <section className="of-prospect-card">
+            <SectionHeading number="01" title="La demande" description="Identifier le demandeur, l’origine de la prise de contact et le besoin exprimé." status={completion.groups[0][1] ? 'Renseigné' : 'À renseigner'} />
+            <div className="of-prospect-fields">
+              <Field label="Nature du demandeur"><select value={form.type_client || 'particulier'} onChange={e => update('type_client', e.target.value)}><option value="particulier">Particulier</option><option value="entreprise">Entreprise / organisation</option></select></Field>
+              <Field label="Origine de la demande"><select value={form.origine_contact || 'manual'} onChange={e => update('origine_contact', e.target.value)}>{ORIGINS.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
+              <Field label="Date de réception"><input type="date" value={form.date_demande || ''} onChange={e => update('date_demande', e.target.value)} /></Field>
+              <Field label="Formation ou besoin identifié"><input value={form.formation_souhaitee || ''} onChange={e => update('formation_souhaitee', e.target.value)} placeholder="Ex. Créer et gérer un organisme de formation" /></Field>
+              {form.type_client === 'entreprise' && <><Field label="Raison sociale"><input value={form.raison_sociale || ''} onChange={e => update('raison_sociale', e.target.value)} placeholder="Nom de l'entreprise" /></Field><Field label="SIRET"><input value={form.siret || ''} onChange={e => update('siret', e.target.value)} placeholder="14 chiffres" inputMode="numeric" /></Field></>}
+              <Field label="Adresse (si nécessaire)" wide><input value={form.adresse || ''} onChange={e => update('adresse', e.target.value)} placeholder="Adresse postale" /></Field>
+              <Field label="Code postal"><input value={form.code_postal || ''} onChange={e => update('code_postal', e.target.value)} /></Field>
+              <Field label="Ville"><input value={form.ville || ''} onChange={e => update('ville', e.target.value)} /></Field>
+              <Field label="Pays"><input value={form.pays || ''} onChange={e => update('pays', e.target.value)} /></Field>
+              <Field label="Date de naissance" hint="À compléter uniquement si utile au dossier."><input type="date" value={form.date_naissance || ''} onChange={e => update('date_naissance', e.target.value)} /></Field>
+              <Field label="Objectifs exprimés" wide><textarea rows="4" value={form.objectifs || ''} onChange={e => update('objectifs', e.target.value)} placeholder="Quel résultat la personne souhaite-t-elle obtenir ? Quel besoin ou quelle difficulté a-t-elle exprimé ?" /></Field>
+            </div>
+          </section>
+
+          <section className="of-prospect-card">
+            <SectionHeading number="02" title="Le bénéficiaire et son profil" description="Comprendre qui suivra la formation et vérifier l’adéquation avec le programme." status={completion.groups[1][1] ? 'Renseigné' : 'À renseigner'} />
+            <div className="of-prospect-fields">
+              <Field label="Situation professionnelle"><input value={form.statut_professionnel || ''} onChange={e => update('statut_professionnel', e.target.value)} placeholder="Salarié, indépendant, demandeur d’emploi…" /></Field>
+              <Field label="Fonction / métier"><input value={form.fonction || ''} onChange={e => update('fonction', e.target.value)} placeholder="Poste ou activité exercée" /></Field>
+              <Field label="Employeur / structure"><input value={form.employeur || ''} onChange={e => update('employeur', e.target.value)} placeholder="Le cas échéant" /></Field>
+              <Field label="Niveau ou expérience de départ"><input value={form.niveau_initial || ''} onChange={e => update('niveau_initial', e.target.value)} placeholder="Débutant, intermédiaire, expérience…" /></Field>
+              <Field label="Prérequis et points de vigilance" wide><textarea rows="3" value={form.prerequis_notes || ''} onChange={e => update('prerequis_notes', e.target.value)} placeholder="Prérequis identifiés, besoins d’adaptation, points à vérifier avant l’entrée en formation…" /></Field>
+            </div>
+          </section>
+
+          <section className="of-prospect-card">
+            <SectionHeading number="03" title="Organisation de la formation" description="Définir les préférences et préparer une session, sans créer d’inscription à ce stade." status={completion.groups[2][1] ? 'Renseigné' : 'À renseigner'} />
+            <div className="of-prospect-fields">
+              <Field label="Modalité souhaitée"><select value={form.modalite_souhaitee || 'indifferent'} onChange={e => update('modalite_souhaitee', e.target.value)}><option value="indifferent">À définir</option><option value="presentiel">Présentiel</option><option value="distanciel">À distance</option><option value="hybride">Hybride</option><option value="elearning">E-learning</option></select></Field>
+              <Field label="Période ou disponibilités"><input value={form.periode_souhaitee || ''} onChange={e => update('periode_souhaitee', e.target.value)} placeholder="Ex. janvier 2027, en semaine…" /></Field>
+              <Field label="Session envisagée" wide><select value={form.session_id || ''} onChange={e => update('session_id', e.target.value)}><option value="">Aucune session sélectionnée</option>{sessions.map(session => <option key={session.id} value={session.id} disabled={session.places_restantes === 0 && session.id !== form.session_id}>{session.formation?.intitule || 'Formation'} · {session.reference || 'Session'} · {session.date_debut || 'Date à définir'} · {session.statut}{session.places_restantes == null ? '' : ' · ' + session.places_restantes + ' place(s) restante(s)'}</option>)}</select></Field>
+              {selectedSession && <div className="of-prospect-session-summary"><span className="of-prospect-session-dot" /><div><strong>{selectedSession.formation?.intitule || 'Formation'}</strong><p>{selectedSession.reference || 'Session'} · {selectedSession.date_debut || 'Date à définir'}{selectedSession.date_fin ? ' au ' + selectedSession.date_fin : ''}</p><small>{selectedSession.places_restantes == null ? 'Capacité non limitée' : selectedSession.places_restantes + ' place(s) restante(s)'} · Affectation prévisionnelle uniquement</small></div></div>}
+            </div>
+          </section>
+
+          <section className="of-prospect-card">
+            <SectionHeading number="04" title="Financement et facturation" description="Distinguer le bénéficiaire de la personne ou de l’organisme qui prendra en charge le coût." status={completion.groups[3][1] ? 'Renseigné' : 'À renseigner'} />
+            <div className="of-prospect-fields">
+              <Field label="Mode de financement"><select value={form.financement_type || 'a_definir'} onChange={e => update('financement_type', e.target.value)}>{Object.entries(FINANCING).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
+              <Field label="Organisme financeur"><input value={form.financeur || ''} onChange={e => update('financeur', e.target.value)} placeholder="OPCO, France Travail, autre organisme…" /></Field>
+              <Field label="État de la prise en charge"><select value={form.financement_statut || 'a_etudier'} onChange={e => update('financement_statut', e.target.value)}>{Object.entries(FINANCING_STATUS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></Field>
+              <div className="of-prospect-finance-note"><strong>Qui règle la formation ?</strong><span>Renseigner le payeur uniquement s’il est différent du bénéficiaire.</span></div>
+              <Field label="Nom du payeur"><input value={form.payeur_nom || ''} onChange={e => update('payeur_nom', e.target.value)} placeholder="Entreprise ou personne" /></Field>
+              <Field label="E-mail de facturation"><input type="email" value={form.payeur_email || ''} onChange={e => update('payeur_email', e.target.value)} placeholder="comptabilite@entreprise.fr" /></Field>
+              <Field label="Adresse de facturation" wide><input value={form.payeur_adresse || ''} onChange={e => update('payeur_adresse', e.target.value)} placeholder="Adresse complète du payeur" /></Field>
+            </div>
+          </section>
+
+          <section className="of-prospect-card">
+            <SectionHeading number="05" title="Notes et suivi interne" description="Conserver les éléments utiles à la décision et à la continuité du suivi." />
+            <Field label="Compte rendu / notes internes" wide><textarea rows="4" value={form.notes || ''} onChange={e => update('notes', e.target.value)} placeholder="Échange téléphonique, attentes particulières, objections, documents à demander, prochaine étape…" /></Field>
+          </section>
         </div>
-        <span className={hasSaved ? 'of-prospect-save-state is-saved' : 'of-prospect-save-state'}>
-          {hasSaved ? 'Dossier OF enregistré' : 'À compléter'}
-        </span>
-      </header>
 
-      {loading ? <div className="of-loading">Chargement des informations du prospect…</div> : (
-        <form className="of-prospect-form" onSubmit={handleSubmit}>
-          {error && <div className="of-alert of-alert-error" role="alert">{error}</div>}
-          {notice && <div className="of-alert of-alert-success" role="status">{notice}</div>}
+        <aside className="of-prospect-aside">
+          <div className="of-prospect-aside-card">
+            <span className="of-prospect-overline">REPÈRES DU DOSSIER</span><h3>Avant de valider</h3>
+            <ul>
+              <li className={form.formation_souhaitee ? 'is-done' : ''}><i />Besoin de formation identifié</li>
+              <li className={form.statut_professionnel || form.fonction ? 'is-done' : ''}><i />Profil du bénéficiaire qualifié</li>
+              <li className={form.session_id ? 'is-done' : ''}><i />Session envisagée</li>
+              <li className={form.financement_type !== 'a_definir' ? 'is-done' : ''}><i />Financement clarifié</li>
+            </ul>
+            <p>Cette liste est un aide-mémoire de qualification, pas une condition bloquante à l’enregistrement.</p>
+          </div>
+          <div className="of-prospect-aside-card of-prospect-aside-note">
+            <span className="of-prospect-overline">TRAÇABILITÉ</span><h3>Une seule fiche, un historique continu.</h3>
+            <p>Le dossier prospect complète l’opportunité CRM existante. Il ne crée ni doublon de contact, ni inscription pédagogique, ni facture.</p>
+          </div>
+        </aside>
+      </div>
 
-          <section className="of-prospect-section">
-            <div className="of-prospect-section-title"><span>01</span><div><h3>Identité, coordonnées et demande</h3><p>Les données d’identité complémentaires restent facultatives et sont collectées selon le contexte de contractualisation.</p></div></div>
-            <div className="of-prospect-grid">
-              <label>Type de prospect<select value={form.type_client || 'particulier'} onChange={event => update('type_client', event.target.value)}><option value="particulier">Particulier</option><option value="entreprise">Entreprise</option></select></label>
-              <label>Origine du contact<select value={form.origine_contact || 'manual'} onChange={event => update('origine_contact', event.target.value)}>{ORIGINS.map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-              <label>Date de la demande<input type="date" value={form.date_demande || ''} onChange={event => update('date_demande', event.target.value)} /></label>
-              <label>Nom / raison sociale<input value={form.raison_sociale || ''} onChange={event => update('raison_sociale', event.target.value)} placeholder="Si entreprise ou structure" /></label>
-              <label>SIRET<input value={form.siret || ''} onChange={event => update('siret', event.target.value)} placeholder="Si nécessaire" /></label>
-              <label>Date de naissance<input type="date" value={form.date_naissance || ''} onChange={event => update('date_naissance', event.target.value)} /></label>
-              <label>Adresse<input value={form.adresse || ''} onChange={event => update('adresse', event.target.value)} /></label>
-              <label>Code postal<input value={form.code_postal || ''} onChange={event => update('code_postal', event.target.value)} /></label>
-              <label>Ville<input value={form.ville || ''} onChange={event => update('ville', event.target.value)} /></label>
-              <label>Pays<input value={form.pays || ''} onChange={event => update('pays', event.target.value)} /></label>
-              <label className="is-wide">Formation souhaitée<input value={form.formation_souhaitee || ''} onChange={event => update('formation_souhaitee', event.target.value)} placeholder="Intitulé ou besoin exprimé" /></label>
-              <label className="is-wide">Objectifs exprimés<textarea rows="3" value={form.objectifs || ''} onChange={event => update('objectifs', event.target.value)} placeholder="Qu'attend le prospect de cette formation ?" /></label>
-            </div>
-          </section>
-
-          <section className="of-prospect-section">
-            <div className="of-prospect-section-title"><span>02</span><div><h3>Profil et qualification</h3><p>Recueillir les éléments utiles pour vérifier l’adéquation avec la formation.</p></div></div>
-            <div className="of-prospect-grid">
-              <label>Situation professionnelle<input value={form.statut_professionnel || ''} onChange={event => update('statut_professionnel', event.target.value)} placeholder="Salarié, indépendant, demandeur d'emploi…" /></label>
-              <label>Fonction<input value={form.fonction || ''} onChange={event => update('fonction', event.target.value)} /></label>
-              <label>Employeur<input value={form.employeur || ''} onChange={event => update('employeur', event.target.value)} /></label>
-              <label>Niveau / expérience initiale<input value={form.niveau_initial || ''} onChange={event => update('niveau_initial', event.target.value)} /></label>
-              <label className="is-wide">Prérequis et points à vérifier<textarea rows="3" value={form.prerequis_notes || ''} onChange={event => update('prerequis_notes', event.target.value)} /></label>
-            </div>
-          </section>
-
-          <section className="of-prospect-section">
-            <div className="of-prospect-section-title"><span>03</span><div><h3>Organisation souhaitée</h3><p>Préparer une affectation cohérente sans confirmer prématurément l’inscription.</p></div></div>
-            <div className="of-prospect-grid">
-              <label>Modalité souhaitée<select value={form.modalite_souhaitee || 'indifferent'} onChange={event => update('modalite_souhaitee', event.target.value)}><option value="indifferent">À définir</option><option value="presentiel">Présentiel</option><option value="distanciel">À distance</option><option value="hybride">Hybride</option><option value="elearning">E-learning</option></select></label>
-              <label>Période / disponibilités<input value={form.periode_souhaitee || ''} onChange={event => update('periode_souhaitee', event.target.value)} placeholder="Ex. janvier 2027, mercredis…" /></label>
-              <label className="is-wide">Session envisagée<select value={form.session_id || ''} onChange={event => update('session_id', event.target.value)}><option value="">Aucune session affectée</option>{sessions.map(session => <option key={session.id} value={session.id} disabled={session.places_restantes === 0 && session.id !== form.session_id}>{session.formation?.intitule || 'Formation'} · {session.reference || 'Session'} · {session.date_debut || 'Date à définir'} · {session.statut}{session.places_restantes == null ? '' : ' · ' + session.places_restantes + ' place(s) restante(s)'}</option>)}</select></label>
-              {selectedSession && <p className="of-prospect-session-note">Session sélectionnée : {selectedSession.formation?.intitule || 'Formation'} — {selectedSession.date_debut || 'Date à définir'}{selectedSession.date_fin ? ' au ' + selectedSession.date_fin : ''}. {selectedSession.places_restantes == null ? 'Capacité non limitée.' : selectedSession.places_restantes + ' place(s) restante(s).'} Cette affectation reste une intention commerciale, elle ne crée pas une inscription.</p>}
-            </div>
-          </section>
-
-          <section className="of-prospect-section">
-            <div className="of-prospect-section-title"><span>04</span><div><h3>Financement</h3><p>Suivre le financeur envisagé et l’avancement de la prise en charge.</p></div></div>
-            <div className="of-prospect-grid">
-              <label>Mode de financement<select value={form.financement_type || 'a_definir'} onChange={event => update('financement_type', event.target.value)}><option value="a_definir">À définir</option><option value="personnel">Autofinancement</option><option value="employeur">Employeur</option><option value="opco">OPCO</option><option value="cpf">CPF</option><option value="france_travail">France Travail</option><option value="autre">Autre</option></select></label>
-              <label>Organisme financeur<input value={form.financeur || ''} onChange={event => update('financeur', event.target.value)} placeholder="Nom de l'OPCO ou de l'organisme" /></label>
-              <label>Nom du payeur<input value={form.payeur_nom || ''} onChange={event => update('payeur_nom', event.target.value)} /></label>
-              <label>E-mail du payeur<input type="email" value={form.payeur_email || ''} onChange={event => update('payeur_email', event.target.value)} /></label>
-              <label className="is-wide">Adresse de facturation du payeur<input value={form.payeur_adresse || ''} onChange={event => update('payeur_adresse', event.target.value)} /></label>
-              <label>État du financement<select value={form.financement_statut || 'a_etudier'} onChange={event => update('financement_statut', event.target.value)}><option value="a_etudier">À étudier</option><option value="a_demander">À demander</option><option value="en_attente">En attente</option><option value="accepte">Accepté</option><option value="refuse">Refusé</option><option value="sans_objet">Sans objet</option></select></label>
-            </div>
-          </section>
-
-          <section className="of-prospect-section">
-            <div className="of-prospect-section-title"><span>05</span><div><h3>Notes internes</h3><p>Informations complémentaires utiles au suivi commercial et administratif.</p></div></div>
-            <label className="of-prospect-full-label">Notes<textarea rows="4" value={form.notes || ''} onChange={event => update('notes', event.target.value)} placeholder="Éléments à conserver dans le dossier prospect…" /></label>
-          </section>
-
-          <footer className="of-prospect-form-footer">
-            <span>Les informations sont conservées sur l’opportunité existante.</span>
-            <button type="submit" className="of-button of-button-primary" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer le dossier prospect'}</button>
-          </footer>
-        </form>
-      )}
-    </section>
-  )
+      <footer className="of-prospect-form-footer">
+        <div><strong>{hasSaved ? 'Dossier sauvegardé' : 'Dossier non enregistré'}</strong><span>Les champs non obligatoires peuvent être complétés au fil des échanges.</span></div>
+        <button type="submit" className="of-button of-button-primary" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer le dossier prospect'}</button>
+      </footer>
+    </form>
+  </section>
 }
