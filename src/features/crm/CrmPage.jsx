@@ -14395,7 +14395,8 @@ Bien à vous,`,
               history={history(rec.id).map(item => ({
                 id: item.id,
                 date: item.date,
-                ...humanizeCRMHistory(item),
+                title: item.summary || item.type || 'Activité commerciale',
+                detail: item.detail || '',
               }))}
             />
           )}
