@@ -26,6 +26,12 @@ const NAV_ITEMS = [
     premium: true,
   },
   {
+    id: 'of',
+    label: 'Organisme de formation',
+    icon: FolderSketch,
+    premium: true,
+  },
+  {
     id: 'planning',
     label: 'Planning',
     icon: CalendarSketch,
