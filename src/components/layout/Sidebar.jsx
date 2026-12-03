@@ -1,3 +1,4 @@
+import FolderSketch from '../sketches/Folder.jsx'
 import { pageAutorisee } from '../../lib/access.js'
 import GridSketch from '../sketches/Grid.jsx'
 import CalendarSketch from '../sketches/Calendar.jsx'
