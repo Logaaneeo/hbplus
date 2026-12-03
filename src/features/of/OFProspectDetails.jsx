@@ -324,8 +324,8 @@ export default function OFProspectDetails({ opportunityId, contactId, invoices =
     <header className="of-prospect-topbar">
       <div className="of-prospect-heading">
         <span className="of-eyebrow">ESPACE ORGANISME DE FORMATION</span>
-        <h2>{learnerDossier ? 'Dossier apprenant' : 'Dossier prospect'}</h2>
-        <p>{learnerDossier ? 'La demande acceptée devient le dossier de suivi administratif et pédagogique du bénéficiaire.' : 'Qualifier la demande avant de confirmer une formation ou de constituer le dossier apprenant.'}</p>
+        <h2>Dossier prospect</h2>
+        <p>La fiche prospect conserve toutes les informations commerciales. Le suivi apprenant vient s’y rattacher après acceptation du devis.</p>
       </div>
       <div className="of-prospect-topbar-meta">
         <span className={hasSaved ? 'of-prospect-record-state is-saved' : 'of-prospect-record-state'}><i />{hasSaved ? 'Informations enregistrées' : 'Brouillon à compléter'}</span>
@@ -346,66 +346,6 @@ export default function OFProspectDetails({ opportunityId, contactId, invoices =
     {dossierError && <div className="of-alert of-alert-error" role="alert">{dossierError}</div>}
     {notice && <div className="of-alert of-alert-success" role="status">{notice}</div>}
 
-    {learnerDossier ? (
-      <div className="of-learner-dossier">
-        <section className="of-learner-dossier-banner">
-          <div>
-            <span className="of-prospect-overline">DEVIS ACCEPTÉ · {learnerDossier.dossier.numero_devis || 'Référence non renseignée'}</span>
-            <h3>{learnerDossier.learner ? [learnerDossier.learner.prenom, learnerDossier.learner.nom].filter(Boolean).join(' ') : 'Bénéficiaire à identifier'}</h3>
-            <p>Ouvert le {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(learnerDossier.dossier.accepte_at))} · {learnerDossier.dossier.statut.replaceAll('_', ' ')}</p>
-          </div>
-          <div className="of-learner-dossier-total"><span>Montant du devis accepté</span><strong>{new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(learnerDossier.dossier.devis_snapshot?.montant_ttc || 0))}</strong></div>
-        </section>
-
-        <div className="of-learner-dossier-grid">
-          <section className="of-prospect-card">
-            <SectionHeading number="01" title="Bénéficiaire" description="Identité reliée au contact CRM d’origine." status={learnerDossier.learner ? 'Fiche créée' : 'À identifier'} />
-            {learnerDossier.learner ? <div className="of-learner-identity"><strong>{learnerDossier.learner.prenom} {learnerDossier.learner.nom}</strong><span>{learnerDossier.learner.email || 'E-mail non renseigné'}</span><span>{learnerDossier.learner.telephone || 'Téléphone non renseigné'}</span>{learnerDossier.learner.entreprise && <span>{learnerDossier.learner.entreprise}</span>}</div> : <p>Le contact doit être rattaché à un bénéficiaire pour ouvrir son suivi pédagogique.</p>}
-          </section>
-
-          <section className="of-prospect-card">
-            <SectionHeading number="02" title="Formation confirmée" description="Contenu repris du devis accepté." />
-            <div className="of-learner-lines">{learnerDossier.lines.length ? learnerDossier.lines.map(line => <div key={line.id}><strong>{line.description}</strong><span>{line.quantite} {line.unite || ''} · {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(line.montant_ttc || 0))} TTC</span></div>) : <p>Aucune ligne de devis disponible.</p>}</div>
-          </section>
-
-          <section className="of-prospect-card of-learner-wide">
-            <SectionHeading number="03" title="Suivi des formations" description="Préinscriptions, sessions en cours et formations terminées." status={learnerDossier.inscriptions.length ? learnerDossier.inscriptions.length + ' inscription(s)' : 'Aucune inscription'} />
-            {learnerDossier.inscriptions.length ? <div className="of-learner-lines">{learnerDossier.inscriptions.map(item => <div key={item.id}><strong>{item.session?.formation?.intitule || 'Formation'} · {item.session?.reference || 'Session'}</strong><span>{item.session?.date_debut || 'Dates à définir'}{item.session?.date_fin ? ' au ' + item.session.date_fin : ''} · {item.statut.replaceAll('_', ' ')}</span></div>)}</div> : <p className="of-learner-empty">Aucune inscription pédagogique n’a encore été créée.</p>}
-            {form.session_id && learnerDossier.learner && !learnerDossier.inscriptions.some(item => String(item.session_id) === String(form.session_id)) && <div className="of-learner-enrollment"><p>Une session est envisagée dans la qualification commerciale. Confirme sa préinscription pour l’ajouter au suivi pédagogique.</p><button type="button" className="of-button of-button-primary" disabled={enrolling} onClick={createPreEnrollment}>{enrolling ? 'Création…' : 'Créer la préinscription à la session sélectionnée'}</button></div>}
-          </section>
-
-          <section className="of-prospect-card of-learner-wide">
-            <SectionHeading number="04" title="Documents et preuves" description="Centraliser les pièces administratives et pédagogiques du bénéficiaire." status={learnerDossier.documents.length + ' document(s)'} />
-            <div className="of-learner-upload">
-              <select aria-label="Catégorie du document" value={documentCategory} onChange={event => setDocumentCategory(event.target.value)}><option value="convention">Convention</option><option value="contrat">Contrat</option><option value="programme">Programme</option><option value="justificatif">Justificatif</option><option value="evaluation">Évaluation</option><option value="emargement">Émargement</option><option value="attestation">Attestation</option><option value="autre">Autre document</option></select>
-              <label className="of-button of-button-secondary">{uploading ? 'Ajout en cours…' : '+ Ajouter un document'}<input type="file" hidden disabled={uploading || !learnerDossier.learner} onChange={handleDocumentUpload} /></label>
-            </div>
-            {learnerDossier.documents.length ? <div className="of-learner-documents">{learnerDossier.documents.map(doc => <button type="button" key={doc.id} onClick={() => openDossierDocument(doc.chemin_stockage)}><span><strong>{doc.nom_fichier}</strong><small>{doc.categorie.replaceAll('_', ' ')} · {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' }).format(new Date(doc.created_at))}</small></span><span>Ouvrir ↗</span></button>)}</div> : <p className="of-learner-empty">Aucun document ajouté pour le moment.</p>}
-          </section>
-
-          <section className="of-prospect-card of-learner-wide">
-            <SectionHeading number="05" title="Suivi administratif et financier" description="Le devis accepté constitue la pièce commerciale de référence." />
-            <div className="of-learner-finance"><span>Devis accepté</span><strong>{learnerDossier.dossier.numero_devis || 'Sans numéro'}</strong><span>Montant TTC</span><strong>{new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(learnerDossier.dossier.devis_snapshot?.montant_ttc || 0))}</strong><span>Payeur</span><strong>{learnerDossier.dossier.payeur_snapshot?.entreprise || learnerDossier.dossier.devis_snapshot?.client_snapshot?.nom || 'À préciser'}</strong></div>
-            {invoices.length ? (
-              <div className="of-learner-invoices">
-                {invoices.map(invoice => (
-                  <article key={invoice.id}>
-                    <div><strong>{invoice.number || 'Facture en brouillon'}</strong><small>{invoice.status === 'draft' ? 'Brouillon' : invoice.status === 'sent' ? 'Émise' : invoice.status === 'paid' ? 'Réglée' : invoice.status === 'late' ? 'En retard' : invoice.status || 'Statut non renseigné'}</small></div>
-                    <div><strong>{new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(Number(invoice.totalTtc || invoice.montant_ttc || 0))}</strong><small>{invoice.paymentState?.label || 'Non acquittée'}{invoice.paymentState?.remainingAmount > 0 ? ' · Reste ' + new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(invoice.paymentState.remainingAmount) : ''}</small>{invoice.paymentState?.dueLabel && <small>{invoice.paymentState.dueLabel}</small>}</div>
-                  </article>
-                ))}
-              </div>
-            ) : <p className="of-learner-empty">Aucune facture émise ou en brouillon pour cette opportunité.</p>}
-          </section>
-
-          <section className="of-prospect-card of-learner-wide">
-            <SectionHeading number="06" title="Notes et historique" description="Conserver la chronologie commerciale et les éléments utiles au suivi du bénéficiaire." status={history.length + ' événement(s)'} />
-            {form.notes && <div className="of-learner-internal-note"><strong>Note de qualification</strong><p>{form.notes}</p></div>}
-            {history.length ? <div className="of-learner-history">{history.map(item => <article key={item.id}><time>{item.date ? new Date(item.date).toLocaleString('fr-FR') : 'Date non renseignée'}</time><strong>{item.title || 'Activité commerciale'}</strong>{item.detail && <p>{item.detail}</p>}</article>)}</div> : <p className="of-learner-empty">Aucune interaction commerciale enregistrée.</p>}
-          </section>
-        </div>
-      </div>
-    ) : (
     <form className="of-prospect-form" onSubmit={handleSubmit}>
       <div className="of-prospect-form-layout">
         <div className="of-prospect-main">
