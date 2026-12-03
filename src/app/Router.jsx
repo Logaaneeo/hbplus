@@ -623,9 +623,9 @@ export default function Router() {
      * interne, elle passe ici.
      */
     if (
-      page !== 'premium' &&
+      destinationPage !== 'premium' &&
       !pageAutorisee(
-        page,
+        destinationPage,
         abonnement
       )
     ) {
@@ -646,14 +646,11 @@ export default function Router() {
     }
 
     /*
-     * Deep link CRM.
-     *
-     * Le Router transporte uniquement l'identifiant
-     * de l'opportunité à ouvrir. Toute la logique
-     * d'affichage reste dans CrmPage.
+     * Deep link d'opportunité.
+     * Les anciennes URLs CRM sont redirigées vers l'espace OF intégré.
      */
     if (
-      page === 'crm' &&
+      destinationPage === 'of' &&
       data?.opportunityId != null
     ) {
       setCrmOpportunityOuverte(
