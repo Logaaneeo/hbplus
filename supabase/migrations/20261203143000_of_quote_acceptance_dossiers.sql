@@ -9,7 +9,7 @@ create table if not exists public.of_dossiers (
   organisation_id uuid not null references public.of_organisations(id) on delete cascade,
   utilisateur_id uuid not null references auth.users(id) on delete restrict,
   relation_id bigint not null references public.crm_relations(id) on delete restrict,
-  opportunite_id bigint not null references public.crm_opportunites(id) on delete restrict,
+  opportunite_id bigint references public.crm_opportunites(id) on delete restrict,
   devis_id bigint not null references public.crm_devis(id) on delete restrict,
   numero_devis text,
   accepte_at timestamptz not null,
