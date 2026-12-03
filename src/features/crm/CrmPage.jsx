@@ -11,6 +11,7 @@ import {
   saveCRMRules,
   ensureCRMRelationForContact,
   createCRMOpportunityWithMissions,
+  createCRMOpportunity,
   clearCRMNewFlag,
   registerCRMCommercialCall,
   setCRMQuoteStatusForOpportunity,
@@ -510,7 +511,7 @@ export default function CrmPage({
 
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
-  const [section, setSection] = useState('today')
+  const [section, setSection] = useState(workspaceMode === 'of' ? 'table' : 'today')
   const [qtab, setQtab] = useState('prospecter')
   const [search, setSearch] = useState('')
   const [openId, setOpenId] = useState(null)
@@ -571,6 +572,7 @@ export default function CrmPage({
   const [opportunityMissionPickerOpen, setOpportunityMissionPickerOpen] = useState(false)
   const [opportunityMissionError, setOpportunityMissionError] = useState('')
   const [opportunityQualification, setOpportunityQualification] = useState('prospecter')
+  const [opportunityLeadSource, setOpportunityLeadSource] = useState('manual')
   const [opportunityNextAction, setOpportunityNextAction] = useState('')
   const [opportunityNextActionAt, setOpportunityNextActionAt] = useState('')
   const [opportunitySaving, setOpportunitySaving] = useState(false)
@@ -694,6 +696,7 @@ export default function CrmPage({
     setOpportunityMissionPickerOpen(false)
     setOpportunityMissionError('')
     setOpportunityQualification('prospecter')
+    setOpportunityLeadSource('manual')
     setOpportunityNextAction('')
     setOpportunityNextActionAt('')
     setOpportunityOpen(true)
@@ -2523,7 +2526,7 @@ Bien à vous,`,
   async function createOpportunity() {
     if (!opportunityContactId) return
 
-    if (!opportunityMissionDraft.length) {
+    if (!opportunityMissionDraft.length && workspaceMode !== 'of') {
       setOpportunityMissionError(
         'Ajoute au moins une prestation avant de créer l’opportunité.'
       )
@@ -2556,8 +2559,8 @@ Bien à vous,`,
        * Plusieurs affaires peuvent donc appartenir
        * au même contact / à la même relation.
        */
-      const opportunity =
-        await createCRMOpportunityWithMissions(
+      const opportunity = opportunityMissionDraft.length
+        ? await createCRMOpportunityWithMissions(
           relation.id,
           opportunityMissionDraft,
           {
@@ -2583,6 +2586,13 @@ Bien à vous,`,
             markAsNew: false,
           }
         )
+        : await createCRMOpportunity(relation.id, {
+            qualification: opportunityQualification,
+            nextAction: opportunityNextAction.trim() || null,
+            nextActionAt: opportunityNextActionAt ? new Date(opportunityNextActionAt).toISOString() : null,
+            nextActionSource: opportunityNextAction.trim() ? 'manual' : null,
+            markAsNew: false,
+          })
 
       if (!opportunity?.id) {
         throw new Error(
@@ -2603,8 +2613,10 @@ Bien à vous,`,
           {
             type: 'creation',
             channel: 'crm',
-            summary:
-              'Opportunité créée manuellement dans le CRM.',
+            channel: workspaceMode === 'of' ? opportunityLeadSource : 'crm',
+            summary: workspaceMode === 'of'
+              ? 'Nouveau prospect OF créé. Origine : ' + ({ internet: 'site internet', email: 'e-mail', telephone: 'téléphone', recommandation: 'recommandation', reseau: 'réseau', manual: 'saisie manuelle' }[opportunityLeadSource] || opportunityLeadSource) + '.'
+              : 'Opportunité créée manuellement dans le CRM.',
           }
         )
       } catch (interactionError) {
@@ -2619,7 +2631,7 @@ Bien à vous,`,
       setOpportunityOpen(false)
       resetOpportunity()
 
-      setNotice('Opportunité créée.')
+      setNotice(workspaceMode === 'of' ? 'Prospect ajouté au tunnel commercial.' : 'Opportunité créée.')
 
       setSection('table')
       setQtab(opportunityQualification)
@@ -4061,25 +4073,25 @@ Bien à vous,`,
           className={section === 'today' ? 'active' : ''}
           onClick={() => setSection('today')}
         >
-          Aujourd’hui
+          {workspaceMode === 'of' ? 'Vue d’ensemble' : 'Aujourd’hui'}
         </button>
         <button
           className={section === 'table' ? 'active' : ''}
           onClick={() => setSection('table')}
         >
-          Tableau commercial
+          {workspaceMode === 'of' ? 'Tunnel de vente' : 'Tableau commercial'}
         </button>
         <button
           className={section === 'contacts' ? 'active' : ''}
           onClick={() => setSection('contacts')}
         >
-          Contacts
+          {workspaceMode === 'of' ? 'Prospects' : 'Contacts'}
         </button>
         <button
           className={section === 'automations' ? 'active' : ''}
           onClick={() => setSection('automations')}
         >
-          Automations
+          {workspaceMode === 'of' ? 'Relances' : 'Automations'}
         </button>
       </div>
     )
@@ -4134,7 +4146,7 @@ Bien à vous,`,
                   <tr>
                     <th>N°</th>
                     <th>Contact</th>
-                    <th>Prestation</th>
+                    <th>{workspaceMode === 'of' ? 'Formation souhaitée' : 'Prestation'}</th>
                     <th>Montant</th>
                     <th>Qualification</th>
                   </tr>
@@ -4179,8 +4191,7 @@ Bien à vous,`,
                       <td colSpan="5" className="crm-v5-empty">
                         <strong>Rien à afficher pour le moment.</strong>
                         <span>
-                          Les relations commerciales apparaîtront ici dès
-                          qu’elles seront ajoutées au CRM.
+                          {workspaceMode === 'of' ? 'Les demandes reçues par internet, e-mail ou téléphone apparaîtront ici dès leur création.' : 'Les relations commerciales apparaîtront ici dès qu’elles seront ajoutées au CRM.'}
                         </span>
                       </td>
                     </tr>
@@ -4412,11 +4423,10 @@ Bien à vous,`,
       <section className="crm-table-workspace">
         <div className="crm-section-head crm-table-title">
           <div>
-            <span className="crm-kicker">MA PARTIE COMMERCIALE</span>
-            <h2>Toutes tes relations commerciales.</h2>
+            <span className="crm-kicker">{workspaceMode === 'of' ? 'ESPACE COMMERCIAL OF' : 'MA PARTIE COMMERCIALE'}</span>
+            <h2>{workspaceMode === 'of' ? 'Toutes les opportunités de formation.' : 'Toutes tes relations commerciales.'}</h2>
             <p>
-              Une relation = une ligne. Brain garde le fil, tu gardes la vue
-              d’ensemble.
+              {workspaceMode === 'of' ? 'Chaque demande est suivie dans le tunnel, depuis le premier contact jusqu’à la décision.' : 'Une relation = une ligne. Brain garde le fil, tu gardes la vue d’ensemble.'}
             </p>
           </div>
 
@@ -14290,16 +14300,15 @@ Bien à vous,`,
         <header className="crm-assistant-hero">
           <div>
             <span className="crm-kicker">
-              HB+ CRM · ASSISTANT COMMERCIAL
+              {workspaceMode === 'of' ? 'HB+ · COMMERCIAL OF' : 'HB+ CRM · ASSISTANT COMMERCIAL'}
             </span>
 
             <h1>
-              Ton business n’a pas besoin d’un CRM de plus.
+              {workspaceMode === 'of' ? 'Toutes vos demandes de formation, suivies au même endroit.' : 'Ton business n’a pas besoin d’un CRM de plus.'}
             </h1>
 
             <p>
-              Il a besoin que quelqu’un se souvienne,
-              relance et te dise où mettre ton énergie.
+              {workspaceMode === 'of' ? 'Centralisez les leads internet, les demandes reçues par e-mail ou téléphone et chaque opportunité de formation.' : 'Il a besoin que quelqu’un se souvienne, relance et te dise où mettre ton énergie.'}
             </p>
           </div>
 
@@ -14635,12 +14644,12 @@ Bien à vous,`,
             <section className="crm-opportunity-prestations">
                 <div className="crm-opportunity-prestations-head">
                   <div>
-                    <small>PRESTATION(S)</small>
+                    <small>{workspaceMode === 'of' ? 'FORMATION ENVISAGÉE' : 'PRESTATION(S)'}</small>
 
                     <strong>
                       {opportunityMissionDraft.length
-                        ? 'Prestations sélectionnées'
-                        : 'Aucune prestation sélectionnée'}
+                        ? (workspaceMode === 'of' ? 'Formation(s) sélectionnée(s)' : 'Prestations sélectionnées')
+                        : (workspaceMode === 'of' ? 'À définir après le premier échange' : 'Aucune prestation sélectionnée')}
                     </strong>
                   </div>
 
@@ -14692,6 +14701,20 @@ Bien à vous,`,
                   </div>
                 )}
               </section>
+
+              {workspaceMode === 'of' && (
+                <label className="crm-opportunity-lead-source">
+                  Origine du contact
+                  <select value={opportunityLeadSource} onChange={event => setOpportunityLeadSource(event.target.value)}>
+                    <option value="internet">Site internet</option>
+                    <option value="email">E-mail</option>
+                    <option value="telephone">Téléphone</option>
+                    <option value="recommandation">Recommandation</option>
+                    <option value="reseau">Réseau</option>
+                    <option value="manual">Saisie manuelle</option>
+                  </select>
+                </label>
+              )}
 
               <div className="crm-v5-detail-grid">
                 <label>
@@ -14756,7 +14779,7 @@ Bien à vous,`,
                 className="crm-commercial-action-btn"
                 disabled={
                   !opportunityContactId ||
-                  !opportunityMissionDraft.length ||
+                  (workspaceMode !== 'of' && !opportunityMissionDraft.length) ||
                   opportunitySaving
                 }
                 onClick={createOpportunity}
