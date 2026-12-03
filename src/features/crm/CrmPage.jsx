@@ -37,6 +37,7 @@ import {
   computeInvoicePaymentState,
 } from './invoicePaymentService.js'
 import ContactFormSheet from '../reseau/ContactFormSheet.jsx'
+import OFProspectDetails from '../of/OFProspectDetails.jsx'
 import { creerContact } from '../../services/contactService.js'
 import {
   createQuoteDraftFromOpportunity,
@@ -14345,7 +14346,12 @@ Bien à vous,`,
       )}
 
       {openId && rec && person ? (
-        CommercialFile()
+        <>
+          {CommercialFile()}
+          {workspaceMode === 'of' && (
+            <OFProspectDetails opportunityId={rec.id} contactId={rec.contactId} />
+          )}
+        </>
       ) : (
         <>
           {section === 'today' && <Today />}
