@@ -2592,7 +2592,7 @@ Bien à vous,`,
             nextAction: opportunityNextAction.trim() || null,
             nextActionAt: opportunityNextActionAt ? new Date(opportunityNextActionAt).toISOString() : null,
             nextActionSource: opportunityNextAction.trim() ? 'manual' : null,
-            markAsNew: false,
+            markAsNew: workspaceMode === 'of' && opportunityLeadSource !== 'manual',
           })
 
       if (!opportunity?.id) {
