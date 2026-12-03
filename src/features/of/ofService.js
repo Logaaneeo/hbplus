@@ -22,42 +22,13 @@ export async function getOFUser() {
 }
 
 export async function getOFOrganisation() {
-  const user = await getOFUser()
-  const membershipsResult = await supabase
-    .from('of_organisation_membres')
-    .select('organisation_id, role')
-    .eq('user_id', user.id)
-    .eq('statut', 'actif')
-    .order('created_at', { ascending: true })
-    .limit(1)
-
-  if (membershipsResult.error) throw membershipsResult.error
-
-  if (membershipsResult.data?.[0]) {
-    const membership = membershipsResult.data[0]
-    const organisationResult = await supabase
-      .from('of_organisations')
-      .select('*')
-      .eq('id', membership.organisation_id)
-      .single()
-
-    if (organisationResult.error) throw organisationResult.error
-    return { ...organisationResult.data, role: membership.role }
+  await getOFUser()
+  const result = await supabase.rpc('of_get_or_create_organisation')
+  if (result.error) throw result.error
+  if (!result.data?.id) {
+    throw new Error('Impossible de récupérer votre organisme de formation.')
   }
-
-  const organisationResult = await supabase
-    .from('of_organisations')
-    .insert({
-      owner_id: user.id,
-      nom: user.user_metadata?.organisation ||
-        user.user_metadata?.full_name ||
-        'Mon organisme de formation',
-    })
-    .select('*')
-    .single()
-
-  if (organisationResult.error) throw organisationResult.error
-  return { ...organisationResult.data, role: 'administrateur' }
+  return result.data
 }
 
 export async function loadOFWorkspace() {
