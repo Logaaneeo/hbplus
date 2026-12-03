@@ -167,7 +167,6 @@ export default function OFPage({ user, onNavigate, initialOpportunityId = null }
                 <CrmPage
                   user={user}
                   workspaceMode="of"
-                  initialOpportunityId={initialOpportunityId}
                   onNavigate={(page, data) => onNavigate?.(page === 'crm' ? 'of' : page, data)}
                 />
               </section>
