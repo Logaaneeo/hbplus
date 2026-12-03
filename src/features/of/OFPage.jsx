@@ -4,9 +4,6 @@ import {
   createOFFormation,
   createOFSession,
   loadOFWorkspace,
-  uploadOFDossierDocument,
-  getOFDossierDocumentUrl,
-  linkOFDossierToLearner,
 } from './ofService.js'
 import '../../styles/pages/of.css'
 
@@ -56,9 +53,6 @@ export default function OFPage({ user, onNavigate }) {
     organisation: null,
     formations: [],
     sessions: [],
-    contacts: [],
-    auditEvents: [],
-    dossiers: [],
   })
   const [tab, setTab] = useState('commercial')
   const [loading, setLoading] = useState(true)
@@ -67,9 +61,6 @@ export default function OFPage({ user, onNavigate }) {
   const [notice, setNotice] = useState('')
   const [search, setSearch] = useState('')
   const [modal, setModal] = useState(null)
-  const [documentCategory, setDocumentCategory] = useState('preuve')
-  const [uploadingDocument, setUploadingDocument] = useState(false)
-  const [dossierToLink, setDossierToLink] = useState('')
   const [form, setForm] = useState({})
 
   async function refresh() {
@@ -89,11 +80,6 @@ export default function OFPage({ user, onNavigate }) {
   }, [user?.id])
 
   const { organisation, formations, sessions } = workspace
-  const activeFormations = formations.filter(item => item.actif)
-  const upcomingSessions = sessions.filter(item =>
-    item.date_debut && item.date_debut >= new Date().toISOString().slice(0, 10)
-      && !['annulee', 'terminee'].includes(item.statut)
-  )
   const filteredFormations = useMemo(() => formations.filter(item =>
     `${item.intitule} ${item.reference || ''}`.toLowerCase().includes(search.toLowerCase())
   ), [formations, search])
