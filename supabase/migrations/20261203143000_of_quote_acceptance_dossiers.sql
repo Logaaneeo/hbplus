@@ -40,7 +40,8 @@ create table if not exists public.of_dossier_lignes (
   metadata jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   foreign key (dossier_id, organisation_id)
-    references public.of_dossiers(id, organisation_id) on delete cascade
+    references public.of_dossiers(id, organisation_id) on delete cascade,
+  unique (id, organisation_id)
 );
 
 create table if not exists public.of_dossier_beneficiaires (
@@ -55,8 +56,8 @@ create table if not exists public.of_dossier_beneficiaires (
   updated_at timestamptz not null default now(),
   foreign key (dossier_id, organisation_id)
     references public.of_dossiers(id, organisation_id) on delete cascade,
-  foreign key (dossier_ligne_id)
-    references public.of_dossier_lignes(id) on delete set null,
+  foreign key (dossier_ligne_id, organisation_id)
+    references public.of_dossier_lignes(id, organisation_id) on delete set null,
   foreign key (apprenant_id, organisation_id)
     references public.of_apprenants(id, organisation_id) on delete restrict,
   unique (dossier_id, dossier_ligne_id, apprenant_id)
