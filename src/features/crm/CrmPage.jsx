@@ -13467,7 +13467,7 @@ Bien à vous,`,
                 </div>
 
                 {commercialDocumentsError && (
-                  <div className="crm-client-project-error">
+                  <div className="crm-commercial-empty">
                     {commercialDocumentsError}
                   </div>
                 )}
