@@ -131,7 +131,7 @@ Aucune table métier de session, d'inscription, d'apprenant ou de LMS n'a été 
 - Exports et documents de suivi.
 - Vérification des obligations applicables à chaque processus de formation.
 
-## ## Décision métier validée — conversion après acceptation du devis
+## 8. Décision métier validée — conversion après acceptation du devis
 
 **Déclencheur :** dès que le devis est accepté, HB+ déclenche la création ou la conversion du dossier apprenant pour chaque bénéficiaire identifié sur les lignes de formation concernées. La signature ultérieure d'un contrat ou d'une convention ne constitue pas le déclencheur de création du dossier ; elle reste une étape documentaire et administrative du dossier.
 
@@ -158,6 +158,55 @@ Règles associées :
 - Une opportunité peut produire plusieurs sessions et inscriptions.
 - Les données commerciales et factures existantes restent consultables après migration.
 
-## 9. Première tranche de développement
+
+## 9. Modèle technique cible — dossier créé à l'acceptation
+
+Cette section définit la cible de conception. Elle ne constitue pas encore une migration SQL à appliquer.
+
+### Entités à distinguer
+
+- `crm_opportunites` : dossier commercial, conservé comme source de l'historique.
+- `crm_devis` : preuve commerciale et documentaire de l'offre acceptée ; `statut = 'accepted'` et `accepted_at` constituent le signal de déclenchement existant.
+- `of_dossiers` : dossier administratif de formation créé à partir du devis accepté. Il référence l'organisation, l'opportunité et le devis d'origine, conserve la date d'acceptation et son état de traitement.
+- `of_apprenants` : référentiel des personnes bénéficiaires, enrichi progressivement avec les données d'identité, de contact et de situation professionnelle.
+- `of_dossier_apprenants` : association entre un dossier et chaque bénéficiaire, avec le statut de collecte/validation des informations et, lorsque disponible, la ligne de formation concernée.
+- `of_inscriptions` : inscription pédagogique à une session ; elle reste distincte du dossier administratif et n'est créée que lorsqu'une session et les conditions d'inscription sont définies.
+
+### Champs structurants proposés pour `of_dossiers`
+
+- Identifiants : `id`, `organisation_id`, `opportunite_id`, `devis_id`.
+- Déclenchement : `devis_accepte_at`, `created_at`, `created_by` si création manuelle.
+- Suivi : `statut` (au minimum `beneficiaires_a_completer`, `a_completer`, `en_cours`, `complet`, `annule`).
+- Instantané commercial : référence/numéro du devis, intitulé et montant acceptés, conservés sans dépendre des futures modifications du catalogue.
+- Traçabilité : métadonnées de conversion et horodatages.
+
+### Champs bénéficiaire à prévoir
+
+La fiche apprenant doit être structurée, avec des champs obligatoires conditionnels selon le contexte de formation et de financement :
+
+- Identité : prénom, nom, nom de naissance, nom d'usage, date de naissance.
+- Contact : email, téléphone, adresse, code postal, ville.
+- Situation : statut professionnel, fonction, employeur et informations de l'employeur si applicables.
+- Parcours : formation concernée, objectifs individuels, niveau/expérience, prérequis et besoins d'adaptation.
+- Administratif : mode de financement, financeur, payeur, pièces reçues et état de validation.
+
+Les champs strictement nécessaires doivent être déterminés selon le type de dossier et les exigences applicables. Ne pas rendre systématiquement obligatoires les données qui ne concernent pas tous les publics.
+
+### Déclenchement et robustesse
+
+1. L'événement métier est la première transition d'un devis vers `accepted`, matérialisée par `accepted_at`.
+2. La création du dossier doit être exécutée côté base dans une transaction, et non uniquement dans un effet React, afin de couvrir tous les chemins d'acceptation.
+3. Une contrainte d'unicité sur le devis source garantit un seul dossier administratif par devis accepté.
+4. Le traitement doit être idempotent : rejouer l'opération ne crée ni dossier ni bénéficiaire en double.
+5. Si les bénéficiaires sont connus, créer/associer leurs fiches dans le même traitement transactionnel ; sinon créer le dossier avec l'état `beneficiaires_a_completer`.
+6. Le rattachement à une organisation doit être explicite et vérifié. Ne pas supposer qu'un utilisateur CRM correspond automatiquement à une organisation OF sans stratégie de migration/rattachement validée.
+7. Le changement de statut du devis et la création du dossier doivent réussir ou échouer ensemble.
+8. Le devis accepté, ses montants et les lignes vendues doivent rester consultables même si le catalogue évolue ensuite.
+
+### Point d'attention sur le code existant
+
+La RPC `apply_crm_brain_quote_status` gère le statut documentaire du devis. Une migration antérieure a explicitement séparé cette action de `apply_crm_commercial_agreement`, qui gère l'accord commercial et le passage de la relation en cliente. La création du dossier OF doit donc être ajoutée comme conséquence métier du devis accepté, sans réintroduire implicitement les anciennes responsabilités dans cette RPC ni modifier le pipeline commercial par effet de bord.
+
+## 10. Première tranche de développement
 
 La première tranche de code sera limitée aux fondations d'organisation et à un premier flux métier, après création d'un environnement Supabase de développement isolé et validation des dépendances RLS. Aucune migration destructive ne doit être appliquée directement à la base de production.
