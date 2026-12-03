@@ -42,7 +42,7 @@ export async function loadOFWorkspace() {
     supabase.from('of_sessions').select('*')
       .eq('organisation_id', organisationId)
       .order('date_debut', { ascending: true, nullsFirst: false }),
-    supabase.from('of_apprenants').select('*')
+    supabase.from('of_apprenants').select('*, contact:contacts(id, prenom, nom, email, telephone)')
       .eq('organisation_id', organisationId)
       .order('nom', { ascending: true }),
     supabase.from('of_inscriptions').select('*')
@@ -64,7 +64,7 @@ export async function loadOFWorkspace() {
     organisation,
     formations: formations.data || [],
     sessions: sessions.data || [],
-    apprenants: apprenants.data || [],
+    apprenants: (apprenants.data || []).map(item => ({ ...item, prenom: (item.contact && item.contact.prenom) || item.prenom, nom: (item.contact && item.contact.nom) || item.nom, email: (item.contact && item.contact.email) || item.email, telephone: (item.contact && item.contact.telephone) || item.telephone })),
     contacts: contacts.data || [],
     inscriptions: inscriptions.data || [],
     dossiers: dossiers.data || [],
