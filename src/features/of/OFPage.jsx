@@ -12,6 +12,7 @@ const TABS = [
   ['formations', 'Catalogue de formations'],
   ['sessions', 'Sessions'],
   ['apprenants', 'Apprenants'],
+  ['dossiers', 'Dossiers apprenants'],
 ]
 
 const MODALITES = [
@@ -56,6 +57,7 @@ export default function OFPage({ user }) {
     sessions: [],
     apprenants: [],
     inscriptions: [],
+    dossiers: [],
   })
   const [tab, setTab] = useState('formations')
   const [loading, setLoading] = useState(true)
@@ -83,7 +85,7 @@ export default function OFPage({ user }) {
     refresh()
   }, [user?.id])
 
-  const { organisation, formations, sessions, apprenants, inscriptions } = workspace
+  const { organisation, formations, sessions, apprenants, inscriptions, dossiers } = workspace
   const activeFormations = formations.filter(item => item.actif)
   const upcomingSessions = sessions.filter(item =>
     item.date_debut && item.date_debut >= new Date().toISOString().slice(0, 10)
@@ -238,6 +240,32 @@ export default function OFPage({ user }) {
                         </article>
                       )
                     })}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {tab === 'dossiers' && (
+              <section className="of-panel">
+                <div className="of-panel-head">
+                  <div><span className="of-eyebrow">ADMINISTRATION</span><h2>Dossiers apprenants</h2><p>Chaque devis accepté crée automatiquement un dossier administratif, avec l’instantané des prestations vendues.</p></div>
+                </div>
+                {dossiers.length === 0 ? (
+                  <EmptyState title="Aucun dossier apprenant" text="Lorsqu’un devis CRM sera accepté, son dossier apparaîtra automatiquement ici." />
+                ) : (
+                  <div className="of-session-list">
+                    {dossiers.map(dossier => (
+                      <article className="of-session-row" key={dossier.id}>
+                        <div className="of-session-date"><strong>{dossier.accepte_at ? new Date(dossier.accepte_at).getDate() : '—'}</strong><span>{dossier.accepte_at ? new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(new Date(dossier.accepte_at)) : 'Accepté'}</span></div>
+                        <div className="of-session-main">
+                          <span className="of-eyebrow">{dossier.numero_devis || 'DEVIS ACCEPTÉ'}</span>
+                          <h3>{dossier.payeur_snapshot?.entreprise || dossier.devis_snapshot?.client_snapshot?.nom || 'Dossier de formation'}</h3>
+                          <p>Accepté le {dossier.accepte_at ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(dossier.accepte_at)) : '—'}</p>
+                          <small>{dossier.devis_snapshot?.montant_ttc != null ? formatPrice(dossier.devis_snapshot.montant_ttc) + ' TTC' : 'Montant non renseigné'}</small>
+                        </div>
+                        <div className="of-session-actions"><span className="of-status">{dossier.statut.replaceAll('_', ' ')}</span><small>Réf. {dossier.numero_devis || dossier.id.slice(0, 8)}</small></div>
+                      </article>
+                    ))}
                   </div>
                 )}
               </section>
