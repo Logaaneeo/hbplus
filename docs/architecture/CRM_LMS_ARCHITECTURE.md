@@ -210,3 +210,60 @@ La RPC `apply_crm_brain_quote_status` gère le statut documentaire du devis. Une
 ## 10. Première tranche de développement
 
 La première tranche de code sera limitée aux fondations d'organisation et à un premier flux métier, après création d'un environnement Supabase de développement isolé et validation des dépendances RLS. Aucune migration destructive ne doit être appliquée directement à la base de production.
+
+## 11. Décision validée — fiche personne unique CRM → OF
+
+### Principe métier
+
+La fiche contact créée depuis une nouvelle opportunité est la fiche personne de référence. Elle commence avec le statut de prospect, puis évolue vers le statut de client et/ou d'apprenant selon les événements métier. La conversion ne crée pas une nouvelle personne et ne supprime aucune donnée historique.
+
+La distinction entre personne, relation commerciale, opportunité, payeur, bénéficiaire, dossier administratif et inscription pédagogique reste explicite :
+
+- `contacts` : identité canonique de la personne (coordonnées et informations personnelles partagées).
+- `crm_relations` : relation durable entre HB+ et le contact ; porte notamment les informations de compte/entreprise et le statut de relation.
+- `crm_opportunites` : affaire commerciale ; plusieurs opportunités peuvent concerner le même contact.
+- `crm_interactions`, devis, factures et actions : historique commercial rattaché à l'opportunité et/ou à la relation, sans être écrasé lors de la conversion.
+- `of_dossiers` : dossier administratif d'une prestation vendue ; référence le devis accepté et conserve un instantané commercial immuable.
+- Bénéficiaires : personnes effectivement formées. Lorsqu'il s'agit du contact prospect lui-même, le bénéficiaire doit pointer vers le contact existant. Lorsqu'un client entreprise achète pour un salarié, ce salarié est une autre personne, créée ou retrouvée dans le référentiel des contacts et liée au dossier comme bénéficiaire.
+- `of_inscriptions` : rattachement d'un bénéficiaire à une session, distinct du dossier administratif.
+
+### Règle de conversion
+
+À la première acceptation d'un devis :
+
+1. Le devis accepté reste la preuve de l'accord et la source de l'instantané commercial.
+2. Le dossier OF est créé une seule fois, de façon transactionnelle et idempotente.
+3. La fiche contact concernée est conservée ; son statut métier est mis à jour en fonction de son rôle réel (client, apprenant ou les deux). La qualification de l'opportunité et son historique commercial ne sont pas réécrits pour simuler un nouveau contact.
+4. Si le contact est lui-même bénéficiaire, le dossier référence ce contact sans créer de doublon.
+5. Si le payeur est une entreprise ou un tiers et que les bénéficiaires sont différents, chaque bénéficiaire est une personne distincte, rattachée au dossier. Le contact commercial reste conservé comme interlocuteur/payeur.
+6. Si les bénéficiaires ne sont pas encore connus, le dossier est créé avec le statut `beneficiaires_a_completer`. La fiche prospect ne doit pas être déclarée apprenant tant que son rôle de bénéficiaire n'est pas confirmé.
+7. Si un devis est refusé, expiré ou annulé, aucun passage automatique au statut apprenant ne se produit.
+
+### Traçabilité obligatoire
+
+Une piste d'audit append-only doit enregistrer chaque événement important, au minimum :
+
+- identifiant de la personne, de la relation, de l'opportunité, du devis et du dossier concernés ;
+- type d'événement (création, changement de statut, conversion, modification de donnée sensible, ajout/retrait d'un bénéficiaire, document ajouté/validé, inscription, présence et clôture) ;
+- ancienne valeur et nouvelle valeur pour les changements de statut ou champs suivis ;
+- auteur (utilisateur ou processus système), horodatage UTC et origine de l'action ;
+- identifiant de corrélation permettant de reconstituer une conversion de bout en bout ;
+- référence du document/version concerné lorsque l'événement porte sur une pièce.
+
+Les événements d'audit ne sont ni modifiables ni supprimables depuis l'interface métier. Une correction doit produire un nouvel événement qui explique la correction ; elle ne doit pas effacer l'événement initial. Les snapshots du devis accepté restent conservés même si les coordonnées ou le catalogue évoluent ensuite.
+
+### Conséquence sur le modèle OF existant
+
+La première fondation OF a créé `of_apprenants` avec ses propres champs prénom, nom, email et téléphone. Ce modèle est actuellement séparé de `contacts` et crée donc un risque de doublon. La cible validée est de faire du contact la personne canonique et de ne conserver dans l'OF que les données strictement propres au parcours de formation, ou une table de liaison bénéficiaire vers le contact.
+
+Aucune suppression ou migration destructive de `of_apprenants` ne doit être réalisée à ce stade. Il faut d'abord :
+- inventorier les usages et les éventuelles données déjà présentes ;
+- concevoir une migration de rattachement avec contrôle des doublons et stratégie de rapprochement ;
+- conserver les identifiants historiques et les liens d'inscriptions ;
+- migrer les données sans perte, puis adapter les lectures/écritures du CRM et de l'OF ;
+- tester les cas personne individuelle, entreprise payeuse avec plusieurs salariés, plusieurs opportunités par personne et plusieurs dossiers par bénéficiaire.
+
+### Périmètre d'implémentation
+
+Cette décision fixe la cible fonctionnelle et technique. Elle ne déclenche pas à elle seule une migration de base ni une modification de production. Les prochaines modifications devront être livrées par étapes, avec tests sur l'environnement HB+ de développement, vérification RLS et tests de non-régression du CRM existant.
+
