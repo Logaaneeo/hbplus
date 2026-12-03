@@ -733,7 +733,6 @@ export default function Router() {
 
     setUser(null)
     knownUserId.current = null
-    setProjetOuvert(null)
     setIdeeOuverte(null)
     setCurrentPage('decharge')
   }
