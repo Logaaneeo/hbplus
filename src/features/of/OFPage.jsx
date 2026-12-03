@@ -5,6 +5,8 @@ import {
   createOFInscription,
   createOFSession,
   loadOFWorkspace,
+  uploadOFDossierDocument,
+  getOFDossierDocumentUrl,
 } from './ofService.js'
 import '../../styles/pages/of.css'
 
@@ -12,7 +14,6 @@ const TABS = [
   ['formations', 'Catalogue de formations'],
   ['sessions', 'Sessions'],
   ['apprenants', 'Apprenants'],
-  ['dossiers', 'Dossiers apprenants'],
 ]
 
 const MODALITES = [
@@ -69,6 +70,9 @@ export default function OFPage({ user }) {
   const [search, setSearch] = useState('')
   const [modal, setModal] = useState(null)
   const [selectedSession, setSelectedSession] = useState(null)
+  const [selectedLearner, setSelectedLearner] = useState(null)
+  const [documentCategory, setDocumentCategory] = useState('preuve')
+  const [uploadingDocument, setUploadingDocument] = useState(false)
   const [form, setForm] = useState({})
 
   async function refresh() {
@@ -251,40 +255,6 @@ export default function OFPage({ user }) {
               </section>
             )}
 
-            {tab === 'dossiers' && (
-              <section className="of-panel">
-                <div className="of-panel-head">
-                  <div><span className="of-eyebrow">ADMINISTRATION</span><h2>Dossiers apprenants</h2><p>Chaque devis accepté crée automatiquement un dossier administratif, avec l’instantané des prestations vendues.</p></div>
-                </div>
-                {dossiers.length === 0 ? (
-                  <EmptyState title="Aucun dossier apprenant" text="Lorsqu’un devis CRM sera accepté, son dossier apparaîtra automatiquement ici." />
-                ) : (
-                  <div className="of-session-list">
-                    {dossiers.map(dossier => (
-                      <article className="of-session-row" key={dossier.id}>
-                        <div className="of-session-date"><strong>{dossier.accepte_at ? new Date(dossier.accepte_at).getDate() : '—'}</strong><span>{dossier.accepte_at ? new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(new Date(dossier.accepte_at)) : 'Accepté'}</span></div>
-                        <div className="of-session-main">
-                          <span className="of-eyebrow">{dossier.numero_devis || 'DEVIS ACCEPTÉ'}</span>
-                          <h3>{dossier.payeur_snapshot?.entreprise || dossier.devis_snapshot?.client_snapshot?.nom || 'Dossier de formation'}</h3>
-                          <p>Accepté le {dossier.accepte_at ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(dossier.accepte_at)) : '—'}</p>
-                          <small>{dossier.devis_snapshot?.montant_ttc != null ? formatPrice(dossier.devis_snapshot.montant_ttc) + ' TTC' : 'Montant non renseigné'}</small>
-                        </div>
-                        <div className="of-session-actions"><span className="of-status">{dossier.statut.replaceAll('_', ' ')}</span><small>Réf. {dossier.numero_devis || dossier.id.slice(0, 8)}</small></div>
-                      </article>
-                    ))}
-                  </div>
-                )}
-                <div className="of-audit-panel">
-                  <div className="of-panel-head"><div><span className="of-eyebrow">TRAÇABILITÉ</span><h3>Journal des événements récents</h3><p>Historique technique des créations, modifications et suppressions de dossiers et d’apprenants.</p></div></div>
-                  {(workspace.auditEvents || []).length === 0 ? <p className="of-form-hint">Aucun événement enregistré pour le moment.</p> : (
-                    <div className="of-audit-list">
-                      {workspace.auditEvents.map(event => <div className="of-audit-row" key={event.id}><strong>{event.entity_table.replaceAll('_', ' ')}</strong><span>{event.action === 'INSERT' ? 'Création' : event.action === 'UPDATE' ? 'Modification' : 'Suppression'}</span><small>{new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(event.occurred_at))}</small></div>)}
-                    </div>
-                  )}
-                </div>
-              </section>
-            )}
-
             {tab === 'apprenants' && (
               <section className="of-panel">
                 <div className="of-panel-head">
@@ -296,7 +266,7 @@ export default function OFPage({ user }) {
                   <EmptyState title="Aucun apprenant enregistré" text="Ajoutez vos premiers apprenants pour pouvoir les inscrire à une session." action="Ajouter un apprenant" onAction={() => openModal('apprenant')} />
                 ) : (
                   <div className="of-table-wrap"><table className="of-table"><thead><tr><th>Apprenant</th><th>Entreprise</th><th>Email</th><th>Téléphone</th><th>Inscriptions</th></tr></thead><tbody>
-                    {filteredApprenants.map(item => <tr key={item.id}><td><strong>{item.prenom} {item.nom}</strong></td><td>{item.entreprise || '—'}</td><td>{item.email || '—'}</td><td>{item.telephone || '—'}</td><td>{inscriptions.filter(entry => entry.apprenant_id === item.id && entry.statut !== 'annulee').length}</td></tr>)}
+                    {filteredApprenants.map(item => <tr key={item.id} className="of-clickable-row" onClick={() => setSelectedLearner(item)}><td><strong>{item.prenom} {item.nom}</strong><small className="of-row-hint">Ouvrir le dossier complet</small></td><td>{item.entreprise || '—'}</td><td>{item.email || '—'}</td><td>{item.telephone || '—'}</td><td>{inscriptions.filter(entry => entry.apprenant_id === item.id && entry.statut !== 'annulee').length}</td></tr>)}
                   </tbody></table></div>
                 )}
               </section>
@@ -304,6 +274,36 @@ export default function OFPage({ user }) {
           </>
         )}
       </div>
+
+      {selectedLearner && (
+        <div className="of-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedLearner(null) }}>
+          <section className="of-modal of-learner-file" role="dialog" aria-modal="true" aria-labelledby="of-learner-title">
+            <header><div><span className="of-eyebrow">DOSSIER APPRENANT · FICHE PERSONNE</span><h2 id="of-learner-title">{selectedLearner.prenom} {selectedLearner.nom}</h2><p>{selectedLearner.entreprise || 'Particulier'} · {selectedLearner.email || 'Email non renseigné'} · {selectedLearner.telephone || 'Téléphone non renseigné'}</p></div><button type="button" className="of-close" onClick={() => setSelectedLearner(null)} aria-label="Fermer">×</button></header>
+            <div className="of-file-kpis">
+              <article><span>Formations</span><strong>{inscriptions.filter(item => item.apprenant_id === selectedLearner.id && item.statut !== 'annulee').length}</strong></article>
+              <article><span>Pièces justificatives</span><strong>{(workspace.dossierDocuments || []).filter(item => item.apprenant_id === selectedLearner.id).length}</strong></article>
+              <article><span>Factures</span><strong>{(workspace.invoices || []).filter(invoice => { const rel = workspace.relationByContactId?.[String(selectedLearner.contact_id)]; return rel && invoice.relation_id === rel.id }).length}</strong></article>
+            </div>
+            <section className="of-file-section">
+              <div className="of-file-section-head"><div><h3>Parcours de formation</h3><p>Formations à venir, en cours et terminées.</p></div></div>
+              {inscriptions.filter(item => item.apprenant_id === selectedLearner.id).length === 0 ? <p className="of-form-hint">Aucune inscription enregistrée.</p> : <div className="of-session-list">{inscriptions.filter(item => item.apprenant_id === selectedLearner.id).map(item => { const session = sessions.find(row => row.id === item.session_id); const formation = session && formations.find(row => row.id === session.formation_id); return <article className="of-session-row" key={item.id}><div className="of-session-date"><strong>{session?.date_debut ? new Date(session.date_debut + 'T12:00:00').getDate() : '—'}</strong><span>{session?.date_debut ? new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(new Date(session.date_debut + 'T12:00:00')) : 'Session'}</span></div><div className="of-session-main"><h3>{formation?.intitule || 'Formation'}</h3><p>{session ? formatDate(session.date_debut) + (session.date_fin ? ' – ' + formatDate(session.date_fin) : '') : 'Dates à définir'} · {item.financeur || 'Financement non précisé'}</p></div><div className="of-session-actions"><span className="of-status">{item.statut.replaceAll('_',' ')}</span></div></article>})}</div>}
+            </section>
+            <section className="of-file-section">
+              <div className="of-file-section-head"><div><h3>Facturation et règlements</h3><p>Documents financiers issus du CRM, sans duplication.</p></div></div>
+              {(() => { const relation = workspace.relationByContactId?.[String(selectedLearner.contact_id)]; const rows = (workspace.invoices || []).filter(invoice => relation && invoice.relation_id === relation.id); return rows.length ? <div className="of-table-wrap"><table className="of-table"><thead><tr><th>Facture</th><th>Émise le</th><th>Échéance</th><th>Montant TTC</th><th>Réglé</th><th>Statut</th></tr></thead><tbody>{rows.map(invoice => { const paid = (workspace.invoicePayments || []).filter(payment => payment.facture_id === invoice.id).reduce((sum,payment)=>sum+Number(payment.montant||0),0); return <tr key={invoice.id}><td><strong>{invoice.numero || invoice.libelle || 'Brouillon'}</strong></td><td>{invoice.date_emission || '—'}</td><td>{invoice.date_echeance || '—'}</td><td>{formatPrice(invoice.montant_ttc)}</td><td>{formatPrice(paid)}</td><td>{invoice.statut === 'paid' ? 'Réglée' : invoice.statut === 'late' ? 'En retard' : invoice.statut === 'sent' ? 'Émise · en attente' : invoice.statut === 'draft' ? 'Brouillon' : invoice.statut}</td></tr>})}</tbody></table></div> : <p className="of-form-hint">Aucune facture CRM rattachée à la relation de cette personne.</p> })()}
+            </section>
+            <section className="of-file-section">
+              <div className="of-file-section-head"><div><h3>Documents et preuves</h3><p>Dépose les pièces justificatives dans le dossier sécurisé de l’apprenant.</p></div></div>
+              <div className="of-document-upload"><select value={documentCategory} onChange={event => setDocumentCategory(event.target.value)}><option value="preuve">Preuve / justificatif</option><option value="convention">Convention</option><option value="contrat">Contrat</option><option value="programme">Programme</option><option value="convocation">Convocation</option><option value="emargement">Émargement</option><option value="evaluation">Évaluation</option><option value="attestation">Attestation / certificat</option><option value="autre">Autre document</option></select><label className="of-button of-button-primary">{uploadingDocument ? 'Téléversement…' : 'Ajouter un document'}<input type="file" hidden disabled={uploadingDocument} onChange={async event => { const file = event.target.files?.[0]; if (!file) return; setUploadingDocument(true); setError(''); try { await uploadOFDossierDocument(organisation.id, selectedLearner.id, file, documentCategory); await refresh() } catch (uploadError) { setError(uploadError.message || 'Impossible de déposer ce document.') } finally { setUploadingDocument(false); event.target.value = '' } }} /></label></div>
+              {(workspace.dossierDocuments || []).filter(item => item.apprenant_id === selectedLearner.id).length ? <div className="of-document-list">{workspace.dossierDocuments.filter(item => item.apprenant_id === selectedLearner.id).map(doc => <div className="of-document-row" key={doc.id}><div><strong>{doc.nom_fichier}</strong><small>{doc.categorie.replaceAll('_',' ')} · {new Intl.DateTimeFormat('fr-FR',{dateStyle:'short'}).format(new Date(doc.created_at))}</small></div><button type="button" className="of-button of-button-soft" onClick={async () => { try { const url = await getOFDossierDocumentUrl(doc.chemin_stockage); window.open(url, '_blank', 'noopener,noreferrer') } catch (openError) { setError(openError.message || 'Ouverture impossible.') } }}>Ouvrir</button></div>)}</div> : <p className="of-form-hint">Aucune pièce jointe pour le moment.</p>}
+            </section>
+            <section className="of-file-section">
+              <div className="of-file-section-head"><div><h3>Traçabilité</h3><p>Événements enregistrés sur les éléments du dossier.</p></div></div>
+              {(workspace.auditEvents || []).filter(event => event.entity_table === 'of_apprenants' && event.entity_id === selectedLearner.id || event.entity_table === 'of_inscriptions' && inscriptions.some(item => item.id === event.entity_id && item.apprenant_id === selectedLearner.id) || event.entity_table === 'of_dossier_documents' && (workspace.dossierDocuments || []).some(item => item.id === event.entity_id && item.apprenant_id === selectedLearner.id)).map(event => <div className="of-audit-row" key={event.id}><strong>{event.entity_table.replaceAll('_',' ')}</strong><span>{event.action === 'INSERT' ? 'Création' : event.action === 'UPDATE' ? 'Modification' : 'Suppression'}</span><small>{new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date(event.occurred_at))}</small></div>)}
+            </section>
+          </section>
+        </div>
+      )}
 
       {modal && (
         <div className="of-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setModal(null) }}>
