@@ -2612,7 +2612,6 @@ Bien à vous,`,
           opportunity.id,
           {
             type: 'creation',
-            channel: 'crm',
             channel: workspaceMode === 'of' ? opportunityLeadSource : 'crm',
             summary: workspaceMode === 'of'
               ? 'Nouveau prospect OF créé. Origine : ' + ({ internet: 'site internet', email: 'e-mail', telephone: 'téléphone', recommandation: 'recommandation', reseau: 'réseau', manual: 'saisie manuelle' }[opportunityLeadSource] || opportunityLeadSource) + '.'
@@ -4461,7 +4460,7 @@ Bien à vous,`,
                 <th>Contact</th>
                 <th>Coordonnée</th>
                 <th>Secteur</th>
-                <th>Prestation</th>
+                <th>{workspaceMode === 'of' ? 'Formation souhaitée' : 'Prestation'}</th>
                 <th>Montant</th>
                 {showQuoteColumn && <th>Devis</th>}
                 {showInvoiceColumn && <th>Facture</th>}
@@ -4665,7 +4664,7 @@ Bien à vous,`,
         <div className="crm-section-head">
           <div>
             <span className="crm-kicker">CONTACTS</span>
-            <h2>Une seule fiche par personne.</h2>
+            <h2>{workspaceMode === 'of' ? 'Une fiche prospect par personne.' : 'Une seule fiche par personne.'}</h2>
             <p>{workspaceMode === 'of' ? 'Une seule fiche personne pour chaque demande de formation et toutes ses opportunités.' : 'Les mêmes contacts alimentent Mon Réseau et le CRM.'}</p>
           </div>
         </div>
