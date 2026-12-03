@@ -46,6 +46,15 @@ export const COMMERCIAL_DOCUMENT_TYPES =
 
     CUSTOM:
       'custom',
+
+    TRAINING_CONVENTION:
+      'training_convention',
+
+    TRAINING_CONTRACT:
+      'training_contract',
+
+    TRAINING_PROGRAM:
+      'training_program',
   })
 
 
@@ -769,6 +778,25 @@ export async function createCommercialDocumentFromTemplate({
       data
   }
 
+  const { data: ofProspectDetails, error: ofProspectDetailsError } =
+    await supabase.from('of_opportunite_details').select('*')
+      .eq('opportunite_id', opportunity.id)
+      .eq('utilisateur_id', user.id)
+      .maybeSingle()
+
+  if (ofProspectDetailsError) throw ofProspectDetailsError
+
+  let ofSessionSnapshot = null
+  if (ofProspectDetails?.session_id) {
+    const { data: session, error: sessionError } = await supabase
+      .from('of_sessions')
+      .select('reference, date_debut, date_fin, modalite, lieu, formation:of_formations(intitule)')
+      .eq('id', ofProspectDetails.session_id)
+      .single()
+    if (sessionError) throw sessionError
+    ofSessionSnapshot = session
+  }
+
   const settings =
     await loadActivitySettings()
 
@@ -782,11 +810,11 @@ export async function createCommercialDocumentFromTemplate({
       contact
     )
 
-  const commercialSnapshot =
-    buildCommercialSnapshot(
-      opportunity,
-      relation
-    )
+  const commercialSnapshot = {
+    ...buildCommercialSnapshot(opportunity, relation),
+    of_prospect: ofProspectDetails || null,
+    of_session: ofSessionSnapshot,
+  }
 
   const projectSnapshot =
     buildProjectSnapshot(
@@ -808,6 +836,12 @@ export async function createCommercialDocumentFromTemplate({
 
         project:
           projectSnapshot,
+
+        ofProspect:
+          ofProspectDetails || {},
+
+        ofSession:
+          ofSessionSnapshot || {},
       }
     )
 
