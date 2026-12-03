@@ -35,7 +35,7 @@ export async function loadOFWorkspace() {
   const organisation = await getOFOrganisation()
   const organisationId = organisation.id
 
-  const [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents] = await Promise.all([
+  const [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents, relations, invoices, payments, dossierDocuments] = await Promise.all([
     supabase.from('of_formations').select('*')
       .eq('organisation_id', organisationId)
       .order('created_at', { ascending: false }),
@@ -57,10 +57,14 @@ export async function loadOFWorkspace() {
     supabase.from('of_audit_events').select('id, entity_table, entity_id, action, actor_user_id, occurred_at')
       .eq('organisation_id', organisationId)
       .order('occurred_at', { ascending: false })
-      .limit(30),
+      .limit(100),
+    supabase.from('crm_relations').select('id, contact_id, entreprise').eq('utilisateur_id', (await getOFUser()).id),
+    supabase.from('crm_factures').select('*').eq('utilisateur_id', (await getOFUser()).id).order('created_at', { ascending: false }),
+    supabase.from('crm_facture_paiements').select('*').eq('utilisateur_id', (await getOFUser()).id).order('date_paiement', { ascending: false }),
+    supabase.from('of_dossier_documents').select('*').eq('organisation_id', organisationId).order('created_at', { ascending: false }),
   ])
 
-  const firstError = [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents]
+  const firstError = [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents, relations, invoices, payments, dossierDocuments]
     .find(result => result.error)?.error
   if (firstError) throw firstError
 
@@ -73,6 +77,10 @@ export async function loadOFWorkspace() {
     auditEvents: auditEvents.data || [],
     inscriptions: inscriptions.data || [],
     dossiers: dossiers.data || [],
+    invoices: invoices.data || [],
+    invoicePayments: payments.data || [],
+    dossierDocuments: dossierDocuments.data || [],
+    relationByContactId: Object.fromEntries((relations.data || []).map(item => [String(item.contact_id), item])),
   }
 }
 
@@ -169,6 +177,25 @@ export async function createOFInscription(organisationId, values) {
     financeur: values.financeur || null,
   }).select('*').single()
   return throwIfError(result)
+}
+
+
+export async function uploadOFDossierDocument(organisationId, apprenantId, file, categorie = 'autre') {
+  const user = await getOFUser()
+  if (!file) throw new Error('Sélectionne un fichier.')
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+  const path = user.id + '/of/' + apprenantId + '/' + crypto.randomUUID() + '-' + safeName
+  const uploaded = await supabase.storage.from('documents-projets').upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false })
+  if (uploaded.error) throw uploaded.error
+  const saved = await supabase.from('of_dossier_documents').insert({ organisation_id: organisationId, apprenant_id: apprenantId, categorie, nom_fichier: file.name, chemin_stockage: path, type_mime: file.type || null, taille_octets: file.size || null, ajoute_par: user.id }).select('*').single()
+  if (saved.error) { await supabase.storage.from('documents-projets').remove([path]); throw saved.error }
+  return saved.data
+}
+
+export async function getOFDossierDocumentUrl(path) {
+  const result = await supabase.storage.from('documents-projets').createSignedUrl(path, 300)
+  if (result.error) throw result.error
+  return result.data.signedUrl
 }
 
 export { OF_ROLES }
