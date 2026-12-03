@@ -14,12 +14,6 @@ const NAV_ITEMS = [
     premium: true,
   },
   {
-    id: 'crm',
-    label: 'CRM',
-    icon: NetworkSketch,
-    premium: true,
-  },
-  {
     id: 'of',
     label: 'Organisme de formation',
     icon: FolderSketch,
