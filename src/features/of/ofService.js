@@ -35,7 +35,7 @@ export async function loadOFWorkspace() {
   const organisation = await getOFOrganisation()
   const organisationId = organisation.id
 
-  const [formations, sessions, apprenants, inscriptions, dossiers, contacts] = await Promise.all([
+  const [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents] = await Promise.all([
     supabase.from('of_formations').select('*')
       .eq('organisation_id', organisationId)
       .order('created_at', { ascending: false }),
@@ -54,9 +54,13 @@ export async function loadOFWorkspace() {
     supabase.from('contacts').select('id, prenom, nom, email, telephone, categorie')
       .eq('utilisateur_id', (await getOFUser()).id)
       .order('nom', { ascending: true }),
+    supabase.from('of_audit_events').select('id, entity_table, entity_id, action, actor_user_id, occurred_at')
+      .eq('organisation_id', organisationId)
+      .order('occurred_at', { ascending: false })
+      .limit(30),
   ])
 
-  const firstError = [formations, sessions, apprenants, inscriptions, dossiers, contacts]
+  const firstError = [formations, sessions, apprenants, inscriptions, dossiers, contacts, auditEvents]
     .find(result => result.error)?.error
   if (firstError) throw firstError
 
@@ -66,6 +70,7 @@ export async function loadOFWorkspace() {
     sessions: sessions.data || [],
     apprenants: (apprenants.data || []).map(item => ({ ...item, prenom: (item.contact && item.contact.prenom) || item.prenom, nom: (item.contact && item.contact.nom) || item.nom, email: (item.contact && item.contact.email) || item.email, telephone: (item.contact && item.contact.telephone) || item.telephone })),
     contacts: contacts.data || [],
+    auditEvents: auditEvents.data || [],
     inscriptions: inscriptions.data || [],
     dossiers: dossiers.data || [],
   }
