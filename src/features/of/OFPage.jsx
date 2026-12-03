@@ -48,7 +48,7 @@ function EmptyState({ title, text, action, onAction }) {
   )
 }
 
-export default function OFPage({ user, onNavigate }) {
+export default function OFPage({ user, onNavigate, initialOpportunityId = null }) {
   const [workspace, setWorkspace] = useState({
     organisation: null,
     formations: [],
@@ -167,6 +167,7 @@ export default function OFPage({ user, onNavigate }) {
                 <CrmPage
                   user={user}
                   workspaceMode="of"
+                  initialOpportunityId={initialOpportunityId}
                   onNavigate={(page, data) => {
                     if (page !== 'crm') onNavigate?.(page, data)
                   }}
