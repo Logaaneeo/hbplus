@@ -17,8 +17,6 @@ export const PAGES_GRATUITES = [
 export const PAGES_PREMIUM = [
   'dashboard',
   'cloture',
-  'projets',
-  'projet',
   'crm',
   'of',
   'planning',
@@ -84,7 +82,6 @@ export function estPremium(
  * dashboard
  * decharge
  * idees
- * projets / projet
  * cloture
  * settings
  *
@@ -97,8 +94,6 @@ export const PAGES_ESSAI = [
   'dashboard',
   'decharge',
   'idees',
-  'projets',
-  'projet',
   'cloture',
   'settings',
   'premium',
