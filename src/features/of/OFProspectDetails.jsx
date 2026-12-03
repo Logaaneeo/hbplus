@@ -165,7 +165,7 @@ export default function OFProspectDetails({ opportunityId, contactId }) {
         <div className="of-prospect-progress-track"><span style={{ width: completion.percent + '%' }} /></div>
         <div className="of-prospect-progress-steps">{completion.groups.map(([label, complete]) => <span key={label} className={complete ? 'is-complete' : ''}><i />{label}</span>)}</div>
       </div>
-      <div className="of-prospect-callout"><span className="of-prospect-callout-icon">i</span><p><strong>À cette étape, la personne reste un prospect.</strong> L’affectation à une session est indicative. La validation commerciale et les étapes administratives déclencheront ensuite le parcours apprenant.</p></div>
+      <div className="of-prospect-callout"><span className="of-prospect-callout-icon">i</span><p><strong>{learnerDossier ? 'Le devis est accepté : le dossier apprenant est ouvert.' : 'À cette étape, la personne reste un prospect.'}</strong> {learnerDossier ? 'La fiche conserve la qualification initiale et centralise désormais le suivi administratif, les documents et les formations du bénéficiaire.' : 'L’affectation à une session est indicative. L’acceptation du devis déclenchera le dossier apprenant dans cette même fiche.'}</p></div>
     </div>
 
     {error && <div className="of-alert of-alert-error" role="alert">{error}</div>}
